@@ -1,0 +1,60 @@
+# File selection based on indiviual phase and common .gitignore configurations from http://help.github.com/ignore-files/
+# Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# Spring Boot / Java Build Artifacts
+target/
+build/
+out/
+
+# Log Files
+*.log
+*.sql
+*.sqlite
+log/
+
+# AngularJS / Node.js Dependencies
+node_modules/
+bower_components/
+
+# AngularJS Build Output
+dist/
+
+# Environment Variables
+.env
+
+# Packages
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+
+# Compiled source
+*.com
+*.class
+*.dll
+*.exe
+*.o
+*.so
+*.py
