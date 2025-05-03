@@ -3,7 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-public class SimpleMessageDto {
+public class SimpleNewsPageDto {
 
 
     private Long id;
@@ -51,7 +51,7 @@ public class SimpleMessageDto {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof SimpleMessageDto that)) {
+        if (!(o instanceof SimpleNewsPageDto that)) {
             return false;
         }
         return Objects.equals(id, that.id)
@@ -67,7 +67,7 @@ public class SimpleMessageDto {
 
     @Override
     public String toString() {
-        return "SimpleMessageDto{"
+        return "SimpleNewsPageDto{"
             + "id=" + id
             + ", publishedAt=" + publishedAt
             + ", title='" + title + '\''
@@ -76,46 +76,46 @@ public class SimpleMessageDto {
     }
 
 
-    public static final class SimpleMessageDtoBuilder {
+    public static final class SimpleNewsPageDtoBuilder {
         private Long id;
         private LocalDateTime publishedAt;
         private String title;
         private String summary;
 
-        private SimpleMessageDtoBuilder() {
+        private SimpleNewsPageDtoBuilder() {
         }
 
-        public static SimpleMessageDtoBuilder aSimpleMessageDto() {
-            return new SimpleMessageDtoBuilder();
+        public static SimpleNewsPageDtoBuilder aSimpleMessageDto() {
+            return new SimpleNewsPageDtoBuilder();
         }
 
-        public SimpleMessageDtoBuilder withId(Long id) {
+        public SimpleNewsPageDtoBuilder withId(Long id) {
             this.id = id;
             return this;
         }
 
-        public SimpleMessageDtoBuilder withPublishedAt(LocalDateTime publishedAt) {
+        public SimpleNewsPageDtoBuilder withPublishedAt(LocalDateTime publishedAt) {
             this.publishedAt = publishedAt;
             return this;
         }
 
-        public SimpleMessageDtoBuilder withTitle(String title) {
+        public SimpleNewsPageDtoBuilder withTitle(String title) {
             this.title = title;
             return this;
         }
 
-        public SimpleMessageDtoBuilder withSummary(String summary) {
+        public SimpleNewsPageDtoBuilder withSummary(String summary) {
             this.summary = summary;
             return this;
         }
 
-        public SimpleMessageDto build() {
-            SimpleMessageDto simpleMessageDto = new SimpleMessageDto();
-            simpleMessageDto.setId(id);
-            simpleMessageDto.setPublishedAt(publishedAt);
-            simpleMessageDto.setTitle(title);
-            simpleMessageDto.setSummary(summary);
-            return simpleMessageDto;
+        public SimpleNewsPageDto build() {
+            SimpleNewsPageDto simpleNewsPageDto = new SimpleNewsPageDto();
+            simpleNewsPageDto.setId(id);
+            simpleNewsPageDto.setPublishedAt(publishedAt);
+            simpleNewsPageDto.setTitle(title);
+            simpleNewsPageDto.setSummary(summary);
+            return simpleNewsPageDto;
         }
     }
 }

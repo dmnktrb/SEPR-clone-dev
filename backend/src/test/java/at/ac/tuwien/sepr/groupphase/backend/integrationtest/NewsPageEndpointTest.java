@@ -2,12 +2,12 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedMessageDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MessageInquiryDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleMessageDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MessageMapper;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Message;
-import at.ac.tuwien.sepr.groupphase.backend.repository.MessageRepository;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsPageInquiryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleNewsPageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.NewsPageMapper;
+import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,19 +37,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
-public class MessageEndpointTest implements TestData {
+public class NewsPageEndpointTest implements TestData {
 
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
-    private MessageRepository messageRepository;
+    private NewsPageRepository newsPageRepository;
 
     @Autowired
     private ObjectMapper objectMapper;
 
     @Autowired
-    private MessageMapper messageMapper;
+    private NewsPageMapper newsPageMapper;
 
     @Autowired
     private JwtTokenizer jwtTokenizer;
@@ -57,7 +57,7 @@ public class MessageEndpointTest implements TestData {
     @Autowired
     private SecurityProperties securityProperties;
 
-    private Message message = Message.MessageBuilder.aMessage()
+    private NewsPage newsPage = NewsPage.NewsPageBuilder.aMessage()
         .withTitle(TEST_NEWS_TITLE)
         .withSummary(TEST_NEWS_SUMMARY)
         .withText(TEST_NEWS_TEXT)
@@ -66,8 +66,8 @@ public class MessageEndpointTest implements TestData {
 
     @BeforeEach
     public void beforeEach() {
-        messageRepository.deleteAll();
-        message = Message.MessageBuilder.aMessage()
+        newsPageRepository.deleteAll();
+        newsPage = NewsPage.NewsPageBuilder.aMessage()
             .withTitle(TEST_NEWS_TITLE)
             .withSummary(TEST_NEWS_SUMMARY)
             .withText(TEST_NEWS_TEXT)
@@ -86,16 +86,16 @@ public class MessageEndpointTest implements TestData {
         assertEquals(HttpStatus.OK.value(), response.getStatus());
         assertEquals(MediaType.APPLICATION_JSON_VALUE, response.getContentType());
 
-        List<SimpleMessageDto> simpleMessageDtos = Arrays.asList(objectMapper.readValue(response.getContentAsString(),
-            SimpleMessageDto[].class));
+        List<SimpleNewsPageDto> simpleNewsPageDtos = Arrays.asList(objectMapper.readValue(response.getContentAsString(),
+            SimpleNewsPageDto[].class));
 
-        assertEquals(0, simpleMessageDtos.size());
+        assertEquals(0, simpleNewsPageDtos.size());
     }
 
     @Test
     public void givenOneMessage_whenFindAll_thenListWithSizeOneAndMessageWithAllPropertiesExceptSummary()
         throws Exception {
-        messageRepository.save(message);
+        newsPageRepository.save(newsPage);
 
         MvcResult mvcResult = this.mockMvc.perform(get(MESSAGE_BASE_URI)
             .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
@@ -106,24 +106,24 @@ public class MessageEndpointTest implements TestData {
         assertEquals(HttpStatus.OK.value(), response.getStatus());
         assertEquals(MediaType.APPLICATION_JSON_VALUE, response.getContentType());
 
-        List<SimpleMessageDto> simpleMessageDtos = Arrays.asList(objectMapper.readValue(response.getContentAsString(),
-            SimpleMessageDto[].class));
+        List<SimpleNewsPageDto> simpleNewsPageDtos = Arrays.asList(objectMapper.readValue(response.getContentAsString(),
+            SimpleNewsPageDto[].class));
 
-        assertEquals(1, simpleMessageDtos.size());
-        SimpleMessageDto simpleMessageDto = simpleMessageDtos.get(0);
+        assertEquals(1, simpleNewsPageDtos.size());
+        SimpleNewsPageDto simpleNewsPageDto = simpleNewsPageDtos.get(0);
         assertAll(
-            () -> assertEquals(message.getId(), simpleMessageDto.getId()),
-            () -> assertEquals(TEST_NEWS_TITLE, simpleMessageDto.getTitle()),
-            () -> assertEquals(TEST_NEWS_SUMMARY, simpleMessageDto.getSummary()),
-            () -> assertEquals(TEST_NEWS_PUBLISHED_AT, simpleMessageDto.getPublishedAt())
+            () -> assertEquals(newsPage.getId(), simpleNewsPageDto.getId()),
+            () -> assertEquals(TEST_NEWS_TITLE, simpleNewsPageDto.getTitle()),
+            () -> assertEquals(TEST_NEWS_SUMMARY, simpleNewsPageDto.getSummary()),
+            () -> assertEquals(TEST_NEWS_PUBLISHED_AT, simpleNewsPageDto.getPublishedAt())
         );
     }
 
     @Test
     public void givenOneMessage_whenFindById_thenMessageWithAllProperties() throws Exception {
-        messageRepository.save(message);
+        newsPageRepository.save(newsPage);
 
-        MvcResult mvcResult = this.mockMvc.perform(get(MESSAGE_BASE_URI + "/{id}", message.getId())
+        MvcResult mvcResult = this.mockMvc.perform(get(MESSAGE_BASE_URI + "/{id}", newsPage.getId())
             .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
             .andDo(print())
             .andReturn();
@@ -134,15 +134,15 @@ public class MessageEndpointTest implements TestData {
             () -> assertEquals(MediaType.APPLICATION_JSON_VALUE, response.getContentType())
         );
 
-        DetailedMessageDto detailedMessageDto = objectMapper.readValue(response.getContentAsString(),
-            DetailedMessageDto.class);
+        DetailedNewsPageDto detailedNewsPageDto = objectMapper.readValue(response.getContentAsString(),
+            DetailedNewsPageDto.class);
 
-        assertEquals(message, messageMapper.detailedMessageDtoToMessage(detailedMessageDto));
+        assertEquals(newsPage, newsPageMapper.detailedNewsPageDtoToNewsPage(detailedNewsPageDto));
     }
 
     @Test
     public void givenOneMessage_whenFindByNonExistingId_then404() throws Exception {
-        messageRepository.save(message);
+        newsPageRepository.save(newsPage);
 
         MvcResult mvcResult = this.mockMvc.perform(get(MESSAGE_BASE_URI + "/{id}", -1)
             .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
@@ -154,9 +154,9 @@ public class MessageEndpointTest implements TestData {
 
     @Test
     public void givenNothing_whenPost_thenMessageWithAllSetPropertiesPlusIdAndPublishedDate() throws Exception {
-        message.setPublishedAt(null);
-        MessageInquiryDto messageInquiryDto = messageMapper.messageToMessageInquiryDto(message);
-        String body = objectMapper.writeValueAsString(messageInquiryDto);
+        newsPage.setPublishedAt(null);
+        NewsPageInquiryDto newsPageInquiryDto = newsPageMapper.newsPageToNewsPageInquiryDto(newsPage);
+        String body = objectMapper.writeValueAsString(newsPageInquiryDto);
 
         MvcResult mvcResult = this.mockMvc.perform(post(MESSAGE_BASE_URI)
             .contentType(MediaType.APPLICATION_JSON)
@@ -169,8 +169,8 @@ public class MessageEndpointTest implements TestData {
         assertEquals(HttpStatus.CREATED.value(), response.getStatus());
         assertEquals(MediaType.APPLICATION_JSON_VALUE, response.getContentType());
 
-        DetailedMessageDto messageResponse = objectMapper.readValue(response.getContentAsString(),
-            DetailedMessageDto.class);
+        DetailedNewsPageDto messageResponse = objectMapper.readValue(response.getContentAsString(),
+            DetailedNewsPageDto.class);
 
         assertNotNull(messageResponse.getId());
         assertNotNull(messageResponse.getPublishedAt());
@@ -178,16 +178,16 @@ public class MessageEndpointTest implements TestData {
         //Set generated properties to null to make the response comparable with the original input
         messageResponse.setId(null);
         messageResponse.setPublishedAt(null);
-        assertEquals(message, messageMapper.detailedMessageDtoToMessage(messageResponse));
+        assertEquals(newsPage, newsPageMapper.detailedNewsPageDtoToNewsPage(messageResponse));
     }
 
     @Test
     public void givenNothing_whenPostInvalid_then400() throws Exception {
-        message.setTitle(null);
-        message.setSummary(null);
-        message.setText(null);
-        MessageInquiryDto messageInquiryDto = messageMapper.messageToMessageInquiryDto(message);
-        String body = objectMapper.writeValueAsString(messageInquiryDto);
+        newsPage.setTitle(null);
+        newsPage.setSummary(null);
+        newsPage.setText(null);
+        NewsPageInquiryDto newsPageInquiryDto = newsPageMapper.newsPageToNewsPageInquiryDto(newsPage);
+        String body = objectMapper.writeValueAsString(newsPageInquiryDto);
 
         MvcResult mvcResult = this.mockMvc.perform(post(MESSAGE_BASE_URI)
             .contentType(MediaType.APPLICATION_JSON)

@@ -3,10 +3,10 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 import at.ac.tuwien.sepr.groupphase.backend.BackendApplication;
 import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MessageInquiryDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MessageMapper;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Message;
-import at.ac.tuwien.sepr.groupphase.backend.repository.MessageRepository;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsPageInquiryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.NewsPageMapper;
+import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.tuple.ImmutablePair;
@@ -44,7 +44,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
 /**
- * Security is a cross-cutting concern, however for the sake of simplicity it is tested against the message endpoint
+ * Security is a cross-cutting concern, however for the sake of simplicity it is tested against the newsPage endpoint
  */
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -74,13 +74,13 @@ public class SecurityTest implements TestData {
     private MockMvc mockMvc;
 
     @Autowired
-    private MessageRepository messageRepository;
+    private NewsPageRepository newsPageRepository;
 
     @Autowired
     private ObjectMapper objectMapper;
 
     @Autowired
-    private MessageMapper messageMapper;
+    private NewsPageMapper newsPageMapper;
 
     @Autowired
     private JwtTokenizer jwtTokenizer;
@@ -91,7 +91,7 @@ public class SecurityTest implements TestData {
     @Autowired
     private List<Object> components;
 
-    private Message message = Message.MessageBuilder.aMessage()
+    private NewsPage newsPage = NewsPage.NewsPageBuilder.aMessage()
         .withTitle(TEST_NEWS_TITLE)
         .withSummary(TEST_NEWS_SUMMARY)
         .withText(TEST_NEWS_TEXT)
@@ -100,8 +100,8 @@ public class SecurityTest implements TestData {
 
     @BeforeEach
     public void beforeEach() {
-        messageRepository.deleteAll();
-        message = Message.MessageBuilder.aMessage()
+        newsPageRepository.deleteAll();
+        newsPage = NewsPage.NewsPageBuilder.aMessage()
             .withTitle(TEST_NEWS_TITLE)
             .withSummary(TEST_NEWS_SUMMARY)
             .withText(TEST_NEWS_TEXT)
@@ -158,8 +158,8 @@ public class SecurityTest implements TestData {
 
     @Test
     public void givenAdminLoggedIn_whenPost_then201() throws Exception {
-        MessageInquiryDto messageInquiryDto = messageMapper.messageToMessageInquiryDto(message);
-        String body = objectMapper.writeValueAsString(messageInquiryDto);
+        NewsPageInquiryDto newsPageInquiryDto = newsPageMapper.newsPageToNewsPageInquiryDto(newsPage);
+        String body = objectMapper.writeValueAsString(newsPageInquiryDto);
 
         MvcResult mvcResult = this.mockMvc.perform(post(MESSAGE_BASE_URI)
             .contentType(MediaType.APPLICATION_JSON)
@@ -174,9 +174,9 @@ public class SecurityTest implements TestData {
 
     @Test
     public void givenNoOneLoggedIn_whenPost_then403() throws Exception {
-        message.setPublishedAt(null);
-        MessageInquiryDto messageInquiryDto = messageMapper.messageToMessageInquiryDto(message);
-        String body = objectMapper.writeValueAsString(messageInquiryDto);
+        newsPage.setPublishedAt(null);
+        NewsPageInquiryDto newsPageInquiryDto = newsPageMapper.newsPageToNewsPageInquiryDto(newsPage);
+        String body = objectMapper.writeValueAsString(newsPageInquiryDto);
 
         MvcResult mvcResult = this.mockMvc.perform(post(MESSAGE_BASE_URI)
             .contentType(MediaType.APPLICATION_JSON)
@@ -190,9 +190,9 @@ public class SecurityTest implements TestData {
 
     @Test
     public void givenUserLoggedIn_whenPost_then403() throws Exception {
-        message.setPublishedAt(null);
-        MessageInquiryDto messageInquiryDto = messageMapper.messageToMessageInquiryDto(message);
-        String body = objectMapper.writeValueAsString(messageInquiryDto);
+        newsPage.setPublishedAt(null);
+        NewsPageInquiryDto newsPageInquiryDto = newsPageMapper.newsPageToNewsPageInquiryDto(newsPage);
+        String body = objectMapper.writeValueAsString(newsPageInquiryDto);
 
         MvcResult mvcResult = this.mockMvc.perform(post(MESSAGE_BASE_URI)
             .contentType(MediaType.APPLICATION_JSON)

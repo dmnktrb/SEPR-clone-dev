@@ -9,7 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 @Entity
-public class Message {
+public class NewsPage {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -72,14 +72,14 @@ public class Message {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof Message message)) {
+        if (!(o instanceof NewsPage newsPage)) {
             return false;
         }
-        return Objects.equals(id, message.id)
-            && Objects.equals(publishedAt, message.publishedAt)
-            && Objects.equals(title, message.title)
-            && Objects.equals(summary, message.summary)
-            && Objects.equals(text, message.text);
+        return Objects.equals(id, newsPage.id)
+            && Objects.equals(publishedAt, newsPage.publishedAt)
+            && Objects.equals(title, newsPage.title)
+            && Objects.equals(summary, newsPage.summary)
+            && Objects.equals(text, newsPage.text);
     }
 
     @Override
@@ -89,7 +89,7 @@ public class Message {
 
     @Override
     public String toString() {
-        return "Message{"
+        return "NewsPage{"
             + "id=" + id
             + ", publishedAt=" + publishedAt
             + ", title='" + title + '\''
@@ -99,53 +99,53 @@ public class Message {
     }
 
 
-    public static final class MessageBuilder {
+    public static final class NewsPageBuilder {
         private Long id;
         private LocalDateTime publishedAt;
         private String title;
         private String summary;
         private String text;
 
-        private MessageBuilder() {
+        private NewsPageBuilder() {
         }
 
-        public static MessageBuilder aMessage() {
-            return new MessageBuilder();
+        public static NewsPageBuilder aMessage() {
+            return new NewsPageBuilder();
         }
 
-        public MessageBuilder withId(Long id) {
+        public NewsPageBuilder withId(Long id) {
             this.id = id;
             return this;
         }
 
-        public MessageBuilder withPublishedAt(LocalDateTime publishedAt) {
+        public NewsPageBuilder withPublishedAt(LocalDateTime publishedAt) {
             this.publishedAt = publishedAt;
             return this;
         }
 
-        public MessageBuilder withTitle(String title) {
+        public NewsPageBuilder withTitle(String title) {
             this.title = title;
             return this;
         }
 
-        public MessageBuilder withSummary(String summary) {
+        public NewsPageBuilder withSummary(String summary) {
             this.summary = summary;
             return this;
         }
 
-        public MessageBuilder withText(String text) {
+        public NewsPageBuilder withText(String text) {
             this.text = text;
             return this;
         }
 
-        public Message build() {
-            Message message = new Message();
-            message.setId(id);
-            message.setPublishedAt(publishedAt);
-            message.setTitle(title);
-            message.setSummary(summary);
-            message.setText(text);
-            return message;
+        public NewsPage build() {
+            NewsPage newsPage = new NewsPage();
+            newsPage.setId(id);
+            newsPage.setPublishedAt(publishedAt);
+            newsPage.setTitle(title);
+            newsPage.setSummary(summary);
+            newsPage.setText(text);
+            return newsPage;
         }
     }
 }

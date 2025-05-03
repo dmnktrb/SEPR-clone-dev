@@ -1,8 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
 import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Message;
-import at.ac.tuwien.sepr.groupphase.backend.repository.MessageRepository;
+import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,25 +17,25 @@ import static org.junit.jupiter.api.Assertions.*;
 // the entire application context
 @DataJpaTest
 @ActiveProfiles("test")
-public class MessageRepositoryTest implements TestData {
+public class NewsPageRepositoryTest implements TestData {
 
     @Autowired
-    private MessageRepository messageRepository;
+    private NewsPageRepository newsPageRepository;
 
     @Test
     public void givenNothing_whenSaveMessage_thenFindListWithOneElementAndFindMessageById() {
-        Message message = Message.MessageBuilder.aMessage()
+        NewsPage newsPage = NewsPage.NewsPageBuilder.aMessage()
             .withTitle(TEST_NEWS_TITLE)
             .withSummary(TEST_NEWS_SUMMARY)
             .withText(TEST_NEWS_TEXT)
             .withPublishedAt(TEST_NEWS_PUBLISHED_AT)
             .build();
 
-        messageRepository.save(message);
+        newsPageRepository.save(newsPage);
 
         assertAll(
-            () -> assertEquals(1, messageRepository.findAll().size()),
-            () -> assertNotNull(messageRepository.findById(message.getId()))
+            () -> assertEquals(1, newsPageRepository.findAll().size()),
+            () -> assertNotNull(newsPageRepository.findById(newsPage.getId()))
         );
     }
 

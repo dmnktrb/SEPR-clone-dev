@@ -9,7 +9,7 @@
 <div class="mt-4 container">
 
   <div class="row p-2 mb-4">
-    <button *ngIf="isAdmin()" type="button" class="btn btn-secondary btn-sm mr-4" (click)="openAddModal(messageAddModal)">Add message</button>
+    <button *ngIf="isAdmin()" type="button" class="btn btn-secondary btn-sm mr-4" (click)="openAddModal(messageAddModal)">Add newsPage</button>
 
     <ng-template #messageAddModal let-modal>
       <div class="modal-header">
@@ -56,7 +56,7 @@
             </div>
           </div>
 
-          <button type="button" (click)="addMessage(messageForm)" id="add-msg" class="btn btn-success float-right" *ngIf="!currentMessage.id">Add message</button>
+          <button type="button" (click)="addMessage(messageForm)" id="add-msg" class="btn btn-success float-right" *ngIf="!currentMessage.id">Add newsPage</button>
 
         </form>
       </div>
@@ -69,33 +69,33 @@
 
   <div class="row">
 
-    <div class="col-xl-3 col-lg-4 p-2" *ngFor="let message of getMessage()">
+    <div class="col-xl-3 col-lg-4 p-2" *ngFor="let newsPage of getMessage()">
 
       <div class="card">
 
         <div class="card-body">
-          <h5 class="card-title">{{message.title}}</h5>
-          <h6 class="card-subtitle mb-2 text-muted">{{message.publishedAt | date}}</h6>
-          <p class="card-text">{{message.summary}}</p>
-          <button (click)="openExistingMessageModal(message.id, messageAddModal)" type="button" class="btn btn-primary">
+          <h5 class="card-title">{{newsPage.title}}</h5>
+          <h6 class="card-subtitle mb-2 text-muted">{{newsPage.publishedAt | date}}</h6>
+          <p class="card-text">{{newsPage.summary}}</p>
+          <button (click)="openExistingMessageModal(newsPage.id, messageAddModal)" type="button" class="btn btn-primary">
             Details
           </button>
         </div>
 
-        <div [ngClass]="['modal', 'fade', 'message-modal-'+message.id]" tabindex="-1" role="dialog"
+        <div [ngClass]="['modal', 'fade', 'newsPage-modal-'+newsPage.id]" tabindex="-1" role="dialog"
              aria-labelledby="Message details modal"
              aria-hidden="true">
           <div class="modal-dialog modal-lg">
             <div class="modal-content">
               <div class="modal-header">
-                <h5 class="modal-title">{{message.title}}</h5>
+                <h5 class="modal-title">{{newsPage.title}}</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                   <span aria-hidden="true">&times;</span>
                 </button>
               </div>
               <div class="modal-body">
-                <p class="lead"><span class="font-italic">{{message.publishedAt | date}}</span> {{message.summary}}</p>
-                <p class="mt-2"> {{message.text}} </p>
+                <p class="lead"><span class="font-italic">{{newsPage.publishedAt | date}}</span> {{newsPage.summary}}</p>
+                <p class="mt-2"> {{newsPage.text}} </p>
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>

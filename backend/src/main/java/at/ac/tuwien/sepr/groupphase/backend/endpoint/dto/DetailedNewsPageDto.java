@@ -3,7 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-public class DetailedMessageDto extends SimpleMessageDto {
+public class DetailedNewsPageDto extends SimpleNewsPageDto {
 
     private String text;
 
@@ -20,7 +20,7 @@ public class DetailedMessageDto extends SimpleMessageDto {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof DetailedMessageDto that)) {
+        if (!(o instanceof DetailedNewsPageDto that)) {
             return false;
         }
         if (!super.equals(o)) {
@@ -36,59 +36,59 @@ public class DetailedMessageDto extends SimpleMessageDto {
 
     @Override
     public String toString() {
-        return "DetailedMessageDto{"
+        return "DetailedNewsPageDto{"
             + "text='" + text + '\''
             + '}';
     }
 
 
-    public static final class DetailedMessageDtoBuilder {
+    public static final class DetailedNewsPageDtoBuilder {
         private Long id;
         private LocalDateTime publishedAt;
         private String text;
         private String title;
         private String summary;
 
-        private DetailedMessageDtoBuilder() {
+        private DetailedNewsPageDtoBuilder() {
         }
 
-        public static DetailedMessageDtoBuilder aDetailedMessageDto() {
-            return new DetailedMessageDtoBuilder();
+        public static DetailedNewsPageDtoBuilder aDetailedMessageDto() {
+            return new DetailedNewsPageDtoBuilder();
         }
 
-        public DetailedMessageDtoBuilder withId(Long id) {
+        public DetailedNewsPageDtoBuilder withId(Long id) {
             this.id = id;
             return this;
         }
 
-        public DetailedMessageDtoBuilder withPublishedAt(LocalDateTime publishedAt) {
+        public DetailedNewsPageDtoBuilder withPublishedAt(LocalDateTime publishedAt) {
             this.publishedAt = publishedAt;
             return this;
         }
 
-        public DetailedMessageDtoBuilder withText(String text) {
+        public DetailedNewsPageDtoBuilder withText(String text) {
             this.text = text;
             return this;
         }
 
-        public DetailedMessageDtoBuilder withTitle(String title) {
+        public DetailedNewsPageDtoBuilder withTitle(String title) {
             this.title = title;
             return this;
         }
 
-        public DetailedMessageDtoBuilder withSummary(String summary) {
+        public DetailedNewsPageDtoBuilder withSummary(String summary) {
             this.summary = summary;
             return this;
         }
 
-        public DetailedMessageDto build() {
-            DetailedMessageDto detailedMessageDto = new DetailedMessageDto();
-            detailedMessageDto.setId(id);
-            detailedMessageDto.setPublishedAt(publishedAt);
-            detailedMessageDto.setText(text);
-            detailedMessageDto.setTitle(title);
-            detailedMessageDto.setSummary(summary);
-            return detailedMessageDto;
+        public DetailedNewsPageDto build() {
+            DetailedNewsPageDto detailedNewsPageDto = new DetailedNewsPageDto();
+            detailedNewsPageDto.setId(id);
+            detailedNewsPageDto.setPublishedAt(publishedAt);
+            detailedNewsPageDto.setText(text);
+            detailedNewsPageDto.setTitle(title);
+            detailedNewsPageDto.setSummary(summary);
+            return detailedNewsPageDto;
         }
     }
 }

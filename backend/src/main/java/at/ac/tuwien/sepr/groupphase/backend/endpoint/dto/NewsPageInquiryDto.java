@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.Objects;
 
-public class MessageInquiryDto {
+public class NewsPageInquiryDto {
 
     @NotNull(message = "Title must not be null")
     @Size(max = 100)
@@ -47,7 +47,7 @@ public class MessageInquiryDto {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof MessageInquiryDto that)) {
+        if (!(o instanceof NewsPageInquiryDto that)) {
             return false;
         }
         return Objects.equals(title, that.title)
@@ -62,7 +62,7 @@ public class MessageInquiryDto {
 
     @Override
     public String toString() {
-        return "MessageInquiryDto{"
+        return "NewsPageInquiryDto{"
             + "title='" + title + '\''
             + ", summary='" + summary + '\''
             + ", text='" + text + '\''
@@ -70,39 +70,39 @@ public class MessageInquiryDto {
     }
 
 
-    public static final class MessageInquiryDtoBuilder {
+    public static final class NewsPageInquiryDtoBuilder {
         private String title;
         private String summary;
         private String text;
 
-        private MessageInquiryDtoBuilder() {
+        private NewsPageInquiryDtoBuilder() {
         }
 
-        public static MessageInquiryDtoBuilder aMessageInquiryDto() {
-            return new MessageInquiryDtoBuilder();
+        public static NewsPageInquiryDtoBuilder aMessageInquiryDto() {
+            return new NewsPageInquiryDtoBuilder();
         }
 
-        public MessageInquiryDtoBuilder withTitle(String title) {
+        public NewsPageInquiryDtoBuilder withTitle(String title) {
             this.title = title;
             return this;
         }
 
-        public MessageInquiryDtoBuilder withSummary(String summary) {
+        public NewsPageInquiryDtoBuilder withSummary(String summary) {
             this.summary = summary;
             return this;
         }
 
-        public MessageInquiryDtoBuilder withText(String text) {
+        public NewsPageInquiryDtoBuilder withText(String text) {
             this.text = text;
             return this;
         }
 
-        public MessageInquiryDto build() {
-            MessageInquiryDto messageInquiryDto = new MessageInquiryDto();
-            messageInquiryDto.setTitle(title);
-            messageInquiryDto.setSummary(summary);
-            messageInquiryDto.setText(text);
-            return messageInquiryDto;
+        public NewsPageInquiryDto build() {
+            NewsPageInquiryDto newsPageInquiryDto = new NewsPageInquiryDto();
+            newsPageInquiryDto.setTitle(title);
+            newsPageInquiryDto.setSummary(summary);
+            newsPageInquiryDto.setText(text);
+            return newsPageInquiryDto;
         }
     }
 }

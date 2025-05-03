@@ -1,17 +1,17 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.Message;
+import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
 
 import java.util.List;
 
-public interface MessageService {
+public interface NewsPageService {
 
     /**
      * Find all message entries ordered by published at date (descending).
      *
      * @return ordered list of al message entries
      */
-    List<Message> findAll();
+    List<NewsPage> findAll();
 
 
     /**
@@ -20,14 +20,14 @@ public interface MessageService {
      * @param id the id of the message entry
      * @return the message entry
      */
-    Message findOne(Long id);
+    NewsPage findOne(Long id);
 
     /**
-     * Publish a single message entry.
+     * Publish a single newsPage entry.
      *
-     * @param message to publish
-     * @return published message entry
+     * @param newsPage to publish
+     * @return published newsPage entry
      */
-    Message publishMessage(Message message);
+    NewsPage publishNewsPage(NewsPage newsPage);
 
 }
