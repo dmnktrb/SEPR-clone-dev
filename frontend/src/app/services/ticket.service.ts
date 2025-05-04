@@ -1,0 +1,74 @@
+import {Injectable} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {Observable} from 'rxjs';
+import {Globals} from '../global/globals';
+import { Ticket } from '../dtos/ticket';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class TicketService {
+
+  private ticketBaseUri: string = this.globals.backendUri + '/tickets';
+
+  constructor(private httpClient: HttpClient, private globals: Globals) {
+  }
+
+  /**
+   * Gets ticket by ID
+   * @param id of the ticket
+   */
+  getTicketById(id: number): Observable<Ticket> {
+    console.log('Load ticket with ID ' + id);
+    return this.httpClient.get<Ticket>(`${this.ticketBaseUri}/${id}`);
+  }
+
+  /**
+   * Gets the seat of a ticket
+   * @param id of the ticket
+   */
+  getSeat(id: number): Observable<number> {
+    return this.httpClient.get<number>(`${this.ticketBaseUri}/${id}/seat`);
+  }
+
+  /**
+   * Gets the person (customer) of a ticket
+   * @param id of the ticket
+   */
+  getPerson(id: number): Observable<any> {
+    return this.httpClient.get<any>(`${this.ticketBaseUri}/${id}/person`);
+  }
+
+  /**
+   * Gets the seat category of a ticket
+   * @param id of the ticket
+   */
+  getSeatCategory(id: number): Observable<string> {
+    return this.httpClient.get<string>(`${this.ticketBaseUri}/${id}/seatCategory`);
+  }
+
+  /**
+   * Gets the event of a ticket
+   * @param id of the ticket
+   */
+  getEvent(id: number): Observable<any> {
+    return this.httpClient.get<any>(`${this.ticketBaseUri}/${id}/event`);
+  }
+
+  /**
+   * Gets the price of a ticket
+   * @param id of the ticket
+   */
+  getPrice(id: number): Observable<number> {
+    return this.httpClient.get<number>(`${this.ticketBaseUri}/${id}/price`);
+  }
+
+  /**
+   * Gets the payment status of a ticket
+   * @param id of the ticket
+   */
+  getPaymentStatus(id: number): Observable<string> {
+    return this.httpClient.get<string>(`${this.ticketBaseUri}/${id}/paymentStatus`);
+  }
+}
+
