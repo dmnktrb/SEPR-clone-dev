@@ -2,11 +2,13 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
 
 @Entity
 public class NewsPage {
@@ -27,6 +29,14 @@ public class NewsPage {
     @Column(nullable = false, length = 10000)
     private String text;
 
+    @Column(nullable = true, length = 255)
+    private String fileType;
+
+    @Lob
+    @Column(nullable = true)
+    private byte[] data;
+
+    // Getter und Setter
     public Long getId() {
         return id;
     }
@@ -67,38 +77,7 @@ public class NewsPage {
         this.text = text;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof NewsPage newsPage)) {
-            return false;
-        }
-        return Objects.equals(id, newsPage.id)
-            && Objects.equals(publishedAt, newsPage.publishedAt)
-            && Objects.equals(title, newsPage.title)
-            && Objects.equals(summary, newsPage.summary)
-            && Objects.equals(text, newsPage.text);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, publishedAt, title, summary, text);
-    }
-
-    @Override
-    public String toString() {
-        return "NewsPage{"
-            + "id=" + id
-            + ", publishedAt=" + publishedAt
-            + ", title='" + title + '\''
-            + ", summary='" + summary + '\''
-            + ", text='" + text + '\''
-            + '}';
-    }
-
-
+    // Builder-Klasse für NewsPage
     public static final class NewsPageBuilder {
         private Long id;
         private LocalDateTime publishedAt;
@@ -109,7 +88,7 @@ public class NewsPage {
         private NewsPageBuilder() {
         }
 
-        public static NewsPageBuilder aMessage() {
+        public static NewsPageBuilder aNewsPage() {
             return new NewsPageBuilder();
         }
 
@@ -147,5 +126,36 @@ public class NewsPage {
             newsPage.setText(text);
             return newsPage;
         }
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof NewsPage newsPage)) {
+            return false;
+        }
+        return Objects.equals(id, newsPage.id)
+            && Objects.equals(publishedAt, newsPage.publishedAt)
+            && Objects.equals(title, newsPage.title)
+            && Objects.equals(summary, newsPage.summary)
+            && Objects.equals(text, newsPage.text);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, publishedAt, title, summary, text);
+    }
+
+    @Override
+    public String toString() {
+        return "NewsPage{"
+            + "id=" + id
+            + ", publishedAt=" + publishedAt
+            + ", title='" + title + '\''
+            + ", summary='" + summary + '\''
+            + ", text='" + text + '\''
+            + '}';
     }
 }

@@ -24,7 +24,7 @@ public class NewsPageRepositoryTest implements TestData {
 
     @Test
     public void givenNothing_whenSaveMessage_thenFindListWithOneElementAndFindMessageById() {
-        NewsPage newsPage = NewsPage.NewsPageBuilder.aMessage()
+        NewsPage newsPage = NewsPage.NewsPageBuilder.aNewsPage()
             .withTitle(TEST_NEWS_TITLE)
             .withSummary(TEST_NEWS_SUMMARY)
             .withText(TEST_NEWS_TEXT)
