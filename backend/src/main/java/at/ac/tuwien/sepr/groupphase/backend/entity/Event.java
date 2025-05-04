@@ -40,7 +40,7 @@ public class Event {
     private String artist;
 
     /**
-     * The category of the event
+     * The category of the event.
      */
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
@@ -99,13 +99,13 @@ public class Event {
 
     @Override
     public String toString() {
-        return "Event{" +
-            "id=" + id +
-            ", name='" + name + '\'' +
-            ", artist='" + artist + '\'' +
-            ", category=" + category +
-            ", description='" + description + '\'' +
-            '}';
+        return "Event{"
+            + "id=" + id
+            + ", name='" + name + '\''
+            + ", artist='" + artist + '\''
+            + ", category=" + category
+            + ", description='" + description + '\''
+            + '}';
     }
 
     @Override
@@ -115,14 +115,19 @@ public class Event {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+
         Event event = (Event) o;
-        return Objects.equals(id, event.id) &&
-            Objects.equals(name, event.name) &&
-            Objects.equals(artist, event.artist) &&
-            category == event.category &&
-            Objects.equals(description, event.description);
+        return Objects.equals(id, event.id)
+            && Objects.equals(name, event.name)
+            && Objects.equals(artist, event.artist)
+            && category == event.category
+            && Objects.equals(description, event.description);
     }
 
     public static final class EventBuilder {

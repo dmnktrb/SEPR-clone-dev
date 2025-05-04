@@ -1,6 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 /**
  * Represents a floor plan with seats and a location name.
@@ -65,20 +70,26 @@ public class Venue {
 
     @Override
     public String toString() {
-        return "Venue{" +
-            "id=" + id +
-            ", locationName='" + locationName + '\'' +
-            '}';
+        return "Venue{"
+            + "id=" + id
+            + ", locationName='" + locationName + '\''
+            + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
         Venue venue = (Venue) o;
 
-        if (!id.equals(venue.id)) return false;
+        if (!id.equals(venue.id)) {
+            return false;
+        }
         return locationName != null ? locationName.equals(venue.locationName) : venue.locationName == null;
     }
 

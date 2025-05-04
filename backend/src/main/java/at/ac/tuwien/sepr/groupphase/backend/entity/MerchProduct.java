@@ -138,13 +138,13 @@ public class MerchProduct {
 
     @Override
     public String toString() {
-        return "MerchProduct{" +
-            "id=" + id +
-            ", price=" + price +
-            ", reward=" + reward +
-            ", name='" + name + '\'' +
-            ", description='" + description + '\'' +
-            '}';
+        return "MerchProduct{"
+            + "id=" + id
+            + ", price=" + price
+            + ", reward=" + reward
+            + ", name='" + name + '\''
+            + ", description='" + description + '\''
+            + '}';
     }
 
     @Override

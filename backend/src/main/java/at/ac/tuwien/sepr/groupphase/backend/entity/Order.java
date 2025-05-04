@@ -46,7 +46,7 @@ public class Order {
     private ApplicationUser user;
 
     /**
-     * The type of the order
+     * The type of the order.
      */
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
@@ -111,7 +111,7 @@ public class Order {
     }
 
     /**
-     * A setter for the orders id
+     * A setter for the orders id.
      *
      * @param id the new id of the order
      */
@@ -120,7 +120,7 @@ public class Order {
     }
 
     /**
-     * A setter for this orders user
+     * A setter for this orders user.
      *
      * @param user the new user that is linked to this order
      */
@@ -129,7 +129,7 @@ public class Order {
     }
 
     /**
-     * A setter for this orders orderType
+     * A setter for this orders orderType.
      *
      * @param orderType the new orderType of this order
      */
@@ -138,7 +138,7 @@ public class Order {
     }
 
     /**
-     * A setter for this orders merchProducts
+     * A setter for this orders merchProducts.
      *
      * @param merchProducts the new list of merch products that are in this order
      */
@@ -147,7 +147,7 @@ public class Order {
     }
 
     /**
-     * A getter for this Orders included merch products
+     * A getter for this Orders included merch products.
      *
      * @return the merch products that were bought in this order
      */
@@ -157,26 +157,39 @@ public class Order {
 
     @Override
     public String toString() {
-        return "Order{" +
-            "id=" + id +
-            ", price=" + price +
-            ", user=" + user +
-            ", orderType=" + orderType +
-            ", merchProducts=" + merchProducts +
-            '}';
+        return "Order{"
+            + "id=" + id
+            + ", price=" + price
+            + ", user=" + user
+            + ", orderType=" + orderType
+            + ", merchProducts=" + merchProducts
+            + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
         Order order = (Order) o;
 
-        if (Float.compare(order.price, price) != 0) return false;
-        if (!id.equals(order.id)) return false;
-        if (!user.equals(order.user)) return false;
-        if (orderType != order.orderType) return false;
+        if (Float.compare(order.price, price) != 0) {
+            return false;
+        }
+        if (!id.equals(order.id)) {
+            return false;
+        }
+        if (!user.equals(order.user)) {
+            return false;
+        }
+        if (orderType != order.orderType) {
+            return false;
+        }
+
         return merchProducts.equals(order.merchProducts);
     }
 
