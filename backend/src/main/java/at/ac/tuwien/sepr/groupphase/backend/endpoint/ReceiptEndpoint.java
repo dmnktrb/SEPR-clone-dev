@@ -1,6 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.service.FloorplanService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReceiptService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

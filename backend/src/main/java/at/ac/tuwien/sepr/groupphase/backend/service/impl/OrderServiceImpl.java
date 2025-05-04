@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.FloorplanService;
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
