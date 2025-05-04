@@ -17,7 +17,7 @@ public class ApplicationUserEndpoint {
     private final ApplicationUserService applicationUserService;
 
     @Autowired
-    public ApplicationUserEndpoint (ApplicationUserService applicationUserService) {
+    public ApplicationUserEndpoint(ApplicationUserService applicationUserService) {
         this.applicationUserService = applicationUserService;
     }
 }

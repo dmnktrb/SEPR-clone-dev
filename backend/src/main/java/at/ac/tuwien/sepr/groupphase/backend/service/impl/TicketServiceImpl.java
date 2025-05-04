@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import java.lang.invoke.MethodHandles;
 
 @Service
-public class TicketServiceImpl implements TicketService{
+public class TicketServiceImpl implements TicketService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TicketRepository ticketRepository;
 
