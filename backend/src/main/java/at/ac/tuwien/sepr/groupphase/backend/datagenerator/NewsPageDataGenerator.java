@@ -34,7 +34,7 @@ public class NewsPageDataGenerator {
         } else {
             LOGGER.debug("generating {} newsPage entries", NUMBER_OF_NEWSPAGES_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_NEWSPAGES_TO_GENERATE; i++) {
-                NewsPage newsPage = NewsPage.NewsPageBuilder.aMessage()
+                NewsPage newsPage = NewsPage.NewsPageBuilder.aNewsPage()
                     .withTitle(TEST_NEWS_TITLE + " " + i)
                     .withSummary(TEST_NEWS_SUMMARY + " " + i)
                     .withText(TEST_NEWS_TEXT + " " + i)

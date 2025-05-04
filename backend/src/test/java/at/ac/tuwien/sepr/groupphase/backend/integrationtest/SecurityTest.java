@@ -91,7 +91,7 @@ public class SecurityTest implements TestData {
     @Autowired
     private List<Object> components;
 
-    private NewsPage newsPage = NewsPage.NewsPageBuilder.aMessage()
+    private NewsPage newsPage = NewsPage.NewsPageBuilder.aNewsPage()
         .withTitle(TEST_NEWS_TITLE)
         .withSummary(TEST_NEWS_SUMMARY)
         .withText(TEST_NEWS_TEXT)
@@ -101,7 +101,7 @@ public class SecurityTest implements TestData {
     @BeforeEach
     public void beforeEach() {
         newsPageRepository.deleteAll();
-        newsPage = NewsPage.NewsPageBuilder.aMessage()
+        newsPage = NewsPage.NewsPageBuilder.aNewsPage()
             .withTitle(TEST_NEWS_TITLE)
             .withSummary(TEST_NEWS_SUMMARY)
             .withText(TEST_NEWS_TEXT)

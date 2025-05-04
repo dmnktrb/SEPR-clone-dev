@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 public class NewsPageMappingTest implements TestData {
 
-    private final NewsPage newsPage = NewsPage.NewsPageBuilder.aMessage()
+    private final NewsPage newsPage = NewsPage.NewsPageBuilder.aNewsPage()
         .withId(ID)
         .withTitle(TEST_NEWS_TITLE)
         .withSummary(TEST_NEWS_SUMMARY)
