@@ -232,7 +232,7 @@ public class ApplicationUser {
             + ", firstName='" + firstName + '\''
             + ", lastName='" + lastName + '\''
             + ", email='" + email + '\''
-            + ", password='" + password + '\''
+            + ", password='" + "[PROTECTED]" + '\''
             + ", loyaltyPoints=" + loyaltyPoints
             + ", street='" + street + '\''
             + ", houseNr=" + houseNr
