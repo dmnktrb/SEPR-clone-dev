@@ -11,8 +11,6 @@ import jakarta.validation.constraints.NotBlank;
  * @param password Raw password (will be hashed server-side)
  * @param mail Email address (must be valid format)
  */
-// * @param address Optional user address
-// * @param paymentDetails Optional payment details
 public record RegisterUserDto(
     @NotBlank String firstName,
     @NotBlank String lastName,
@@ -21,3 +19,5 @@ public record RegisterUserDto(
     //Address address,
     //PaymentDetails paymentDetails
 ) {}
+// * @param address Optional user address
+// * @param paymentDetails Optional payment details
