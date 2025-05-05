@@ -16,6 +16,4 @@ public record RegisterUserDto(
     @NotBlank String lastName,
     @NotBlank String password,
     @Email @NotBlank String mail
-    //Address address,
-    //PaymentDetails paymentDetails
 ) {}
