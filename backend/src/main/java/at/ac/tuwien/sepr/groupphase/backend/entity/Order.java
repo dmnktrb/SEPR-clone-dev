@@ -22,7 +22,7 @@ import java.util.List;
  * Represents an order placed by a user, with details such as price, user ID, and order type.
  */
 @Entity
-@Table(name = "order")
+@Table(name = "user_order")
 public class Order {
 
     /**

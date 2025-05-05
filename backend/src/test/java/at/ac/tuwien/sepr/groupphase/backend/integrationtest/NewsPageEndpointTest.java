@@ -77,7 +77,7 @@ public class NewsPageEndpointTest implements TestData {
 
     @Test
     public void givenNothing_whenFindAll_thenEmptyList() throws Exception {
-        MvcResult mvcResult = this.mockMvc.perform(get(MESSAGE_BASE_URI)
+        MvcResult mvcResult = this.mockMvc.perform(get(NEWSPAGE_BASE_URI)
             .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
             .andDo(print())
             .andReturn();
@@ -93,11 +93,11 @@ public class NewsPageEndpointTest implements TestData {
     }
 
     @Test
-    public void givenOneMessage_whenFindAll_thenListWithSizeOneAndMessageWithAllPropertiesExceptSummary()
+    public void givenOneNewsPage_whenFindAll_thenListWithSizeOneAndNewsPageWithAllPropertiesExceptSummary()
         throws Exception {
         newsPageRepository.save(newsPage);
 
-        MvcResult mvcResult = this.mockMvc.perform(get(MESSAGE_BASE_URI)
+        MvcResult mvcResult = this.mockMvc.perform(get(NEWSPAGE_BASE_URI)
             .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
             .andDo(print())
             .andReturn();
@@ -120,10 +120,10 @@ public class NewsPageEndpointTest implements TestData {
     }
 
     @Test
-    public void givenOneMessage_whenFindById_thenMessageWithAllProperties() throws Exception {
+    public void givenOneNewsPage_whenFindById_thenNewsPageWithAllProperties() throws Exception {
         newsPageRepository.save(newsPage);
 
-        MvcResult mvcResult = this.mockMvc.perform(get(MESSAGE_BASE_URI + "/{id}", newsPage.getId())
+        MvcResult mvcResult = this.mockMvc.perform(get(NEWSPAGE_BASE_URI + "/{id}", newsPage.getId())
             .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
             .andDo(print())
             .andReturn();
@@ -141,10 +141,10 @@ public class NewsPageEndpointTest implements TestData {
     }
 
     @Test
-    public void givenOneMessage_whenFindByNonExistingId_then404() throws Exception {
+    public void givenOneNewsPage_whenFindByNonExistingId_then404() throws Exception {
         newsPageRepository.save(newsPage);
 
-        MvcResult mvcResult = this.mockMvc.perform(get(MESSAGE_BASE_URI + "/{id}", -1)
+        MvcResult mvcResult = this.mockMvc.perform(get(NEWSPAGE_BASE_URI + "/{id}", -1)
             .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
             .andDo(print())
             .andReturn();
@@ -153,12 +153,12 @@ public class NewsPageEndpointTest implements TestData {
     }
 
     @Test
-    public void givenNothing_whenPost_thenMessageWithAllSetPropertiesPlusIdAndPublishedDate() throws Exception {
+    public void givenNothing_whenPost_thenNewsPageWithAllSetPropertiesPlusIdAndPublishedDate() throws Exception {
         newsPage.setPublishedAt(null);
         NewsPageInquiryDto newsPageInquiryDto = newsPageMapper.newsPageToNewsPageInquiryDto(newsPage);
         String body = objectMapper.writeValueAsString(newsPageInquiryDto);
 
-        MvcResult mvcResult = this.mockMvc.perform(post(MESSAGE_BASE_URI)
+        MvcResult mvcResult = this.mockMvc.perform(post(NEWSPAGE_BASE_URI)
             .contentType(MediaType.APPLICATION_JSON)
             .content(body)
             .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
@@ -169,16 +169,16 @@ public class NewsPageEndpointTest implements TestData {
         assertEquals(HttpStatus.CREATED.value(), response.getStatus());
         assertEquals(MediaType.APPLICATION_JSON_VALUE, response.getContentType());
 
-        DetailedNewsPageDto messageResponse = objectMapper.readValue(response.getContentAsString(),
+        DetailedNewsPageDto newsPageResponse = objectMapper.readValue(response.getContentAsString(),
             DetailedNewsPageDto.class);
 
-        assertNotNull(messageResponse.getId());
-        assertNotNull(messageResponse.getPublishedAt());
-        assertTrue(isNow(messageResponse.getPublishedAt()));
+        assertNotNull(newsPageResponse.getId());
+        assertNotNull(newsPageResponse.getPublishedAt());
+        assertTrue(isNow(newsPageResponse.getPublishedAt()));
         //Set generated properties to null to make the response comparable with the original input
-        messageResponse.setId(null);
-        messageResponse.setPublishedAt(null);
-        assertEquals(newsPage, newsPageMapper.detailedNewsPageDtoToNewsPage(messageResponse));
+        newsPageResponse.setId(null);
+        newsPageResponse.setPublishedAt(null);
+        assertEquals(newsPage, newsPageMapper.detailedNewsPageDtoToNewsPage(newsPageResponse));
     }
 
     @Test
@@ -189,7 +189,7 @@ public class NewsPageEndpointTest implements TestData {
         NewsPageInquiryDto newsPageInquiryDto = newsPageMapper.newsPageToNewsPageInquiryDto(newsPage);
         String body = objectMapper.writeValueAsString(newsPageInquiryDto);
 
-        MvcResult mvcResult = this.mockMvc.perform(post(MESSAGE_BASE_URI)
+        MvcResult mvcResult = this.mockMvc.perform(post(NEWSPAGE_BASE_URI)
             .contentType(MediaType.APPLICATION_JSON)
             .content(body)
             .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
