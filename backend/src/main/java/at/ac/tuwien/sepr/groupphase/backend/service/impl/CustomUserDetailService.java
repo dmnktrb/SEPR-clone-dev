@@ -37,7 +37,7 @@ public class CustomUserDetailService implements ApplicationUserService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        LOGGER.debug("Load all user by email");
+        LOGGER.info("Load all user by email");
         try {
             at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser applicationUser = findApplicationUserByEmail(email);
 
@@ -56,7 +56,7 @@ public class CustomUserDetailService implements ApplicationUserService {
 
     @Override
     public at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser findApplicationUserByEmail(String email) {
-        LOGGER.debug("Find application user by email");
+        LOGGER.info("Find application user by email");
         at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser applicationUser = userRepository.findUserByEmail(email);
         if (applicationUser != null) {
             return applicationUser;
