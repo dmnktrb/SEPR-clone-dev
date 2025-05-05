@@ -8,4 +8,6 @@ import org.springframework.stereotype.Repository;
 public interface ApplicationUserRepository extends JpaRepository<ApplicationUser, Long> {
 
     ApplicationUser findUserByEmail(String email);
+
+    boolean existsByEmailIgnoreCase(String email);
 }
