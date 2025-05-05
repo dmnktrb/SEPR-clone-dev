@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.dataTransferObjects;
+package at.ac.tuwien.sepr.groupphase.backend.datatransferobjects;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

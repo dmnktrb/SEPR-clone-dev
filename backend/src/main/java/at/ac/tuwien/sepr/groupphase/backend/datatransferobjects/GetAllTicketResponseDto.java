@@ -1,7 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.dataTransferObjects;
-
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
+package at.ac.tuwien.sepr.groupphase.backend.datatransferobjects;
 
 /**
  * DTO representing grouped ticket information for a user.
