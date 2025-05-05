@@ -9,7 +9,7 @@ import {Globals} from '../global/globals';
 })
 export class MessageService {
 
-  private messageBaseUri: string = this.globals.backendUri + '/messages';
+  private messageBaseUri: string = this.globals.backendUri + '/newsPages';
 
   constructor(private httpClient: HttpClient, private globals: Globals) {
   }
