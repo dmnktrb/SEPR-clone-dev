@@ -19,5 +19,3 @@ public record RegisterUserDto(
     //Address address,
     //PaymentDetails paymentDetails
 ) {}
-// * @param address Optional user address
-// * @param paymentDetails Optional payment details

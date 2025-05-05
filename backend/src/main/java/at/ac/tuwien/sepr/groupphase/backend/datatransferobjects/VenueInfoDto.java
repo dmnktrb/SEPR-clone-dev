@@ -17,5 +17,5 @@ public record VenueInfoDto(
         @NotBlank String country,
         @NotBlank String zip,
         @NotNull List<@Valid EventInfoDto> events
-    ) {
+) {
 }
