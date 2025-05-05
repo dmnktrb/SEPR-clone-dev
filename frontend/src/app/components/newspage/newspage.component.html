@@ -13,18 +13,18 @@
 
     <ng-template #messageAddModal let-modal>
       <div class="modal-header">
-        <h5 class="modal-title">Message</h5>
+        <h5 class="modal-title">Newspage</h5>
         <button type="button" class="close" (click)="modal.dismiss('X')" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
       <div class="modal-body">
-        <form (ngSubmit)="addMessage(messageForm)" #messageForm="ngForm">
+        <form (ngSubmit)="addNewsPage(messageForm)" #messageForm="ngForm">
 
           <div class="form-group">
             <label for="inputTitle">Title</label>
             <input type="text" name="title" class="form-control" id="inputTitle" required
-                   aria-describedby="titleHelp" placeholder="Enter title" [(ngModel)]="currentMessage.title" [readOnly]="currentMessage.id">
+                   aria-describedby="titleHelp" placeholder="Enter title" [(ngModel)]="currentNewsPage.title" [readOnly]="currentNewsPage.id">
             <div *ngIf="submitted && messageForm.controls.title.errors" class="error">
               <small class="form-text text-warning" *ngIf="messageForm.controls.title.errors.required">Your title
                 is
@@ -36,7 +36,7 @@
           <div class="form-group">
             <label for="inputSummary">Summary</label>
             <textarea rows="3" name="summary" class="form-control" id="inputSummary" required
-                      aria-describedby="summaryHelp" placeholder="Enter summary" [(ngModel)]="currentMessage.summary" [readOnly]="currentMessage.id"></textarea>
+                      aria-describedby="summaryHelp" placeholder="Enter summary" [(ngModel)]="currentNewsPage.summary" [readOnly]="currentNewsPage.id"></textarea>
             <div *ngIf="submitted && messageForm.controls.summary.errors" class="error">
               <small class="form-text text-warning" *ngIf="messageForm.controls.summary.errors.required">Your
                 summary is
@@ -48,7 +48,7 @@
           <div class="form-group">
             <label for="inputText">Text</label>
             <textarea rows="6" name="text" class="form-control" id="inputText" required
-                      aria-describedby="textHelp" placeholder="Enter text" [(ngModel)]="currentMessage.text" [readOnly]="currentMessage.id"></textarea>
+                      aria-describedby="textHelp" placeholder="Enter text" [(ngModel)]="currentNewsPage.text" [readOnly]="currentNewsPage.id"></textarea>
             <div *ngIf="submitted && messageForm.controls.text.errors" class="error">
               <small class="form-text text-warning" *ngIf="messageForm.controls.text.errors.required">Your text is
                 required!
@@ -56,7 +56,7 @@
             </div>
           </div>
 
-          <button type="button" (click)="addMessage(messageForm)" id="add-msg" class="btn btn-success float-right" *ngIf="!currentMessage.id">Add newsPage</button>
+          <button type="button" (click)="addNewsPage(messageForm)" id="add-msg" class="btn btn-success float-right" *ngIf="!currentNewsPage.id">Add newsPage</button>
 
         </form>
       </div>
@@ -69,7 +69,7 @@
 
   <div class="row">
 
-    <div class="col-xl-3 col-lg-4 p-2" *ngFor="let newsPage of getMessage()">
+    <div class="col-xl-3 col-lg-4 p-2" *ngFor="let newsPage of getNewsPage()">
 
       <div class="card">
 
@@ -77,7 +77,7 @@
           <h5 class="card-title">{{newsPage.title}}</h5>
           <h6 class="card-subtitle mb-2 text-muted">{{newsPage.publishedAt | date}}</h6>
           <p class="card-text">{{newsPage.summary}}</p>
-          <button (click)="openExistingMessageModal(newsPage.id, messageAddModal)" type="button" class="btn btn-primary">
+          <button (click)="openExistingNewsPageModal(newsPage.id, messageAddModal)" type="button" class="btn btn-primary">
             Details
           </button>
         </div>

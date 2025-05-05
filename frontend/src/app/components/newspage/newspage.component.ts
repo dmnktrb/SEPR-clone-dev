@@ -1,28 +1,28 @@
 import {ChangeDetectorRef, Component, OnInit, TemplateRef, ViewChild, ViewChildren} from '@angular/core';
-import {MessageService} from '../../services/message.service';
-import {Message} from '../../dtos/message';
+import {NewsPageService} from '../../services/news-page.service';
+import {NewsPage} from '../../dtos/newsPage';
 import {NgbModal, NgbPaginationConfig} from '@ng-bootstrap/ng-bootstrap';
 import {UntypedFormBuilder, NgForm} from '@angular/forms';
 import {AuthService} from '../../services/auth.service';
 
 @Component({
-    selector: 'app-message',
-    templateUrl: './message.component.html',
-    styleUrls: ['./message.component.scss'],
+    selector: 'app-newspage',
+    templateUrl: './newspage.component.html',
+    styleUrls: ['./newspage.component.scss'],
     standalone: false
 })
-export class MessageComponent implements OnInit {
+export class NewspageComponent implements OnInit {
 
   error = false;
   errorMessage = '';
   // After first submission attempt, form validation will start
   submitted = false;
 
-  currentMessage: Message;
+  currentNewsPage: NewsPage;
 
-  private message: Message[];
+  private newsPage: NewsPage[];
 
-  constructor(private messageService: MessageService,
+  constructor(private newsPageService: NewsPageService,
               private ngbPaginationConfig: NgbPaginationConfig,
               private formBuilder: UntypedFormBuilder,
               private cd: ChangeDetectorRef,
@@ -31,7 +31,7 @@ export class MessageComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.loadMessage();
+    this.loadNewsPage();
   }
 
   /**
@@ -41,16 +41,16 @@ export class MessageComponent implements OnInit {
     return this.authService.getUserRole() === 'ADMIN';
   }
 
-  openAddModal(messageAddModal: TemplateRef<any>) {
-    this.currentMessage = new Message();
-    this.modalService.open(messageAddModal, {ariaLabelledBy: 'modal-basic-title'});
+  openAddModal(newsPageAddModal: TemplateRef<any>) {
+    this.currentNewsPage = new NewsPage();
+    this.modalService.open(newsPageAddModal, {ariaLabelledBy: 'modal-basic-title'});
   }
 
-  openExistingMessageModal(id: number, messageAddModal: TemplateRef<any>) {
-    this.messageService.getMessageById(id).subscribe({
+  openExistingNewsPageModal(id: number, NewsPageAddModal: TemplateRef<any>) {
+    this.newsPageService.getNewsPageById(id).subscribe({
       next: res => {
-        this.currentMessage = res;
-        this.modalService.open(messageAddModal, {ariaLabelledBy: 'modal-basic-title'});
+        this.currentNewsPage = res;
+        this.modalService.open(NewsPageAddModal, {ariaLabelledBy: 'modal-basic-title'});
       },
       error: err => {
         this.defaultServiceErrorHandling(err);
@@ -59,26 +59,26 @@ export class MessageComponent implements OnInit {
   }
 
   /**
-   * Starts form validation and builds a message dto for sending a creation request if the form is valid.
+   * Starts form validation and builds a NewsPage dto for sending a creation request if the form is valid.
    * If the procedure was successful, the form will be cleared.
    */
-  addMessage(form) {
+  addNewsPage(form) {
     this.submitted = true;
 
 
     if (form.valid) {
-      this.currentMessage.publishedAt = new Date().toISOString();
-      this.createMessage(this.currentMessage);
+      this.currentNewsPage.publishedAt = new Date().toISOString();
+      this.createNewsPage(this.currentNewsPage);
       this.clearForm();
     }
   }
 
-  getMessage(): Message[] {
-    return this.message;
+  getNewsPage(): NewsPage[] {
+    return this.newsPage;
   }
 
   /**
-   * Error flag will be deactivated, which clears the error message
+   * Error flag will be deactivated, which clears the error NewsPage
    */
   vanishError() {
     this.error = false;
@@ -87,12 +87,12 @@ export class MessageComponent implements OnInit {
   /**
    * Sends message creation request
    *
-   * @param message the message which should be created
+   * @param NewsPage the NewsPage which should be created
    */
-  private createMessage(message: Message) {
-    this.messageService.createMessage(message).subscribe({
+  private createNewsPage(NewsPage: NewsPage) {
+    this.newsPageService.createNewsPage(NewsPage).subscribe({
         next: () => {
-          this.loadMessage();
+          this.loadNewsPage();
         },
         error: error => {
           this.defaultServiceErrorHandling(error);
@@ -102,12 +102,12 @@ export class MessageComponent implements OnInit {
   }
 
   /**
-   * Loads the specified page of message from the backend
+   * Loads the specified page of NewsPage from the backend
    */
-  private loadMessage() {
-    this.messageService.getMessage().subscribe({
-      next: (message: Message[]) => {
-        this.message = message;
+  private loadNewsPage() {
+    this.newsPageService.getNewspage().subscribe({
+      next: (NewsPage: NewsPage[]) => {
+        this.newsPage = NewsPage;
       },
       error: error => {
         this.defaultServiceErrorHandling(error);
@@ -127,7 +127,7 @@ export class MessageComponent implements OnInit {
   }
 
   private clearForm() {
-    this.currentMessage = new Message();
+    this.currentNewsPage = new NewsPage();
     this.submitted = false;
   }
 
