@@ -98,22 +98,30 @@ public class SeatRow {
 
     @Override
     public String toString() {
-        return "SeatRow{" +
-            "id=" + id +
-            ", rowNr=" + rowNr +
-            ", venue=" + (venue != null ? venue.getId() : null) +
-            '}';
+        return "SeatRow{"
+            + "id=" + id
+            + ", rowNr=" + rowNr
+            + ", venue=" + (venue != null ? venue.getId() : null)
+            + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
         SeatRow seatRow = (SeatRow) o;
 
-        if (rowNr != seatRow.rowNr) return false;
-        if (!id.equals(seatRow.id)) return false;
+        if (rowNr != seatRow.rowNr) {
+            return false;
+        }
+        if (!id.equals(seatRow.id)) {
+            return false;
+        }
         return venue != null ? venue.equals(seatRow.venue) : seatRow.venue == null;
     }
 

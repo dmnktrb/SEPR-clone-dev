@@ -204,30 +204,46 @@ public class Seat {
 
     @Override
     public String toString() {
-        return "Seat{" +
-            "category=" + (category != null) +
-            ", seatNumber=" + seatNumber +
-            ", price=" + price +
-            ", order=" + (order != null ? order.getId() : null) +
-            ", user=" + (user != null ? user.getId() : null) +
-            ", receipt=" + (receipt != null ? receipt.getId() : null) +
-            ", ticket=" + (ticket != null ? ticket.getId() : null) +
-            '}';
+        return "Seat{"
+            + "category=" + (category != null)
+            + ", seatNumber=" + seatNumber
+            + ", price=" + price
+            + ", order=" + (order != null ? order.getId() : null)
+            + ", user=" + (user != null ? user.getId() : null)
+            + ", receipt=" + (receipt != null ? receipt.getId() : null)
+            + ", ticket=" + (ticket != null ? ticket.getId() : null)
+            + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
         Seat seat = (Seat) o;
 
-        if (seatNumber != seat.seatNumber) return false;
-        if (price != seat.price) return false;
-        if (!category.equals(seat.category)) return false;
-        if (!order.equals(seat.order)) return false;
-        if (!user.equals(seat.user)) return false;
-        if (!receipt.equals(seat.receipt)) return false;
+        if (seatNumber != seat.seatNumber) {
+            return false;
+        }
+        if (price != seat.price) {
+            return false;
+        }
+        if (!category.equals(seat.category)) {
+            return false;
+        }
+        if (!order.equals(seat.order)) {
+            return false;
+        }
+        if (!user.equals(seat.user)) {
+            return false;
+        }
+        if (!receipt.equals(seat.receipt)) {
+            return false;
+        }
         return ticket != null ? ticket.equals(seat.ticket) : seat.ticket == null;
     }
 

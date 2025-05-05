@@ -1,7 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
-import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 /**
  * Represents a receipt for a placed order.
@@ -135,25 +143,29 @@ public class Receipt {
 
     @Override
     public String toString() {
-        return "Receipt{" +
-            "receiptId=" + id +
-            ", user=" + user +
-            ", price=" + price +
-            ", order=" + order +
-            ", orderType=" + orderType +
-            '}';
+        return "Receipt{"
+            + "receiptId=" + id
+            + ", user=" + user
+            + ", price=" + price
+            + ", order=" + order
+            + ", orderType=" + orderType
+            + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Receipt)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Receipt)) {
+            return false;
+        }
         Receipt receipt = (Receipt) o;
-        return Float.compare(receipt.price, price) == 0 &&
-            id.equals(receipt.id) &&
-            user.equals(receipt.user) &&
-            order.equals(receipt.order) &&
-            orderType == receipt.orderType;
+        return Float.compare(receipt.price, price) == 0
+            && id.equals(receipt.id)
+            && user.equals(receipt.user)
+            && order.equals(receipt.order)
+            && orderType == receipt.orderType;
     }
 
     @Override

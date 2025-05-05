@@ -2,7 +2,18 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
-import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 
 /**
  * Represents a ticket for a specific performance.
@@ -18,9 +29,9 @@ public class Ticket {
     /**
      * The seat number for this ticket.
      */
-    @Column(nullable = false)
-    private int seat;
-
+    @OneToOne
+    @JoinColumn(name = "seat_id", nullable = false)
+    private Seat seat;
     /**
      * The user who owns this ticket.
      */
@@ -62,6 +73,8 @@ public class Ticket {
     @JoinColumn(name = "order_id")
     private Order order;
 
+
+
     /**
      * Returns the unique ID of this ticket.
      *
@@ -74,9 +87,9 @@ public class Ticket {
     /**
      * Returns the seat number for which this ticket is valid.
      *
-     * @return the seat number
+     * @return the seat
      */
-    public int getSeat() {
+    public Seat getSeat() {
         return seat;
     }
 
@@ -175,7 +188,7 @@ public class Ticket {
      *
      * @param seat the new seat number
      */
-    public void setSeat(int seat) {
+    public void setSeat(Seat seat) {
         this.seat = seat;
     }
 
@@ -208,39 +221,57 @@ public class Ticket {
 
     @Override
     public String toString() {
-        return "Ticket{" +
-            "id=" + id +
-            ", seat=" + seat +
-            ", user=" + (user != null ? user.getId() : null) +
-            ", seatCategory=" + seatCategory +
-            ", performance=" + (performance != null ? performance.getId() : null) +
-            ", price=" + price +
-            ", paymentStatus=" + paymentStatus +
-            ", order=" + (order != null ? order.getId() : null) +
-            '}';
+        return "Ticket{"
+            + "id=" + id
+            + ", seat=" + seat
+            + ", user=" + (user != null ? user.getId() : null)
+            + ", seatCategory=" + seatCategory
+            + ", performance=" + (performance != null ? performance.getId() : null)
+            + ", price=" + price
+            + ", paymentStatus=" + paymentStatus
+            + ", order=" + (order != null ? order.getId() : null)
+            + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
         Ticket ticket = (Ticket) o;
 
-        if (seat != ticket.seat) return false;
-        if (!id.equals(ticket.id)) return false;
-        if (!user.equals(ticket.user)) return false;
-        if (seatCategory != ticket.seatCategory) return false;
-        if (!performance.equals(ticket.performance)) return false;
-        if (!price.equals(ticket.price)) return false;
-        if (paymentStatus != ticket.paymentStatus) return false;
+        if (seat != ticket.seat) {
+            return false;
+        }
+        if (!id.equals(ticket.id)) {
+            return false;
+        }
+        if (!user.equals(ticket.user)) {
+            return false;
+        }
+        if (seatCategory != ticket.seatCategory) {
+            return false;
+        }
+        if (!performance.equals(ticket.performance)) {
+            return false;
+        }
+        if (!price.equals(ticket.price)) {
+            return false;
+        }
+        if (paymentStatus != ticket.paymentStatus) {
+            return false;
+        }
         return order != null ? order.equals(ticket.order) : ticket.order == null;
     }
 
     @Override
     public int hashCode() {
         int result = id.hashCode();
-        result = 31 * result + seat;
+        result = 31 * result + seat.hashCode();
         result = 31 * result + user.hashCode();
         result = 31 * result + seatCategory.hashCode();
         result = 31 * result + performance.hashCode();
@@ -252,7 +283,7 @@ public class Ticket {
 
     public static class TicketBuilder {
         private Long id;
-        private int seat;
+        private Seat seat;
         private ApplicationUser user;
         private SeatCategory seatCategory;
         private Performance performance;
@@ -270,7 +301,7 @@ public class Ticket {
             return this;
         }
 
-        public TicketBuilder withSeat(int seat) {
+        public TicketBuilder withSeat(Seat seat) {
             this.seat = seat;
             return this;
         }

@@ -1,6 +1,14 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 import java.util.Date;
 
@@ -112,24 +120,34 @@ public class Performance {
 
     @Override
     public String toString() {
-        return "Performance{" +
-            "id=" + id +
-            ", date=" + date +
-            ", event=" + (event != null ? event.getId() : null) +
-            ", venue=" + (venue != null ? venue.getId() : null) +
-            '}';
+        return "Performance{"
+            + "id=" + id
+            + ", date=" + date
+            + ", event=" + (event != null ? event.getId() : null)
+            + ", venue=" + (venue != null ? venue.getId() : null)
+            + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
         Performance that = (Performance) o;
 
-        if (!id.equals(that.id)) return false;
-        if (!date.equals(that.date)) return false;
-        if (!event.equals(that.event)) return false;
+        if (!id.equals(that.id)) {
+            return false;
+        }
+        if (!date.equals(that.date)) {
+            return false;
+        }
+        if (!event.equals(that.event)) {
+            return false;
+        }
         return venue.equals(that.venue);
     }
 
