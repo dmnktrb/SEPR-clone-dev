@@ -3,7 +3,7 @@ context('add NewsPage', () => {
 
     it('create Newspage', () => {
         cy.loginAdmin();
-        cy.createMessage(msgText);
+        cy.createNewsPage(msgText);
     })
 
 });
