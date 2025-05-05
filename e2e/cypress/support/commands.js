@@ -11,7 +11,7 @@ Cypress.Commands.add('loginAdmin', () => {
 Cypress.Commands.add('createNewsPage', (msg) => {
     cy.fixture('settings').then(settings => {
         cy.contains('a', 'NewsPage');
-        cy.contains('button', 'Add NewsPage').click();
+        cy.contains('button', 'Add newsPage').click();
         cy.get('input[name="title"]').type('title' +  msg);
         cy.get('textarea[name="summary"]').type('summary' +  msg);
         cy.get('textarea[name="text"]').type('text' +  msg);
