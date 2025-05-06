@@ -67,8 +67,6 @@ public class CustomUserDetailService implements ApplicationUserService {
     public String login(UserLoginDto userLoginDto) throws BadCredentialsException {
         LOGGER.trace("login({})", userLoginDto);
         UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
-        LOGGER.info("User details: {}", userDetails);
-        LOGGER.info("Is non expired :{}, is non Locked: {}, is non Credentials exp: {}", userDetails.isAccountNonExpired(), userDetails.isAccountNonLocked(), userDetails.isCredentialsNonExpired());
         if (userDetails != null
             && userDetails.isAccountNonExpired()
             && userDetails.isAccountNonLocked()
@@ -81,7 +79,6 @@ public class CustomUserDetailService implements ApplicationUserService {
                 .toList();
             return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles);
         }
-        LOGGER.info("Throw here");
         throw new BadCredentialsException("Username or password is incorrect or account is locked");
     }
 
