@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -45,11 +46,13 @@ public class RegistrationEndpoint {
             content = @Content(schema = @Schema(implementation = String.class))),
         @ApiResponse(responseCode = "409", description = "Email already in use",
             content = @Content(schema = @Schema(implementation = String.class))),
-        @ApiResponse(responseCode = "400", description = "Invalid input data",
+        @ApiResponse(responseCode = "422", description = "Validation Errors, e.g password does not match confirmation password field",
+            content = @Content(schema = @Schema(implementation = String.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid input data, e.g not a valid email",
             content = @Content(schema = @Schema(implementation = String.class)))
     })
     public ResponseEntity<String> registration(
-        @Valid @RequestBody UserRegistrationDto userRegistrationDto) {
+        @Valid @RequestBody UserRegistrationDto userRegistrationDto) throws ValidationException {
         LOGGER.info("UserRegistrationDTO: {}", userRegistrationDto);
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(userService.registration(userRegistrationDto));

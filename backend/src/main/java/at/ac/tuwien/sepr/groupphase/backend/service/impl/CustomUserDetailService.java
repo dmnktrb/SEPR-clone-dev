@@ -2,21 +2,20 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.CustomUserDetails;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.RegistrationValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.AuthorityUtils;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,12 +30,14 @@ public class CustomUserDetailService implements ApplicationUserService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final ApplicationUserRepository userRepository;
+    private final RegistrationValidator registrationValidator;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
 
     @Autowired
-    public CustomUserDetailService(ApplicationUserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer) {
+    public CustomUserDetailService(ApplicationUserRepository userRepository, RegistrationValidator registrationValidator, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer) {
         this.userRepository = userRepository;
+        this.registrationValidator = registrationValidator;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
     }
@@ -83,8 +84,10 @@ public class CustomUserDetailService implements ApplicationUserService {
     }
 
     @Override
-    public String registration(UserRegistrationDto userRegistrationDto) {
+    public String registration(UserRegistrationDto userRegistrationDto) throws ValidationException {
         LOGGER.trace("registration({})", userRegistrationDto);
+
+        registrationValidator.validateForRegistration(userRegistrationDto);
 
         boolean existsUserWithMail = userRepository.existsByEmailIgnoreCase(userRegistrationDto.email());
         if (!existsUserWithMail) {
@@ -106,7 +109,6 @@ public class CustomUserDetailService implements ApplicationUserService {
                 .build();
 
             newUser = userRepository.save(newUser);
-            //return login(applicationUserMapper.applicationUserToLoginDto(newUser));
             return login(UserLoginDto.UserLoginDtoBuilder.anUserLoginDto().withEmail(newUser.getEmail()).withPassword(rawPw).build());
         }
         throw new AuthenticationServiceException("Email is already used, choose another one");
