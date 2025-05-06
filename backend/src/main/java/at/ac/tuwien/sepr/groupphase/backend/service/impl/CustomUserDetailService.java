@@ -66,27 +66,34 @@ public class CustomUserDetailService implements ApplicationUserService {
 
     @Override
     public String login(UserLoginDto userLoginDto) throws BadCredentialsException {
-        LOGGER.trace("login({})", userLoginDto);
         UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
-        if (userDetails != null
-            && userDetails.isAccountNonExpired()
-            && userDetails.isAccountNonLocked()
-            && userDetails.isCredentialsNonExpired()
 
-        ) {
-            if (passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())) {
-                resetFailedAttempts(findApplicationUserByEmail(userLoginDto.getEmail()));
-                List<String> roles = userDetails.getAuthorities()
-                    .stream()
-                    .map(GrantedAuthority::getAuthority)
-                    .toList();
-                return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles);
-            }
-            boolean gotBanned = increaseFailedAttempts(findApplicationUserByEmail(userLoginDto.getEmail()));
-            String bannedMessage = gotBanned ? "Account banned." : "";
-            throw new BadCredentialsException("Invalid email, password or account is locked." + bannedMessage);
+        if (userDetails == null) {
+            throw new BadCredentialsException(GENERIC_LOGIN_ERROR);
         }
-        throw new BadCredentialsException("Invalid email, password or account is locked");
+
+        if (!passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())) {
+            boolean gotBanned = increaseFailedAttempts(((CustomUserDetails) userDetails).getApplicationUser());
+            String banMess = gotBanned ? ". Your account got banned, please contact Support" : "";
+            throw new BadCredentialsException(GENERIC_LOGIN_ERROR + banMess);
+        }
+
+        // At this point, email + password are correct — now check account status
+        if (!userDetails.isAccountNonLocked()) {
+            throw new BadCredentialsException("Your account is locked. Please contact support.");
+        }
+
+        if (!userDetails.isAccountNonExpired() || !userDetails.isCredentialsNonExpired()) {
+            throw new BadCredentialsException("Your account credentials are no longer valid.");
+        }
+
+        resetFailedAttempts(((CustomUserDetails) userDetails).getApplicationUser());
+
+        List<String> roles = userDetails.getAuthorities().stream()
+            .map(GrantedAuthority::getAuthority)
+            .toList();
+
+        return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles);
     }
 
     @Override

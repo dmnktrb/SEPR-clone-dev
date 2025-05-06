@@ -11,6 +11,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 public interface ApplicationUserService extends UserDetailsService {
     int MAX_FAILED_ATTEMPTS = 5;
+    String GENERIC_LOGIN_ERROR = "Invalid email or password.";
 
     /**
      * Find a user in the context of Spring Security based on the email address.
