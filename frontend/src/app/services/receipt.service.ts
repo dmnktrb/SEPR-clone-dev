@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
-import { Receipt } from '../dtos/receipt';
+
 
 @Injectable({
   providedIn: 'root'
@@ -16,9 +16,11 @@ export class ReceiptService {
   /**
    * Gets full Receipt object
    */
+  /**
   getReceiptByOrderNr(orderNr: number): Observable<Receipt> {
     return this.httpClient.get<Receipt>(`${this.receiptBaseUri}/${orderNr}`);
   }
+    */
 
   /**
    * Gets userId of a receipt
@@ -44,7 +46,9 @@ export class ReceiptService {
   /**
    * Gets orderType of a receipt
    */
-  getOrderType(orderNr: number): Observable<orderTypeEnum> {
-    return this.httpClient.get<string>(`${this.receiptBaseUri}/${orderNr}/orderType`);
+  /**
+  getOrderType(orderNr: number): Observable<void> {
+    this.httpClient.get<string>(`${this.receiptBaseUri}/${orderNr}/orderType`);
   }
+    */
 }

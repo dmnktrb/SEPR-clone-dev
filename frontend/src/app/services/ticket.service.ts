@@ -2,7 +2,6 @@ import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {Globals} from '../global/globals';
-import { Ticket } from '../dtos/ticket';
 
 @Injectable({
   providedIn: 'root'
@@ -18,10 +17,12 @@ export class TicketService {
    * Gets ticket by ID
    * @param id of the ticket
    */
+  /**
   getTicketById(id: number): Observable<Ticket> {
     console.log('Load ticket with ID ' + id);
     return this.httpClient.get<Ticket>(`${this.ticketBaseUri}/${id}`);
   }
+    */
 
   /**
    * Gets the seat of a ticket

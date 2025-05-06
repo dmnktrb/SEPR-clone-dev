@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
-import { Order } from '../dtos/order';
 
 @Injectable({
   providedIn: 'root'
@@ -16,9 +15,12 @@ export class OrderService {
   /**
    * Gets full Order object
    */
+
+  /**
   getOrderById(id: number): Observable<Order> {
     return this.httpClient.get<Order>(`${this.orderBaseUri}/${id}`);
   }
+  */
 
   /**
    * Gets price of an order

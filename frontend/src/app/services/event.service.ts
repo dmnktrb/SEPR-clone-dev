@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
-import { Event } from '../dtos/event';
 
 @Injectable({
   providedIn: 'root'
@@ -100,7 +99,7 @@ export class EventService {
   /**
    * Sets the floorplan of an event
    */
-  setFloorplan(id: number, floorplan: Floorplan): Observable<void> {
+  setFloorplan(id: number, floorplan: number): Observable<void> {
     return this.httpClient.put<void>(`${this.eventBaseUri}/${id}/floorplan`, floorplan);
   }
 

@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
-import { MerchProduct } from '../dtos/merch-product';
 
 @Injectable({
   providedIn: 'root'
@@ -14,9 +13,10 @@ export class MerchProductService {
   constructor(private httpClient: HttpClient, private globals: Globals) { }
 
   /** Gets full MerchProduct object */
+  /**
   getMerchProductById(id: number): Observable<MerchProduct> {
     return this.httpClient.get<MerchProduct>(`${this.merchProductBaseUri}/${id}`);
-  }
+  }*/
 
   /** Gets the id of a MerchProduct */
   getId(id: number): Observable<number> {

@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
-import { Newspaper } from '../dtos/newspaper';
-import { Event } from '../dtos/event';
+
 
 @Injectable({
   providedIn: 'root'
@@ -15,9 +14,10 @@ export class NewspaperService {
   constructor(private httpClient: HttpClient, private globals: Globals) { }
 
   /** Gets full Newspaper object */
+  /**
   getNewspaperById(id: number): Observable<Newspaper> {
     return this.httpClient.get<Newspaper>(`${this.newspaperBaseUri}/${id}`);
-  }
+  }*/
 
   /** Gets the id of a Newspaper */
   getId(id: number): Observable<number> {

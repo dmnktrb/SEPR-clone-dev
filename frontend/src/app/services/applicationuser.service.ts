@@ -2,7 +2,6 @@ import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {Globals} from '../global/globals';
-import{ApplicationUser} from '../dtos/application-user';
 
 @Injectable({
   providedIn: 'root'
