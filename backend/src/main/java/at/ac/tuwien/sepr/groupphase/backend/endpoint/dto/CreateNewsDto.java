@@ -6,6 +6,6 @@ import jakarta.validation.Valid;
  * DTO used by admins to create or update news.
  */
 public record CreateNewsDto(
-    @Valid SimpleMessageDto createdNews,
+    @Valid SimpleNewsPageDto createdNews,
     boolean isDraft
 ) {}
