@@ -53,8 +53,8 @@ public class RegistrationEndpoint {
         LOGGER.info("UserRegistrationDTO: {}", userRegistrationDto);
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(userService.registration(userRegistrationDto));
-        } catch (AuthenticationServiceException ex) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+        } catch (AuthenticationServiceException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         }
     }
 }
