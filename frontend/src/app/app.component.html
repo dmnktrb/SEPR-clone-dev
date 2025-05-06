@@ -1,9 +1,12 @@
-<app-header></app-header>
+<body class="bg-black text-white">
+  <div class="min-h-screen flex flex-col">
+    <app-header></app-header>
 
+    <div class="flex-grow container">
+      <router-outlet></router-outlet>
+    </div>
 
+    <app-footer></app-footer>
+  </div>
+</body>
 
-<div class="container">
-  <router-outlet></router-outlet>
-</div>
-
-<app-footer></app-footer>
