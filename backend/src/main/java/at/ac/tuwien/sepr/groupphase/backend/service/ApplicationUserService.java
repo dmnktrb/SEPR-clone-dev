@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 public interface ApplicationUserService extends UserDetailsService {
+    int MAX_FAILED_ATTEMPTS = 5;
 
     /**
      * Find a user in the context of Spring Security based on the email address.

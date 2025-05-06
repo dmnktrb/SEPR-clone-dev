@@ -72,15 +72,21 @@ public class CustomUserDetailService implements ApplicationUserService {
             && userDetails.isAccountNonExpired()
             && userDetails.isAccountNonLocked()
             && userDetails.isCredentialsNonExpired()
-            && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())
+
         ) {
-            List<String> roles = userDetails.getAuthorities()
-                .stream()
-                .map(GrantedAuthority::getAuthority)
-                .toList();
-            return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles);
+            if (passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())) {
+                resetFailedAttempts(findApplicationUserByEmail(userLoginDto.getEmail()));
+                List<String> roles = userDetails.getAuthorities()
+                    .stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .toList();
+                return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles);
+            }
+            boolean gotBanned = increaseFailedAttempts(findApplicationUserByEmail(userLoginDto.getEmail()));
+            String bannedMessage = gotBanned ? "Account banned." : "";
+            throw new BadCredentialsException("Invalid email, password or account is locked." + bannedMessage);
         }
-        throw new BadCredentialsException("Username or password is incorrect or account is locked");
+        throw new BadCredentialsException("Invalid email, password or account is locked");
     }
 
     @Override
@@ -112,5 +118,24 @@ public class CustomUserDetailService implements ApplicationUserService {
             return login(UserLoginDto.UserLoginDtoBuilder.anUserLoginDto().withEmail(newUser.getEmail()).withPassword(rawPw).build());
         }
         throw new AuthenticationServiceException("Email is already used, choose another one");
+    }
+
+    private void resetFailedAttempts(ApplicationUser user) {
+        user.setFailedLoginAttempts(0);
+        user.setBanned(false);
+        userRepository.save(user);
+    }
+
+    private boolean increaseFailedAttempts(ApplicationUser user) {
+        boolean gotBanned = false;
+        int newFailAttempts = user.getFailedLoginAttempts() + 1;
+        user.setFailedLoginAttempts(newFailAttempts);
+        if (newFailAttempts >= MAX_FAILED_ATTEMPTS) {
+            user.setBanned(true);
+            gotBanned = true;
+
+        }
+        userRepository.save(user);
+        return gotBanned;
     }
 }

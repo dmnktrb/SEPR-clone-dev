@@ -81,6 +81,9 @@ public class ApplicationUser {
     @Column(nullable = true, length = 100)
     private String country;
 
+    @Column(nullable = false, name = "failed_login_attempts", columnDefinition = "int default 0")
+    private int failedLoginAttempts = 0;
+
     /**
      * determines whether a user is an admin.
      */
@@ -193,6 +196,14 @@ public class ApplicationUser {
         this.country = country;
     }
 
+    public int getFailedLoginAttempts() {
+        return failedLoginAttempts;
+    }
+
+    public void setFailedLoginAttempts(int failedLoginAttempts) {
+        this.failedLoginAttempts = failedLoginAttempts;
+    }
+
     public boolean isAdmin() {
         return admin;
     }
@@ -238,6 +249,7 @@ public class ApplicationUser {
             + ", houseNr=" + houseNr
             + ", zipCode=" + zipCode
             + ", country='" + country + '\''
+            + ", failedLoginAttempts='" + failedLoginAttempts + '\''
             + ", admin=" + admin
             + ", banned=" + banned
             + ", readNews=" + readNews
@@ -276,6 +288,7 @@ public class ApplicationUser {
         private Integer houseNr;
         private Integer zipCode;
         private String country;
+        private int failedLoginAttempts;
         private boolean admin;
         private boolean banned;
         private List<NewsPage> readNews;
@@ -331,6 +344,11 @@ public class ApplicationUser {
             return this;
         }
 
+        public Builder withFailedLoginAttempts(int failedLoginAttempts) {
+            this.failedLoginAttempts = failedLoginAttempts;
+            return this;
+        }
+
         public Builder withAdmin(boolean admin) {
             this.admin = admin;
             return this;
@@ -364,6 +382,7 @@ public class ApplicationUser {
             user.houseNr = this.houseNr;
             user.zipCode = this.zipCode;
             user.country = this.country;
+            user.failedLoginAttempts = this.failedLoginAttempts;
             user.admin = this.admin;
             user.banned = this.banned;
             user.readNews = this.readNews;
