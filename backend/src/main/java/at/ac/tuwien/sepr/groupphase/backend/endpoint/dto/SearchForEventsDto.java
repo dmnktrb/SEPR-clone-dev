@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.datatransferobjects;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 /**
  * DTO used to search for events by metadata.

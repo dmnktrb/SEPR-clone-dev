@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.datatransferobjects;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import jakarta.validation.Valid;
 
@@ -6,6 +6,6 @@ import jakarta.validation.Valid;
  * DTO used by admins to create or update news.
  */
 public record CreateNewsDto(
-    @Valid NewsInfoDto createdNews,
+    @Valid SimpleMessageDto createdNews,
     boolean isDraft
 ) {}

@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.datatransferobjects;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
