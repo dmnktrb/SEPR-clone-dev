@@ -66,7 +66,12 @@ public class CustomUserDetailService implements ApplicationUserService {
 
     @Override
     public String login(UserLoginDto userLoginDto) throws BadCredentialsException {
-        UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
+        UserDetails userDetails;
+        try {
+            userDetails = loadUserByUsername(userLoginDto.getEmail());
+        } catch (UsernameNotFoundException ex) {
+            throw new BadCredentialsException(GENERIC_LOGIN_ERROR);
+        }
 
         if (userDetails == null) {
             throw new BadCredentialsException(GENERIC_LOGIN_ERROR);
