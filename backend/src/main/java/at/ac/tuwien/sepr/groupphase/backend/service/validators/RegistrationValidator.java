@@ -20,7 +20,7 @@ public class RegistrationValidator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private static final Set<String> VALID_COUNTRIES =
         Arrays.stream(Locale.getISOCountries())
-            .map(code -> new Locale("", code).getDisplayCountry()) // Get full country name
+            .map(code -> new Locale("", code).getDisplayCountry(Locale.ENGLISH)) // Get full country name
             .collect(Collectors.toSet());
 
     /**

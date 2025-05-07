@@ -195,7 +195,7 @@ public class UserServiceUnitTest {
             .withConfirmPassword(pw)
             .withStreet("Main Street")
             .withHouseNr(10)
-            .withCountry("Deutschland")
+            .withCountry("Germany")
             .withZipCode(1010)
             .build();
 
@@ -209,7 +209,7 @@ public class UserServiceUnitTest {
             () -> assertNotNull(createdUser),
             () -> assertEquals("Max", createdUser.getFirstName()),
             () -> assertEquals("Mustermann", createdUser.getLastName()),
-            () -> assertEquals("Deutschland", createdUser.getCountry()),
+            () -> assertEquals("Germany", createdUser.getCountry()),
             () -> assertTrue(passwordEncoder.matches(pw, createdUser.getPassword()), "Password should be encoded and match original")
         );
     }
@@ -224,7 +224,7 @@ public class UserServiceUnitTest {
             .withConfirmPassword(rawPassword)
             .withStreet("Main Street")
             .withHouseNr(10)
-            .withCountry("Deutschland")
+            .withCountry("Germany")
             .withZipCode(1010)
             .build();
 
@@ -246,7 +246,7 @@ public class UserServiceUnitTest {
             .withConfirmPassword("Password12")
             .withStreet("Main Street")
             .withHouseNr(10)
-            .withCountry("Deutschland")
+            .withCountry("Germany")
             .withZipCode(1010)
             .build();
 
