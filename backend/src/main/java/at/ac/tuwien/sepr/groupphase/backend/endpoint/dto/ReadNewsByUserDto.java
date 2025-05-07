@@ -1,0 +1,13 @@
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
+
+import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import jakarta.validation.constraints.NotNull;
+
+import java.util.List;
+
+public record ReadNewsByUserDto(
+    @NotNull long id,
+    @NotNull List<NewsPage> readNews
+    )
+
+{}

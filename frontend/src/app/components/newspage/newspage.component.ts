@@ -4,6 +4,9 @@ import {NewsPage} from '../../dtos/newsPage';
 import {NgbModal, NgbPaginationConfig} from '@ng-bootstrap/ng-bootstrap';
 import {UntypedFormBuilder, NgForm} from '@angular/forms';
 import {AuthService} from '../../services/auth.service';
+import {ApplicationUser, ReadNewsByUser} from '../../dtos/applicationUser';
+import {ApplicationuserService} from "../../services/applicationuser.service";
+import {Observable} from "rxjs";
 
 @Component({
     selector: 'app-newspage',
@@ -21,13 +24,15 @@ export class NewspageComponent implements OnInit {
   currentNewsPage: NewsPage;
 
   private newsPage: NewsPage[];
+  private readIds: number[];
 
   constructor(private newsPageService: NewsPageService,
               private ngbPaginationConfig: NgbPaginationConfig,
               private formBuilder: UntypedFormBuilder,
               private cd: ChangeDetectorRef,
               private authService: AuthService,
-              private modalService: NgbModal) {
+              private modalService: NgbModal,
+              private applicationUserService: ApplicationuserService) {
   }
 
   ngOnInit() {
@@ -39,6 +44,10 @@ export class NewspageComponent implements OnInit {
    */
   isAdmin(): boolean {
     return this.authService.getUserRole() === 'ADMIN';
+  }
+
+  getReadNewsByUser(): Observable<ReadNewsByUser> {
+    return this.applicationUserService.getReadNewsByEmail(this.authService.getUserEmail())
   }
 
   openAddModal(newsPageAddModal: TemplateRef<any>) {
@@ -105,14 +114,34 @@ export class NewspageComponent implements OnInit {
    * Loads the specified page of NewsPage from the backend
    */
   private loadNewsPage() {
-    this.newsPageService.getNewspage().subscribe({
-      next: (NewsPage: NewsPage[]) => {
-        this.newsPage = NewsPage;
-      },
-      error: error => {
-        this.defaultServiceErrorHandling(error);
+    this.readIds = [];
+    this.getReadNewsByUser().subscribe({
+      next: (user: ReadNewsByUser) => {
+        user.readNews.forEach(readNew => {
+          this.readIds.push(readNew.id);
+        });
       }
     });
+    if (this.readIds.length > 0) {
+      this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
+        next: (NewsPage: NewsPage[]) => {
+          this.newsPage = NewsPage;
+        },
+        error: error => {
+          this.defaultServiceErrorHandling(error);
+        }
+      });
+    } else {
+      this.newsPageService.getNewspage().subscribe({
+        next: (NewsPage: NewsPage[]) => {
+          this.newsPage = NewsPage;
+        },
+        error: error => {
+          this.defaultServiceErrorHandling(error);
+        }
+      });
+    }
+
   }
 
 

@@ -2,13 +2,14 @@ import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {Globals} from '../global/globals';
+import {ApplicationUser, ReadNewsByUser} from "../dtos/applicationUser";
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApplicationuserService {
 
-  private userBaseUri: string = this.globals.backendUri + '/users';
+  private userBaseUri: string = this.globals.backendUri + '/user';
 
   constructor(private httpClient: HttpClient, private globals: Globals) {
   }
@@ -77,6 +78,14 @@ export class ApplicationuserService {
    */
   deleteUser(id: number): Observable<void> {
     return this.httpClient.delete<void>(`${this.userBaseUri}/${id}`);
+  }
+
+  getUserByEmail(email: string): Observable<ApplicationUser> {
+    return this.httpClient.get<ApplicationUser>(`${this.userBaseUri}/${email}`);
+  }
+
+  getReadNewsByEmail(email: string): Observable<ReadNewsByUser> {
+    return this.httpClient.get<ReadNewsByUser>(`${this.userBaseUri}/readNews/${email}`);
   }
 }
 
