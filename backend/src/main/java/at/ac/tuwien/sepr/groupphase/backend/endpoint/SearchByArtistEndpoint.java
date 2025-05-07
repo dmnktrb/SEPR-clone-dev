@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.SearchByArtistService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -29,7 +30,7 @@ public class SearchByArtistEndpoint {
         this.searchByArtistService = searchByArtistService;
     }
 
-
+    @PreAuthorize("hasRole('ROLE_USER')")
     @GetMapping
     public List<EventInfoDto> searchForEventsByArtist(
         @RequestParam(name = "firstName", required = false) String firstName,
