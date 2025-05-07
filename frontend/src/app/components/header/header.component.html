@@ -1,19 +1,254 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark ">
-  <a class="navbar-brand ml-lg-5" href="">SE PR Group Phase</a>
-  <button class="navbar-toggler ml-5" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
-          aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
+<nav
+  class="fixed start-0 top-0 z-20 w-full border-b border-gray-200 bg-black px-4"
+>
+  <div
+    class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4"
+  >
+    <a routerLink="" class="flex items-center space-x-3 rtl:space-x-reverse">
+      <svg
+        width="46"
+        height="31"
+        viewBox="0 0 46 31"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M28.3475 25.2031C28.9992 25.2031 29.5454 25.0625 29.9862 24.7031C30.4271 24.3438 30.6475 23.7344 30.6475 23.2031C30.6475 22.6719 30.4271 22.2266 29.9862 21.8672C29.5454 21.5078 28.9992 21.3281 28.3475 21.3281C27.6958 21.3281 27.1496 21.5078 26.7087 21.8672C26.2679 22.2266 26.0475 22.6719 26.0475 23.2031C26.0475 23.7344 26.2679 24.1797 26.7087 24.5391C27.1496 24.8984 27.6958 25.2031 28.3475 25.2031ZM28.3488 17.5781C29.0005 17.5781 29.5447 17.3984 29.9856 17.0391C30.4264 16.6797 30.6488 16.2344 30.6488 15.7031C30.6488 15.1719 30.4264 14.7266 29.9856 14.3672C29.5447 14.0078 29.0005 13.8281 28.3488 13.8281C27.6972 13.8281 27.1529 14.0078 26.7121 14.3672C26.2713 14.7266 26.0488 15.1719 26.0488 15.7031C26.0488 16.2344 26.2713 16.6797 26.7121 17.0391C27.1529 17.3984 27.6972 17.5781 28.3488 17.5781ZM28.3488 10.0781C29.0005 10.0781 29.5447 9.89844 29.9856 9.53906C30.4264 9.17969 30.6488 8.73438 30.6488 8.20312C30.6488 7.67188 30.4264 7.22656 29.9856 6.86719C29.5447 6.50781 29.0005 6.32812 28.3488 6.32812C27.6972 6.32812 27.1529 6.50781 26.7121 6.86719C26.2713 7.22656 26.0488 7.67188 26.0488 8.20312C26.0488 8.73438 26.2713 9.17969 26.7121 9.53906C27.1529 9.89844 27.6972 10.0781 28.3488 10.0781ZM41.4 30.7031H4.6C3.335 30.7031 2.25208 30.3359 1.35125 29.6016C0.450417 28.8672 0 27.9844 0 26.9531V19.4531C1.265 19.4531 2.34792 19.0859 3.24875 18.3516C4.14958 17.6172 4.6 16.7344 4.6 15.7031C4.6 14.6719 4.14958 13.7891 3.24875 13.0547C2.34792 12.3203 1.265 11.9531 0 11.9531V4.45312C0 3.42188 0.450417 2.53906 1.35125 1.80469C2.25208 1.07031 3.335 0.703125 4.6 0.703125H41.4C42.665 0.703125 43.7479 1.07031 44.6488 1.80469C45.5496 2.53906 46 3.42188 46 4.45312V11.9531C44.735 11.9531 43.6521 12.3203 42.7512 13.0547C41.8504 13.7891 41.4 14.6719 41.4 15.7031C41.4 16.7344 41.8504 17.6172 42.7512 18.3516C43.6521 19.0859 44.735 19.4531 46 19.4531V26.9531C46 27.9844 45.5496 28.8672 44.6488 29.6016C43.7479 30.3359 42.665 30.7031 41.4 30.7031ZM41.4 26.9531V22.1719C39.9817 21.4844 38.8604 20.5703 38.0363 19.4297C37.2121 18.2891 36.8 17.0469 36.8 15.7031C36.8 14.3594 37.2121 13.1172 38.0363 11.9766C38.8604 10.8359 39.9817 9.92188 41.4 9.23438V4.45312H4.6V9.23438C6.01833 9.92188 7.13958 10.8359 7.96375 11.9766C8.78792 13.1172 9.2 14.3594 9.2 15.7031C9.2 17.0469 8.78792 18.2891 7.96375 19.4297C7.13958 20.5703 6.01833 21.4844 4.6 22.1719V26.9531H41.4Z"
+          fill="#F0F8FF"
+        />
+      </svg>
 
-  <div class="collapse navbar-collapse" id="navbarSupportedContent">
-    <ul class="navbar-nav mr-auto">
-      <li class="nav-item">
-        <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/newspage" routerLinkActive="active">Newspage</a>
-      </li>
-    </ul>
-    <ul class="navbar-nav mr-5">
-      <a class="nav-link" *ngIf="!authService.isLoggedIn()" routerLink="/login" routerLinkActive="active">Login</a>
-      <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/" (click)="authService.logoutUser()">Logout</a>
-    </ul>
+      <span
+        class="self-center text-2xl text-white font-semibold whitespace-nowrap"
+        >Ticketline</span
+      >
+    </a>
+    <div
+      *ngIf="!isLoginPage()"
+      class="flex md:order-2 space-x-3 md:space-x-0 rtl:space-x-reverse rounded-lg"
+    >
+      <button
+        *ngIf="!authService.isLoggedIn()"
+        type="button"
+        routerLink="/login"
+        class="rounded-lg bg-blue-700 px-4 py-2 text-center text-sm font-medium text-white hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 focus:outline-none"
+      >
+        Sign in
+      </button>
+      <div *ngIf="isAdmin()" class="text-white text-sm font-medium">
+        Welcome, admin!
+      </div>
+
+      <button
+        *ngIf="authService.isLoggedIn()"
+        id="dropdownUserButton"
+        data-dropdown-toggle="dropdownUserMenu"
+        type="button"
+        class="rounded-lg bg-blue-700 px-4 py-2 text-center text-sm font-medium text-white hover:bg-blue-800 hover:rounded-lg focus:ring-4 focus:outline-none focus:ring-blue-300 inline-flex items-center"
+      >
+        <span class="material-symbols-outlined">person</span>
+      </button>
+
+      <div
+        id="dropdownUserMenu"
+        class="z-10 hidden w-44 divide-y divide-gray-100 rounded-lg bg-black shadow-sm"
+      >
+        <ul
+          class="py-2 text-sm text-gray-700 px-2 m-0"
+          aria-labelledby="dropdownUserButton"
+        >
+          <li>
+            <a
+              routerlink="/profile"
+              class="block text-center text-white py-2 hover:bg-blue-700 hover:rounded-lg"
+              >Profile</a
+            >
+          </li>
+          <li>
+            <a
+              *ngIf="!isAdmin()"
+              routerLink="/tickets"
+              class="block text-center text-white py-2 hover:bg-blue-700 hover:rounded-lg"
+              >Tickets</a
+            >
+          </li>
+          <li>
+            <a
+              *ngIf="!isAdmin()"
+              routerLink="/rewards"
+              class="block text-center text-white py-2 hover:bg-blue-700 hover:rounded-lg"
+              >Rewards</a
+            >
+          </li>
+        </ul>
+        <div class="text-center text-white py-2 text-sm text-gray-900">
+          <div>Signed in:</div>
+          <div class="truncate font-medium">John Doe</div>
+        </div>
+        <div class="p-0">
+          <a
+            (click)="logout()"
+            routerLink="/login"
+            class="bg-red-800 block px-4 py-2 text-center text-white rounded-b-lg hover:bg-red-600 hover:rounded-b-lg"
+            >Sign out</a
+          >
+        </div>
+      </div>
+
+      <button
+        *ngIf="!isAdmin()"
+        type="button"
+        class="ml-2 rounded-lg bg-blue-700 px-4 py-2 text-center text-sm font-medium text-white hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 focus:outline-none"
+        data-drawer-target="drawer-right-example"
+        data-drawer-show="drawer-right-example"
+        data-drawer-placement="right"
+        aria-controls="drawer-right-example"
+      >
+        <span class="material-symbols-outlined">shopping_cart</span>
+      </button>
+
+      <!-- drawer component -->
+      <div
+        id="drawer-right-example"
+        class="fixed top-0 right-0 z-40 h-screen p-4 overflow-y-auto transition-transform translate-x-full bg-white w-80 dark:bg-gray-800"
+        tabindex="-1"
+        aria-labelledby="drawer-right-label"
+      >
+        <h5
+          id="drawer-right-label"
+          class="inline-flex items-center mb-4 text-base font-semibold text-gray-500 dark:text-gray-400"
+        >
+          <svg
+            class="w-4 h-4 me-2.5"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path
+              d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"
+            /></svg
+          >Right drawer
+        </h5>
+        <button
+          type="button"
+          data-drawer-hide="drawer-right-example"
+          aria-controls="drawer-right-example"
+          class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 absolute top-2.5 end-2.5 inline-flex items-center justify-center dark:hover:bg-gray-600 dark:hover:text-white"
+        >
+          <svg
+            class="w-3 h-3"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 14 14"
+          >
+            <path
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+            />
+          </svg>
+          <span class="sr-only">Close menu</span>
+        </button>
+        <p class="mb-6 text-sm text-gray-500 dark:text-gray-400">
+          Supercharge your hiring by taking advantage of our
+          <a
+            href="#"
+            class="text-blue-600 underline font-medium dark:text-blue-500 hover:no-underline"
+            >limited-time sale</a
+          >
+        </p>
+        <div class="grid grid-cols-2 gap-4">
+          <a
+            href="#"
+            class="px-4 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-200 rounded-lg focus:outline-none hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"
+            >Learn more</a
+          >
+          <a
+            href="#"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+            >Get access
+            <svg
+              class="rtl:rotate-180 w-3.5 h-3.5 ms-2"
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 14 10"
+            >
+              <path
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M1 5h12m0 0L9 1m4 4L9 9"
+              /></svg
+          ></a>
+        </div>
+      </div>
+
+      <button
+        data-collapse-toggle="navbar-sticky"
+        type="button"
+        class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200"
+        aria-controls="navbar-sticky"
+        aria-expanded="false"
+      >
+        <span class="sr-only">Open main menu</span>
+        <svg
+          class="w-5 h-5"
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 17 14"
+        >
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M1 1h15M1 7h15M1 13h15"
+          />
+        </svg>
+      </button>
+    </div>
+    <div
+      *ngIf="!isLoginPage()"
+      class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1"
+      id="navbar-sticky"
+    >
+      <ul
+        class="flex flex-col py-0 m-0 md:flex-row md:space-x-8 font-medium md:p-0 md:mt-0 md:border-0 md:bg-transparent"
+      >
+        <li>
+          <a
+            routerLink="/newspage"
+            class="block px-3 text-white md:text-blue-700 md:p-0"
+            >News</a
+          >
+        </li>
+        <li>
+          <a
+            routerLink="/events"
+            class="block px-3 text-white md:hover:text-blue-700 md:p-0"
+            >Events</a
+          >
+        </li>
+        <li>
+          <a
+            routerLink="/merchandise"
+            class="block px-3 text-white md:hover:text-blue-700 md:p-0"
+            >Merchandise</a
+          >
+        </li>
+      </ul>
+    </div>
   </div>
 </nav>
+
+<link
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+  rel="stylesheet"
+/>
