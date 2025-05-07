@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -30,13 +31,15 @@ public class CustomUserDetailService implements ApplicationUserService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final ApplicationUserRepository userRepository;
+    private final ApplicationUserMapper userMapper;
     private final RegistrationValidator registrationValidator;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
 
     @Autowired
-    public CustomUserDetailService(ApplicationUserRepository userRepository, RegistrationValidator registrationValidator, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer) {
+    public CustomUserDetailService(ApplicationUserRepository userRepository, ApplicationUserMapper userMapper, RegistrationValidator registrationValidator, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer) {
         this.userRepository = userRepository;
+        this.userMapper = userMapper;
         this.registrationValidator = registrationValidator;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
@@ -109,25 +112,11 @@ public class CustomUserDetailService implements ApplicationUserService {
 
         boolean existsUserWithMail = userRepository.existsByEmailIgnoreCase(userRegistrationDto.email());
         if (!existsUserWithMail) {
-            String rawPw = userRegistrationDto.password();
-            ApplicationUser newUser = new ApplicationUser.Builder()
-                .withFirstName(userRegistrationDto.firstName())
-                .withLastName(userRegistrationDto.lastName())
-                .withEmail(userRegistrationDto.email())
-                .withPassword(passwordEncoder.encode(userRegistrationDto.password()))
-                .withLoyaltyPoints(0)
-                .withAdmin(false)
-                .withBanned(false)
-                .withStreet(userRegistrationDto.street())
-                .withHouseNr(userRegistrationDto.houseNr())
-                .withZipCode(userRegistrationDto.zipCode())
-                .withCountry(userRegistrationDto.country())
-                .withReadNews(new ArrayList<>())
-                .withCart(null)
-                .build();
+            ApplicationUser newUser = userMapper.userRegistrationDtoToApplicationUser(userRegistrationDto);
+            newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
 
-            newUser = userRepository.save(newUser);
-            return login(UserLoginDto.UserLoginDtoBuilder.anUserLoginDto().withEmail(newUser.getEmail()).withPassword(rawPw).build());
+            userRepository.save(newUser);
+            return login(userMapper.userRegistrationDtoToUserLoginDto(userRegistrationDto));
         }
         throw new AuthenticationServiceException("Email is already used, choose another one");
     }
