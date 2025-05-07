@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
@@ -37,10 +38,7 @@ public record UserRegistrationDto(
     @Max(value = 9999, message = "House number cannot exceed 9999")
     Integer houseNr,
 
-    @Pattern(
-        regexp = "^\\d{4,5}$", // Covers 4-5 digit ZIPs (e.g., Austria: 4, US: 5)
-        message = "ZIP code must be 4 or 5 digits"
-    )
+    @Max(value = 9999, message = "Zip code must be at most 9999")
     Integer zipCode,
 
     @Size(max = 100, message = "Country cannot exceed 100 characters")
