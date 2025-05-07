@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { OnInit } from '@angular/core';
+import { initFlowbite } from 'flowbite';
 
 @Component({
     selector: 'app-root',
@@ -6,6 +8,10 @@ import { Component } from '@angular/core';
     styleUrls: ['./app.component.scss'],
     standalone: false
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   title = 'SE PR Group Phase';
+
+  ngOnInit(): void {
+    initFlowbite();
+  }
 }
