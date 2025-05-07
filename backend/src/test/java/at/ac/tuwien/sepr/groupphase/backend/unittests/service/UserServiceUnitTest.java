@@ -1,7 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -178,5 +181,77 @@ public class UserServiceUnitTest {
             () -> assertTrue(token.startsWith("Bearer ey"), "JWT token should typically start with 'ey'"),
             () -> assertEquals(0, user.getFailedLoginAttempts(), "Expected 0 failed login attempts")
         );
+    }
+
+
+    @Test
+    public void registration_withValidData_createsUserAndReturnsToken() throws ValidationException {
+        String newEmail = "newuser@example.com";
+        String pw = "newPassword123";
+        UserRegistrationDto registrationDto = UserRegistrationDto.builder().withFirstName("Max")
+            .withLastName("Mustermann")
+            .withEmail(newEmail)
+            .withPassword(pw)
+            .withConfirmPassword(pw)
+            .withStreet("Main Street")
+            .withHouseNr(10)
+            .withCountry("Deutschland")
+            .withZipCode(1010)
+            .build();
+
+        String token = userService.registration(registrationDto);
+
+        ApplicationUser createdUser = userRepository.findUserByEmail(newEmail);
+
+        assertAll(
+            () -> assertNotNull(token),
+            () -> assertTrue(token.startsWith("Bearer ey"), "JWT token should typically start with 'ey'"),
+            () -> assertNotNull(createdUser),
+            () -> assertEquals("Max", createdUser.getFirstName()),
+            () -> assertEquals("Mustermann", createdUser.getLastName()),
+            () -> assertEquals("Deutschland", createdUser.getCountry()),
+            () -> assertTrue(passwordEncoder.matches(pw, createdUser.getPassword()), "Password should be encoded and match original")
+        );
+    }
+
+    @Test
+    public void registration_withDuplicateEmail_throwsAuthenticationServiceException() {
+        UserRegistrationDto duplicateDto = UserRegistrationDto.builder()
+            .withFirstName("Max")
+            .withLastName("Mustermann")
+            .withEmail(email)
+            .withPassword(rawPassword)
+            .withConfirmPassword(rawPassword)
+            .withStreet("Main Street")
+            .withHouseNr(10)
+            .withCountry("Deutschland")
+            .withZipCode(1010)
+            .build();
+
+
+        AuthenticationServiceException exception = assertThrows(AuthenticationServiceException.class, () -> {
+            userService.registration(duplicateDto);
+        });
+
+        assertTrue(exception.getMessage().contains("Email is already used"));
+    }
+
+    @Test
+    public void registration_withNonMatchingPasswords_throwsValidationException() {
+        UserRegistrationDto invalidDto = UserRegistrationDto.builder()
+            .withFirstName("Max")
+            .withLastName("Mustermann")
+            .withEmail("example@mail.com")
+            .withPassword("Password1")
+            .withConfirmPassword("Password12")
+            .withStreet("Main Street")
+            .withHouseNr(10)
+            .withCountry("Deutschland")
+            .withZipCode(1010)
+            .build();
+
+        assertThrows(ValidationException.class, () -> {
+            userService.registration(invalidDto);
+        });
     }
 }
