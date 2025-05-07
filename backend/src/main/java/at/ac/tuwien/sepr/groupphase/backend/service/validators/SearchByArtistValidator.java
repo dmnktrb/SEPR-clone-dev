@@ -38,6 +38,15 @@ public class SearchByArtistValidator {
         if (searchByArtistDto.stageName() != null && searchByArtistDto.stageName().length() > 100) {
             validationErrors.add("Stage name must be shorter than 100 characters.");
         }
+        if (searchByArtistDto.artistFirstName() != null && searchByArtistDto.artistFirstName().length() > 100) {
+            validationErrors.add("First name must be shorter than 100 characters.");
+        }
+        if (searchByArtistDto.artistSecondName() != null && searchByArtistDto.artistSecondName().length() > 100) {
+            validationErrors.add("Second name must be shorter than 100 characters.");
+        }
+        if (searchByArtistDto.bandName() != null && searchByArtistDto.bandName().length() > 100) {
+            validationErrors.add("Band name must be shorter than 100 characters.");
+        }
 
         if (!validationErrors.isEmpty()) {
             throw new ValidationException("Validation failed due to following errors: ", validationErrors);

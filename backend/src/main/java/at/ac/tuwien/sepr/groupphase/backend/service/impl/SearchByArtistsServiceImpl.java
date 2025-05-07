@@ -12,7 +12,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
+
 
 @Service
 public class SearchByArtistsServiceImpl implements SearchByArtistService {
@@ -21,23 +24,37 @@ public class SearchByArtistsServiceImpl implements SearchByArtistService {
     private final SearchByArtistValidator searchByArtistValidator;
     private final ArtistRepository artistRepository;
 
+    public SearchByArtistsServiceImpl(SearchByArtistValidator searchByArtistValidator, ArtistRepository artistRepository) {
+        this.searchByArtistValidator = searchByArtistValidator;
+        this.artistRepository = artistRepository;
+    }
+
     @Override
     public List<EventInfoDto> searchForEventsByArtist(SearchByArtistDto searchByArtistDto) throws ValidationException {
         LOGGER.info("Searching for events by artist");
         this.searchByArtistValidator.validateSearchForEventsByArtists(searchByArtistDto);
 
-        List<Artist> matchingArtists = this.artistRepository
-            .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrBandNameContainingIgnoreCaseOrStageNameContainingIgnoreCase(
-                searchByArtistDto.artistFirstName(),
-                searchByArtistDto.artistSecondName(),
-                searchByArtistDto.bandName(),
-                searchByArtistDto.stageName()
-            );
+        List<Artist> artists = new java.util.ArrayList<>(List.of());
 
-        return matchingArtists.stream()
+        if (!Objects.equals(searchByArtistDto.artistFirstName(), "") && searchByArtistDto.artistFirstName() != null) {
+            artists.addAll(this.artistRepository.findByFirstNameContainingIgnoreCase(searchByArtistDto.artistFirstName()));
+        }
+        if (!Objects.equals(searchByArtistDto.artistSecondName(), "") && searchByArtistDto.artistSecondName() != null) {
+            artists.addAll(this.artistRepository.findByLastNameContainingIgnoreCase(searchByArtistDto.artistSecondName()));
+        }
+        if (!Objects.equals(searchByArtistDto.stageName(), "") && searchByArtistDto.stageName() != null) {
+            artists.addAll(this.artistRepository.findByStageNameContainingIgnoreCase(searchByArtistDto.stageName()));
+        }
+        if (!Objects.equals(searchByArtistDto.bandName(), "") && searchByArtistDto.bandName() != null) {
+            artists.addAll(this.artistRepository.findByBandNameContainingIgnoreCase(searchByArtistDto.bandName()));
+        }
+
+        return artists.stream()
             .flatMap(artist -> artist.getEvents().stream())
+            .filter(event -> !event.getDate().isBefore(LocalDate.now()))
             .distinct()
             .map(event -> new EventInfoDto(
+
                 event.getName(),
                 event.getDescription(),
                 event.getDate(),
@@ -47,10 +64,7 @@ public class SearchByArtistsServiceImpl implements SearchByArtistService {
                 event.getPerformances()
             ))
             .toList();
+
     }
 
-    public SearchByArtistsServiceImpl(SearchByArtistValidator searchByArtistValidator, ArtistRepository artistRepository) {
-        this.searchByArtistValidator = searchByArtistValidator;
-        this.artistRepository = artistRepository;
-    }
 }

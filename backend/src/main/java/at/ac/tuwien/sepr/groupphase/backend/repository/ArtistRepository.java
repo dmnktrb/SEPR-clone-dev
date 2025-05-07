@@ -9,7 +9,11 @@ import java.util.List;
 @Repository
 public interface ArtistRepository extends JpaRepository<Artist, Long> {
 
-    List<Artist> findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrBandNameContainingIgnoreCaseOrStageNameContainingIgnoreCase(
-        String firstName, String lastName, String bandName, String stageName);
+    List<Artist> findByFirstNameContainingIgnoreCase(String firstName);
 
+    List<Artist> findByLastNameContainingIgnoreCase(String lastName);
+
+    List<Artist> findByBandNameContainingIgnoreCase(String bandName);
+
+    List<Artist> findByStageNameContainingIgnoreCase(String stageName);
 }
