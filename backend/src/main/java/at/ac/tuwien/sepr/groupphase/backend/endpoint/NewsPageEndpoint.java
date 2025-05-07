@@ -65,10 +65,10 @@ public class NewsPageEndpoint {
     }
 
     /**
-     * Gets all the newspages a user has not read yet
+     * Gets all the newspages a user has not read yet.
      *
-     * @param readIds all the ids of the newspages the user has already red
-     * @return a list of newspages that the user has not read yet
+     * @param readIds all the ids of the newspages the user has already red.
+     * @return a list of newspages that the user has not read yet.
      */
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
