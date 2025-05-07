@@ -25,14 +25,14 @@ public class UserRepositoryPersistenceUnitTest {
 
     @Test
     public void givenNothing_whenSaveUser_thenFindByIdAndEmail() {
-        ApplicationUser user = new ApplicationUser();
-        user.setFirstName("John");
-        user.setLastName("Doe");
-        user.setEmail("john.doe@example.com");
-        user.setPassword("hashedPassword123");
-        user.setLoyaltyPoints(10);
-        user.setAdmin(false);
-        user.setBanned(false);
+        ApplicationUser user = new ApplicationUser.Builder()
+            .withFirstName("John")
+            .withLastName("Doe")
+            .withEmail("john.doe@example.com")
+            .withPassword("hashedPassword123")
+            .withLoyaltyPoints(10)
+            .withAdmin(false)
+            .withBanned(false).build();
 
         applicationUserRepository.save(user);
 
@@ -45,13 +45,13 @@ public class UserRepositoryPersistenceUnitTest {
 
     @Test
     public void givenSavedUser_whenUpdate_thenChangesPersist() {
-        ApplicationUser user = new ApplicationUser();
-        user.setFirstName("Alice");
-        user.setLastName("Smith");
-        user.setEmail("alice@example.com");
-        user.setPassword("pw");
-        user.setAdmin(false);
-        user.setBanned(false);
+        ApplicationUser user = new ApplicationUser.Builder()
+            .withFirstName("Alice")
+            .withLastName("Smith")
+            .withEmail("alice@example.com")
+            .withPassword("pw")
+            .withAdmin(false)
+            .withBanned(false).build();
         applicationUserRepository.save(user);
 
         user.setLastName("Johnson");
@@ -68,10 +68,10 @@ public class UserRepositoryPersistenceUnitTest {
 
     @Test
     public void givenUserWithoutEmail_whenSave_thenThrowsException() {
-        ApplicationUser user = new ApplicationUser();
-        user.setFirstName("NoEmail");
-        user.setLastName("User");
-        user.setPassword("password123");
+        ApplicationUser user = new ApplicationUser.Builder()
+            .withFirstName("NoEmail")
+            .withLastName("User")
+            .withPassword("password123").build();
 
         assertThrows(DataIntegrityViolationException.class, () -> {
             applicationUserRepository.saveAndFlush(user);
