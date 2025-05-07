@@ -63,4 +63,19 @@ public class NewsPageEndpoint {
         return newsPageMapper.newsPageToDetailedNewsPageDto(
             newsPageService.publishNewsPage(newsPageMapper.newsPageInquiryDtoToNewsPage(newsPageDto)));
     }
+
+    /**
+     * Gets all the newspages a user has not read yet
+     *
+     * @param readIds all the ids of the newspages the user has already red
+     * @return a list of newspages that the user has not read yet
+     */
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping(value = "/unread")
+    public List<SimpleNewsPageDto>  findUnread(@Valid @RequestBody Long[] readIds) {
+        LOGGER.info("GET /api/v1/newsPages/unread");
+        return newsPageMapper.newsPageToSimpleNewsPageDto(newsPageService.findUnread(readIds));
+    }
+
 }

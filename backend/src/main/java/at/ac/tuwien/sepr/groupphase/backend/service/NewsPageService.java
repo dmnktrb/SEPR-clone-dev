@@ -30,4 +30,11 @@ public interface NewsPageService {
      */
     NewsPage publishNewsPage(NewsPage newsPage);
 
+    /**
+     * Gets all the newspages a user has not read yet
+     *
+     * @param readIds all the ids of the newspages the user has already red
+     * @return a list of newspages that the user has not read yet
+     */
+    List<NewsPage> findUnread(Long[] readIds);
 }
