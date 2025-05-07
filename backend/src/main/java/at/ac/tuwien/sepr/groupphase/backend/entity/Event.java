@@ -2,60 +2,46 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-
+import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 
 /**
- * Represents an event with details such as name, artist, category, and description.
+ * Represents an event with details such as name, artists, category, description, date, duration, and performances.
  */
 @Entity
 @Table(name = "event")
 public class Event {
 
-    /**
-     * A unique ID to identify a specific event.
-     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /**
-     * The name of the event.
-     */
     @Column(nullable = false)
     private String name;
 
-    /**
-     * The artist performing at the event.
-     */
-    @Column(nullable = false)
-    private String artist;
+    @ManyToMany(mappedBy = "events")
+    private List<Artist> artists;
 
-    /**
-     * The category of the event.
-     */
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Category category;
 
-    /**
-     * A brief description of the event.
-     */
     @Column(nullable = false)
     private String description;
 
+    @Column(nullable = false)
+    private LocalDate date;
 
-    // Constructors, getters and setters
+    @Column(nullable = false)
+    private int duration;
+
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Performance> performances;
 
     public Event() {}
+
 
     public Long getId() {
         return id;
@@ -73,12 +59,12 @@ public class Event {
         this.name = name;
     }
 
-    public String getArtist() {
-        return artist;
+    public List<Artist> getArtists() {
+        return artists;
     }
 
-    public void setArtist(String artist) {
-        this.artist = artist;
+    public void setArtists(List<Artist> artists) {
+        this.artists = artists;
     }
 
     public Category getCategory() {
@@ -97,45 +83,72 @@ public class Event {
         this.description = description;
     }
 
-    @Override
-    public String toString() {
-        return "Event{"
-            + "id=" + id
-            + ", name='" + name + '\''
-            + ", artist='" + artist + '\''
-            + ", category=" + category
-            + ", description='" + description + '\''
-            + '}';
+    public LocalDate getDate() {
+        return date;
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, name, artist, category, description);
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    public int getDuration() {
+        return duration;
+    }
+
+    public void setDuration(int duration) {
+        this.duration = duration;
+    }
+
+    public List<Performance> getPerformances() {
+        return performances;
+    }
+
+    public void setPerformances(List<Performance> performances) {
+        this.performances = performances;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
+        if (this == o) return true;
+        if (!(o instanceof Event event)) return false;
+        return duration == event.duration &&
+            Objects.equals(id, event.id) &&
+            Objects.equals(name, event.name) &&
+            Objects.equals(artists, event.artists) &&
+            category == event.category &&
+            Objects.equals(description, event.description) &&
+            Objects.equals(date, event.date) &&
+            Objects.equals(performances, event.performances);
+    }
 
-        Event event = (Event) o;
-        return Objects.equals(id, event.id)
-            && Objects.equals(name, event.name)
-            && Objects.equals(artist, event.artist)
-            && category == event.category
-            && Objects.equals(description, event.description);
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, artists, category, description, date, duration, performances);
+    }
+
+    @Override
+    public String toString() {
+        return "Event{" +
+            "id=" + id +
+            ", name='" + name + '\'' +
+            ", category=" + category +
+            ", description='" + description + '\'' +
+            ", date=" + date +
+            ", duration=" + duration +
+            ", artists=" + artists +
+            ", performances=" + performances +
+            '}';
     }
 
     public static final class EventBuilder {
         private Long id;
         private String name;
-        private String artist;
+        private List<Artist> artists;
         private Category category;
         private String description;
+        private LocalDate date;
+        private int duration;
+        private List<Performance> performances;
 
         private EventBuilder() {}
 
@@ -153,8 +166,8 @@ public class Event {
             return this;
         }
 
-        public EventBuilder withArtist(String artist) {
-            this.artist = artist;
+        public EventBuilder withArtists(List<Artist> artists) {
+            this.artists = artists;
             return this;
         }
 
@@ -168,13 +181,31 @@ public class Event {
             return this;
         }
 
+        public EventBuilder withDate(LocalDate date) {
+            this.date = date;
+            return this;
+        }
+
+        public EventBuilder withDuration(int duration) {
+            this.duration = duration;
+            return this;
+        }
+
+        public EventBuilder withPerformances(List<Performance> performances) {
+            this.performances = performances;
+            return this;
+        }
+
         public Event build() {
             Event event = new Event();
             event.setId(id);
             event.setName(name);
-            event.setArtist(artist);
+            event.setArtists(artists);
             event.setCategory(category);
             event.setDescription(description);
+            event.setDate(date);
+            event.setDuration(duration);
+            event.setPerformances(performances);
             return event;
         }
     }
