@@ -6,13 +6,17 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.SearchByArtistService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 
 /**
- * Endpoint used to search for events by artist
+ * Endpoint used to search for events by artist.
  */
 @RestController
 @RequestMapping(value = "/api/v1/search/artist")

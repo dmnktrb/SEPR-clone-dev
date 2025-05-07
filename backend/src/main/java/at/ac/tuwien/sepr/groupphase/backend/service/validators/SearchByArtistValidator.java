@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Class used to validate the search input of the search by artist search
+ * Class used to validate the search input of the search by artist search.
  */
 @Component
 public class SearchByArtistValidator {
@@ -19,7 +19,8 @@ public class SearchByArtistValidator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     /**
-     * Validates a search for events when filtering by artists
+     * Validates a search for events when filtering by artists.
+     *
      * @param searchByArtistDto information about the artist who is being used as filter
      */
     public void validateSearchForEventsByArtists(SearchByArtistDto searchByArtistDto) throws ValidationException {

@@ -11,7 +11,8 @@ import java.util.List;
 public interface SearchByArtistService {
 
     /**
-     * Searches for all events where a specific artists performs
+     * Searches for all events where a specific artists performs.
+     *
      * @param searchByArtistDto the information about the artists in question
      * @return a list with information about all events where the artists performs
      */

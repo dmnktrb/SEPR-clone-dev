@@ -26,8 +26,8 @@ public class SearchByArtistsServiceImpl implements SearchByArtistService {
         LOGGER.info("Searching for events by artist");
         this.searchByArtistValidator.validateSearchForEventsByArtists(searchByArtistDto);
 
-        List<Artist> matchingArtists = this.artistRepository.
-            findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrBandNameContainingIgnoreCaseOrStageNameContainingIgnoreCase(
+        List<Artist> matchingArtists = this.artistRepository
+            .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrBandNameContainingIgnoreCaseOrStageNameContainingIgnoreCase(
                 searchByArtistDto.artistFirstName(),
                 searchByArtistDto.artistSecondName(),
                 searchByArtistDto.bandName(),

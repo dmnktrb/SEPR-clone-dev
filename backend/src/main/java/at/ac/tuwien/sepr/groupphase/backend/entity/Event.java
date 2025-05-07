@@ -1,8 +1,18 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Column;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.CascadeType;
 
-import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -109,16 +119,20 @@ public class Event {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Event event)) return false;
-        return duration == event.duration &&
-            Objects.equals(id, event.id) &&
-            Objects.equals(name, event.name) &&
-            Objects.equals(artists, event.artists) &&
-            category == event.category &&
-            Objects.equals(description, event.description) &&
-            Objects.equals(date, event.date) &&
-            Objects.equals(performances, event.performances);
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Event event)) {
+            return false;
+        }
+        return duration == event.duration
+            && Objects.equals(id, event.id)
+            && Objects.equals(name, event.name)
+            && Objects.equals(artists, event.artists)
+            && category == event.category
+            && Objects.equals(description, event.description)
+            && Objects.equals(date, event.date)
+            && Objects.equals(performances, event.performances);
     }
 
     @Override
@@ -128,16 +142,16 @@ public class Event {
 
     @Override
     public String toString() {
-        return "Event{" +
-            "id=" + id +
-            ", name='" + name + '\'' +
-            ", category=" + category +
-            ", description='" + description + '\'' +
-            ", date=" + date +
-            ", duration=" + duration +
-            ", artists=" + artists +
-            ", performances=" + performances +
-            '}';
+        return "Event{"
+            + "id=" + id
+            + ", name='" + name + '\''
+            + ", category=" + category
+            + ", description='" + description + '\''
+            + ", date=" + date
+            + ", duration=" + duration
+            + ", artists=" + artists
+            + ", performances=" + performances
+            + '}';
     }
 
     public static final class EventBuilder {
