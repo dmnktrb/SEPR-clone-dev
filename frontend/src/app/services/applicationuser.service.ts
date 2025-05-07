@@ -39,6 +39,14 @@ export class ApplicationuserService {
   }
 
   /**
+   * Register user to the system
+   * @param user the user to register
+   */
+  registerUser(user: any): Observable<any> {
+    return this.httpClient.post<any>(`http://localhost:8080/api/v1/register`, user);
+  }
+
+  /**
    * Gets the loyalty points of a user
    * @param id of the user
    */
