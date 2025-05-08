@@ -7,6 +7,8 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+
+@Mapper(componentModel = "spring")
 public interface ApplicationUserMapper {
     UserLoginDto applicationUserToLoginDto(ApplicationUser applicationUser);
 
