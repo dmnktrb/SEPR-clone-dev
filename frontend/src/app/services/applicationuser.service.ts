@@ -1,8 +1,10 @@
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import {Observable, tap} from 'rxjs';
 import {Globals} from '../global/globals';
 import { RegisterUserDto } from '../dtos/RegisterUserDto';
+import {AuthRequest} from '../dtos/auth-request';
+import {jwtDecode} from 'jwt-decode';
 
 @Injectable({
   providedIn: 'root'
@@ -37,14 +39,6 @@ export class ApplicationuserService {
    */
   changeEmail(id: number, newEmail: string): Observable<void> {
     return this.httpClient.put<void>(`${this.userBaseUri}/${id}/email`, { email: newEmail });
-  }
-
-  /**
-   * Register user to the system
-   * @param user the user to register
-   */
-  registerUser(user: RegisterUserDto): Observable<any> {
-    return this.httpClient.post<any>(`http://localhost:8080/api/v1/register`, user);
   }
 
   /**

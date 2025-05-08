@@ -5,7 +5,6 @@ import { CommonModule } from '@angular/common';
 import {AuthService} from '../../services/auth.service';
 import {AuthRequest} from '../../dtos/auth-request';
 import { HttpClient } from '@angular/common/http'; 
-import {ApplicationuserService} from "../../services/applicationuser.service";
 
 
 @Component({
@@ -36,7 +35,7 @@ export class RegisterComponent implements OnInit {
   isDropdownVisible: boolean = false;
   isCountryValid: boolean = true;
 
-  constructor(private service: ApplicationuserService, private router: Router,private http: HttpClient) {}
+  constructor(private service: AuthService, private router: Router,private http: HttpClient) {}
 
   ngOnInit() {
     this.getCountries();
