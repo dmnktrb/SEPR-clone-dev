@@ -4,11 +4,13 @@ import {HomeComponent} from './components/home/home.component';
 import {LoginComponent} from './components/login/login.component';
 import {AuthGuard} from './guards/auth.guard';
 import {NewspageComponent} from './components/newspage/newspage.component';
+import {DetailedNewsComponent} from './components/newsdetailpage/newsdetailpage.component';
 
 const routes: Routes = [
   {path: '', component: HomeComponent},
   {path: 'login', component: LoginComponent},
-  {path: 'newspage', canActivate: mapToCanActivate([AuthGuard]), component: NewspageComponent}
+  {path: 'newspage', canActivate: mapToCanActivate([AuthGuard]), component: NewspageComponent},
+  {path: 'newspage/:id', component: DetailedNewsComponent}
 ];
 
 @NgModule({
