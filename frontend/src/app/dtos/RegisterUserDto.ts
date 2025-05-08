@@ -5,7 +5,7 @@ export class RegisterUserDto {
     password: string;
     confirmPassword: string;
     street: string;
-    hourseNr: number;
+    houseNr: string;
     zipCode: number;
     country: string;
   }

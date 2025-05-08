@@ -2,6 +2,7 @@ import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {Globals} from '../global/globals';
+import { RegisterUserDto } from '../dtos/RegisterUserDto';
 
 @Injectable({
   providedIn: 'root'
@@ -42,7 +43,7 @@ export class ApplicationuserService {
    * Register user to the system
    * @param user the user to register
    */
-  registerUser(user: any): Observable<any> {
+  registerUser(user: RegisterUserDto): Observable<any> {
     return this.httpClient.post<any>(`http://localhost:8080/api/v1/register`, user);
   }
 

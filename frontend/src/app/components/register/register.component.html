@@ -16,11 +16,30 @@
           id="first_name"
           name="firstName"
           [(ngModel)]="user.firstName"
+          pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+          #firstNameRef="ngModel"
+          [ngClass]="{
+            'bg-white': !firstNameRef.invalid || !firstNameRef.touched,
+            'border-red-500': firstNameRef.invalid && firstNameRef.touched,
+            'text-red-500': firstNameRef.invalid && firstNameRef.touched,
+            'bg-red-500': firstNameRef.invalid && firstNameRef.touched,
+            'text-white': firstNameRef.invalid && firstNameRef.touched
+          }"
           required
-          class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+          class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
           placeholder="John"
         />
+        <div
+          *ngIf="firstNameRef.invalid && firstNameRef.touched"
+          class="text-red-500 text-sm mt-1 absolute"
+        >
+          only letters and spaces allowed
+        </div>
       </div>
+      
+      
+      
+
       <div>
         <label for="last_name" class="block mb-2 text-sm font-medium text-white"
           >Last name</label
@@ -30,10 +49,25 @@
           id="last_name"
           name="lastName"
           [(ngModel)]="user.lastName"
+          pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+          #lastNameRef="ngModel"
+          [ngClass]="{
+            'bg-white': !lastNameRef.invalid || !lastNameRef.touched,
+            'border-red-500': lastNameRef.invalid && lastNameRef.touched,
+            'text-red-500': lastNameRef.invalid && lastNameRef.touched,
+            'bg-red-500': lastNameRef.invalid && lastNameRef.touched,
+            'text-white': lastNameRef.invalid && lastNameRef.touched
+          }"
           required
           class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
           placeholder="Doe"
         />
+        <div
+          *ngIf="lastNameRef.invalid && lastNameRef.touched"
+          class="text-red-500 text-sm mt-1 absolute"
+        >
+          only letters and spaces allowed
+        </div>
       </div>
     </div>
 
@@ -62,7 +96,6 @@
           id="street"
           name="street"
           [(ngModel)]="user.street"
-          required
           class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
           placeholder="Musterstreet"
         />
@@ -76,7 +109,6 @@
           id="houseNr"
           name="houseNr"
           [(ngModel)]="user.houseNr"
-          required
           class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
           placeholder="14"
         />
@@ -92,12 +124,11 @@
           id="zipCode"
           name="zipCode"
           [(ngModel)]="user.zipCode"
-          required
           class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
           placeholder="3340"
         />
       </div>
-      <div>
+      <div class="mb-6 relative">
         <label for="country" class="block mb-2 text-sm font-medium text-white"
           >Country</label
         >
@@ -106,35 +137,137 @@
           id="country"
           name="country"
           [(ngModel)]="user.country"
-          required
-          class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
-          placeholder="Austria"
+          (input)="searchCountry($event)"
+          (focus)="isDropdownVisible = true"
+          (blur)="validateCountry()"
+          [ngClass]="{ 'border-red-500': !isCountryValid }"
+          class="bg-white border text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+          placeholder="Select country"
+          autocomplete="new-country"
         />
+
+        <ul
+          *ngIf="isDropdownVisible"
+          class="absolute z-10 bg-white text-gray-900 px-0  rounded-lg shadow-md max-h-48 overflow-y-auto w-full mt-1"
+        >
+          <li
+            *ngFor="let country of filteredCountries"
+            (click)="selectCountry(country)"
+            class="p-2 hover:bg-gray-200 cursor-pointer"
+          >
+            {{ country }}
+          </li>
+        </ul>
+
+        <div *ngIf="!isCountryValid" class="text-red-500 text-sm absolute mt-1 left-0">
+          Invalid country name
+        </div>
       </div>
     </div>
-    <div class="mb-6">
+    <div class="mb-6 relative">
       <label for="password" class="block mb-2 text-sm font-medium text-white"
         >Password</label
       >
       <input
-        type="password"
+        [type]="showPassword ? 'text' : 'password'"
+        (paste)="$event.preventDefault()"
+        autocomplete="new-password"
         id="password"
         name="password"
         [(ngModel)]="user.password"
+        (focus)="isPasswordFocused = true"
+        (blur)="isPasswordFocused = false"
         required
-        class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+        class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5 pr-10"
         placeholder="•••••••••"
       />
+      <button
+        [hidden]="!user.password || user.password.length === 0"
+        type="button"
+        (click)="showPassword = !showPassword"
+        class="absolute right-3 top-10 transform -translate-y-1/2 text-gray-500"
+        tabindex="-1"
+      >
+        <span class="material-symbols-outlined">
+          {{ showPassword ? "visibility_off" : "visibility" }}
+        </span>
+      </button>
+    </div>
+    <!-- requirements-->
+    <div
+      class="mt-4"
+      *ngIf="
+        (isPasswordFocused || user.password) &&
+        user.password !== user.confirmPassword
+      "
+    >
+      <div class="mb-2 text-sm font-medium text-white">
+        Password requirements:
+      </div>
+      <ul class="max-w-md space-y-1 text-sm text-gray-200 list-inside">
+        <!-- At least 8 characters -->
+        <li class="flex items-center">
+          <svg
+            class="w-3.5 h-3.5 me-2 shrink-0"
+            [ngClass]="hasMinLength ? 'text-green-400' : 'text-gray-400'"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path
+              d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"
+            />
+          </svg>
+          At least 8 characters
+        </li>
+
+        <!-- At least one uppercase character -->
+        <li class="flex items-center">
+          <svg
+            class="w-3.5 h-3.5 me-2 shrink-0"
+            [ngClass]="hasUppercase ? 'text-green-400' : 'text-gray-400'"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path
+              d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"
+            />
+          </svg>
+          At least one uppercase character
+        </li>
+
+        <!-- At least one number -->
+        <li class="flex items-center">
+          <svg
+            class="w-3.5 h-3.5 me-2 shrink-0"
+            [ngClass]="hasNumber ? 'text-green-400' : 'text-gray-400'"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path
+              d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"
+            />
+          </svg>
+          At least one number
+        </li>
+      </ul>
     </div>
 
-    <div class="mb-6">
+    <div class="mb-6 relative">
       <label
         for="confirm_password"
         class="block mb-2 text-sm font-medium text-white"
         >Confirm password</label
       >
       <input
-        type="password"
+        [type]="showConfirmPassword ? 'text' : 'password'"
+        (paste)="$event.preventDefault()"
+        autocomplete="new-password"
         id="confirm_password"
         name="confirmPassword"
         [(ngModel)]="user.confirmPassword"
@@ -142,16 +275,42 @@
         class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
         placeholder="•••••••••"
       />
+      <button
+        [hidden]="!user.confirmPassword || user.confirmPassword.length === 0"
+        type="button"
+        (click)="showConfirmPassword = !showConfirmPassword"
+        class="absolute right-3 top-10 transform -translate-y-1/2 text-gray-500"
+        tabindex="-1"
+      >
+        <span class="material-symbols-outlined">
+          {{ showConfirmPassword ? "visibility_off" : "visibility" }}
+        </span>
+      </button>
     </div>
+
+    <input
+      type="hidden"
+      [ngModel]="user.password === user.confirmPassword ? 'valid' : null"
+      name="passwordMatch"
+      required
+      #passwordMatchRef="ngModel"
+    />
     <div class="mt-6 flex justify-end">
       <button
         class="flex items-center gap-2 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
         [disabled]="!form.valid"
         type="submit"
       >
-        <span class="button-text">Submit</span>
-        <i class="bi bi-cloud-upload hover-icon text-lg"></i>
+        <span *ngIf="form.valid" class="material-symbols-outlined">login</span>
+        <span *ngIf="!form.valid" class="material-symbols-outlined">lock</span>
+
+        <span class="button-text">Register</span>
       </button>
     </div>
   </form>
 </div>
+
+<link
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+  rel="stylesheet"
+/>
