@@ -52,4 +52,5 @@ public interface ApplicationUserService extends UserDetailsService {
      * @throws AuthenticationServiceException if there already exists a user with that email
      */
     String registration(UserRegistrationDto userRegistrationDto) throws ValidationException, AuthenticationServiceException;
+
 }

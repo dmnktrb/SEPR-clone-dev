@@ -23,7 +23,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -37,9 +36,9 @@ public class CustomUserDetailService implements ApplicationUserService {
     private final JwtTokenizer jwtTokenizer;
 
     @Autowired
-    public CustomUserDetailService(ApplicationUserRepository userRepository, ApplicationUserMapper userMapper, RegistrationValidator registrationValidator, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer) {
+    public CustomUserDetailService(ApplicationUserRepository userRepository, ApplicationUserMapper applicationUserMapper, RegistrationValidator registrationValidator, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer) {
         this.userRepository = userRepository;
-        this.userMapper = userMapper;
+        this.userMapper = applicationUserMapper;
         this.registrationValidator = registrationValidator;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
@@ -49,7 +48,7 @@ public class CustomUserDetailService implements ApplicationUserService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         LOGGER.info("Load all user by email {}", email);
         try {
-            at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser applicationUser = findApplicationUserByEmail(email);
+            ApplicationUser applicationUser = findApplicationUserByEmail(email);
 
             return new CustomUserDetails(applicationUser);
         } catch (NotFoundException e) {
@@ -58,9 +57,9 @@ public class CustomUserDetailService implements ApplicationUserService {
     }
 
     @Override
-    public at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser findApplicationUserByEmail(String email) {
+    public ApplicationUser findApplicationUserByEmail(String email) {
         LOGGER.info("Find application user by email {}", email);
-        at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser applicationUser = userRepository.findUserByEmail(email);
+        ApplicationUser applicationUser = userRepository.findUserByEmail(email);
         if (applicationUser != null) {
             return applicationUser;
         }

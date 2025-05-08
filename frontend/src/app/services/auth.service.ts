@@ -51,12 +51,22 @@ export class AuthService {
   getUserRole() {
     if (this.getToken() != null) {
       const decoded: any = jwtDecode(this.getToken());
-      const authInfo: string[] = decoded.rol;
+      console.log(decoded);
+      const authInfo: string[] = decoded.sub;
       if (authInfo.includes('ROLE_ADMIN')) {
         return 'ADMIN';
       } else if (authInfo.includes('ROLE_USER')) {
         return 'USER';
       }
+    }
+    return 'UNDEFINED';
+  }
+
+  getUserEmail() {
+    if (this.getToken() != null) {
+      const decoded: any = jwtDecode(this.getToken());
+      console.log(decoded.sub);
+      return decoded.sub;
     }
     return 'UNDEFINED';
   }

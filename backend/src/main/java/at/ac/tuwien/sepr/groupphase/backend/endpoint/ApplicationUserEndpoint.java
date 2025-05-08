@@ -1,10 +1,19 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReadNewsByUserDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.invoke.MethodHandles;
@@ -15,9 +24,19 @@ public class ApplicationUserEndpoint {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final ApplicationUserService applicationUserService;
+    private final ApplicationUserMapper applicationUserMapper;
 
     @Autowired
-    public ApplicationUserEndpoint(ApplicationUserService applicationUserService) {
+    public ApplicationUserEndpoint(ApplicationUserService applicationUserService, ApplicationUserMapper applicationUserMapper) {
         this.applicationUserService = applicationUserService;
+        this.applicationUserMapper = applicationUserMapper;
+    }
+
+    @Secured(value = "ROLE_USER")
+    @GetMapping(value = "/readNews/{email}")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Get all read newsPages by a user", security = @SecurityRequirement(name = "apiKey"))
+    public ReadNewsByUserDto getAllReadNews(@PathVariable(name = "email") String email) {
+        return applicationUserMapper.applicationUserToReadNewsByUserDto(applicationUserService.findApplicationUserByEmail(email));
     }
 }
