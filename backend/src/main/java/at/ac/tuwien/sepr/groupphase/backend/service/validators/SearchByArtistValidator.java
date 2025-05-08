@@ -28,6 +28,7 @@ public class SearchByArtistValidator {
 
         List<String> validationErrors = new ArrayList<>();
 
+        LOGGER.info("Validating at least one parameter is given");
         if (isBlank(searchByArtistDto.artistFirstName())
             && isBlank(searchByArtistDto.artistSecondName())
             && isBlank(searchByArtistDto.bandName())
@@ -35,6 +36,7 @@ public class SearchByArtistValidator {
             validationErrors.add("Please enter at least one search parameter.");
         }
 
+        LOGGER.info("Validating search parameters dont exceed 100 characters");
         if (searchByArtistDto.stageName() != null && searchByArtistDto.stageName().length() > 100) {
             validationErrors.add("Stage name must be shorter than 100 characters.");
         }

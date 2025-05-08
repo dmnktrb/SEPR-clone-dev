@@ -38,7 +38,7 @@ public class SearchByArtistEndpoint {
         @RequestParam(name = "bandName", required = false) String bandName,
         @RequestParam(name = "stageName", required = false) String stageName) throws ValidationException {
 
-        LOGGER.info("GET /api/v1/search/artist");
+        LOGGER.info("GET /api/v1/search/artist with parameters: firstName:{} lastName: {} bandName: {} stageName: {}", firstName, lastName, bandName, stageName);
         SearchByArtistDto searchByArtistDto = new SearchByArtistDto(firstName, lastName, bandName, stageName);
         return this.searchByArtistService.searchForEventsByArtist(searchByArtistDto);
     }

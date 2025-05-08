@@ -37,18 +37,23 @@ public class SearchByArtistsServiceImpl implements SearchByArtistService {
         List<Artist> artists = new java.util.ArrayList<>(List.of());
 
         if (!Objects.equals(searchByArtistDto.artistFirstName(), "") && searchByArtistDto.artistFirstName() != null) {
+            LOGGER.info("Searching for events by artist firstName");
             artists.addAll(this.artistRepository.findByFirstNameContainingIgnoreCase(searchByArtistDto.artistFirstName()));
         }
         if (!Objects.equals(searchByArtistDto.artistSecondName(), "") && searchByArtistDto.artistSecondName() != null) {
+            LOGGER.info("Searching for events by artist lastName");
             artists.addAll(this.artistRepository.findByLastNameContainingIgnoreCase(searchByArtistDto.artistSecondName()));
         }
         if (!Objects.equals(searchByArtistDto.stageName(), "") && searchByArtistDto.stageName() != null) {
+            LOGGER.info("Searching for events by artist bandName");
             artists.addAll(this.artistRepository.findByStageNameContainingIgnoreCase(searchByArtistDto.stageName()));
         }
         if (!Objects.equals(searchByArtistDto.bandName(), "") && searchByArtistDto.bandName() != null) {
+            LOGGER.info("Searching for events by artist stageName");
             artists.addAll(this.artistRepository.findByBandNameContainingIgnoreCase(searchByArtistDto.bandName()));
         }
 
+        LOGGER.info("Collecting search results in List of DTOs");
         return artists.stream()
             .flatMap(artist -> artist.getEvents().stream())
             .filter(event -> !event.getDate().isBefore(LocalDate.now()))
@@ -64,7 +69,6 @@ public class SearchByArtistsServiceImpl implements SearchByArtistService {
                 event.getPerformances()
             ))
             .toList();
-
     }
 
 }
