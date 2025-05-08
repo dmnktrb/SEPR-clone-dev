@@ -1,9 +1,12 @@
-<app-header></app-header>
+<body class="bg-black text-white min-h-screen flex flex-col">
+  <!-- Header mit Abstand nach unten -->
+  <app-header class="p-4"></app-header>
 
+  <!-- Hauptinhalt mit Wachstum und Abstand -->
+  <main class="flex-grow p-8">
+      <router-outlet></router-outlet>
+  </main>
 
-
-<div class="container">
-  <router-outlet></router-outlet>
-</div>
-
-<app-footer></app-footer>
+  <!-- Footer mit Abstand nach oben -->
+  <app-footer class="pt-4"></app-footer>
+</body>
