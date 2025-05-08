@@ -7,8 +7,9 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring")
 public interface ApplicationUserMapper {
+    UserLoginDto applicationUserToLoginDto(ApplicationUser applicationUser);
+
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "loyaltyPoints", constant = "0")
     @Mapping(target = "failedLoginAttempts", constant = "0")
