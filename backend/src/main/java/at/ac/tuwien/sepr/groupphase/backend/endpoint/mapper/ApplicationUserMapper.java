@@ -9,5 +9,5 @@ import org.mapstruct.Mapper;
 public interface ApplicationUserMapper {
     UserLoginDto applicationUserToLoginDto(ApplicationUser applicationUser);
 
-    ReadNewsByUserDto ApplicationUserToReadNewsByUserDto(ApplicationUser applicationUser);
+    ReadNewsByUserDto applicationUserToReadNewsByUserDto(ApplicationUser applicationUser);
 }
