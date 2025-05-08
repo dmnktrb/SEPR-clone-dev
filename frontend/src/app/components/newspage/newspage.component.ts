@@ -26,6 +26,7 @@ export class NewspageComponent implements OnInit {
   private newsPage: NewsPage[];
   private readIds: number[];
 
+
   constructor(private newsPageService: NewsPageService,
               private ngbPaginationConfig: NgbPaginationConfig,
               private formBuilder: UntypedFormBuilder,
@@ -41,11 +42,19 @@ export class NewspageComponent implements OnInit {
 
   /**
    * Returns true if the authenticated user is an admin
+   *
+   * @return whether the user is a admin
    */
   isAdmin(): boolean {
+    console.log(this.authService.getUserRole());
     return this.authService.getUserRole() === 'ADMIN';
   }
 
+  /**
+   * Gets all previously Read news by a user
+   *
+   * @return all Read news by a user
+   */
   getReadNewsByUser(): Observable<ReadNewsByUser> {
     return this.applicationUserService.getReadNewsByEmail(this.authService.getUserEmail())
   }
@@ -111,7 +120,7 @@ export class NewspageComponent implements OnInit {
   }
 
   /**
-   * Loads the specified page of NewsPage from the backend
+   * Loads the specified page of NewsPage from the backend. Here, only unread news are loaded
    */
   private loadNewsPage() {
     this.readIds = [];
@@ -120,29 +129,35 @@ export class NewspageComponent implements OnInit {
         user.readNews.forEach(readNew => {
           this.readIds.push(readNew.id);
         });
+
+        if (this.readIds.length > 0) {
+          this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
+            next: (NewsPage: NewsPage[]) => {
+              this.newsPage = NewsPage;
+              console.log("unread", NewsPage);
+            },
+            error: error => {
+              this.defaultServiceErrorHandling(error);
+            }
+          });
+        } else {
+          this.newsPageService.getNewspage().subscribe({
+            next: (NewsPage: NewsPage[]) => {
+              this.newsPage = NewsPage;
+              console.log("all", NewsPage);
+            },
+            error: error => {
+              this.defaultServiceErrorHandling(error);
+            }
+          });
+        }
+      },
+      error: error => {
+        this.defaultServiceErrorHandling(error);
       }
     });
-    if (this.readIds.length > 0) {
-      this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
-        next: (NewsPage: NewsPage[]) => {
-          this.newsPage = NewsPage;
-        },
-        error: error => {
-          this.defaultServiceErrorHandling(error);
-        }
-      });
-    } else {
-      this.newsPageService.getNewspage().subscribe({
-        next: (NewsPage: NewsPage[]) => {
-          this.newsPage = NewsPage;
-        },
-        error: error => {
-          this.defaultServiceErrorHandling(error);
-        }
-      });
-    }
-
   }
+
 
 
   private defaultServiceErrorHandling(error: any) {
