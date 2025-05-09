@@ -19,13 +19,16 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
         "JOIN p.venue v " +
         "JOIN p.event e " +
         "WHERE p.date BETWEEN :startDate AND :endDate " +
-        "AND e.id = :eventId " +
-        "AND v.id = :venueId " +
-        "AND (SELECT MIN(s.price) FROM Seat s " +
-        "WHERE s.seatCategory NOT IN (" +
-        "at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.NOTVALID, " +
-        "at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.RESERVED)) " +
-        "BETWEEN 0 AND :maxPrice")
+        "AND (:eventId IS NULL OR e.id = :eventId) " +
+        "AND (:venueId IS NULL OR v.id = :venueId) " +
+        "AND EXISTS (SELECT 1 FROM Seat s " +
+        "           JOIN s.seatRow sr " +
+        "           WHERE sr.performance = p " +
+        "           AND s.seatCategory NOT IN (" +
+        "               T(at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory).NOTVALID, " +
+        "               T(at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory).RESERVED" +
+        "           ) " +
+        "           AND (:maxPrice IS NULL OR s.price <= :maxPrice))")
     List<Performance> getPerformancesByFilters(
         @Param("startDate") LocalDate startDate,
         @Param("endDate") LocalDate endDate,
@@ -35,8 +38,9 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     );
 
     @Query("SELECT MIN(s.price) " +
-        "FROM SeatRow s " +
-        "WHERE s.performance.id = :performanceId " +
+        "FROM Seat s " +
+        "JOIN s.seatRow sr " +
+        "WHERE sr.performance.id = :performanceId " +
         "AND s.seatCategory NOT IN (" +
         "   T(at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory).NOTVALID, " +
         "   T(at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory).RESERVED" +
