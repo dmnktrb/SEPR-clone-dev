@@ -4,6 +4,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.PerformanceMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRowRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,15 +17,12 @@ import java.util.stream.Stream;
 @Service
 public class PerformanceServiceImpl implements PerformanceService {
     private final PerformanceRepository performanceRepository;
-    private final SeatReposi
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private static PerformanceMapper mapper;
 
     public PerformanceServiceImpl(PerformanceRepository performanceRepository, PerformanceMapper mapper) {
         this.performanceRepository = performanceRepository;
-        this.
         this.mapper = mapper;
-
     }
 
     /**
@@ -43,7 +42,8 @@ public class PerformanceServiceImpl implements PerformanceService {
         );
 
         return performances.stream()
-            .map(performance -> mapper.entityToInfoDto(performance, );
+            //performance stream only contains performances that are not sold out, so there is always a lowest price available
+            .map(performance -> mapper.entityToInfoDto(performance, performanceRepository.findMinAvailableSeatPrice(performance.getId())));
     }
 
 }

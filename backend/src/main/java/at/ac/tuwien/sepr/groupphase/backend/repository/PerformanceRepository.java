@@ -15,6 +15,16 @@ import java.util.stream.Stream;
 
 @Repository
 public interface PerformanceRepository extends JpaRepository<Performance, Long> {
+    /**
+     * Queries the performances that match the filters, and that have at least one seat available
+     *
+     * @param startDate lowerBound of date range
+     * @param endDate upper bound of date range
+     * @param maxPrice maximum price the user wants to pay
+     * @param eventId event the performance is part of
+     * @param venueId venue where event takes place
+     * @return List of performances that match the filters AND have at least one seat still available
+     */
     @Query("SELECT DISTINCT p FROM Performance p " +
         "JOIN p.venue v " +
         "JOIN p.event e " +
@@ -37,6 +47,12 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
         @Param("venueId") Long venueId
     );
 
+    /**
+     * Queries the lowest price of an available seat for an event
+     *
+     * @param performanceId id of the performance where the cheapest price should be determined
+     * @return lowerst price available for this performance
+     */
     @Query("SELECT MIN(s.price) " +
         "FROM Seat s " +
         "JOIN s.seatRow sr " +
@@ -45,6 +61,6 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
         "   T(at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory).NOTVALID, " +
         "   T(at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory).RESERVED" +
         ")")
-    Optional<Long> findMinAvailableSeatPrice(@Param("performanceId") Long performanceId);
+    Long findMinAvailableSeatPrice(@Param("performanceId") Long performanceId);
 }
 
