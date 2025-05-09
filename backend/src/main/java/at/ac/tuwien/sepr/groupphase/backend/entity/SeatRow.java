@@ -31,11 +31,11 @@ public class SeatRow {
     private int rowNr;
 
     /**
-     * The venue to which this seat row belongs.
+     * The performance to which this seat row belongs.
      */
     @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "venue_id", nullable = false)
-    private Venue venue;
+    @JoinColumn(name = "performance", nullable = false)
+    private Performance performance;
 
     /**
      * The default constructor for a seat row.
@@ -79,21 +79,21 @@ public class SeatRow {
     }
 
     /**
-     * Getter for the venue to which this seat row belongs.
+     * Getter for the performance to which this seat row belongs.
      *
-     * @return the venue of this seat row
+     * @return the performance of this seat row
      */
-    public Venue getVenue() {
-        return venue;
+    public Performance getPerformance() {
+        return performance;
     }
 
     /**
-     * Setter for the venue of the seat row.
+     * Setter for the performance of the seat row.
      *
-     * @param venue the new venue
+     * @param performance the new performance
      */
-    public void setVenue(Venue venue) {
-        this.venue = venue;
+    public void setPerformance(Performance performance) {
+        this.performance = performance;
     }
 
     @Override
@@ -101,7 +101,7 @@ public class SeatRow {
         return "SeatRow{"
             + "id=" + id
             + ", rowNr=" + rowNr
-            + ", venue=" + (venue != null ? venue.getId() : null)
+            + ", performance=" + (performance != null ? performance.getId() : null)
             + '}';
     }
 
@@ -122,21 +122,21 @@ public class SeatRow {
         if (!id.equals(seatRow.id)) {
             return false;
         }
-        return venue != null ? venue.equals(seatRow.venue) : seatRow.venue == null;
+        return performance != null ? performance.equals(seatRow.performance) : seatRow.performance == null;
     }
 
     @Override
     public int hashCode() {
         int result = id.hashCode();
         result = 31 * result + rowNr;
-        result = 31 * result + (venue != null ? venue.hashCode() : 0);
+        result = 31 * result + (performance != null ? performance.hashCode() : 0);
         return result;
     }
 
     public static final class SeatRowBuilder {
         private Long id;
         private int rowNr;
-        private Venue venue;
+        private Performance performance;
 
         private SeatRowBuilder() {}
 
@@ -154,8 +154,8 @@ public class SeatRow {
             return this;
         }
 
-        public SeatRowBuilder withVenue(Venue venue) {
-            this.venue = venue;
+        public SeatRowBuilder withPerformance(Performance performance) {
+            this.performance = performance;
             return this;
         }
 
@@ -163,7 +163,7 @@ public class SeatRow {
             SeatRow seatRow = new SeatRow();
             seatRow.setId(id);
             seatRow.setRowNr(rowNr);
-            seatRow.setVenue(venue);
+            seatRow.setPerformance(performance);
             return seatRow;
         }
     }

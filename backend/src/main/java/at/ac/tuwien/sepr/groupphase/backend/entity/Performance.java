@@ -10,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 /**
@@ -30,7 +31,7 @@ public class Performance {
      * The date and time of the performance.
      */
     @Column(nullable = false)
-    private Date date;
+    private LocalDate date;
 
     /**
      * The event that this performance is based on.
@@ -60,7 +61,7 @@ public class Performance {
      *
      * @return the date of this performance
      */
-    public Date getDate() {
+    public LocalDate getDate() {
         return date;
     }
 
@@ -78,7 +79,7 @@ public class Performance {
      *
      * @return the venue of this performance
      */
-    public Venue getFloorplan() {
+    public Venue getVenue() {
         return venue;
     }
 
@@ -105,7 +106,7 @@ public class Performance {
      *
      * @param date the new date of this performance
      */
-    public void setDate(Date date) {
+    public void setDate(LocalDate date) {
         this.date = date;
     }
 
@@ -162,7 +163,7 @@ public class Performance {
 
     public static final class PerformanceBuilder {
         private Long id;
-        private Date date;
+        private LocalDate date;
         private Event event;
         private Venue venue;
 
@@ -178,7 +179,7 @@ public class Performance {
             return this;
         }
 
-        public PerformanceBuilder withDate(Date date) {
+        public PerformanceBuilder withDate(LocalDate date) {
             this.date = date;
             return this;
         }

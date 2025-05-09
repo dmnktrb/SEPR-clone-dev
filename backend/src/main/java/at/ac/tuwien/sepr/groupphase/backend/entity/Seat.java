@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
-import at.ac.tuwien.sepr.groupphase.backend.type.Category;
+import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -19,8 +19,6 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "seat")
 public class Seat {
-
-
     /**
      * A unique ID to identify the seat.
      */
@@ -30,7 +28,7 @@ public class Seat {
 
 
     @Column(nullable = false)
-    private Category category;
+    private SeatCategory seatCategory;
 
     /**
      * The seat number.
@@ -38,11 +36,20 @@ public class Seat {
     @Column(nullable = false)
     private int seatNumber;
 
+
+    /**
+     * The seat row to which this seat belongs
+     */
+    @ManyToOne
+    @JoinColumn(name="seat_row_id", nullable = false)
+    private SeatRow seatRow;
+
+
     /**
      * The price of the seat in cents.
      */
     @Column(nullable = false)
-    private long price; // in cent
+    private Long price; // in cent
 
     /**
      * The order to which this seat belongs.
@@ -81,8 +88,8 @@ public class Seat {
      *
      * @return the category of the seat
      */
-    public Category getCategory() {
-        return category;
+    public SeatCategory getSeatCategory() {
+        return seatCategory;
     }
 
     /**
@@ -90,8 +97,8 @@ public class Seat {
      *
      * @param category the category to set
      */
-    public void setCategory(Category category) {
-        this.category = category;
+    public void setSeatCategory(SeatCategory category) {
+        this.seatCategory = category;
     }
 
     /**
@@ -110,6 +117,23 @@ public class Seat {
      */
     public void setSeatNumber(int seatNumber) {
         this.seatNumber = seatNumber;
+    }
+
+    /**
+     * Getter for the seat row
+     * @return
+     */
+    public SeatRow getSeatRow() {
+        return seatRow;
+    }
+
+    /**
+     * Setter for the seat row
+     *
+     * @param seatRow seat row to set
+     */
+    public void setSeatRow(SeatRow seatRow) {
+        this.seatRow = seatRow;
     }
 
     /**
@@ -205,7 +229,7 @@ public class Seat {
     @Override
     public String toString() {
         return "Seat{"
-            + "category=" + (category != null)
+            + "category=" + (seatCategory != null)
             + ", seatNumber=" + seatNumber
             + ", price=" + price
             + ", order=" + (order != null ? order.getId() : null)
@@ -232,7 +256,7 @@ public class Seat {
         if (price != seat.price) {
             return false;
         }
-        if (!category.equals(seat.category)) {
+        if (!seatCategory.equals(seat.seatCategory)) {
             return false;
         }
         if (!order.equals(seat.order)) {
@@ -249,7 +273,7 @@ public class Seat {
 
     @Override
     public int hashCode() {
-        int result = category.hashCode();
+        int result = seatCategory.hashCode();
         result = 31 * result + seatNumber;
         result = 31 * result + (int) (price ^ (price >>> 32));
         result = 31 * result + order.hashCode();
@@ -260,7 +284,7 @@ public class Seat {
     }
 
     public static final class SeatBuilder {
-        private Category category;
+        private SeatCategory category;
         private int seatNumber;
         private long price;
         private Order order;
@@ -274,7 +298,7 @@ public class Seat {
             return new SeatBuilder();
         }
 
-        public SeatBuilder withCategory(Category category) {
+        public SeatBuilder withCategory(SeatCategory category) {
             this.category = category;
             return this;
         }
@@ -311,7 +335,7 @@ public class Seat {
 
         public Seat build() {
             Seat seat = new Seat();
-            seat.setCategory(category);
+            seat.setSeatCategory(category);
             seat.setSeatNumber(seatNumber);
             seat.setPrice(price);
             seat.setOrder(order);
