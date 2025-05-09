@@ -7,7 +7,8 @@ import java.time.LocalDate;
  * DTO used to search for performances by filters.
  */
 public record SearchForPerformanceDto(
-    LocalDate date,
+    LocalDate startDate,
+    LocalDate endDate,
     Long price,
     Long eventId,
     Long venueId
