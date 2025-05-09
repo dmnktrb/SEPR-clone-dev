@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -38,5 +39,13 @@ public class ApplicationUserEndpoint {
     @Operation(summary = "Get all read newsPages by a user", security = @SecurityRequirement(name = "apiKey"))
     public ReadNewsByUserDto getAllReadNews(@PathVariable(name = "email") String email) {
         return applicationUserMapper.applicationUserToReadNewsByUserDto(applicationUserService.findApplicationUserByEmail(email));
+    }
+
+    @Secured(value = "ROLE_USER")
+    @PutMapping(value = "/readNews/{email}/{newsPageId}")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "adds a read newsPage to the readNewsPages", security = @SecurityRequirement(name = "apiKey"))
+    public void markNewsPageAsRead(@PathVariable(name = "newsPageId") Long newsPageId, @PathVariable(name = "email") String email) {
+        applicationUserService.markNewsPageAsRead(newsPageId, email);
     }
 }

@@ -50,9 +50,10 @@ export class AuthService {
    */
   getUserRole() {
     if (this.getToken() != null) {
+      console.log(this.getToken())
       const decoded: any = jwtDecode(this.getToken());
       console.log(decoded);
-      const authInfo: string[] = decoded.sub;
+      const authInfo: string[] = decoded.rol;
       if (authInfo.includes('ROLE_ADMIN')) {
         return 'ADMIN';
       } else if (authInfo.includes('ROLE_USER')) {
@@ -62,6 +63,9 @@ export class AuthService {
     return 'UNDEFINED';
   }
 
+  /**
+   * Gets the current users email
+   */
   getUserEmail() {
     if (this.getToken() != null) {
       const decoded: any = jwtDecode(this.getToken());
