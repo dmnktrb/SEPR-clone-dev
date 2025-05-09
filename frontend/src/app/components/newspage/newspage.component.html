@@ -1,3 +1,4 @@
+
 <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
   <strong>Error! </strong> {{ errorMessage }}
   <button type="button" (click)="vanishError()" class="close" data-dismiss="alert" aria-label="Close">
@@ -6,10 +7,9 @@
 </div>
 
 
-<div class="mt-4 container">
+<div class="mt-0 mb-2 container" >
 
   <div class="row p-2 mb-4">
-    <button *ngIf="isAdmin()" type="button" class="btn btn-secondary btn-sm mr-4" (click)="openAddModal(messageAddModal)">Add newsPage</button>
 
     <ng-template #messageAddModal let-modal>
       <div class="modal-header">
@@ -66,48 +66,61 @@
     </ng-template>
   </div>
 
+  <div class="flex space-x-2 p-2 mb-2 bg-black rounded-xl">
+    <button
+      (click)="changeActiveTab('news')"
+      [ngClass]="activeTab === 'news' ? 'bg-indigo-600 text-white' : 'text-gray-400'"
+      class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <span>News</span>
+    </button>
 
-  <div class="row">
+    <button
+      (click)="changeActiveTab('past')"
+      [ngClass]="activeTab === 'past' ? 'bg-indigo-600 text-white' : 'text-gray-400'"
+      class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 11-6.219 15.781" />
+      </svg>
+      <span>Past News</span>
+    </button>
 
-    <div class="col-xl-3 col-lg-4 p-2" *ngFor="let newsPage of getNewsPage()">
+    <button
+      *ngIf="isAdmin()"
+      (click)="openAddModal(messageAddModal)"
+      class="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-400 hover:text-gray-300 bg-black font-semibold cursor-pointer transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      <span>Create News</span>
+    </button>
+  </div>
 
-      <div class="card">
-
-        <div class="card-body">
-          <h5 class="card-title">{{newsPage.title}}</h5>
-          <h6 class="card-subtitle mb-2 text-muted">{{newsPage.publishedAt | date}}</h6>
-          <p class="card-text">{{newsPage.summary}}</p>
-          <button (click)="openExistingNewsPageModal(newsPage.id, messageAddModal)" type="button" class="btn btn-primary">
-            Details
-          </button>
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 px-2">
+    <div *ngFor="let news of getNewsPage()" class="bg-[#0f172a] text-white rounded-xl shadow p-4 flex flex-col justify-between h-65">
+      <div>
+        <div class="flex items-center space-x-2 text-sm text-gray-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10m-11 6h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span>{{ news.publishedAt | date }}</span>
         </div>
 
-        <div [ngClass]="['modal', 'fade', 'newsPage-modal-'+newsPage.id]" tabindex="-1" role="dialog"
-             aria-labelledby="Message details modal"
-             aria-hidden="true">
-          <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-              <div class="modal-header">
-                <h5 class="modal-title">{{newsPage.title}}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                  <span aria-hidden="true">&times;</span>
-                </button>
-              </div>
-              <div class="modal-body">
-                <p class="lead"><span class="font-italic">{{newsPage.publishedAt | date}}</span> {{newsPage.summary}}</p>
-                <p class="mt-2"> {{newsPage.text}} </p>
-              </div>
-              <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <h3 class="text-lg font-semibold mt-1 summary-truncate">{{ news.title }}</h3>
 
+        <p class="text-sm text-gray-300 mt-1 summary-truncate">
+          {{ news.summary }}
+        </p>
       </div>
 
+      <button (click)="markNewsPageAsRead(news.id)"
+              class="block w-full text-center bg-indigo-500 hover:bg-indigo-600 transition text-white text-sm font-medium rounded py-2">
+        Read More
+      </button>
     </div>
-
   </div>
 
 </div>

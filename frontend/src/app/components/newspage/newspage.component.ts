@@ -7,6 +7,7 @@ import {AuthService} from '../../services/auth.service';
 import {ApplicationUser, ReadNewsByUser} from '../../dtos/applicationUser';
 import {ApplicationuserService} from "../../services/applicationuser.service";
 import {Observable} from "rxjs";
+import {Router} from "@angular/router";
 
 @Component({
     selector: 'app-newspage',
@@ -25,6 +26,7 @@ export class NewspageComponent implements OnInit {
 
   private newsPage: NewsPage[];
   private readIds: number[];
+  activeTab: String = 'news';
 
 
   constructor(private newsPageService: NewsPageService,
@@ -33,7 +35,8 @@ export class NewspageComponent implements OnInit {
               private cd: ChangeDetectorRef,
               private authService: AuthService,
               private modalService: NgbModal,
-              private applicationUserService: ApplicationuserService) {
+              private applicationUserService: ApplicationuserService,
+              private router: Router) {
   }
 
   ngOnInit() {
@@ -77,6 +80,18 @@ export class NewspageComponent implements OnInit {
   }
 
   /**
+   * Changes active tab
+   *
+   * @param newTab the new tab the active tab should be changed to
+   */
+  changeActiveTab(newTab: String) {
+    if ((newTab === 'news' && this.activeTab === 'past') || (newTab === 'past' && this.activeTab === 'news')) {
+      this.activeTab = newTab;
+      this.loadNewsPage()
+    }
+  }
+
+  /**
    * Starts form validation and builds a NewsPage dto for sending a creation request if the form is valid.
    * If the procedure was successful, the form will be cleared.
    */
@@ -93,6 +108,42 @@ export class NewspageComponent implements OnInit {
 
   getNewsPage(): NewsPage[] {
     return this.newsPage;
+  }
+
+  /**
+   * Marks a specific newspage as read
+   *
+   * @param id the id of the newspage that should be marked as read
+   */
+  public markNewsPageAsRead(id: number) {
+    if (!this.isNewsRead(id)) {
+      console.log('markNewsPageAsRead called with id:', id);
+      this.applicationUserService.markNewsAsRead(id, this.authService.getUserEmail())
+        .subscribe(
+          () => {
+            console.log('News marked as read successfully');
+            this.loadNewsPage();
+            this.router.navigate(['/newspages', id]);
+          },
+          error => {
+            console.error('Error marking news as read:', error);
+          }
+        );
+    }
+  }
+
+  /**
+   * Checks if a Newspage is already read by a user
+   *
+   * @param id the id of the newspage that is checked
+   * @return true if already read
+   */
+  isNewsRead(id : number): boolean {
+    if (this.readIds.includes(id)){
+      return true;
+    } else {
+      return false;
+    }
   }
 
   /**
@@ -123,39 +174,47 @@ export class NewspageComponent implements OnInit {
    * Loads the specified page of NewsPage from the backend. Here, only unread news are loaded
    */
   private loadNewsPage() {
-    this.readIds = [];
-    this.getReadNewsByUser().subscribe({
-      next: (user: ReadNewsByUser) => {
-        user.readNews.forEach(readNew => {
-          this.readIds.push(readNew.id);
-        });
+      this.readIds = [];
+      this.getReadNewsByUser().subscribe({
+        next: (user: ReadNewsByUser) => {
+          user.readNews.forEach(readNew => {
+            this.readIds.push(readNew.id);
+          });
 
-        if (this.readIds.length > 0) {
-          this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
-            next: (NewsPage: NewsPage[]) => {
-              this.newsPage = NewsPage;
-              console.log("unread", NewsPage);
-            },
-            error: error => {
-              this.defaultServiceErrorHandling(error);
-            }
-          });
-        } else {
-          this.newsPageService.getNewspage().subscribe({
-            next: (NewsPage: NewsPage[]) => {
-              this.newsPage = NewsPage;
-              console.log("all", NewsPage);
-            },
-            error: error => {
-              this.defaultServiceErrorHandling(error);
-            }
-          });
+          if (this.readIds.length > 0 && this.activeTab === 'news') {
+            this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
+              next: (NewsPage: NewsPage[]) => {
+                this.newsPage = NewsPage;
+              },
+              error: error => {
+                this.defaultServiceErrorHandling(error);
+              }
+            });
+          } else if (this.activeTab === 'past') {
+            this.getReadNewsByUser().subscribe({
+              next: (user:ReadNewsByUser) => {
+                this.newsPage = user.readNews;
+              },
+              error: error => {
+                this.defaultServiceErrorHandling(error);
+              }
+            });
+          } else {
+            this.newsPageService.getNewspage().subscribe({
+              next: (NewsPage: NewsPage[]) => {
+                this.newsPage = NewsPage;
+              },
+              error: error => {
+                this.defaultServiceErrorHandling(error);
+              }
+            });
+          }
+        },
+        error: error => {
+          this.defaultServiceErrorHandling(error);
         }
-      },
-      error: error => {
-        this.defaultServiceErrorHandling(error);
-      }
-    });
+      });
+
   }
 
 
