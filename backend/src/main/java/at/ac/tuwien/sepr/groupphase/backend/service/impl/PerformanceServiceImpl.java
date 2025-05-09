@@ -3,10 +3,12 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.PerformanceMapper;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRowRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.PerformanceValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -17,12 +19,14 @@ import java.util.stream.Stream;
 @Service
 public class PerformanceServiceImpl implements PerformanceService {
     private final PerformanceRepository performanceRepository;
+    private final PerformanceValidator validator;
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private static PerformanceMapper mapper;
 
-    public PerformanceServiceImpl(PerformanceRepository performanceRepository, PerformanceMapper mapper) {
+    public PerformanceServiceImpl(PerformanceRepository performanceRepository, PerformanceMapper mapper, PerformanceValidator validator) {
         this.performanceRepository = performanceRepository;
         this.mapper = mapper;
+        this.validator = validator;
     }
 
     /**
@@ -32,7 +36,9 @@ public class PerformanceServiceImpl implements PerformanceService {
      * @return Stream of Performances that match the filters
      */
     @Override
-    public Stream<PerformanceInfoDto> getPerformancesByFilters(SearchForPerformanceDto filters) {
+    public Stream<PerformanceInfoDto> getPerformancesByFilters(SearchForPerformanceDto filters) throws ValidationException {
+        validator.validateForSearch(filters);
+
         var performances = performanceRepository.getPerformancesByFilters(
             filters.startDate(),
             filters.endDate(),
