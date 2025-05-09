@@ -66,10 +66,10 @@
     </ng-template>
   </div>
 
-  <div class="flex space-x-2 p-2 mb-2 bg-black rounded-xl">
+  <div class="flex space-x-2 p-2 mb-2 bg-[#020D2B] rounded-xl">
     <button
       (click)="changeActiveTab('news')"
-      [ngClass]="activeTab === 'news' ? 'bg-indigo-600 text-white' : 'text-gray-400'"
+      [ngClass]="activeTab === 'news' ? 'bg-[#5249D0] text-white' : 'text-gray-400'"
       class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -79,7 +79,7 @@
 
     <button
       (click)="changeActiveTab('past')"
-      [ngClass]="activeTab === 'past' ? 'bg-indigo-600 text-white' : 'text-gray-400'"
+      [ngClass]="activeTab === 'past' ? 'bg-[#5249D0] text-white' : 'text-gray-400'"
       class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3" />
@@ -91,7 +91,7 @@
     <button
       *ngIf="isAdmin()"
       (click)="openAddModal(messageAddModal)"
-      class="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-400 hover:text-gray-300 bg-black font-semibold cursor-pointer transition">
+      class="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-400 hover:text-gray-300 bg-[#020D2B] font-semibold cursor-pointer transition">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
       </svg>
@@ -100,7 +100,7 @@
   </div>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 px-2">
-    <div *ngFor="let news of getNewsPage()" class="bg-[#0f172a] text-white rounded-xl shadow p-4 flex flex-col justify-between h-65">
+    <div *ngFor="let news of getNewsPage()" class="bg-[#625CBB2B] text-white rounded-xl shadow p-4 flex flex-col justify-between h-65 border-[#302E53]">
       <div>
         <div class="flex items-center space-x-2 text-sm text-gray-400">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -117,7 +117,7 @@
       </div>
 
       <button (click)="markNewsPageAsRead(news.id)"
-              class="block w-full text-center bg-indigo-500 hover:bg-indigo-600 transition text-white text-sm font-medium rounded py-2">
+              class="block w-full text-center bg-[#5249D0] hover:bg-indigo-600 transition text-white text-sm font-medium rounded py-2">
         Read More
       </button>
     </div>
