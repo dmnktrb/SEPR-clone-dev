@@ -13,7 +13,7 @@ import { RegisterUserDto } from '../dtos/RegisterUserDto';
 export class AuthService {
 
   private authBaseUri: string = this.globals.backendUri + '/authentication';
-  private regBaseUri: string = this.globals.backendUri + '/register';
+  private regBaseUri: string = this.globals.backendUri + '/register';
 
   constructor(private httpClient: HttpClient, private globals: Globals) {
   }
@@ -88,7 +88,7 @@ export class AuthService {
     return this.httpClient.post(this.regBaseUri, user, {responseType: 'text'})
       .pipe(
         tap((authResponse: string) => this.setToken(authResponse))
-        );
-    }
+      );
+    }
 
 }
