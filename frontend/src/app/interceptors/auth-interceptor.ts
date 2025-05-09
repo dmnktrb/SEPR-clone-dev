@@ -15,7 +15,7 @@ export class AuthInterceptor implements HttpInterceptor {
     const registerUri = this.globals.backendUri + '/register';
 
     // Do not intercept authentication requests
-    if (req.url === authUri) {
+    if (req.url === authUri || req.url === registerUri) {
       return next.handle(req);
     }
 
