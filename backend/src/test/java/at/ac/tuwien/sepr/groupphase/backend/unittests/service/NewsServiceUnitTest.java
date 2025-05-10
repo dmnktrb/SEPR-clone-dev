@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.NewsPageService;
 import org.junit.jupiter.api.Assertions;
@@ -27,10 +28,14 @@ public class NewsServiceUnitTest {
     @Autowired
     NewsPageRepository newsPageRepository;
 
+    @Autowired
+    ApplicationUserRepository applicationUserRepository;
+
     private NewsPage defaultNewsPage;
 
     @BeforeEach
     public void setup() {
+        applicationUserRepository.deleteAll();
         newsPageRepository.deleteAll();
 
         NewsPage news = new NewsPage.NewsPageBuilder()
