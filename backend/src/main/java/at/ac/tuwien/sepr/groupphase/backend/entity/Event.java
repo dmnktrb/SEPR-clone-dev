@@ -52,6 +52,8 @@ public class Event {
     @Column(nullable = false)
     private String description;
 
+    @Column(nullable = false)
+    private boolean draft;
 
     // Constructors, getters and setters
 
