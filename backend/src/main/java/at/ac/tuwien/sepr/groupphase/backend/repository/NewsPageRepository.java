@@ -16,4 +16,5 @@ public interface NewsPageRepository extends JpaRepository<NewsPage, Long> {
      */
     List<NewsPage> findAllByOrderByPublishedAtDesc();
 
+    NewsPage findNewsPageById(Long id);
 }

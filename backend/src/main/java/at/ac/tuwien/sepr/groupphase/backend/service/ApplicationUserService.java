@@ -53,4 +53,11 @@ public interface ApplicationUserService extends UserDetailsService {
      */
     String registration(UserRegistrationDto userRegistrationDto) throws ValidationException, AuthenticationServiceException;
 
+    /**
+     * marks a newspage with a specified id as read.
+     *
+     * @param newsPageId the id of the newspage that should be marked as read
+     * @param email the email of the user who read the newsPage
+     */
+    void markNewsPageAsRead(long newsPageId, String email);
 }

@@ -4,9 +4,11 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.CustomUserDetails;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
@@ -34,14 +36,22 @@ public class CustomUserDetailService implements ApplicationUserService {
     private final RegistrationValidator registrationValidator;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
+    private final NewsPageRepository newsPageRepository;
 
     @Autowired
-    public CustomUserDetailService(ApplicationUserRepository userRepository, ApplicationUserMapper applicationUserMapper, RegistrationValidator registrationValidator, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer) {
+    public CustomUserDetailService(
+        ApplicationUserRepository userRepository,
+        ApplicationUserMapper applicationUserMapper,
+        RegistrationValidator registrationValidator,
+        PasswordEncoder passwordEncoder,
+        JwtTokenizer jwtTokenizer,
+        NewsPageRepository newsPageRepository) {
         this.userRepository = userRepository;
         this.userMapper = applicationUserMapper;
         this.registrationValidator = registrationValidator;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
+        this.newsPageRepository = newsPageRepository;
     }
 
     @Override
@@ -118,6 +128,24 @@ public class CustomUserDetailService implements ApplicationUserService {
             return login(userMapper.userRegistrationDtoToUserLoginDto(userRegistrationDto));
         }
         throw new AuthenticationServiceException("Email is already used, choose another one");
+    }
+
+    @Override
+    public void markNewsPageAsRead(long newsPageId, String email) {
+        NewsPage read = newsPageRepository.findNewsPageById(newsPageId);
+        if (read != null) {
+            ApplicationUser user = userRepository.findUserByEmail(email);
+            if (user != null) {
+                List<NewsPage> readNews = user.getReadNews();
+                readNews.add(read);
+                user.setReadNews(readNews);
+                userRepository.save(user);
+            } else {
+                throw new UsernameNotFoundException(String.format("Could not find the user with the email address %s", email));
+            }
+        } else {
+            throw new NotFoundException(String.format("Could not find newsPage with id %s", newsPageId));
+        }
     }
 
     private void resetFailedAttempts(ApplicationUser user) {

@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
@@ -32,9 +33,10 @@ public record UserRegistrationDto(
 
     // Optional address fields
     String street,
-    @Positive(message = "House number must be positive")
-    @Max(value = 9999, message = "House number cannot exceed 9999")
-    Integer houseNr,
+
+    @Pattern(regexp = "^[0-9]{1,5}([a-zA-Z]{0,2})?([/\\- ][0-9a-zA-Z]{1,4})?$",
+        message = "Invalid house number format")
+    String houseNr,
 
     @Max(value = 9999, message = "Zip code must be at most 9999")
     Integer zipCode,
@@ -71,7 +73,7 @@ public record UserRegistrationDto(
         private String password;
         private String confirmPassword;
         private String street;
-        private Integer houseNr;
+        private String houseNr;
         private Integer zipCode;
         private String country;
 
@@ -108,7 +110,7 @@ public record UserRegistrationDto(
             return this;
         }
 
-        public UserRegistrationDtoBuilder withHouseNr(Integer houseNr) {
+        public UserRegistrationDtoBuilder withHouseNr(String houseNr) {
             this.houseNr = houseNr;
             return this;
         }
