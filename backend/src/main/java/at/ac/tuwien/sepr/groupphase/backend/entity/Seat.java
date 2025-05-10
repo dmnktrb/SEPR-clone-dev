@@ -38,10 +38,10 @@ public class Seat {
 
 
     /**
-     * The seat row to which this seat belongs
+     * The seat row to which this seat belongs.
      */
     @ManyToOne
-    @JoinColumn(name="seat_row_id", nullable = false)
+    @JoinColumn(name = "seat_row_id", nullable = false)
     private SeatRow seatRow;
 
 
@@ -120,15 +120,15 @@ public class Seat {
     }
 
     /**
-     * Getter for the seat row
-     * @return
+     * Getter for the seat row.
+     * @return the seat row
      */
     public SeatRow getSeatRow() {
         return seatRow;
     }
 
     /**
-     * Setter for the seat row
+     * Setter for the seat row.
      *
      * @param seatRow seat row to set
      */
