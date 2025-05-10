@@ -8,10 +8,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 /**
  * Represents a performance of an event.
@@ -48,6 +51,12 @@ public class Performance {
     private Venue venue;
 
     /**
+     * Seats of the performance
+     */
+    @OneToMany(mappedBy = "performance", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Seat> seats = new ArrayList<>();
+
+    /**
      * Getter for the ID of the performance.
      *
      * @return the ID of this performance
@@ -81,6 +90,22 @@ public class Performance {
      */
     public Venue getVenue() {
         return venue;
+    }
+
+    /**
+     * Get seats of the performance
+     * @return seats of the performance
+     */
+    public List<Seat> getSeats() {
+        return seats;
+    }
+
+    /**
+     * Set seats of the performance
+     * @param seats seats to be set
+     */
+    public void setSeats(List<Seat> seats) {
+        this.seats = seats;
     }
 
     /**

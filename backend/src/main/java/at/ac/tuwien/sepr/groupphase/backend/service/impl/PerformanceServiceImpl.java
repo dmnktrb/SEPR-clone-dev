@@ -5,8 +5,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.PerformanceMapper;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRowRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.PerformanceValidator;
 import org.slf4j.Logger;

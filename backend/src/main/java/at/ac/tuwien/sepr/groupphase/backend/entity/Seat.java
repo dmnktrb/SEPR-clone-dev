@@ -38,12 +38,18 @@ public class Seat {
 
 
     /**
-     * The seat row to which this seat belongs.
+     * Row number of the seat
+     */
+    @Column(nullable = false)
+    private int rowNr;
+
+
+    /**
+     * Performance the seat belongs to
      */
     @ManyToOne
-    @JoinColumn(name = "seat_row_id", nullable = false)
-    private SeatRow seatRow;
-
+    @JoinColumn(name = "performance_id", nullable = false)
+    private Performance performance;
 
     /**
      * The price of the seat in cents.
@@ -55,21 +61,21 @@ public class Seat {
      * The order to which this seat belongs.
      */
     @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "order_id", nullable = false)
+    @JoinColumn(name = "order_id")
     private Order order;
 
     /**
      * The user who has purchased this seat.
      */
     @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id")
     private ApplicationUser user;
 
     /**
      * The receipt associated with this seat.
      */
     @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "receipt_id", nullable = false)
+    @JoinColumn(name = "receipt_id")
     private Receipt receipt;
 
     /**
@@ -102,6 +108,23 @@ public class Seat {
     }
 
     /**
+     * Get performance the seat belongs to
+     * @return performance the seat belongs to
+     */
+    public Performance getPerformance() {
+        return performance;
+    }
+
+    /**
+     * Set performance the seat belongs to
+     *
+     * @param performance performance the seat belongs to, to be set
+     */
+    public void setPerformance(Performance performance) {
+        this.performance = performance;
+    }
+
+    /**
      * Getter for the seat number.
      *
      * @return the seat number
@@ -120,20 +143,20 @@ public class Seat {
     }
 
     /**
-     * Getter for the seat row.
-     * @return the seat row
+     * Get row number of seat
+     * @return
      */
-    public SeatRow getSeatRow() {
-        return seatRow;
+    public int getRowNr() {
+        return rowNr;
     }
 
     /**
-     * Setter for the seat row.
+     * Set row number of seat
      *
-     * @param seatRow seat row to set
+     * @param rowNr row number of the seat
      */
-    public void setSeatRow(SeatRow seatRow) {
-        this.seatRow = seatRow;
+    public void setRowNr(int rowNr) {
+        this.rowNr = rowNr;
     }
 
     /**
