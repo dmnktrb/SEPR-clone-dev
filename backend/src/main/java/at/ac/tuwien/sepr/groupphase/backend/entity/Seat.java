@@ -34,18 +34,18 @@ public class Seat {
      * The seat number.
      */
     @Column(nullable = false)
-    private int seatNumber;
+    private int colNr;
 
 
     /**
-     * Row number of the seat
+     * Row number of the seat.
      */
     @Column(nullable = false)
     private int rowNr;
 
 
     /**
-     * Performance the seat belongs to
+     * Performance the seat belongs to.
      */
     @ManyToOne
     @JoinColumn(name = "performance_id", nullable = false)
@@ -108,7 +108,8 @@ public class Seat {
     }
 
     /**
-     * Get performance the seat belongs to
+     * Get performance the seat belongs to.
+     *
      * @return performance the seat belongs to
      */
     public Performance getPerformance() {
@@ -116,7 +117,7 @@ public class Seat {
     }
 
     /**
-     * Set performance the seat belongs to
+     * Set performance the seat belongs to.
      *
      * @param performance performance the seat belongs to, to be set
      */
@@ -129,29 +130,30 @@ public class Seat {
      *
      * @return the seat number
      */
-    public int getSeatNumber() {
-        return seatNumber;
+    public int getColNr() {
+        return colNr;
     }
 
     /**
      * Setter for the seat number.
      *
-     * @param seatNumber the seat number to set
+     * @param colNr the seat number to set
      */
-    public void setSeatNumber(int seatNumber) {
-        this.seatNumber = seatNumber;
+    public void setColNr(int colNr) {
+        this.colNr = colNr;
     }
 
     /**
-     * Get row number of seat
-     * @return
+     * Get seat number of seat.
+     *
+     * @return seat
      */
     public int getRowNr() {
         return rowNr;
     }
 
     /**
-     * Set row number of seat
+     * Set row number of seat.
      *
      * @param rowNr row number of the seat
      */
@@ -252,8 +254,8 @@ public class Seat {
     @Override
     public String toString() {
         return "Seat{"
-            + "category=" + (seatCategory != null)
-            + ", seatNumber=" + seatNumber
+            + "seatCategory=" + (seatCategory != null)
+            + ", colNr=" + colNr
             + ", price=" + price
             + ", order=" + (order != null ? order.getId() : null)
             + ", user=" + (user != null ? user.getId() : null)
@@ -273,7 +275,7 @@ public class Seat {
 
         Seat seat = (Seat) o;
 
-        if (seatNumber != seat.seatNumber) {
+        if (colNr != seat.colNr) {
             return false;
         }
         if (price != seat.price) {
@@ -297,7 +299,7 @@ public class Seat {
     @Override
     public int hashCode() {
         int result = seatCategory.hashCode();
-        result = 31 * result + seatNumber;
+        result = 31 * result + colNr;
         result = 31 * result + (int) (price ^ (price >>> 32));
         result = 31 * result + order.hashCode();
         result = 31 * result + user.hashCode();
@@ -307,13 +309,15 @@ public class Seat {
     }
 
     public static final class SeatBuilder {
-        private SeatCategory category;
-        private int seatNumber;
+        private SeatCategory seatCategory;
+        private int colNr;
         private long price;
         private Order order;
         private ApplicationUser user;
         private Receipt receipt;
         private Ticket ticket;
+        private Performance performance;
+        private int rowNr;
 
         private SeatBuilder() {}
 
@@ -321,13 +325,13 @@ public class Seat {
             return new SeatBuilder();
         }
 
-        public SeatBuilder withCategory(SeatCategory category) {
-            this.category = category;
+        public SeatBuilder withSeatCategory(SeatCategory seatCategory) {
+            this.seatCategory = seatCategory;
             return this;
         }
 
-        public SeatBuilder withSeatNumber(int seatNumber) {
-            this.seatNumber = seatNumber;
+        public SeatBuilder withColNr(int colNr) {
+            this.colNr = colNr;
             return this;
         }
 
@@ -356,15 +360,29 @@ public class Seat {
             return this;
         }
 
+        public SeatBuilder withRowNr(int rowNr) {
+            this.rowNr = rowNr;
+            return this;
+        }
+
+        public SeatBuilder withPerformance(Performance performance) {
+            this.performance = performance;
+            return this;
+        }
+
+
+
         public Seat build() {
             Seat seat = new Seat();
-            seat.setSeatCategory(category);
-            seat.setSeatNumber(seatNumber);
+            seat.setSeatCategory(seatCategory);
+            seat.setColNr(colNr);
             seat.setPrice(price);
             seat.setOrder(order);
             seat.setUser(user);
             seat.setReceipt(receipt);
             seat.setTicket(ticket);
+            seat.setPerformance(performance);
+            seat.setRowNr(rowNr);
             return seat;
         }
     }

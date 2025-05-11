@@ -28,7 +28,7 @@ public class PerformanceServiceImpl implements PerformanceService {
     }
 
     /**
-     * Get Perormance Information according to certain filters
+     * Get Perormance Information according to certain filters.
      *
      * @param filters filters to query according to user preferences
      * @return Stream of Performances that match the filters
@@ -37,10 +37,10 @@ public class PerformanceServiceImpl implements PerformanceService {
     public Stream<PerformanceInfoDto> getPerformancesByFilters(SearchForPerformanceDto filters) throws ValidationException {
         validator.validateForSearch(filters);
 
-        var performances = performanceRepository.getPerformancesByFilters(
+        var performances = performanceRepository.findPerformancesByFilters(
             filters.startDate(),
             filters.endDate(),
-            filters.price() + (filters.price()/100)*5, //tolerance of 5% upwards
+            filters.price() + (filters.price() / 100) * 5, //tolerance of 5% upwards
             filters.eventId(),
             filters.venueId()
         );

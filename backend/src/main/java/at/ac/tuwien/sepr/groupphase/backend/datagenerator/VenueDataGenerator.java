@@ -1,0 +1,42 @@
+package at.ac.tuwien.sepr.groupphase.backend.datagenerator;
+
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
+
+import jakarta.annotation.PostConstruct;
+import java.lang.invoke.MethodHandles;
+
+@Profile("generateData")
+@Component
+public class VenueDataGenerator {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final int NUMBER_OF_VENUES_TO_GENERATE = 5;
+    private static final String TEST_LOCATION_NAME = "Test Venue";
+
+    private final VenueRepository venueRepository;
+
+    public VenueDataGenerator(VenueRepository venueRepository) {
+        this.venueRepository = venueRepository;
+    }
+
+    @PostConstruct
+    private void generateVenues() {
+        if (venueRepository.findAllVenues().size() > 0) {
+            LOGGER.debug("venues already generated");
+        } else {
+            LOGGER.debug("generating {} venue entries", NUMBER_OF_VENUES_TO_GENERATE);
+            for (int i = 0; i < NUMBER_OF_VENUES_TO_GENERATE; i++) {
+                Venue venue = Venue.VenueBuilder.aVenue()
+                    .withLocationName(TEST_LOCATION_NAME + " " + i)
+                    .build();
+                LOGGER.debug("saving venue {}", venue);
+                venueRepository.save(venue);
+            }
+        }
+    }
+}

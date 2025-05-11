@@ -5,13 +5,14 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * DTO representing a single performance linked to an event.
  */
 public record PerformanceInfoDto(
     @NotNull Long performanceId,
-    @NotNull LocalDate date,
+    @NotNull LocalDateTime date,
     @Min(0) Long price,
     @NotNull Long eventId,
     @NotNull Long venueId,

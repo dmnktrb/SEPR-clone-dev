@@ -8,7 +8,8 @@ import java.util.stream.Stream;
 
 public interface PerformanceService {
     /**
-     * Get Perormance Information according to certain filters
+     * Get Perormance Information according to certain filters.
+     *
      * @param filters filters to query according to user preferences
      * @return Stream of Performances that match the filters
      */

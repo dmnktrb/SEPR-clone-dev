@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -12,13 +13,14 @@ import java.util.List;
 @Repository
 public interface PerformanceRepository extends JpaRepository<Performance, Long> {
     /**
-     * Get List of performances that match some filters
+     * Query List of performances that match some filters.
+     *
      * @param startDate lower bound for the date
      * @param endDate upper bound for the date
      * @param maxPrice maximum price the user wants to pay
      * @param eventId id of the event the performance should be part of
      * @param venueId id of the venue the performance should take place at
-     * @return
+     * @return all events that match filters
      */
     @Query("SELECT DISTINCT p FROM Performance p "
         + "JOIN p.venue v "
@@ -29,11 +31,11 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
         + "AND EXISTS (SELECT 1 FROM Seat s "
         + "           WHERE s.performance = p "
         + "           AND s.seatCategory NOT IN ("
-        + "               T(at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory).NOTVALID, "
-        + "               T(at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory).RESERVED"
+        + "               at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.NOTVALID, "
+        + "               at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.RESERVED"
         + "           ) "
         + "           AND (:maxPrice IS NULL OR s.price <= :maxPrice))")
-    List<Performance> getPerformancesByFilters(
+    List<Performance> findPerformancesByFilters(
         @Param("startDate") LocalDate startDate,
         @Param("endDate") LocalDate endDate,
         @Param("maxPrice") Long maxPrice,
@@ -42,16 +44,25 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     );
 
     /**
-     * Query the minimum available seat price for a performance
+     * Query the minimum available seat price for a performance.
+     *
      * @param performanceId id of the performance the lowest seat price should be determined
-     * @return lowerst seat price for this performance
+     * @return lowest seat price for this performance
      */
     @Query("SELECT MIN(s.price) "
         + "FROM Seat s "
         + "WHERE s.performance.id = :performanceId "
         + "AND s.seatCategory NOT IN ("
-        + "   T(at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory).NOTVALID, "
-        + "   T(at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory).RESERVED"
+        + "   at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.NOTVALID, "
+        + "   at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.RESERVED"
         + ")")
     Long findMinAvailableSeatPrice(@Param("performanceId") Long performanceId);
+
+    /**
+     * Query all performances.
+     *
+     * @return all performances
+     */
+    @Query("SELECT p FROM Performance p ORDER BY p.id")
+    List<Performance> findAllPerformances();
 }

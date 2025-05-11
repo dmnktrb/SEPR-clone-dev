@@ -12,6 +12,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -34,7 +35,7 @@ public class Performance {
      * The date and time of the performance.
      */
     @Column(nullable = false)
-    private LocalDate date;
+    private LocalDateTime date;
 
     /**
      * The event that this performance is based on.
@@ -51,7 +52,7 @@ public class Performance {
     private Venue venue;
 
     /**
-     * Seats of the performance
+     * Seats of the performance.
      */
     @OneToMany(mappedBy = "performance", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Seat> seats = new ArrayList<>();
@@ -70,7 +71,7 @@ public class Performance {
      *
      * @return the date of this performance
      */
-    public LocalDate getDate() {
+    public LocalDateTime getDate() {
         return date;
     }
 
@@ -93,7 +94,8 @@ public class Performance {
     }
 
     /**
-     * Get seats of the performance
+     * Get seats of the performance.
+     *
      * @return seats of the performance
      */
     public List<Seat> getSeats() {
@@ -101,7 +103,8 @@ public class Performance {
     }
 
     /**
-     * Set seats of the performance
+     * Set seats of the performance.
+     *
      * @param seats seats to be set
      */
     public void setSeats(List<Seat> seats) {
@@ -131,7 +134,7 @@ public class Performance {
      *
      * @param date the new date of this performance
      */
-    public void setDate(LocalDate date) {
+    public void setDate(LocalDateTime date) {
         this.date = date;
     }
 
@@ -188,7 +191,7 @@ public class Performance {
 
     public static final class PerformanceBuilder {
         private Long id;
-        private LocalDate date;
+        private LocalDateTime date;
         private Event event;
         private Venue venue;
 
@@ -204,7 +207,7 @@ public class Performance {
             return this;
         }
 
-        public PerformanceBuilder withDate(LocalDate date) {
+        public PerformanceBuilder withDate(LocalDateTime date) {
             this.date = date;
             return this;
         }
