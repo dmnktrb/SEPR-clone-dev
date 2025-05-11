@@ -1,0 +1,229 @@
+<div class="bg-indigo-900 text-white min-h-screen flex flex-col">
+    <!-- Content -->
+    <div class="flex-1 px-8 py-6 max-w-7xl mx-auto w-full">
+      <!-- Back button -->
+      <div class="flex items-center text-white hover:text-indigo-500 mb-6 cursor-pointer" (click)="backToEvents()">
+        <i class="fas fa-arrow-left mr-2"></i> Back to Events
+      </div>
+  
+      <!-- Form container -->
+      <div class="bg-slate-800 rounded-lg p-8">
+        <h2 class="flex items-center text-2xl mb-2">
+          <i class="fas fa-plus-circle text-indigo-600 mr-2"></i> Create Event
+        </h2>
+        <p class="text-slate-400 mb-8">Create a new event to publish to all users</p>
+  
+        <form [formGroup]="eventForm" (ngSubmit)="publishEvent()">
+          <!-- Title -->
+          <div class="mb-6">
+            <label for="title" class="block mb-2 font-medium">Title</label>
+            <input 
+              type="text" 
+              id="title" 
+              formControlName="title" 
+              placeholder="Enter event title"
+              class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600"
+              [ngClass]="{'border-red-500': eventForm.get('title')?.touched && eventForm.get('title')?.invalid}"
+            >
+          </div>
+  
+          <!-- Details -->
+          <div class="mb-6">
+            <label for="details" class="block mb-2 font-medium">Details</label>
+            <textarea 
+              id="details" 
+              formControlName="details" 
+              placeholder="Enter a brief summary"
+              rows="4"
+              class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600 resize-y"
+              [ngClass]="{'border-red-500': eventForm.get('details')?.touched && eventForm.get('details')?.invalid}"
+            ></textarea>
+          </div>
+  
+          <!-- Venue -->
+          <div class="mb-8" formGroupName="venue">
+            <h3 class="text-lg font-medium mb-4">Venue</h3>
+            <div class="flex gap-6 mb-4">
+              <div class="flex-1">
+                <input 
+                  type="text" 
+                  formControlName="location" 
+                  placeholder="Location"
+                  class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600"
+                >
+              </div>
+              <div class="flex-1">
+                <input 
+                  type="text" 
+                  formControlName="street" 
+                  placeholder="Street"
+                  class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600"
+                >
+              </div>
+            </div>
+            <div class="flex gap-6 mb-4">
+              <div class="flex-1">
+                <input 
+                  type="text" 
+                  formControlName="city" 
+                  placeholder="City"
+                  class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600"
+                >
+              </div>
+              <div class="flex-1">
+                <input 
+                  type="text" 
+                  formControlName="country" 
+                  placeholder="Country"
+                  class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600"
+                >
+              </div>
+            </div>
+            <div class="flex gap-6">
+              <div class="flex-1">
+                <input 
+                  type="text" 
+                  formControlName="plz" 
+                  placeholder="PLZ"
+                  class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600"
+                >
+              </div>
+              <div class="flex-1"></div>
+            </div>
+          </div>
+  
+          <!-- Ticket Prices -->
+          <div class="mb-8">
+            <h3 class="text-lg font-medium mb-4">Ticket Prices</h3>
+            <div formArrayName="tickets">
+              <div class="mb-4">
+                <div class="flex items-center mb-3" *ngFor="let ticket of ticketsArray.controls; let i = index" [formGroupName]="i">
+                  <div class="flex-2 mr-4">
+                    <select 
+                      formControlName="name"
+                      class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600"
+                    >
+                      <option value="Premium Seat">Premium Seat</option>
+                      <option value="Standard Seat">Standard Seat</option>
+                      <option value="Economy Seat">Economy Seat</option>
+                      <option value="Standing Area">Standing Area</option>
+                    </select>
+                  </div>
+                  <div class="flex-1 mr-4 relative">
+                    <input 
+                      type="number" 
+                      formControlName="price"
+                      class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600 pr-8"
+                    >
+                    <span class="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400">€</span>
+                  </div>
+                  <button 
+                    type="button" 
+                    class="p-2 text-slate-400 hover:text-red-500"
+                    (click)="removeTicketType(i)"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+              <button 
+                type="button" 
+                class="w-8 h-8 flex items-center justify-center text-indigo-600 hover:bg-indigo-600/10 rounded-full"
+                (click)="addTicketType()"
+              >
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+  
+          <!-- Date & Category -->
+          <div class="flex gap-6 mb-8">
+            <div class="flex-1">
+              <h3 class="text-lg font-medium mb-4">Date</h3>
+              <input 
+                type="date" 
+                formControlName="date"
+                class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600"
+                [ngClass]="{'border-red-500': eventForm.get('date')?.touched && eventForm.get('date')?.invalid}"
+              >
+            </div>
+            <div class="flex-1">
+              <h3 class="text-lg font-medium mb-4">Category</h3>
+              <select 
+                formControlName="category"
+                class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600"
+              >
+                <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+              </select>
+            </div>
+          </div>
+  
+          <!-- Author & Hall Plan -->
+          <div class="flex gap-6 mb-8">
+            <div class="flex-1">
+              <h3 class="text-lg font-medium mb-4">Author</h3>
+              <input 
+                type="text" 
+                formControlName="author"
+                class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600 opacity-70 cursor-not-allowed"
+                disabled
+              >
+            </div>
+            <div class="flex-1">
+              <h3 class="text-lg font-medium mb-4">Add Hall plan</h3>
+              <div class="flex items-center">
+                <select 
+                  formControlName="hallPlanTemplate"
+                  class="flex-1 mr-3 py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600"
+                >
+                  <option value="">Select a template</option>
+                  <option *ngFor="let template of templates" [value]="template">{{ template }}</option>
+                </select>
+                <button 
+                  type="button" 
+                  class="bg-indigo-600 hover:bg-indigo-700 w-10 h-10 rounded flex items-center justify-center"
+                >
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+  
+          <!-- Image -->
+          <div class="mb-8">
+            <h3 class="text-lg font-medium mb-4">Image</h3>
+            <div class="flex items-center">
+              <label for="file-upload" class="bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-4 rounded cursor-pointer mr-4">
+                Choose file
+              </label>
+              <input 
+                id="file-upload" 
+                type="file" 
+                class="hidden" 
+                (change)="onFileSelected($event)" 
+                accept="image/*"
+              >
+              <span class="text-slate-400">{{ fileName }}</span>
+            </div>
+          </div>
+  
+          <!-- Form Actions -->
+          <div class="flex justify-end mt-8">
+            <button 
+              type="submit" 
+              class="bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-6 rounded font-medium"
+              [disabled]="eventForm.invalid"
+              [ngClass]="{'opacity-50 cursor-not-allowed': eventForm.invalid}"
+            >
+              Publish Event
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  
+    <!-- Footer -->
+    <footer class="bg-slate-900 py-4 px-8 text-center text-slate-400 text-sm">
+      <p>© 2025 Ticketline. All rights reserved.</p>
+    </footer>
+  </div>
