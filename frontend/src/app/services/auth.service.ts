@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import {tap} from 'rxjs/operators';
 import {jwtDecode} from 'jwt-decode';
 import {Globals} from '../global/globals';
+import { RegisterUserDto } from '../dtos/RegisterUserDto';
 
 @Injectable({
   providedIn: 'root'
@@ -12,6 +13,7 @@ import {Globals} from '../global/globals';
 export class AuthService {
 
   private authBaseUri: string = this.globals.backendUri + '/authentication';
+  private regBaseUri: string = this.globals.backendUri + '/register';
 
   constructor(private httpClient: HttpClient, private globals: Globals) {
   }
@@ -50,9 +52,10 @@ export class AuthService {
    */
   getUserRole() {
     if (this.getToken() != null) {
+      console.log(this.getToken())
       const decoded: any = jwtDecode(this.getToken());
       console.log(decoded);
-      const authInfo: string[] = decoded.sub;
+      const authInfo: string[] = decoded.rol;
       if (authInfo.includes('ROLE_ADMIN')) {
         return 'ADMIN';
       } else if (authInfo.includes('ROLE_USER')) {
@@ -62,6 +65,9 @@ export class AuthService {
     return 'UNDEFINED';
   }
 
+  /**
+   * Gets the current users email
+   */
   getUserEmail() {
     if (this.getToken() != null) {
       const decoded: any = jwtDecode(this.getToken());
@@ -86,5 +92,17 @@ export class AuthService {
     date.setUTCSeconds(decoded.exp);
     return date;
   }
+
+
+  /**
+   * Register user to the system
+   * @param user the user to register
+   */
+  registerUser(user: RegisterUserDto): Observable<string> {
+    return this.httpClient.post(this.regBaseUri, user, {responseType: 'text'})
+      .pipe(
+        tap((authResponse: string) => this.setToken(authResponse))
+      );
+    }
 
 }

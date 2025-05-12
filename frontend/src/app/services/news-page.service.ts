@@ -42,12 +42,7 @@ export class NewsPageService {
   }
 
   getUnreadNewsPages(ids: number[]): Observable<NewsPage[]> {
-    let params: HttpParams = new HttpParams();
-    ids.forEach(id => {
-      params.append('id', id);
-    })
-    console.log(params.toString());
-    return this.httpClient.get<NewsPage[]>(this.newsPageBaseUri + '/unread', { params });
-
+    return this.httpClient.post<NewsPage[]>(`${this.newsPageBaseUri}/unread`, ids);
   }
+
 }

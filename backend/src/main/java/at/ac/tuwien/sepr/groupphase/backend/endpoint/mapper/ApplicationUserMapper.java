@@ -28,4 +28,5 @@ public interface ApplicationUserMapper {
     @Mapping(target = "id", source = "id")
     @Mapping(target = "readNews", source = "readNews")
     ReadNewsByUserDto applicationUserToReadNewsByUserDto(ApplicationUser applicationUser);
+
 }
