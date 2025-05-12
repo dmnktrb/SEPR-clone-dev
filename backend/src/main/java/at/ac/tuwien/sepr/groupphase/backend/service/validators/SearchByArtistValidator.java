@@ -21,42 +21,36 @@ public class SearchByArtistValidator {
     /**
      * Validates a search for events when filtering by artists.
      *
-     * @param searchByArtistDto information about the artist who is being used as filter
+     * @param dto information about the artist who is being used as filter
      */
-    public void validateSearchForEventsByArtists(SearchByArtistDto searchByArtistDto) throws ValidationException {
+    public void validateSearchForEventsByArtists(SearchByArtistDto dto) throws ValidationException {
         LOGGER.info("Validating search for events by artists");
 
-        List<String> validationErrors = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
 
-        LOGGER.info("Validating at least one parameter is given");
-        if (isBlank(searchByArtistDto.artistFirstName())
-            && isBlank(searchByArtistDto.artistSecondName())
-            && isBlank(searchByArtistDto.bandName())
-            && isBlank(searchByArtistDto.stageName())) {
-            validationErrors.add("Please enter at least one search parameter.");
+        if (isBlank(dto.firstname()) && isBlank(dto.lastname()) && isBlank(dto.artistname())) {
+            errors.add("Please enter at least one search parameter.");
         }
 
-        LOGGER.info("Validating search parameters dont exceed 100 characters");
-        if (searchByArtistDto.stageName() != null && searchByArtistDto.stageName().length() > 100) {
-            validationErrors.add("Stage name must be shorter than 100 characters.");
-        }
-        if (searchByArtistDto.artistFirstName() != null && searchByArtistDto.artistFirstName().length() > 100) {
-            validationErrors.add("First name must be shorter than 100 characters.");
-        }
-        if (searchByArtistDto.artistSecondName() != null && searchByArtistDto.artistSecondName().length() > 100) {
-            validationErrors.add("Second name must be shorter than 100 characters.");
-        }
-        if (searchByArtistDto.bandName() != null && searchByArtistDto.bandName().length() > 100) {
-            validationErrors.add("Band name must be shorter than 100 characters.");
+        if (dto.firstname() != null && dto.firstname().length() > 100) {
+            errors.add("First name must be shorter than 100 characters.");
         }
 
-        if (!validationErrors.isEmpty()) {
-            throw new ValidationException("Validation failed due to following errors: ", validationErrors);
+        if (dto.lastname() != null && dto.lastname().length() > 100) {
+            errors.add("Last name must be shorter than 100 characters.");
         }
 
+        if (dto.artistname() != null && dto.artistname().length() > 100) {
+            errors.add("Artist name must be shorter than 100 characters.");
+        }
+
+        if (!errors.isEmpty()) {
+            throw new ValidationException("Validation failed due to the following errors:", errors);
+        }
     }
 
     private boolean isBlank(String s) {
         return s == null || s.trim().isEmpty();
     }
+
 }

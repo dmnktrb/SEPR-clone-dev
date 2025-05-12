@@ -1,19 +1,20 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Column;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.JoinTable;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+
 
 import java.util.List;
 
 /**
- * Represents an artist with details such as firstname, lastname, bandname, and stagename.
+ * Represents an artist with details such as first name, last name, band name, and artist name.
  */
 @Entity
 @Table(name = "artists")
@@ -39,21 +40,22 @@ public class Artist {
     private String lastName;
 
     /**
-     * The name of the band the artist is part of.
-     * Nullable if the artist is not in a band.
+     * The name of the band the artist is associated with.
+     * Nullable if the artist is a solo performer.
      */
     @Column(nullable = true)
     private String bandName;
 
     /**
-     * The stage name of the artist.
-     * Nullable if the artist performs under their real name.
+     * The public or stage name of the artist.
+     * Nullable if the artist uses their real name.
      */
     @Column(nullable = true)
-    private String stageName;
+    private String artistName;
 
     /**
-     * Represents the many-to-many relationship between artists and events.
+     * The list of events this artist is participating in.
+     * Represents a many-to-many relationship.
      */
     @ManyToMany
     @JoinTable(
@@ -67,6 +69,8 @@ public class Artist {
 
     /**
      * Gets the unique ID of the artist.
+     *
+     * @return the ID of the artist
      */
     public Long getId() {
         return id;
@@ -74,76 +78,98 @@ public class Artist {
 
     /**
      * Sets the unique ID of the artist.
+     *
+     * @param id the ID to assign
      */
     public void setId(Long id) {
         this.id = id;
     }
 
     /**
-     * Gets the artist's first name.
+     * Gets the first name of the artist.
+     *
+     * @return the first name of the artist
      */
     public String getFirstName() {
         return firstName;
     }
 
     /**
-     * Sets the artist's first name.
+     * Sets the first name of the artist.
+     *
+     * @param firstName the first name to assign
      */
     public void setFirstName(String firstName) {
         this.firstName = firstName;
     }
 
     /**
-     * Gets the artist's last name.
+     * Gets the last name of the artist.
+     *
+     * @return the last name of the artist
      */
     public String getLastName() {
         return lastName;
     }
 
     /**
-     * Sets the artist's last name.
+     * Sets the last name of the artist.
+     *
+     * @param lastName the last name to assign
      */
     public void setLastName(String lastName) {
         this.lastName = lastName;
     }
 
     /**
-     * Gets the band name the artist is associated with.
+     * Gets the band name the artist is affiliated with.
+     *
+     * @return the band name, or null if solo
      */
     public String getBandName() {
         return bandName;
     }
 
     /**
-     * Sets the band name the artist is associated with.
+     * Sets the band name for the artist.
+     *
+     * @param bandName the band name to assign
      */
     public void setBandName(String bandName) {
         this.bandName = bandName;
     }
 
     /**
-     * Gets the artist's stage name.
+     * Gets the artist's public or stage name.
+     *
+     * @return the artist name
      */
-    public String getStageName() {
-        return stageName;
+    public String getArtistName() {
+        return artistName;
     }
 
     /**
-     * Sets the artist's stage name.
+     * Sets the artist's public or stage name.
+     *
+     * @param artistName the name to assign
      */
-    public void setStageName(String stageName) {
-        this.stageName = stageName;
+    public void setArtistName(String artistName) {
+        this.artistName = artistName;
     }
 
     /**
-     * Gets the list of events the artist is performing in.
+     * Gets the list of events the artist is part of.
+     *
+     * @return list of events
      */
     public List<Event> getEvents() {
         return events;
     }
 
     /**
-     * Sets the list of events the artist is performing in.
+     * Sets the list of events the artist is associated with.
+     *
+     * @param events the list of events to assign
      */
     public void setEvents(List<Event> events) {
         this.events = events;

@@ -1,25 +1,21 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Column;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.CascadeType;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Represents an event with details such as name, artists, category, description, date, duration, and performances.
- */
 @Entity
 @Table(name = "event")
 public class Event {
@@ -42,16 +38,26 @@ public class Event {
     private String description;
 
     @Column(nullable = false)
-    private LocalDate date;
+    private LocalDate startDate;
+
+    @Column(nullable = false)
+    private LocalDate endDate;
 
     @Column(nullable = false)
     private int duration;
+
+    @Column(nullable = false)
+    private String venue;
+
+    @Column(nullable = false)
+    private String stageName;
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Performance> performances;
 
     public Event() {}
 
+    // Getters and setters
 
     public Long getId() {
         return id;
@@ -93,12 +99,20 @@ public class Event {
         this.description = description;
     }
 
-    public LocalDate getDate() {
-        return date;
+    public LocalDate getStartDate() {
+        return startDate;
     }
 
-    public void setDate(LocalDate date) {
-        this.date = date;
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
+
+    public LocalDate getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(LocalDate endDate) {
+        this.endDate = endDate;
     }
 
     public int getDuration() {
@@ -107,6 +121,22 @@ public class Event {
 
     public void setDuration(int duration) {
         this.duration = duration;
+    }
+
+    public String getVenue() {
+        return venue;
+    }
+
+    public void setVenue(String venue) {
+        this.venue = venue;
+    }
+
+    public String getStageName() {
+        return stageName;
+    }
+
+    public void setStageName(String stageName) {
+        this.stageName = stageName;
     }
 
     public List<Performance> getPerformances() {
@@ -131,13 +161,16 @@ public class Event {
             && Objects.equals(artists, event.artists)
             && category == event.category
             && Objects.equals(description, event.description)
-            && Objects.equals(date, event.date)
+            && Objects.equals(startDate, event.startDate)
+            && Objects.equals(endDate, event.endDate)
+            && Objects.equals(venue, event.venue)
+            && Objects.equals(stageName, event.stageName)
             && Objects.equals(performances, event.performances);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, artists, category, description, date, duration, performances);
+        return Objects.hash(id, name, artists, category, description, startDate, endDate, duration, venue, stageName, performances);
     }
 
     @Override
@@ -147,8 +180,11 @@ public class Event {
             + ", name='" + name + '\''
             + ", category=" + category
             + ", description='" + description + '\''
-            + ", date=" + date
+            + ", startDate=" + startDate
+            + ", endDate=" + endDate
             + ", duration=" + duration
+            + ", venue='" + venue + '\''
+            + ", stageName='" + stageName + '\''
             + ", artists=" + artists
             + ", performances=" + performances
             + '}';
@@ -160,8 +196,11 @@ public class Event {
         private List<Artist> artists;
         private Category category;
         private String description;
-        private LocalDate date;
+        private LocalDate startDate;
+        private LocalDate endDate;
         private int duration;
+        private String venue;
+        private String stageName;
         private List<Performance> performances;
 
         private EventBuilder() {}
@@ -195,13 +234,28 @@ public class Event {
             return this;
         }
 
-        public EventBuilder withDate(LocalDate date) {
-            this.date = date;
+        public EventBuilder withStartDate(LocalDate startDate) {
+            this.startDate = startDate;
+            return this;
+        }
+
+        public EventBuilder withEndDate(LocalDate endDate) {
+            this.endDate = endDate;
             return this;
         }
 
         public EventBuilder withDuration(int duration) {
             this.duration = duration;
+            return this;
+        }
+
+        public EventBuilder withVenue(String venue) {
+            this.venue = venue;
+            return this;
+        }
+
+        public EventBuilder withStageName(String stageName) {
+            this.stageName = stageName;
             return this;
         }
 
@@ -217,8 +271,11 @@ public class Event {
             event.setArtists(artists);
             event.setCategory(category);
             event.setDescription(description);
-            event.setDate(date);
+            event.setStartDate(startDate);
+            event.setEndDate(endDate);
             event.setDuration(duration);
+            event.setVenue(venue);
+            event.setStageName(stageName);
             event.setPerformances(performances);
             return event;
         }

@@ -13,7 +13,6 @@ public interface ArtistRepository extends JpaRepository<Artist, Long> {
 
     List<Artist> findByLastNameContainingIgnoreCase(String lastName);
 
-    List<Artist> findByBandNameContainingIgnoreCase(String bandName);
+    List<Artist> findByArtistNameContainingIgnoreCase(String artistName);
 
-    List<Artist> findByStageNameContainingIgnoreCase(String stageName);
 }

@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchByArtistDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.SearchByArtistService;
 import org.slf4j.Logger;
@@ -17,7 +18,9 @@ import java.lang.invoke.MethodHandles;
 import java.util.List;
 
 /**
- * Endpoint used to search for events by artist.
+ * REST controller for handling artist-based search operations.
+ * Provides an endpoint to find artists by optional name components,
+ * which can be used to find related events.
  */
 @RestController
 @RequestMapping(value = "/api/v1/search/artist")
@@ -30,17 +33,27 @@ public class SearchByArtistEndpoint {
         this.searchByArtistService = searchByArtistService;
     }
 
+    /**
+     * Endpoint to search for all matching artists based on provided name components.
+     * Accepts optional parameters for filtering by first name, last name, or stage/artist name.
+     * Only accessible to authenticated users with the 'ROLE_USER' role.
+     *
+     * @param firstname   optional first name of the artist
+     * @param lastname    optional last name of the artist
+     * @param artistname  optional stage/artist name
+     * @return list of matching artists as SearchByArtistDto
+     * @throws ValidationException if validation of input fails
+     */
     @PreAuthorize("hasRole('ROLE_USER')")
-    @GetMapping
-    public List<EventInfoDto> searchForEventsByArtist(
-        @RequestParam(name = "firstName", required = false) String firstName,
-        @RequestParam(name = "lastName", required = false) String lastName,
-        @RequestParam(name = "bandName", required = false) String bandName,
-        @RequestParam(name = "stageName", required = false) String stageName) throws ValidationException {
-
-        LOGGER.info("GET /api/v1/search/artist with parameters: firstName:{} lastName: {} bandName: {} stageName: {}", firstName, lastName, bandName, stageName);
-        SearchByArtistDto searchByArtistDto = new SearchByArtistDto(firstName, lastName, bandName, stageName);
-        return this.searchByArtistService.searchForEventsByArtist(searchByArtistDto);
+    @GetMapping(path = "/all")
+    public List<SearchByArtistDto> getAllMatchingArtists(
+        @RequestParam(name = "firstname", required = false) String firstname,
+        @RequestParam(name = "lastname", required = false) String lastname,
+        @RequestParam(name = "artistname", required = false) String artistname
+    ) throws ValidationException {
+        LOGGER.info("GET /api/v1/search/artist/all with parameters: firstname:{} lastname: {} artistname: {}", firstname, lastname, artistname);
+        SearchByArtistDto searchByArtistDto = new SearchByArtistDto(0L, firstname, lastname, artistname);
+        return this.searchByArtistService.getAllMatchingArtists(searchByArtistDto);
     }
 
 }

@@ -13,10 +13,14 @@ import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 
+/**
+ * Service implementation for searching artists based on name fields (first name, last name, artist name).
+ */
 @Service
 public class SearchByArtistsServiceImpl implements SearchByArtistService {
 
@@ -29,46 +33,51 @@ public class SearchByArtistsServiceImpl implements SearchByArtistService {
         this.artistRepository = artistRepository;
     }
 
+
+    /**
+     * Service implementation for searching artists based on name fields (first name, last name, artist name).
+     */
     @Override
-    public List<EventInfoDto> searchForEventsByArtist(SearchByArtistDto searchByArtistDto) throws ValidationException {
-        LOGGER.info("Searching for events by artist");
+    public List<SearchByArtistDto> getAllMatchingArtists(SearchByArtistDto searchByArtistDto) throws ValidationException {
+        LOGGER.info("Getting matching artists");
+
         this.searchByArtistValidator.validateSearchForEventsByArtists(searchByArtistDto);
 
-        List<Artist> artists = new java.util.ArrayList<>(List.of());
+        List<Artist> artists = new ArrayList<>();
 
-        if (!Objects.equals(searchByArtistDto.artistFirstName(), "") && searchByArtistDto.artistFirstName() != null) {
-            LOGGER.info("Searching for events by artist firstName");
-            artists.addAll(this.artistRepository.findByFirstNameContainingIgnoreCase(searchByArtistDto.artistFirstName()));
-        }
-        if (!Objects.equals(searchByArtistDto.artistSecondName(), "") && searchByArtistDto.artistSecondName() != null) {
-            LOGGER.info("Searching for events by artist lastName");
-            artists.addAll(this.artistRepository.findByLastNameContainingIgnoreCase(searchByArtistDto.artistSecondName()));
-        }
-        if (!Objects.equals(searchByArtistDto.stageName(), "") && searchByArtistDto.stageName() != null) {
-            LOGGER.info("Searching for events by artist bandName");
-            artists.addAll(this.artistRepository.findByStageNameContainingIgnoreCase(searchByArtistDto.stageName()));
-        }
-        if (!Objects.equals(searchByArtistDto.bandName(), "") && searchByArtistDto.bandName() != null) {
-            LOGGER.info("Searching for events by artist stageName");
-            artists.addAll(this.artistRepository.findByBandNameContainingIgnoreCase(searchByArtistDto.bandName()));
+        if (!isBlank(searchByArtistDto.firstname())) {
+            LOGGER.info("Searching by first name");
+            artists.addAll(this.artistRepository.findByFirstNameContainingIgnoreCase(searchByArtistDto.firstname()));
         }
 
-        LOGGER.info("Collecting search results in List of DTOs");
+        if (!isBlank(searchByArtistDto.lastname())) {
+            LOGGER.info("Searching by last name");
+            artists.addAll(this.artistRepository.findByLastNameContainingIgnoreCase(searchByArtistDto.lastname()));
+        }
+
+        if (!isBlank(searchByArtistDto.artistname())) {
+            LOGGER.info("Searching by artist name");
+            artists.addAll(this.artistRepository.findByArtistNameContainingIgnoreCase(searchByArtistDto.artistname()));
+        }
         return artists.stream()
-            .flatMap(artist -> artist.getEvents().stream())
-            .filter(event -> !event.getDate().isBefore(LocalDate.now()))
             .distinct()
-            .map(event -> new EventInfoDto(
-
-                event.getName(),
-                event.getDescription(),
-                event.getDate(),
-                event.getDuration(),
-                event.getArtists(),
-                event.getId(),
-                event.getPerformances()
+            .map(artist -> new SearchByArtistDto(
+                artist.getId(),
+                artist.getFirstName(),
+                artist.getLastName(),
+                artist.getArtistName()
             ))
             .toList();
+    }
+
+    /**
+     * Checks if a string is null or blank (only whitespace).
+     *
+     * @param s the input string
+     * @return true if the string is null or blank, false otherwise
+     */
+    private boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
     }
 
 }
