@@ -13,6 +13,7 @@ import type {
 } from 'flowbite';
 import type { InstanceOptions } from 'flowbite';
 
+
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
@@ -114,3 +115,5 @@ export class HeaderComponent implements OnInit, AfterViewInit {
     return this.router.url === '/login';
   }
 }
+
+
