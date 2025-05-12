@@ -76,7 +76,7 @@
               <div *ngFor="let performance of performances; let i = index" class="bg-slate-800 rounded-lg px-4 py-3 mb-2 last:mb-0">
                 <div class="flex justify-between items-center">
                   <div>
-                    <h5 class="font-medium">{{ formatDate(performance.date) }} at {{ performance.time }}</h5>
+                    <h5 class="font-medium">{{ formatDateTime(performance.startDateTime) }} until {{ formatDateTime(performance.endDateTime) }}</h5>
                     <p class="text-slate-400 text-sm mb-0">{{ performance.hallPlan }} • Up to {{ getHighestPrice(performance) }}€</p>
                   </div>
                   <div class="flex space-x-2">
@@ -173,7 +173,8 @@
             class="text-slate-400 hover:text-white"
             (click)="closePerformanceModal()"
           >
-            <i class="fas fa-times"></i>
+          <i class="material-icons">close</i>
+
           </button>
         </div>
   
@@ -181,27 +182,30 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <!-- Date -->
             <div>
-              <label for="date" class="block mb-2 text-sm font-medium">Date</label>
+              <label for="startDateTime" class="block mb-2 text-sm font-medium">Start Date & Time</label>
               <input 
-                type="date" 
-                id="date" 
-                formControlName="date"
+                type="datetime-local" 
+                id="startDateTime" 
+                formControlName="startDateTime"
                 class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600"
-                [ngClass]="{'border-red-500': performanceForm.get('date')?.touched && performanceForm.get('date')?.invalid}"
+                [ngClass]="{'border-red-500': performanceForm.get('startDateTime')?.touched && performanceForm.get('startDateTime')?.invalid}"
               >
             </div>
-  
-            <!-- Time -->
+    
+            <!-- End DateTime -->
             <div>
-              <label for="time" class="block mb-2 text-sm font-medium">Time</label>
+              <label for="endDateTime" class="block mb-2 text-sm font-medium">End Date & Time</label>
               <input 
-                type="time" 
-                id="time" 
-                formControlName="time"
+                type="datetime-local" 
+                id="endDateTime" 
+                formControlName="endDateTime"
                 class="w-full py-3 px-4 rounded bg-slate-700 border border-slate-600 text-white focus:outline-none focus:border-indigo-600"
-                [ngClass]="{'border-red-500': performanceForm.get('time')?.touched && performanceForm.get('time')?.invalid}"
+                [ngClass]="{'border-red-500': performanceForm.get('endDateTime')?.touched && performanceForm.get('endDateTime')?.invalid}"
               >
             </div>
+          </div>
+          <div *ngIf="performanceForm.errors?.dateTimeRangeInvalid" class="text-red-500 text-sm mb-4">
+            End date/time must be after start date/time.
           </div>
   
           <!-- Hall Plan -->

@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { AuthService } from 'src/app/services/auth.service';
 
 interface Performance {
   id: number;
-  date: string;
-  time: string;
+  startDateTime: string;
+  endDateTime: string;
   hallPlan: string;
   tickets: TicketType[];
 }
@@ -23,7 +23,7 @@ interface TicketType {
     ReactiveFormsModule
   ],
   templateUrl: './create-event-page.component.html',
-  styleUrl: './create-event-page.component.css'
+  styleUrl: './create-event-page.component.scss'
 })
 export class CreateEventPageComponent implements OnInit {
   eventForm: FormGroup;
@@ -47,9 +47,10 @@ export class CreateEventPageComponent implements OnInit {
       performances: this.fb.array([])
     });
 
+    // Create the performance form with the dateTimeValidator
     this.performanceForm = this.fb.group({
-      date: ['', Validators.required],
-      time: ['', Validators.required],
+      startDateTime: ['', Validators.required],
+      endDateTime: ['', Validators.required],
       hallPlan: ['', Validators.required],
       tickets: this.fb.array([
         this.createTicketType('Premium Seat', 120),
@@ -57,7 +58,7 @@ export class CreateEventPageComponent implements OnInit {
         this.createTicketType('Economy Seat', 50),
         this.createTicketType('Standing Area', 30)
       ])
-    });
+    }, { validators: this.dateTimeValidator() });
   }
 
   ngOnInit(): void {
@@ -66,7 +67,7 @@ export class CreateEventPageComponent implements OnInit {
   createTicketType(name: string, price: number): FormGroup {
     return this.fb.group({
       name: [name],
-      price: [price]
+      price: [price, [Validators.required, Validators.min(0)]]
     });
   }
 
@@ -79,7 +80,9 @@ export class CreateEventPageComponent implements OnInit {
   }
 
   removeTicketType(index: number): void {
-    this.ticketsArray.removeAt(index);
+    if (this.ticketsArray.length > 1) {
+      this.ticketsArray.removeAt(index);
+    }
   }
 
   onFileSelected(event: Event): void {
@@ -91,33 +94,30 @@ export class CreateEventPageComponent implements OnInit {
   }
 
   openPerformanceModal(index?: number): void {
+    this.performanceForm.setErrors(null);
+    
     if (index !== undefined) {
-      // Edit existing performance
       this.currentPerformanceIndex = index;
       const performance = this.performances[index];
       
-      // Clear previous ticket types
       while (this.ticketsArray.length) {
         this.ticketsArray.removeAt(0);
       }
       
-      // Set form values
+      // Set form values - making sure to format the date-time strings correctly
       this.performanceForm.patchValue({
-        date: performance.date,
-        time: performance.time,
+        startDateTime: this.formatDateTimeForInput(performance.startDateTime),
+        endDateTime: this.formatDateTimeForInput(performance.endDateTime),
         hallPlan: performance.hallPlan
       });
       
-      // Add ticket types
       performance.tickets.forEach(ticket => {
         this.ticketsArray.push(this.createTicketType(ticket.name, ticket.price));
       });
     } else {
-      // New performance
       this.currentPerformanceIndex = null;
       this.performanceForm.reset();
       
-      // Reset ticket types to default values
       while (this.ticketsArray.length) {
         this.ticketsArray.removeAt(0);
       }
@@ -129,6 +129,22 @@ export class CreateEventPageComponent implements OnInit {
     }
     
     this.showPerformanceModal = true;
+  }
+
+  // Helper method to format ISO date strings for datetime-local inputs
+  formatDateTimeForInput(dateTimeString: string): string {
+    if (!dateTimeString) return '';
+    const date = new Date(dateTimeString);
+    
+    // Get local date components
+    const year = date.getFullYear();
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, '0');
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    
+    // Format as YYYY-MM-DDThh:mm (datetime-local format)
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
   }
 
   closePerformanceModal(): void {
@@ -143,8 +159,8 @@ export class CreateEventPageComponent implements OnInit {
         id: this.currentPerformanceIndex !== null ? 
           this.performances[this.currentPerformanceIndex].id : 
           this.nextPerformanceId++,
-        date: formValue.date,
-        time: formValue.time,
+        startDateTime: new Date(formValue.startDateTime).toISOString(),
+        endDateTime: new Date(formValue.endDateTime).toISOString(),
         hallPlan: formValue.hallPlan,
         tickets: formValue.tickets
       };
@@ -169,8 +185,7 @@ export class CreateEventPageComponent implements OnInit {
   }
 
   publishEvent(): void {
-    if (this.eventForm.valid) {
-      // Here you would typically send the form data and performances to your backend
+    if (this.eventForm.valid && this.performances.length > 0) {
       const eventData = {
         ...this.eventForm.value,
         performances: this.performances,
@@ -185,7 +200,7 @@ export class CreateEventPageComponent implements OnInit {
     }
   }
 
-  // Get the highest ticket price for display in the summary
+  // Use this to display in summary in performance list
   getHighestPrice(performance: Performance): number {
     return Math.max(...performance.tickets.map(ticket => ticket.price));
   }
@@ -204,16 +219,31 @@ export class CreateEventPageComponent implements OnInit {
   backToEvents(): void {
     // Navigation logic to go back to events page
     console.log('Navigating back to events');
-    // You would typically use the Router service here
   }
 
-  formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString('en-US', {
+  formatDateTime(dateTimeString: string): string {
+    if (!dateTimeString) return '';
+    const date = new Date(dateTimeString);
+    return date.toLocaleString('en-US', {
       weekday: 'short',
       year: 'numeric',
       month: 'short',
-      day: 'numeric'
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
     });
+  }
+
+  private dateTimeValidator(): ValidatorFn {
+    return (group: FormGroup): ValidationErrors | null => {
+      const start = group.get('startDateTime')?.value;
+      const end = group.get('endDateTime')?.value;
+      
+      if (start && end && new Date(start) >= new Date(end)) {
+        return { dateTimeRangeInvalid: true };
+      }
+      return null;
+    };
   }
 
   removeImage(): void {
