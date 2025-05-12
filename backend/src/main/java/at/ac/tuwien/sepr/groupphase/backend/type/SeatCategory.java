@@ -5,5 +5,6 @@ public enum SeatCategory {
     ECONOMICAL,
     STANDARD,
     VIP,
+    STANDING,
     NOTVALID
 }
