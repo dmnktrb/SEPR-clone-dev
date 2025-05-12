@@ -1,0 +1,136 @@
+<header class="search-header">
+  <div class="search-term"> {{searchTerm}}</div>
+</header>
+
+<main class="search-container">
+
+  <nav class="filter-tabs">
+    <button class="filter-tab" *ngFor="let button of buttonsFilter; let i = index" [ngClass]="{
+        'active': currentIndex === i,
+        'inactive': currentIndex !== i,
+        'tab-first': i === 0,
+        'tab-last': i === 3
+      }" (click)="toggleButton(i)">
+      {{ button?.name }}
+    </button>
+  </nav>
+
+
+  <section class="search-section">
+    <div class="search-components">
+      <app-searchbar-artist *ngIf="currentIndex === 1" #searchArtistRef>
+      </app-searchbar-artist>
+      <app-searchbar-date-time *ngIf="currentIndex === 2" #searchDateTimeRef></app-searchbar-date-time>
+      <app-searchbar-location *ngIf="currentIndex === 3" #searchLocationRef></app-searchbar-location>
+      <app-searchbar-events *ngIf="currentIndex === 0" #searchEventRef></app-searchbar-events>
+    </div>
+
+
+    <button class="search-button" (click)="onSearchGeneral()">Search</button>
+  </section>
+</main>
+
+
+<section *ngIf="initialClick && !showPerformances && !showEvents" class="results-section">
+
+  <div *ngIf=buttonsFilter[1].clicked class="artist-results">
+    <h2 class="results-heading">Choose Your Artist ({{artists?.length}})</h2>
+
+    <div class="results-container">
+
+
+      <ul class="results-list">
+        <li *ngFor="let artist of artists; let i = index" class="result-item">
+          <button (click)="onArtistClick(artist.id)" class="result-button">
+            <div class="result-2card">
+              <div class="result-2details">
+                <span class="equal">{{ artist?.firstname }}</span>
+                <span class="equal">{{ artist?.lastname }}</span>
+                <span class="equal">{{ artist?.artistname }}</span>
+              </div>
+            </div>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div *ngIf=buttonsFilter[3].clicked class="venue-results">
+    <h2 class="results-heading">Choose Your Venue ({{venues?.length}})</h2>
+
+    <div class="results-container">
+
+
+      <ul class="results-list">
+        <li *ngFor="let venue of venues; let i = index" class="result-item">
+          <button (click)="onVenueClick(venue.venueId)" class="result-button">
+            <div class="result-card">
+              <div class="result-3details">
+                <div class="groupy">
+                  <span class="equal2">{{ venue?.venuename }}</span>
+                  <span class="equal2">{{ venue?.street }}</span>
+                </div>
+                <div class="groupy">
+                  <span class="equal2">{{ venue?.location }}</span>
+
+                  <span class="equal2">{{ venue?.country }}</span>
+                </div>
+                <span class="equal2">{{ venue?.plz }}</span>
+
+
+              </div>
+            </div>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section *ngIf="initialClick && showEvents" class="events-section">
+  <h2 class="results-heading">Choose Your Event ({{events?.length}})</h2>
+  <ul class="results-list">
+    <li *ngFor="let event of events; let i = index" class="result-item">
+      <div class="result-card">
+        <button class="result-details" (click)="showPerformancesOfEvent(event.id)">
+          <div class="info-group">
+            <span class="info-item">{{ event.title }}</span>
+            <div class="date-info info-item">
+              <span>From: {{event.beginDate?.toString() | slice: 0:15}}</span>
+              <span class="time-info"> To: {{event.endDate?.toString() | slice: 0:15}}</span>
+            </div>
+          </div>
+          <div class="info-group">
+            <span class="info-item">{{ event?.venue }}</span>
+            <span class="info-item">{{ event?.stageName }}</span>
+          </div>
+        </button>
+      </div>
+    </li>
+  </ul>
+</section>
+
+
+<section *ngIf="initialClick && showPerformances" class="performances-section">
+  <h2 class="results-heading">Choose Your Performance ({{performances?.length}})</h2>
+  <ul class="results-list">
+    <li *ngFor="let performance of performances; let i = index" class="result-item">
+      <div class="result-card">
+        <button [routerLink]="['/event/popular']" class="result-details">
+          <div class="info-group">
+            <span class="info-item">{{ performance?.title }}</span>
+            <div class="date-info info-item">
+              <span> {{performance.date?.toString() | slice: 0:15}}</span>
+              <span class="time-info"> {{performance.date.toString() | slice: 15:21}}</span>
+            </div>
+          </div>
+          <div class="info-group">
+            <span class="info-item">{{ performance?.venue }}</span>
+            <span class="info-item">{{ performance?.stageName }}</span>
+          </div>
+        </button>
+      </div>
+    </li>
+  </ul>
+</section>

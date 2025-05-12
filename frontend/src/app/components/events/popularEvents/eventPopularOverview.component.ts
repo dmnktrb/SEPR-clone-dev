@@ -9,7 +9,7 @@ import { ImageComponent } from "./image/image.component";
 import { last } from "lodash";
 
 @Component({
-  selector: "app-event-overview",
+  selector: "app-event-popular-overview",
   standalone: true,
   imports: [
     CommonModule,
@@ -20,10 +20,10 @@ import { last } from "lodash";
     ChartComponente,
     ImageComponent,
   ],
-  templateUrl: "./eventOverview.component.html",
-  styleUrls: ["./eventOverview.component.css"],
+  templateUrl: "./eventPopularOverview.component.html",
+  styleUrls: ["./eventPopularOverview.component.css"],
 })
-export class EventOverviewComponent implements OnInit {
+export class EventPopularOverviewComponent implements OnInit {
   //buttons for filtering categories
   buttonsFilterCategoryPerformance = [
     { name: "All", clicked: true },

@@ -1,0 +1,53 @@
+.input-primary {
+  border: 0.2rem solid #2f2d45;
+  color: #e4e3ee68;
+  background-color: #222033;
+  border-radius: 4px;
+  padding: 10px;
+  font-size: 0.8rem;
+  width: 85%;
+  height: 3rem;
+  box-sizing: border-box;
+  margin-top: 0.5rem;
+  transition: all 0.3s ease;
+  border-radius: 0.3rem;
+}
+
+.input-primary:focus {
+  border-color: #5c5ca0;
+  outline: none;
+  box-shadow: 0 0 8px 2px #5c5ca0;
+}
+
+.firstname {
+  color: #fff;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+  transition: font-size 0.3s ease;
+  text-align: left;
+}
+
+.searchbarArtist {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+}
+
+.inputFields {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+@media screen and (max-width: 428px) {
+  .searchbarArtist {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+  }
+}
