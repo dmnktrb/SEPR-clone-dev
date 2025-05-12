@@ -9,7 +9,7 @@
         <label
           for="first_name"
           class="block mb-2 text-sm font-medium text-white"
-          >First name</label
+          >First name *</label
         >
         <input
           type="text"
@@ -19,30 +19,28 @@
           pattern="^[A-Za-zÀ-ÿ\s\-']+$"
           #firstNameRef="ngModel"
           [ngClass]="{
-            'bg-white': !firstNameRef.invalid || !firstNameRef.touched,
-            'border-red-500': firstNameRef.invalid && firstNameRef.touched,
+            'border-red-700': firstNameRef.invalid && firstNameRef.touched ,
             'text-red-500': firstNameRef.invalid && firstNameRef.touched,
-            'bg-red-500': firstNameRef.invalid && firstNameRef.touched,
-            'text-white': firstNameRef.invalid && firstNameRef.touched
+            'border-gray-300': !firstNameRef.invalid || !firstNameRef.touched,
+            'text-black': !firstNameRef.invalid && firstNameRef.touched
           }"
           required
-          class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+          class="border-2 bg-white text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
           placeholder="John"
         />
         <div
-          *ngIf="firstNameRef.invalid && firstNameRef.touched"
+          *ngIf="firstNameRef.invalid && firstNameRef.value.trim() !== ''"
           class="text-red-500 text-sm mt-1 absolute"
         >
           only letters and spaces allowed
         </div>
       </div>
-      
-      
-      
 
       <div>
-        <label for="last_name" class="block mb-2 text-sm font-medium text-white"
-          >Last name</label
+        <label
+          for="last_name"
+          class="block mb-2 text-sm font-medium text-white"
+          >Last name *</label
         >
         <input
           type="text"
@@ -52,18 +50,17 @@
           pattern="^[A-Za-zÀ-ÿ\s\-']+$"
           #lastNameRef="ngModel"
           [ngClass]="{
-            'bg-white': !lastNameRef.invalid || !lastNameRef.touched,
-            'border-red-500': lastNameRef.invalid && lastNameRef.touched,
+            'border-red-700': lastNameRef.invalid && lastNameRef.touched,
             'text-red-500': lastNameRef.invalid && lastNameRef.touched,
-            'bg-red-500': lastNameRef.invalid && lastNameRef.touched,
-            'text-white': lastNameRef.invalid && lastNameRef.touched
+            'border-gray-300': !lastNameRef.invalid || !lastNameRef.touched,
+            'text-black': !lastNameRef.invalid && lastNameRef.touched
           }"
           required
-          class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+          class="border-2 bg-white text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
           placeholder="Doe"
         />
         <div
-          *ngIf="lastNameRef.invalid && lastNameRef.touched"
+          *ngIf="lastNameRef.invalid && lastNameRef.value.trim() !== ''"
           class="text-red-500 text-sm mt-1 absolute"
         >
           only letters and spaces allowed
@@ -73,17 +70,34 @@
 
     <div class="mb-6">
       <label for="email" class="block mb-2 text-sm font-medium text-white"
-        >Email address</label
+        >Email address *</label
       >
       <input
-        type="email"
-        id="email"
-        name="email"
-        [(ngModel)]="user.email"
-        required
-        class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
-        placeholder="john.doe@company.com"
-      />
+  type="email"
+  id="email"
+  name="email"
+  [(ngModel)]="user.email"
+  required
+  pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+  #email="ngModel"
+  (blur)="email.control.markAsTouched()"
+  [ngClass]="{
+    'border-red-700': email.invalid && email.touched,
+    'text-red-500': email.invalid && email.touched,
+    'border-gray-300': !email.invalid || !email.touched,
+    'text-black': !email.invalid && email.touched
+  }"
+  class="bg-white border-2 border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+  placeholder="john.doe@company.com"
+/>
+
+<div
+  *ngIf="email.invalid && email.touched && email.value.trim() !== ''"
+  class="text-red-500 absolute text-sm mt-2"
+>
+  Please enter a valid email address.
+</div>
+
     </div>
 
     <div class="grid gap-6 mb-6 md:grid-cols-2">
@@ -148,7 +162,7 @@
 
         <ul
           *ngIf="isDropdownVisible"
-          class="absolute z-10 bg-white text-gray-900 px-0  rounded-lg shadow-md max-h-48 overflow-y-auto w-full mt-1"
+          class="absolute z-10 bg-white text-gray-900 px-0 rounded-lg shadow-md max-h-48 overflow-y-auto w-full mt-1"
         >
           <li
             *ngFor="let country of filteredCountries"
@@ -159,14 +173,17 @@
           </li>
         </ul>
 
-        <div *ngIf="!isCountryValid" class="text-red-500 text-sm absolute mt-1 left-0">
+        <div
+          *ngIf="!isCountryValid"
+          class="text-red-500 text-sm absolute mt-1 left-0"
+        >
           Invalid country name
         </div>
       </div>
     </div>
     <div class="mb-6 relative">
       <label for="password" class="block mb-2 text-sm font-medium text-white"
-        >Password</label
+        >Password *</label
       >
       <input
         [type]="showPassword ? 'text' : 'password'"
@@ -185,7 +202,7 @@
         [hidden]="!user.password || user.password.length === 0"
         type="button"
         (click)="showPassword = !showPassword"
-        class="absolute right-3 top-10 transform -translate-y-1/2 text-gray-500"
+        class="absolute right-3 top-1/2 transform -translate-y-1 text-gray-500"
         tabindex="-1"
       >
         <span class="material-symbols-outlined">
@@ -262,7 +279,7 @@
       <label
         for="confirm_password"
         class="block mb-2 text-sm font-medium text-white"
-        >Confirm password</label
+        >Confirm password *</label
       >
       <input
         [type]="showConfirmPassword ? 'text' : 'password'"
@@ -279,7 +296,7 @@
         [hidden]="!user.confirmPassword || user.confirmPassword.length === 0"
         type="button"
         (click)="showConfirmPassword = !showConfirmPassword"
-        class="absolute right-3 top-10 transform -translate-y-1/2 text-gray-500"
+        class="absolute right-3 top-1/2 transform -translate-y-1 text-gray-500"
         tabindex="-1"
       >
         <span class="material-symbols-outlined">
