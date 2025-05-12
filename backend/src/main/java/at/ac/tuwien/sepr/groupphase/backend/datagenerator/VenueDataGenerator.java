@@ -5,13 +5,17 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.lang.invoke.MethodHandles;
 
 @Profile("generateData")
 @Component
+@Order(2)
 public class VenueDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -24,14 +28,16 @@ public class VenueDataGenerator {
         this.venueRepository = venueRepository;
     }
 
+    @Transactional
     @PostConstruct
-    private void generateVenues() {
+    public void generateVenues() {
         if (venueRepository.findAllVenues().size() > 0) {
             LOGGER.debug("venues already generated");
         } else {
             LOGGER.debug("generating {} venue entries", NUMBER_OF_VENUES_TO_GENERATE);
-            for (int i = 0; i < NUMBER_OF_VENUES_TO_GENERATE; i++) {
+            for (long i = 0; i < NUMBER_OF_VENUES_TO_GENERATE; i++) {
                 Venue venue = Venue.VenueBuilder.aVenue()
+                    .withId(i)
                     .withLocationName(TEST_LOCATION_NAME + " " + i)
                     .build();
                 LOGGER.debug("saving venue {}", venue);

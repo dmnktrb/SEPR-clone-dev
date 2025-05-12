@@ -9,15 +9,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 
 @Profile("generateData")
 @Component
-@DependsOn("performanceDataGenerator")
+@Order(4)
 public class SeatDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -33,8 +36,9 @@ public class SeatDataGenerator {
         this.performanceRepository = performanceRepository;
     }
 
+    @Transactional
     @PostConstruct
-    private void generateSeats() {
+    public void generateSeats() {
         if (seatRepository.findAll().size() > 0) {
             LOGGER.debug("Seats already generated");
         } else {
@@ -47,6 +51,7 @@ public class SeatDataGenerator {
                 return;
             }
 
+            int id = 0;
             for (Performance performance : performances) {
                 for (int row = 1; row <= ROWS_PER_PERFORMANCE; row++) {
                     for (int col = 1; col <= SEATS_PER_ROW; col++) {
@@ -54,6 +59,7 @@ public class SeatDataGenerator {
                         long price = calculatePrice(category);
 
                         Seat seat = Seat.SeatBuilder.aSeat()
+                            .withId(id++)
                             .withColNr(col)
                             .withRowNr(row)
                             .withPerformance(performance)
@@ -74,12 +80,16 @@ public class SeatDataGenerator {
             return SeatCategory.VIP;
         }
 
-        if (row <= 5) {
+        if (row <= 4) {
             return SeatCategory.STANDARD;
         }
 
-        if (row <= 8) {
+        if (row <= 6) {
             return SeatCategory.ECONOMICAL;
+        }
+
+        if (row <= 8) {
+            return SeatCategory.NOTVALID;
         }
         return SeatCategory.RESERVED;
     }

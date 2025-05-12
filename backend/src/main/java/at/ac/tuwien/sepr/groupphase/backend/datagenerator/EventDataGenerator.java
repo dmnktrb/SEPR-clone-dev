@@ -6,13 +6,17 @@ import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.lang.invoke.MethodHandles;
 
 @Profile("generateData")
 @Component
+@Order(2)
 public class EventDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -27,17 +31,19 @@ public class EventDataGenerator {
         this.eventRepository = eventRepository;
     }
 
+    @Transactional
     @PostConstruct
-    private void generateEvents() {
+    public void generateEvents() {
         if (eventRepository.findAllEvents().size() > 0) {
             LOGGER.debug("events already generated");
         } else {
             LOGGER.debug("generating {} event entries", NUMBER_OF_EVENTS_TO_GENERATE);
-            for (int i = 0; i < NUMBER_OF_EVENTS_TO_GENERATE; i++) {
+            for (long i = 0; i < NUMBER_OF_EVENTS_TO_GENERATE; i++) {
                 Event event = Event.EventBuilder.anEvent()
+                    .withId(i)
                     .withName(TEST_EVENT_NAME + " " + i)
                     .withArtist(TEST_ARTIST + " " + i)
-                    .withCategory(Category.values()[i % Category.values().length])
+                    .withCategory(Category.values()[(int) i % Category.values().length])
                     .withDescription(TEST_DESCRIPTION + " " + i)
                     .build();
                 LOGGER.debug("saving event {}", event);

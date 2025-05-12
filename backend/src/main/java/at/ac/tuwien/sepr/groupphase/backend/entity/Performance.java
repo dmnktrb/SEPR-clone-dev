@@ -28,7 +28,8 @@ public class Performance {
      * A unique ID to identify a specific performance.
      */
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    //@GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(nullable = false)
     private Long id;
 
     /**

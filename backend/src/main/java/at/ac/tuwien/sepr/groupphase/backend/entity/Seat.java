@@ -19,11 +19,13 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "seat")
 public class Seat {
+
     /**
      * A unique ID to identify the seat.
      */
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    //@GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(nullable = false)
     private Long id;
 
 
@@ -141,6 +143,24 @@ public class Seat {
      */
     public void setColNr(int colNr) {
         this.colNr = colNr;
+    }
+
+    /**
+     * Get id.
+     *
+     * @return id
+     */
+    public Long getId() {
+        return id;
+    }
+
+    /**
+     * Set id.
+     *
+     * @param id id
+     */
+    public void setId(Long id) {
+        this.id = id;
     }
 
     /**
@@ -309,6 +329,7 @@ public class Seat {
     }
 
     public static final class SeatBuilder {
+        private long id;
         private SeatCategory seatCategory;
         private int colNr;
         private long price;
@@ -323,6 +344,11 @@ public class Seat {
 
         public static SeatBuilder aSeat() {
             return new SeatBuilder();
+        }
+
+        public SeatBuilder withId(long id) {
+            this.id = id;
+            return this;
         }
 
         public SeatBuilder withSeatCategory(SeatCategory seatCategory) {
@@ -374,6 +400,7 @@ public class Seat {
 
         public Seat build() {
             Seat seat = new Seat();
+            seat.setId(id);
             seat.setSeatCategory(seatCategory);
             seat.setColNr(colNr);
             seat.setPrice(price);

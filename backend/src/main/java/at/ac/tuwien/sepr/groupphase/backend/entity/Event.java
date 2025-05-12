@@ -24,7 +24,8 @@ public class Event {
      * A unique ID to identify a specific event.
      */
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    //@GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(nullable = false)
     private Long id;
 
     /**

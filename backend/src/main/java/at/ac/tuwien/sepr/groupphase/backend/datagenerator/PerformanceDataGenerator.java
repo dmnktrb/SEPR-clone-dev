@@ -10,9 +10,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -20,7 +23,7 @@ import java.util.List;
 
 @Profile("generateData")
 @Component
-@DependsOn({"venueDataGenerator", "eventDataGenerator"})
+@Order(3)
 public class PerformanceDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -38,8 +41,9 @@ public class PerformanceDataGenerator {
         this.eventRepository = eventRepository;
     }
 
+    @Transactional
     @PostConstruct
-    private void generatePerformances() {
+    public void generatePerformances() {
         if (performanceRepository.findAllPerformances().size() > 0) {
             LOGGER.debug("Performances already generated");
         } else {
@@ -53,11 +57,13 @@ public class PerformanceDataGenerator {
                 return;
             }
 
-            for (int i = 0; i < NUMBER_OF_PERFORMANCES; i++) {
+            for (long i = 0; i < NUMBER_OF_PERFORMANCES; i++) {
+
                 Performance performance = Performance.PerformanceBuilder.aPerformance()
+                    .withId(i)
                     .withDate(LocalDateTime.now().plusDays(i).truncatedTo(ChronoUnit.HOURS))
-                    .withEvent(events.get(i % events.size()))
-                    .withFloorplan(venues.get(i % venues.size()))
+                    .withEvent(events.get((int) i % events.size()))
+                    .withFloorplan(venues.get((int) i % venues.size()))
                     .build();
 
                 LOGGER.debug("Saving performance {}", performance);
