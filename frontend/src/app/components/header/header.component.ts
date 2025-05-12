@@ -20,6 +20,7 @@ import type { InstanceOptions } from 'flowbite';
   standalone: false
 })
 export class HeaderComponent implements OnInit, AfterViewInit {
+  private drawer?: DrawerInterface;
 
   constructor(public authService: AuthService, public router: Router) {}
 
@@ -42,17 +43,12 @@ export class HeaderComponent implements OnInit, AfterViewInit {
         override: true
       };
 
-      const collapse: CollapseInterface = new Collapse(
-        $targetElCollapse,
-        $triggerElCollapse,
-        collapseOptions,
-        instanceOptions
-      );
+      new Collapse($targetElCollapse, $triggerElCollapse, collapseOptions, instanceOptions);
     }
 
     // Dropdown-Setup
-    const $targetElDropdown: HTMLElement = document.getElementById('dropdownMenu');
-    const $triggerElDropdown: HTMLElement = document.getElementById('dropdownButton');
+    const $targetElDropdown = document.getElementById('dropdownMenu');
+    const $triggerElDropdown = document.getElementById('dropdownButton');
 
     if ($targetElDropdown && $triggerElDropdown) {
       const dropdownOptions: DropdownOptions = {
@@ -61,15 +57,9 @@ export class HeaderComponent implements OnInit, AfterViewInit {
         offsetSkidding: 0,
         offsetDistance: 10,
         delay: 300,
-        onHide: () => {
-          console.log('dropdown has been hidden');
-        },
-        onShow: () => {
-          console.log('dropdown has been shown');
-        },
-        onToggle: () => {
-          console.log('dropdown has been toggled');
-        },
+        onHide: () => console.log('dropdown has been hidden'),
+        onShow: () => console.log('dropdown has been shown'),
+        onToggle: () => console.log('dropdown has been toggled'),
       };
 
       const dropdownInstanceOptions: InstanceOptions = {
@@ -77,19 +67,11 @@ export class HeaderComponent implements OnInit, AfterViewInit {
         override: true
       };
 
-      const dropdown: DropdownInterface = new Dropdown(
-        $targetElDropdown,
-        $triggerElDropdown,
-        dropdownOptions,
-        dropdownInstanceOptions
-      );
+      new Dropdown($targetElDropdown, $triggerElDropdown, dropdownOptions, dropdownInstanceOptions);
     }
 
-    // Drawer-Setup (Cart Button)
-    const $targetEl: HTMLElement | null = document.getElementById('drawer-js-example');
-    const $triggerEl: HTMLElement | null = document.getElementById('cartButton');
-    const $closeEl: HTMLElement | null = document.getElementById('closeCart');
-
+    // Drawer-Setup
+    const $targetEl = document.getElementById('drawer-js-example');
     if ($targetEl) {
       const options: DrawerOptions = {
         placement: 'right',
@@ -97,7 +79,7 @@ export class HeaderComponent implements OnInit, AfterViewInit {
         bodyScrolling: false,
         edge: false,
         edgeOffset: '',
-        backdropClasses: 'bg-gray-900/50 fixed inset-y-0 right-0 z-30',
+        backdropClasses: 'bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-30',
         onHide: () => console.log('drawer is hidden'),
         onShow: () => console.log('drawer is shown'),
         onToggle: () => console.log('drawer has been toggled'),
@@ -108,16 +90,16 @@ export class HeaderComponent implements OnInit, AfterViewInit {
         override: true
       };
 
-      const drawer: DrawerInterface = new Drawer($targetEl, options, instanceOptions);
-
-      if ($triggerEl) {
-        $triggerEl.addEventListener('click', () => drawer.show());
-      }
-
-      if ($closeEl) {
-        $closeEl.addEventListener('click', () => drawer.hide());
-      }
+      this.drawer = new Drawer($targetEl, options, instanceOptions);
     }
+  }
+
+  openDrawer() {
+    this.drawer?.show();
+  }
+
+  closeDrawer() {
+    this.drawer?.hide();
   }
 
   logout() {

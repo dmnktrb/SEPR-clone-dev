@@ -35,15 +35,7 @@
       >
         Sign in
       </button>
-      <button
-        *ngIf="!authService.isLoggedIn()"
-        type="button"
-        routerLink="/login"
-        class="md:hidden h-full rounded bg-blue-700 px-3 py-2 text-center text-sm font-medium text-white hover:bg-blue-800"
-      >
-        <span class="material-symbols-outlined">login</span>
-      </button>
-      <div *ngIf="isAdmin()" class="text-white text-sm font-medium">
+      <div *ngIf="isAdmin()" class="hidden md:block text-white text-sm font-medium">
         Welcome, admin!
       </div>
 
@@ -111,32 +103,47 @@
         </div>
       </div>
 
-      <button
-        *ngIf="!isAdmin()"
-        type="button"
-        class="ml-3 rounded bg-blue-700 px-3 py-2 text-center rounded text-sm font-medium text-white hover:bg-blue-800"
-        data-drawer-target="drawer-right-example"
-        data-drawer-show="drawer-right-example"
-        data-drawer-placement="right"
-        aria-controls="drawer-right-example"
-      >
-        <span class="material-symbols-outlined">shopping_cart</span>
-      </button>
+      <!-- Button zum Öffnen des Drawers -->
+<button
+  *ngIf="!isAdmin()"
+  type="button"
+  class="ml-3 rounded bg-blue-700 px-3 py-2 text-center text-sm font-medium text-white hover:bg-blue-800"
+  (click)="openDrawer()"
+>
+  <span class="material-symbols-outlined">shopping_cart</span>
+</button>
 
-      <!-- drawer component -->
-      <div
-        id="drawer-right-example"
-        class="fixed top-0 right-0 z-40 h-screen p-4 bg-[#020D2B] z-80 overflow-y-auto transition-transform flex flex-col translate-x-full w-99"
-        tabindex="-1"
-        aria-labelledby="drawer-right-label"
-      >
-        <div
-          class="flex flex-row justify-between w-full border-b border-gray-200 bg-[#020D2B] py-2"
-        >
-          <div>Your Cart</div>
-          <div>X</div>
-        </div>
-        <!--
+<!-- Drawer-Komponente -->
+<div
+  id="drawer-js-example"
+  class="fixed top-0 right-0 z-40 h-screen p-4 bg-[#020D2B] overflow-y-auto transition-transform flex flex-col translate-x-full w-99"
+  tabindex="-1"
+  aria-labelledby="drawer-right-label"
+>
+  <!-- Header mit Schließen-Button -->
+  <div class="flex flex-row justify-between w-full border-b border-gray-200 bg-[#020D2B] py-2 text-white">
+    <div class="text-lg font-semibold">Your Cart</div>
+    <button (click)="closeDrawer()" class="text-white hover:text-red-500 font-bold text-xl">×</button>
+  </div>
+
+  <!-- Inhalt bei leerem Warenkorb -->
+  <div class="flex flex-grow flex-col items-center justify-center text-white">
+    <div>
+      <span class="material-symbols-outlined" style="font-size: 100px">shopping_cart</span>
+    </div>
+    <div class="flex flex-col items-center justify-center gap-2">
+      <div class="text-xl">The Cart is empty</div>
+      <div class="flex flex-col items-center justify-center text-center">
+        <div>Add some merchandise items to get started</div>
+      </div>
+      <button class="bg-blue-700 w-max p-2 rounded hover:bg-blue-800">
+        Continue Shopping
+      </button>
+    </div>
+  </div>
+</div>
+
+<!--
         <div class="flex flex-col gap-2 mt-4">
           <div class="flex flex-row justify-between">
             <div>Item 1</div>
@@ -152,24 +159,7 @@
           </div>
         </div>
       </div>-->
-
-        <div class="flex flex-grow flex-col items-center justify-center">
-          <div>
-            <span class="material-symbols-outlined" style="font-size: 100px"
-              >shopping_cart</span
-            >
-          </div>
-          <div class="flex flex-col items-center justify-center gap-2">
-            <div class="text-xl">The Cart is empty</div>
-            <div class="flex flex-col items-center justify-center text-center">
-              <div>Add some merchandise items to get started</div>
-            </div>
-            <button class="bg-blue-700 w-max p-2 rounded">
-              Continue Shopping
-            </button>
-          </div>
-        </div>
-      </div>
+      <!-- Button zum Öffnen des Drawers -->
 
       <button
         data-collapse-toggle="navbar-sticky"
@@ -223,6 +213,13 @@
             routerLink="/merchandise"
             class="block px-3 text-white md:hover:text-blue-700 md:p-0"
             >Merchandise</a
+          >
+        </li>
+         <li>
+          <a
+            routerLink="/login"
+            class="block px-3 text-white md:hover:text-blue-700 md:p-0"
+            >Sign in</a
           >
         </li>
       </ul>
