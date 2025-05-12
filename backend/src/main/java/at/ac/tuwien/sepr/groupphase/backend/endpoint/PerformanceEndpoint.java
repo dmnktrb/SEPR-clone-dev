@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,24 +29,10 @@ public class PerformanceEndpoint {
 
     @Secured("ROLE_USER")
     @GetMapping("/search")
-    public Stream<PerformanceInfoDto> searchPerformances(
-        @RequestParam(required = false) LocalDate startDate,
-        @RequestParam(required = false) LocalDate endDate,
-        @RequestParam(required = false) Long maxPrice,
-        @RequestParam(required = false) Long eventId,
-        @RequestParam(required = false) Long venueId) throws ValidationException {
+    public Stream<PerformanceInfoDto> searchPerformances(@RequestBody SearchForPerformanceDto dto) throws ValidationException {
 
-        LOGGER.info("Searching performances with filters: startDate={}, endDate={}, maxPrice={}, eventId={}, venueId={}",
-            startDate, endDate, maxPrice, eventId, venueId);
+        LOGGER.info("Searching performances with filters: filters={}", dto);
 
-        SearchForPerformanceDto searchDto = new SearchForPerformanceDto(
-            startDate,
-            endDate,
-            maxPrice,
-            eventId,
-            venueId
-        );
-
-        return performanceService.getPerformancesByFilters(searchDto);
+        return performanceService.getPerformancesByFilters(dto);
     }
 }

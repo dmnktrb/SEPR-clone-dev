@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 
-@Profile("generateData")
 @Component
 public class EventDataGenerator {
 

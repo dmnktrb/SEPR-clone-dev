@@ -35,11 +35,12 @@ public class PerformanceServiceImpl implements PerformanceService {
      */
     @Override
     public Stream<PerformanceInfoDto> getPerformancesByFilters(SearchForPerformanceDto filters) throws ValidationException {
+        LOGGER.info("getPerformanceByFilters {}", filters);
         validator.validateForSearch(filters);
 
         var performances = performanceRepository.findPerformancesByFilters(
-            filters.startDate(),
-            filters.endDate(),
+            filters.startDate().atStartOfDay(), //to convert LocalDate into LocalDateTime for comparison with entity
+            filters.endDate().atStartOfDay(), //to convert LocalDate into LocalDateTime for comparison with entity
             filters.price() + (filters.price() / 100) * 5, //tolerance of 5% upwards
             filters.eventId(),
             filters.venueId()

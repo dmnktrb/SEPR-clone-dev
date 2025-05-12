@@ -41,13 +41,6 @@ public class PerformanceValidator {
             }
         }
 
-        // ID validation
-        if (filters.eventId() != null && filters.eventId() <= 0) {
-            errors.add("Event ID must be positive");
-        }
-        if (filters.venueId() != null && filters.venueId() <= 0) {
-            errors.add("Venue ID must be positive");
-        }
 
         if (!errors.isEmpty()) {
             LOG.warn("Validation failed with {} errors: {}", errors.size(), errors);

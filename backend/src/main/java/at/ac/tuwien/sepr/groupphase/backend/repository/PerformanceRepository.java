@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -38,8 +39,8 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
         + "           ) "
         + "           AND (:maxPrice IS NULL OR s.price <= :maxPrice))")
     List<Performance> findPerformancesByFilters(
-        @Param("startDate") LocalDate startDate,
-        @Param("endDate") LocalDate endDate,
+        @Param("startDate") LocalDateTime startDate,
+        @Param("endDate") LocalDateTime endDate,
         @Param("maxPrice") Long maxPrice,
         @Param("eventId") Long eventId,
         @Param("venueId") Long venueId

@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 
-@Profile("generateData")
 @Component
 public class SeatDataGenerator {
 
