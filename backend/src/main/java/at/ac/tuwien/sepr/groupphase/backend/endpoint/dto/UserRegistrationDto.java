@@ -1,7 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -30,8 +33,15 @@ public record UserRegistrationDto(
 
     // Optional address fields
     String street,
-    Integer houseNr,
+
+    @Pattern(regexp = "^[0-9]{1,5}([a-zA-Z]{0,2})?([/\\- ][0-9a-zA-Z]{1,4})?$",
+        message = "Invalid house number format")
+    String houseNr,
+
+    @Max(value = 9999, message = "Zip code must be at most 9999")
     Integer zipCode,
+
+    @Size(max = 100, message = "Country cannot exceed 100 characters")
     String country
 ) {
     /**
@@ -50,5 +60,83 @@ public record UserRegistrationDto(
             + ", zipCode=" + zipCode
             + ", country='" + country + '\''
             + ']';
+    }
+
+    public static UserRegistrationDtoBuilder builder() {
+        return new UserRegistrationDtoBuilder();
+    }
+
+    public static final class UserRegistrationDtoBuilder {
+        private String firstName;
+        private String lastName;
+        private String email;
+        private String password;
+        private String confirmPassword;
+        private String street;
+        private String houseNr;
+        private Integer zipCode;
+        private String country;
+
+        private UserRegistrationDtoBuilder() {
+        }
+
+        public UserRegistrationDtoBuilder withFirstName(String firstName) {
+            this.firstName = firstName;
+            return this;
+        }
+
+        public UserRegistrationDtoBuilder withLastName(String lastName) {
+            this.lastName = lastName;
+            return this;
+        }
+
+        public UserRegistrationDtoBuilder withEmail(String email) {
+            this.email = email;
+            return this;
+        }
+
+        public UserRegistrationDtoBuilder withPassword(String password) {
+            this.password = password;
+            return this;
+        }
+
+        public UserRegistrationDtoBuilder withConfirmPassword(String confirmPassword) {
+            this.confirmPassword = confirmPassword;
+            return this;
+        }
+
+        public UserRegistrationDtoBuilder withStreet(String street) {
+            this.street = street;
+            return this;
+        }
+
+        public UserRegistrationDtoBuilder withHouseNr(String houseNr) {
+            this.houseNr = houseNr;
+            return this;
+        }
+
+        public UserRegistrationDtoBuilder withZipCode(Integer zipCode) {
+            this.zipCode = zipCode;
+            return this;
+        }
+
+        public UserRegistrationDtoBuilder withCountry(String country) {
+            this.country = country;
+            return this;
+        }
+
+        public UserRegistrationDto build() {
+            return new UserRegistrationDto(
+                firstName,
+                lastName,
+                email,
+                password,
+                confirmPassword,
+                street,
+                houseNr,
+                zipCode,
+                country
+            );
+        }
     }
 }
