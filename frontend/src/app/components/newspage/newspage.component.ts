@@ -4,6 +4,12 @@ import {NewsPage} from '../../dtos/newsPage';
 import {NgbModal, NgbPaginationConfig} from '@ng-bootstrap/ng-bootstrap';
 import {UntypedFormBuilder, NgForm} from '@angular/forms';
 import {AuthService} from '../../services/auth.service';
+import {Events} from "../../dtos/events";
+import {EventService} from "../../services/event.service";
+import {forEach} from "lodash";
+import {convertElementSourceSpanToLoc} from "@angular-eslint/template-parser/dist/convert-source-span-to-loc";
+import {NavigationEnd, Router} from "@angular/router";
+import {filter} from "rxjs";
 
 @Component({
     selector: 'app-newspage',
@@ -19,19 +25,48 @@ export class NewspageComponent implements OnInit {
   submitted = false;
 
   currentNewsPage: NewsPage;
+  allEvents: Events[] = []
 
   private newsPage: NewsPage[];
 
   constructor(private newsPageService: NewsPageService,
+              private eventService: EventService,
               private ngbPaginationConfig: NgbPaginationConfig,
               private formBuilder: UntypedFormBuilder,
               private cd: ChangeDetectorRef,
               private authService: AuthService,
-              private modalService: NgbModal) {
+              private modalService: NgbModal,
+              private router: Router) {
+
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => {
+        if (event.urlAfterRedirects === '/newspage') {
+          this.loadNewsPage();
+        }
+      });
   }
+
 
   ngOnInit() {
     this.loadNewsPage();
+    this.currentNewsPage = new NewsPage();
+    this.allEvents = [];
+    this.getAllEvents();
+    this.currentNewsPage.isDraft = false;
+  }
+
+  private getAllEvents(): void {
+    this.allEvents = [];
+    this.eventService.getAllEventsInFuture().subscribe({
+      next: (events: Events[]) => {
+        this.allEvents = events;
+      },
+      error: (error) => {
+        this.defaultServiceErrorHandling(error);
+      }
+    });
+    console.log(this.allEvents);
   }
 
   /**
@@ -42,15 +77,25 @@ export class NewspageComponent implements OnInit {
   }
 
   openAddModal(newsPageAddModal: TemplateRef<any>) {
+    console.log(this.allEvents);
     this.currentNewsPage = new NewsPage();
     this.modalService.open(newsPageAddModal, {ariaLabelledBy: 'modal-basic-title'});
   }
 
-  openExistingNewsPageModal(id: number, NewsPageAddModal: TemplateRef<any>) {
-    this.newsPageService.getNewsPageById(id).subscribe({
+  openExistingNewsPageModal(id: number) {
+    this.newsPageService.getNewsPageByIdSimple(id).subscribe({
       next: res => {
         this.currentNewsPage = res;
-        this.modalService.open(NewsPageAddModal, {ariaLabelledBy: 'modal-basic-title'});
+        this.currentNewsPage.imageUrls = [];
+        this.currentNewsPage.imageIds?.forEach(imageId => {
+          this.newsPageService.getImageBlob(imageId).subscribe(blob => {
+            const url = URL.createObjectURL(blob);
+            this.currentNewsPage.imageUrls.push(url);
+          });
+        });
+
+        this.currentNewsPage.eventIds = res.eventIds;
+        console.log("NOW THE NEWSPAGE SHOULD OPEN")
       },
       error: err => {
         this.defaultServiceErrorHandling(err);
@@ -58,17 +103,28 @@ export class NewspageComponent implements OnInit {
     });
   }
 
+
+
   /**
    * Starts form validation and builds a NewsPage dto for sending a creation request if the form is valid.
    * If the procedure was successful, the form will be cleared.
    */
   addNewsPage(form) {
     this.submitted = true;
-
-
     if (form.valid) {
       this.currentNewsPage.publishedAt = new Date().toISOString();
       this.createNewsPage(this.currentNewsPage);
+      this.clearForm();
+    }
+  }
+
+  saveChanges(form){
+    this.submitted = true;
+    if(form.valid){
+      this.currentNewsPage.publishedAt = new Date().toISOString();
+      this.currentNewsPage.images = [];
+      this.currentNewsPage.isDraft = false;
+      this.saveChangesToNewsPage(this.currentNewsPage)
       this.clearForm();
     }
   }
@@ -91,8 +147,9 @@ export class NewspageComponent implements OnInit {
    */
   private createNewsPage(NewsPage: NewsPage) {
     this.newsPageService.createNewsPage(NewsPage).subscribe({
-        next: () => {
+        next:  (response) => {
           this.loadNewsPage();
+          console.log(response)
         },
         error: error => {
           this.defaultServiceErrorHandling(error);
@@ -101,11 +158,23 @@ export class NewspageComponent implements OnInit {
     );
   }
 
+  private saveChangesToNewsPage(NewsPage: NewsPage){
+    this.newsPageService.saveChanges(NewsPage).subscribe({
+      next: (response) =>{
+        this.loadNewsPage();
+        console.log(response)
+      },
+      error: err =>
+        this.defaultServiceErrorHandling(err)
+    }
+    );
+  }
+
   /**
    * Loads the specified page of NewsPage from the backend
    */
   private loadNewsPage() {
-    this.newsPageService.getNewspage().subscribe({
+    this.newsPageService.getNewspageSimple().subscribe({
       next: (NewsPage: NewsPage[]) => {
         this.newsPage = NewsPage;
       },
@@ -129,6 +198,76 @@ export class NewspageComponent implements OnInit {
   private clearForm() {
     this.currentNewsPage = new NewsPage();
     this.submitted = false;
+  }
+
+  public addNewImageToNewsPage(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const previewContainer = document.getElementById('imagePreview');
+    if (!input.files || !previewContainer) return;
+
+    const files = Array.from(input.files);
+
+    files.forEach(file => {
+      if (!file.type.startsWith('image/')) return;
+
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative group';
+
+        const img = document.createElement('img');
+        img.src = e.target?.result as string;
+        img.className = 'w-full h-auto rounded shadow z-0';
+
+        this.currentNewsPage.images.push(file);
+        const imageKey = this.currentNewsPage.images.length - 1;
+        this.currentNewsPage.filetype.set(imageKey, file.type);
+
+        const removeButton = document.createElement('button');
+        removeButton.innerText = '✕';
+        removeButton.className = `
+        absolute top-2 right-2 z-20
+        bg-red-600 text-white
+        rounded-full w-6 h-6
+        flex items-center justify-center
+        text-xs font-bold
+        hover:bg-red-700
+        shadow-lg
+        transition`;
+
+        removeButton.onclick = () => {
+          previewContainer.removeChild(wrapper);
+
+          const fileIndex = this.currentNewsPage.images.indexOf(file);
+          if (fileIndex !== -1) {
+            this.currentNewsPage.images.splice(fileIndex, 1);
+          }
+
+          this.currentNewsPage.filetype.clear();
+          this.currentNewsPage.images.forEach((imgFile, idx) => {
+            this.currentNewsPage.filetype.set(idx, imgFile.type);
+          });
+        };
+
+        wrapper.appendChild(img);
+        wrapper.appendChild(removeButton);
+        previewContainer.appendChild(wrapper);
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    console.log(this.currentNewsPage.images);
+    console.log(this.currentNewsPage.filetype);
+  }
+
+  public showPreview(){
+    console.log("Hier könnte Ihre Werbung stehen")
+  }
+
+  isValidDate(date: string): boolean {
+    return !isNaN(Date.parse(date));
   }
 
 }

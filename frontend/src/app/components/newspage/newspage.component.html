@@ -1,114 +1,62 @@
-<div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
-  <strong>Error! </strong> {{ errorMessage }}
-  <button type="button" (click)="vanishError()" class="close" data-dismiss="alert" aria-label="Close">
-    <span aria-hidden="true">&times;</span>
+<body class="color">
+<!-- Error Alert -->
+<div *ngIf="error" class="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-100" role="alert">
+  <svg class="flex-shrink-0 inline w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10A8 8 0 11..." clip-rule="evenodd" /></svg>
+  <span class="font-medium">Error!</span> {{ errorMessage }}
+  <button type="button"
+          (click)="vanishError()"
+          class="ml-auto -mx-1.5 -my-1.5 bg-red-100 text-red-500 rounded-lg focus:ring-2 focus:ring-red-400 p-1.5 hover:bg-red-200 inline-flex items-center justify-center h-8 w-8"
+          aria-label="Close">
+    <span class="sr-only">Close</span>
+    &times;
   </button>
 </div>
 
+<!-- Main container -->
+<div class="mt-4 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" >
 
-<div class="mt-4 container">
-
-  <div class="row p-2 mb-4">
-    <button *ngIf="isAdmin()" type="button" class="btn btn-secondary btn-sm mr-4" (click)="openAddModal(messageAddModal)">Add newsPage</button>
-
-    <ng-template #messageAddModal let-modal>
-      <div class="modal-header">
-        <h5 class="modal-title">Newspage</h5>
-        <button type="button" class="close" (click)="modal.dismiss('X')" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <form (ngSubmit)="addNewsPage(messageForm)" #messageForm="ngForm">
-
-          <div class="form-group">
-            <label for="inputTitle">Title</label>
-            <input type="text" name="title" class="form-control" id="inputTitle" required
-                   aria-describedby="titleHelp" placeholder="Enter title" [(ngModel)]="currentNewsPage.title" [readOnly]="currentNewsPage.id">
-            <div *ngIf="submitted && messageForm.controls.title.errors" class="error">
-              <small class="form-text text-warning" *ngIf="messageForm.controls.title.errors.required">Your title
-                is
-                required!
-              </small>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="inputSummary">Summary</label>
-            <textarea rows="3" name="summary" class="form-control" id="inputSummary" required
-                      aria-describedby="summaryHelp" placeholder="Enter summary" [(ngModel)]="currentNewsPage.summary" [readOnly]="currentNewsPage.id"></textarea>
-            <div *ngIf="submitted && messageForm.controls.summary.errors" class="error">
-              <small class="form-text text-warning" *ngIf="messageForm.controls.summary.errors.required">Your
-                summary is
-                required!
-              </small>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="inputText">Text</label>
-            <textarea rows="6" name="text" class="form-control" id="inputText" required
-                      aria-describedby="textHelp" placeholder="Enter text" [(ngModel)]="currentNewsPage.text" [readOnly]="currentNewsPage.id"></textarea>
-            <div *ngIf="submitted && messageForm.controls.text.errors" class="error">
-              <small class="form-text text-warning" *ngIf="messageForm.controls.text.errors.required">Your text is
-                required!
-              </small>
-            </div>
-          </div>
-
-          <button type="button" (click)="addNewsPage(messageForm)" id="add-msg" class="btn btn-success float-right" *ngIf="!currentNewsPage.id">Add newsPage</button>
-
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="close-modal-btn" (click)="modal.dismiss('close')">Close</button>
-      </div>
-    </ng-template>
+  <!-- Add NewsPage button -->
+  <div class="flex justify-start mb-4">
+    <button *ngIf="isAdmin()"
+            type="button"
+            [routerLink]="['/news/create']"
+            class="m-2 inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-gray-700 rounded hover:bg-gray-800 focus:ring-4 focus:outline-none focus:ring-gray-300">
+      Add NewsPage
+    </button>
+    <button *ngIf="isAdmin()"
+            type="button"
+            [routerLink]="['/news/create']"
+            class="m-2 inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-gray-700 rounded hover:bg-gray-800 focus:ring-4 focus:outline-none focus:ring-gray-300">
+      Drafts
+    </button>
   </div>
 
+  <!-- NewsPage Cards Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
 
-  <div class="row">
+    <ng-container *ngFor="let newsPage of getNewsPage()">
+      <div *ngIf="isValidDate(newsPage.publishedAt)" class="bg-[#302e53] text-white rounded-lg shadow-md p-4 flex flex-col justify-between">
+        <div>
+          <h5 class="text-lg font-semibold text-white mb-2">{{ newsPage.title }}</h5>
+          <p class="text-sm text-white mb-2">
+            {{ newsPage.publishedAt | date: 'mediumDate' }}
+          </p>
+          <p class="text-white text-sm mb-4">{{ newsPage.summary }}</p>
+        </div>
 
-    <div class="col-xl-3 col-lg-4 p-2" *ngFor="let newsPage of getNewsPage()">
-
-      <div class="card">
-
-        <div class="card-body">
-          <h5 class="card-title">{{newsPage.title}}</h5>
-          <h6 class="card-subtitle mb-2 text-muted">{{newsPage.publishedAt | date}}</h6>
-          <p class="card-text">{{newsPage.summary}}</p>
-          <button (click)="openExistingNewsPageModal(newsPage.id, messageAddModal)" type="button" class="btn btn-primary">
+        <div>
+          <button (click)="openExistingNewsPageModal(newsPage.id)"
+                  type="button"
+                  class="w-full inline-flex justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300">
             Details
           </button>
         </div>
-
-        <div [ngClass]="['modal', 'fade', 'newsPage-modal-'+newsPage.id]" tabindex="-1" role="dialog"
-             aria-labelledby="Message details modal"
-             aria-hidden="true">
-          <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-              <div class="modal-header">
-                <h5 class="modal-title">{{newsPage.title}}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                  <span aria-hidden="true">&times;</span>
-                </button>
-              </div>
-              <div class="modal-body">
-                <p class="lead"><span class="font-italic">{{newsPage.publishedAt | date}}</span> {{newsPage.summary}}</p>
-                <p class="mt-2"> {{newsPage.text}} </p>
-              </div>
-              <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
       </div>
-
-    </div>
+    </ng-container>
 
   </div>
 
+
 </div>
 
+</body>

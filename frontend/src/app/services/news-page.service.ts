@@ -21,6 +21,10 @@ export class NewsPageService {
     return this.httpClient.get<NewsPage[]>(this.newsPageBaseUri);
   }
 
+  getNewspageSimple(): Observable<NewsPage[]> {
+    return this.httpClient.get<NewsPage[]>(`${this.newsPageBaseUri}/simple`);
+  }
+
   /**
    * Loads specific newsPage from the backend
    *
@@ -31,13 +35,54 @@ export class NewsPageService {
     return this.httpClient.get<NewsPage>(this.newsPageBaseUri + '/' + id);
   }
 
+  getNewsPageByIdSimple(id: number): Observable<NewsPage> {
+    console.log('Load NewsPage details for ' + id);
+    return this.httpClient.get<NewsPage>(this.newsPageBaseUri + '/' + id + '/simple');
+  }
+
+  getImageBlob(id: number): Observable<Blob> {
+    return this.httpClient.get(`http://localhost:8080/api/v1/newsPages/image/${id}`, {
+      responseType: 'blob',
+    });
+  }
+
+
   /**
    * Persists NewsPage to the backend
    *
    * @param NewsPage to persist
    */
-  createNewsPage(NewsPage: NewsPage): Observable<NewsPage> {
+  createNewsPage(NewsPage: NewsPage): Observable<any> {
     console.log('Create NewsPage with title ' + NewsPage.title);
-    return this.httpClient.post<NewsPage>(this.newsPageBaseUri, NewsPage);
+    const formData = new FormData();
+    formData.append('id', '0');
+    formData.append('title', NewsPage.title);
+    formData.append('summary', NewsPage.summary);
+    formData.append('text', NewsPage.text);
+    formData.append('isDraft', String(NewsPage.isDraft));
+    NewsPage.images.forEach((file, index) => {
+      formData.append('image', file);
+      formData.append('filetype', NewsPage.filetype.get(index) ?? 'image/png');
+    });
+    formData.append('eventIds', JSON.stringify(NewsPage.events));
+    console.log(formData)
+    return this.httpClient.post(this.newsPageBaseUri, formData);
+  }
+
+  saveChanges(NewsPage: NewsPage): Observable<any>{
+    console.log('Saving changes to Newspage with title ' + NewsPage.title);
+    const formData = new FormData();
+    formData.append('id', String(NewsPage.id));
+    formData.append('title', NewsPage.title);
+    formData.append('summary', NewsPage.summary);
+    formData.append('text', NewsPage.text);
+    formData.append('isDraft', String(NewsPage.isDraft));
+    NewsPage.images.forEach((file, index) => {
+      formData.append('image', file);
+      formData.append('filetype', NewsPage.filetype.get(index) ?? 'image/png');
+    });
+    formData.append('eventIds', JSON.stringify(NewsPage.eventIds ?? []));
+    console.log(formData)
+    return this.httpClient.put(this.newsPageBaseUri, formData);
   }
 }

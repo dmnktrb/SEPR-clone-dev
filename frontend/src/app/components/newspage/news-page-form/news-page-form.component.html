@@ -1,0 +1,137 @@
+<body class="color">
+<div *ngIf="isAdmin()" class="bg-[#302e53] p-6 max-w-4xl mx-auto rounded-xl shadow-md space-y-6">
+
+  <h2 class="text-xl font-semibold">Newspage</h2>
+
+  <form (ngSubmit)="addNewsPage(messageForm)" #messageForm="ngForm" class="space-y-6">
+
+    <!-- Title -->
+    <div>
+      <label for="inputTitle" class="block text-sm font-medium text-white">Title</label>
+      <input type="text"
+             name="title"
+             id="inputTitle"
+             required
+             placeholder="Enter title"
+             [(ngModel)]="currentNewsPage.title"
+             [readOnly]="currentNewsPage.id"
+             class="bg-[#302e53] mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" />
+      <div *ngIf="submitted && messageForm.controls.title?.errors">
+        <p class="text-sm text-yellow-600 mt-1">Your title is required!</p>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div>
+      <label for="inputSummary" class="block text-sm font-medium text-white">Summary</label>
+      <textarea id="inputSummary"
+                name="summary"
+                required
+                rows="3"
+                placeholder="Enter summary"
+                [(ngModel)]="currentNewsPage.summary"
+                [readOnly]="currentNewsPage.id"
+                class="bg-[#302e53] mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"></textarea>
+      <div *ngIf="submitted && messageForm.controls.summary?.errors">
+        <p class="text-sm text-yellow-600 mt-1">Your summary is required!</p>
+      </div>
+    </div>
+
+    <!-- Text -->
+    <div>
+      <label for="inputText" class="block text-sm font-medium text-white">Text</label>
+      <textarea id="inputText"
+                name="text"
+                required
+                rows="6"
+                placeholder="Enter text"
+                [(ngModel)]="currentNewsPage.text"
+                [readOnly]="currentNewsPage.id"
+                class="bg-[#302e53] mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"></textarea>
+      <div *ngIf="submitted && messageForm.controls.text?.errors">
+        <p class="text-sm text-yellow-600 mt-1">Your text is required!</p>
+      </div>
+    </div>
+
+    <!-- Images -->
+    <div>
+      <label for="inputImage" class="block text-sm font-medium text-white">Add images</label>
+      <div>
+        <input type="file"
+               id="inputImage"
+               class="bg-[#302e53] mt-1 block w-full text-sm text-gray-500
+              file:mr-4 ml-4 file:py-2 file:px-4 pl-4
+              file:rounded-md file:border-0
+              file:text-sm file:font-semibold
+              file:bg-blue-50 file:text-blue-700
+              hover:file:bg-blue-100" />
+      </div>
+
+      <!-- Image Previews -->
+      <div id="imagePreview" class="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+
+      <div class="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4" *ngIf="currentNewsPage.imageUrls?.length">
+        <img *ngFor="let url of currentNewsPage.imageUrls" [src]="url" alt="News image" class="rounded shadow-md w-full h-auto" />
+      </div>
+    </div>
+
+    <!-- Events -->
+    <div>
+      <label for="inputEvents" class="block text-sm font-medium text-white">Add Events (Ctrl+Click for multiple)</label>
+      <select id="inputEvents"
+              name="events"
+              [(ngModel)]="currentNewsPage.events"
+              multiple
+              class="bg-[#302e53] mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+        <option *ngFor="let event of allEvents" [value]="event.id">
+          {{ event.name }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Draft toggle -->
+    <div>
+      <button type="button"
+              (click)="currentNewsPage.isDraft = !currentNewsPage.isDraft"
+              [ngClass]="{
+                'bg-green-500 text-white': currentNewsPage.isDraft,
+                'bg-red-600 text-white': !currentNewsPage.isDraft
+              }"
+              class="px-4 py-2 rounded shadow hover:opacity-90 transition">
+        {{ currentNewsPage.isDraft ? 'Draft Active' : 'Draft Inactive' }}
+      </button>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="flex justify-between items-center flex-wrap gap-2">
+      <button type="button"
+              (click)="showPreview()"
+              id="show-preview"
+              class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-400 transition text-sm font-medium">
+        Preview
+      </button>
+
+      <button type="button"
+              (click)="addNewsPage(messageForm)"
+              *ngIf="!currentNewsPage.id"
+              id="add-msg"
+              [routerLink]="['/newspage']"
+              class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition text-sm font-medium">
+        Add NewsPage
+      </button>
+
+      <button type="button"
+              [routerLink]="['/newspage']"
+              class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition text-sm font-medium">
+        Go back to NewsPages
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<div *ngIf="!isAdmin()" class="p-6 max-w-2xl mx-auto text-center bg-red-50 border border-red-200 rounded">
+  <h5 class="text-red-700 font-semibold">You do not have authorisation to create news!</h5>
+</div>
+
+</body>
