@@ -16,23 +16,6 @@ export class HeaderComponent implements OnInit {
   }
 
 
-  dropdownOpen = false;
-
-toggleDropdown() {
-  this.dropdownOpen = !this.dropdownOpen;
-}
-
-closeDropdown() {
-  // slight delay to allow clicks within dropdown before it disappears
-  setTimeout(() => {
-    this.dropdownOpen = false;
-  }, 150);
-}
-
-logout() {
-  this.authService.logoutUser();
-}
-
 /**
    * Returns true if the authenticated user is an admin
    */
