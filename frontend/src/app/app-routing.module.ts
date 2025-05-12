@@ -1,4 +1,3 @@
-
 import { NgModule } from "@angular/core";
 import { mapToCanActivate, RouterModule, Routes } from "@angular/router";
 import { HomeComponent } from "./components/home/home.component";
@@ -8,6 +7,7 @@ import { NewspageComponent } from "./components/newspage/newspage.component";
 import { EventPopularOverviewComponent } from "./components/events/popularEvents/eventPopularOverview.component";
 import { EventUpcomingOverviewComponent } from "./components/events/upcomingEvents/event-upcoming-overview.component";
 import {RegisterComponent} from "./components/register/register.component";
+import { DetailedNewsComponent } from "./components/newsdetailpage/newsdetailpage.component";
 
 const routes: Routes = [
   { path: "", component: HomeComponent },
@@ -18,6 +18,8 @@ const routes: Routes = [
     canActivate: mapToCanActivate([AuthGuard]),
     component: NewspageComponent,
   },
+  {path: "newspage/:id",
+   component: DetailedNewsComponent},
   {
     path: "event/popular",
     component: EventPopularOverviewComponent,
