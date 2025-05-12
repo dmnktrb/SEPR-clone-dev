@@ -26,6 +26,18 @@
               [ngClass]="{'border-red-500': eventForm.get('title')?.touched && eventForm.get('title')?.invalid}"
             >
           </div>
+
+          <div class="mb-6">
+            <label for="artist" class="block mb-2 font-medium">Artist</label>
+            <input 
+              type="text" 
+              id="artist" 
+              formControlName="artist" 
+              placeholder="Enter event artist"
+              class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
+              [ngClass]="{'border-red-500': eventForm.get('artist')?.touched && eventForm.get('artist')?.invalid}"
+            >
+          </div>
   
           <!-- Details -->
           <div class="mb-6">
@@ -229,11 +241,16 @@
                 type="button" 
                 class="text-indigo-500 hover:text-indigo-400 text-sm"
                 (click)="addTicketType()"
+                [disabled]="ticketsArray.length >= 4"
               >
               Add Ticket Type
               </button>
             </div>
-  
+
+            <div *ngIf="performanceForm.get('tickets')?.errors?.duplicateTicketCategory" class="text-red-500 text-sm mb-2">
+              Each ticket category can only be added once per performance.
+            </div>
+
             <div formArrayName="tickets">
               <div class="mb-2" *ngFor="let ticket of ticketsArray.controls; let i = index" [formGroupName]="i">
                 <div class="flex items-center">
@@ -241,13 +258,13 @@
                     <select 
                       formControlName="name"
                       class="w-full py-2 px-3 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600 text-sm"
+                      (change)="performanceForm.get('tickets')?.updateValueAndValidity()"
                     >
-                      <option value="Premium Seat">Premium Seat</option>
-                      <option value="Standard Seat">Standard Seat</option>
-                      <option value="Economy Seat">Economy Seat</option>
-                      <option value="Standing Area">Standing Area</option>
-                      <option value="VIP Box">VIP Box</option>
-                      <option value="Gallery">Gallery</option>
+                      <option *ngFor="let option of ['Premium Seat', 'Standard Seat', 'Economy Seat', 'Standing Area']" 
+                              [value]="option"
+                              [disabled]="isTicketTypeDisabled(option, i)">
+                        {{ option }}
+                      </option>
                     </select>
                   </div>
                   <div class="w-28 mr-2 relative">

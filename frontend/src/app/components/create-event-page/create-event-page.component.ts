@@ -40,6 +40,7 @@ export class CreateEventPageComponent implements OnInit {
   constructor(private fb: FormBuilder, private authService: AuthService) {
     this.eventForm = this.fb.group({
       title: ['', Validators.required],
+      artist: ['', Validators.required],
       details: ['', Validators.required],
       isDraft: [true],
       category: ['Theater'],
@@ -57,7 +58,7 @@ export class CreateEventPageComponent implements OnInit {
         this.createTicketType('Standard Seat', 80),
         this.createTicketType('Economy Seat', 50),
         this.createTicketType('Standing Area', 30)
-      ])
+      ],  { validators: this.ticketCategoryValidator() })
     }, { validators: this.dateTimeValidator() });
   }
 
@@ -66,7 +67,7 @@ export class CreateEventPageComponent implements OnInit {
 
   createTicketType(name: string, price: number): FormGroup {
     return this.fb.group({
-      name: [name],
+      name: [name, Validators.required],
       price: [price, [Validators.required, Validators.min(0)]]
     });
   }
@@ -76,7 +77,17 @@ export class CreateEventPageComponent implements OnInit {
   }
 
   addTicketType(): void {
-    this.ticketsArray.push(this.createTicketType('', 0));
+    const existingTypes = this.ticketsArray.controls.map(control => control.get('name')?.value);
+    const availableTypes = [
+      'Premium Seat', 
+      'Standard Seat', 
+      'Economy Seat', 
+      'Standing Area'
+    ].filter(type => !existingTypes.includes(type));
+    
+    if (availableTypes.length > 0) {
+      this.ticketsArray.push(this.createTicketType(availableTypes[0], 0));
+    }
   }
 
   removeTicketType(index: number): void {
@@ -232,6 +243,28 @@ export class CreateEventPageComponent implements OnInit {
       }
       return null;
     };
+  }
+
+  private ticketCategoryValidator(): ValidatorFn {
+    return (control: FormArray): ValidationErrors | null => {
+      const ticketTypes = control.controls.map(group => group.get('name')?.value);
+      const seen = new Set();
+      
+      for (const type of ticketTypes) {
+        if (seen.has(type)) {
+          return { duplicateTicketCategory: true };
+        }
+        seen.add(type);
+      }
+      return null;
+    };
+  }
+
+  isTicketTypeDisabled(option: string, currentIndex: number): boolean {
+    const ticketsArray = this.performanceForm.get('tickets') as FormArray;
+    return ticketsArray.controls.some((control, index) => 
+      index !== currentIndex && control.get('name')?.value === option
+    );
   }
 
   removeImage(): void {
