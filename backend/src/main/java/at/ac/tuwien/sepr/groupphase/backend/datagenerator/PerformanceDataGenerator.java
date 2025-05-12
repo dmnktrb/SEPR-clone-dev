@@ -8,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
@@ -44,6 +45,7 @@ public class PerformanceDataGenerator {
     @Transactional
     @PostConstruct
     public void generatePerformances() {
+
         if (performanceRepository.findAllPerformances().size() > 0) {
             LOGGER.debug("Performances already generated");
         } else {
@@ -60,7 +62,7 @@ public class PerformanceDataGenerator {
             for (long i = 0; i < NUMBER_OF_PERFORMANCES; i++) {
 
                 Performance performance = Performance.PerformanceBuilder.aPerformance()
-                    .withId(i)
+                    .withId(i * (-1) - 1) //start from -1 downwards
                     .withDate(LocalDateTime.now().plusDays(i).truncatedTo(ChronoUnit.HOURS))
                     .withEvent(events.get((int) i % events.size()))
                     .withFloorplan(venues.get((int) i % venues.size()))

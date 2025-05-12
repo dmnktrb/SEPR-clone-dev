@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
@@ -39,6 +40,7 @@ public class SeatDataGenerator {
     @Transactional
     @PostConstruct
     public void generateSeats() {
+
         if (seatRepository.findAll().size() > 0) {
             LOGGER.debug("Seats already generated");
         } else {
@@ -51,7 +53,7 @@ public class SeatDataGenerator {
                 return;
             }
 
-            int id = 0;
+            int id = -1;
             for (Performance performance : performances) {
                 for (int row = 1; row <= ROWS_PER_PERFORMANCE; row++) {
                     for (int col = 1; col <= SEATS_PER_ROW; col++) {
@@ -59,7 +61,7 @@ public class SeatDataGenerator {
                         long price = calculatePrice(category);
 
                         Seat seat = Seat.SeatBuilder.aSeat()
-                            .withId(id++)
+                            .withId(id--)
                             .withColNr(col)
                             .withRowNr(row)
                             .withPerformance(performance)
@@ -99,6 +101,7 @@ public class SeatDataGenerator {
             case VIP -> 10000L;        // 100.00 in cents
             case STANDARD -> 5000L;    // 50.00 in cents
             case ECONOMICAL -> 3000L;  // 30.00 in cents
+            case STANDING -> 100L;
             case RESERVED -> 0L;       // Reserved seats are not for sale
             case NOTVALID -> 0L;      // Not valid seats
         };

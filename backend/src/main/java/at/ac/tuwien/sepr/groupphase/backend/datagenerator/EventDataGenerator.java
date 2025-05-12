@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -34,13 +35,14 @@ public class EventDataGenerator {
     @Transactional
     @PostConstruct
     public void generateEvents() {
+
         if (eventRepository.findAllEvents().size() > 0) {
             LOGGER.debug("events already generated");
         } else {
             LOGGER.debug("generating {} event entries", NUMBER_OF_EVENTS_TO_GENERATE);
             for (long i = 0; i < NUMBER_OF_EVENTS_TO_GENERATE; i++) {
                 Event event = Event.EventBuilder.anEvent()
-                    .withId(i)
+                    .withId(i * (-1) - 1) //start from -1 downwards
                     .withName(TEST_EVENT_NAME + " " + i)
                     .withArtist(TEST_ARTIST + " " + i)
                     .withCategory(Category.values()[(int) i % Category.values().length])
