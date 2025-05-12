@@ -1,32 +1,50 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsPageCreationResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ImageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.NewsPageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class SimpleNewsPageService implements NewsPageService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final NewsPageRepository newsPageRepository;
+    private final EventRepository eventRepository;
+    private final ImageRepository imageRepository;
 
-    public SimpleNewsPageService(NewsPageRepository newsPageRepository) {
+    public SimpleNewsPageService(NewsPageRepository newsPageRepository, EventRepository eventRepository, ImageRepository imageRepository) {
         this.newsPageRepository = newsPageRepository;
+        this.eventRepository = eventRepository;
+        this.imageRepository = imageRepository;
     }
 
     @Override
     public List<NewsPage> findAll() {
         LOGGER.debug("Find all messages");
         return newsPageRepository.findAllByOrderByPublishedAtDesc();
+    }
+
+    @Override
+    public List<NewsPage> findAllWithImages() {
+        return newsPageRepository.findAllWithImages();
     }
 
     @Override
@@ -41,10 +59,103 @@ public class SimpleNewsPageService implements NewsPageService {
     }
 
     @Override
-    public NewsPage publishNewsPage(NewsPage newsPage) {
-        LOGGER.debug("Publish new newsPage {}", newsPage);
-        newsPage.setPublishedAt(LocalDateTime.now());
-        return newsPageRepository.save(newsPage);
+    public NewsPage findOneWithImages(Long id) {
+        LOGGER.debug("Find message with id {}", id);
+        return newsPageRepository.findByIdWithImages(id)
+            .orElseThrow(() -> new NotFoundException("Could not find message with id " + id));
     }
+
+
+    @Override
+    @Transactional
+    public DetailedNewsPageDto publishNewsPage(DetailedNewsPageDto newsPage) {
+        LOGGER.debug("Publish new newsPage {}", newsPage);
+        if (newsPage.isDraft()) {
+            newsPage.setPublishedAt(LocalDateTime.MAX.minusYears(1));
+        } else {
+            newsPage.setPublishedAt(LocalDateTime.now());
+        }
+        NewsPage saved = newsPageRepository.save(mapForSaving(newsPage));
+        LOGGER.info("NewsPage saved with id {} and title '{}'", saved.getId(), saved.getTitle());
+        return mapForSavingInverse(saved);
+    }
+
+    @Override
+    public Image findOneById(Long id) {
+        return imageRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("Image not found with id: " + id));
+    }
+
+    @Override
+    @Transactional
+    public DetailedNewsPageDto saveChanges(DetailedNewsPageDto newsPageDto) {
+        LOGGER.debug("Updating NewsPage with id {}", newsPageDto.getId());
+
+        if (!newsPageRepository.existsById(newsPageDto.getId())) {
+            throw new NotFoundException("Cannot update non-existent NewsPage with id: " + newsPageDto.getId());
+        }
+
+        NewsPage existing = newsPageRepository.findById(newsPageDto.getId()).orElseThrow();
+        imageRepository.deleteAll(existing.getImages());
+
+        NewsPage updated = newsPageRepository.save(mapForSaving(newsPageDto));
+        return mapForSavingInverse(updated);
+    }
+
+    private NewsPage mapForSaving(DetailedNewsPageDto newsPageDto) {
+        NewsPage message = new NewsPage();
+        if (newsPageDto.getId() == 0L) {
+            message.setId(null);
+        } else {
+            message.setId(newsPageDto.getId());
+        }
+        message.setTitle(newsPageDto.getTitle());
+        message.setSummary(newsPageDto.getSummary());
+        message.setText(newsPageDto.getText());
+        message.setImages(newsPageDto.getImages());
+        for (Image image : message.getImages()) {
+            image.setNewsPage(message);
+        }
+        message.setEvents(
+            Arrays.stream(newsPageDto.getEventIds())
+                .map(id -> eventRepository.findById(id)
+                    .orElseThrow(() -> new NotFoundException("Event not found with id: " + id)))
+                .collect(Collectors.toSet())
+        );
+        message.setPublishedAt(newsPageDto.getPublishedAt());
+        message.setIsDraft(newsPageDto.isDraft());
+        return message;
+    }
+
+    private DetailedNewsPageDto mapForSavingInverse(NewsPage newsPage) {
+        DetailedNewsPageDto dto = new DetailedNewsPageDto();
+
+        dto.setId(newsPage.getId());
+        dto.setTitle(newsPage.getTitle());
+        dto.setSummary(newsPage.getSummary());
+        dto.setText(newsPage.getText());
+        dto.setImages(
+            newsPage.getImages().stream()
+                .map(img -> {
+                    Image image = new Image();
+                    image.setId(img.getId());
+                    return image;
+                })
+                .collect(Collectors.toList())
+        );
+        dto.setPublishedAt(newsPage.getPublishedAt());
+        dto.setDraft(newsPage.getIsDraft());
+        if (newsPage.getEvents() != null) {
+            dto.setEventIds(
+                newsPage.getEvents().stream()
+                    .map(Event::getId)
+                    .toArray(Long[]::new)
+            );
+        } else {
+            dto.setEventIds(new Long[0]);
+        }
+        return dto;
+    }
+
 
 }

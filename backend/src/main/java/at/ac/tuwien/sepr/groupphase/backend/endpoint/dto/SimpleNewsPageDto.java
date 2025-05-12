@@ -1,7 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.List;
 
 public class SimpleNewsPageDto {
 
@@ -13,6 +17,36 @@ public class SimpleNewsPageDto {
     private String title;
 
     private String summary;
+
+    private boolean isDraft;
+
+    private List<Image> images;
+
+    private Long[] eventIds;
+
+    public boolean isDraft() {
+        return isDraft;
+    }
+
+    public void setDraft(boolean isDraft) {
+        this.isDraft = isDraft;
+    }
+
+    public Long[] getEventIds() {
+        return eventIds;
+    }
+
+    public void setEventIds(Long[] eventIds) {
+        this.eventIds = eventIds;
+    }
+
+    public void setImages(List<Image> images) {
+        this.images = images;
+    }
+
+    public List<Image> getImages() {
+        return images;
+    }
 
     public Long getId() {
         return id;

@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
 
 import java.util.List;
@@ -28,6 +30,13 @@ public interface NewsPageService {
      * @param newsPage to publish
      * @return published newsPage entry
      */
-    NewsPage publishNewsPage(NewsPage newsPage);
+    DetailedNewsPageDto publishNewsPage(DetailedNewsPageDto newsPage);
 
+    List<NewsPage> findAllWithImages();
+
+    NewsPage findOneWithImages(Long id);
+
+    Image findOneById(Long id);
+
+    DetailedNewsPageDto saveChanges(DetailedNewsPageDto newsPageDto);
 }

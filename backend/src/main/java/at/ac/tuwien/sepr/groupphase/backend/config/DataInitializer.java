@@ -1,20 +1,27 @@
 package at.ac.tuwien.sepr.groupphase.backend.config;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import jakarta.annotation.PostConstruct;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.time.LocalDate;
 
 @Configuration
 public class DataInitializer {
 
     private final ApplicationUserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EventRepository eventRepository;
 
-    public DataInitializer(ApplicationUserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public DataInitializer(ApplicationUserRepository userRepository, PasswordEncoder passwordEncoder, EventRepository eventRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.eventRepository = eventRepository;
     }
 
     @PostConstruct
@@ -30,6 +37,29 @@ public class DataInitializer {
                 .build();
 
             userRepository.save(admin);
+        }
+
+        if (eventRepository.count() == 0) {
+            Event event1 = Event.EventBuilder.anEvent()
+                .withName("Vienna Philharmonic Concert")
+                .withArtist("Vienna Philharmonic")
+                .withCategory(Category.CONCERT)
+                .withDescription("An evening of classical music at the Musikverein.")
+                .withDate(LocalDate.now().minusDays(30))
+                .withDuration(120)
+                .build();
+
+            Event event2 = Event.EventBuilder.anEvent()
+                .withName("Techno Night")
+                .withArtist("DJ Neon")
+                .withCategory(Category.OPERA)
+                .withDescription("A night of electronic beats and dance.")
+                .withDate(LocalDate.now().plusDays(30))
+                .withDuration(90)
+                .build();
+
+            eventRepository.save(event1);
+            eventRepository.save(event2);
         }
 
         if (userRepository.findUserByEmail("user@email.com") == null) {

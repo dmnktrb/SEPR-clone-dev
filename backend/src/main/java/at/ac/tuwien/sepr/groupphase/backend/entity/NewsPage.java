@@ -1,16 +1,27 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.Objects;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Column;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 
 @Entity
+@Table(name = "newspage")
 public class NewsPage {
 
     @Id
@@ -29,14 +40,46 @@ public class NewsPage {
     @Column(nullable = false, length = 10000)
     private String text;
 
-    @Column(nullable = true, length = 255)
-    private String fileType;
+    @OneToMany(mappedBy = "newsPage", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<Image> images = new ArrayList<>();
 
-    @Lob
-    @Column(nullable = true)
-    private byte[] data;
+    @Column
+    private boolean isDraft;
+
+    @ManyToMany
+    @JoinTable(
+        name = "newspage_event",
+        joinColumns = @JoinColumn(name = "newspage_id"),
+        inverseJoinColumns = @JoinColumn(name = "event_id")
+    )
+    private Set<Event> events = new HashSet<>();
 
     // Getter und Setter
+
+    public Set<Event> getEvents() {
+        return events;
+    }
+
+    public void setEvents(Set<Event> events) {
+        this.events = events;
+    }
+
+    public List<Image> getImages() {
+        return images;
+    }
+
+    public void setImages(List<Image> images) {
+        this.images = images;
+    }
+
+    public boolean getIsDraft() {
+        return isDraft;
+    }
+
+    public void setIsDraft(boolean isDraft) {
+        this.isDraft = isDraft;
+    }
+
     public Long getId() {
         return id;
     }

@@ -2,16 +2,21 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 
-import jakarta.persistence.Column;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Column;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 
+import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Represents an event with details such as name, artist, category, and description.
@@ -52,10 +57,33 @@ public class Event {
     @Column(nullable = false)
     private String description;
 
+    @Column(nullable = false)
+    private LocalDate date;
+
+    @Column(nullable = false)
+    private int duration;
+
+    @JsonIgnore
+    @ManyToMany(mappedBy = "events")
+    private Set<NewsPage> newsPages = new HashSet<>();
 
     // Constructors, getters and setters
 
-    public Event() {}
+    public Event() {
+
+    }
+
+    public Set<NewsPage> getNewsPages() {
+        return this.newsPages;
+    }
+
+    public void setNewsPages(Set<NewsPage> newsPages) {
+        this.newsPages = newsPages;
+    }
+
+    public void addNewsPage(NewsPage newspage) {
+        this.newsPages.add(newspage);
+    }
 
     public Long getId() {
         return id;
@@ -97,6 +125,23 @@ public class Event {
         this.description = description;
     }
 
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    public int getDuration() {
+        return duration;
+    }
+
+    public void setDuration(int duration) {
+        this.duration = duration;
+    }
+
+
     @Override
     public String toString() {
         return "Event{"
@@ -105,6 +150,7 @@ public class Event {
             + ", artist='" + artist + '\''
             + ", category=" + category
             + ", description='" + description + '\''
+            + ", date='" + date + '\''
             + '}';
     }
 
@@ -136,6 +182,8 @@ public class Event {
         private String artist;
         private Category category;
         private String description;
+        private LocalDate date;
+        private int duration;
 
         private EventBuilder() {}
 
@@ -168,6 +216,17 @@ public class Event {
             return this;
         }
 
+        public EventBuilder withDate(LocalDate date) {
+            this.date = date;
+            return this;
+        }
+
+        public EventBuilder withDuration(int duration) {
+            this.duration = duration;
+            return this;
+        }
+
+
         public Event build() {
             Event event = new Event();
             event.setId(id);
@@ -175,6 +234,8 @@ public class Event {
             event.setArtist(artist);
             event.setCategory(category);
             event.setDescription(description);
+            event.setDate(date);
+            event.setDuration(duration);
             return event;
         }
     }
