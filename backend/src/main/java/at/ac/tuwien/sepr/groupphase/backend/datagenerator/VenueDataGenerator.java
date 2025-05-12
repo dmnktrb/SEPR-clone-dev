@@ -15,7 +15,6 @@ import java.lang.invoke.MethodHandles;
 
 @Profile("generateData")
 @Component
-@Order(2)
 public class VenueDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());

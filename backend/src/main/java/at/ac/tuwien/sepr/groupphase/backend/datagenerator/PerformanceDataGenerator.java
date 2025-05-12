@@ -24,7 +24,6 @@ import java.util.List;
 
 @Profile("generateData")
 @Component
-@Order(3)
 public class PerformanceDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());

@@ -21,7 +21,6 @@ import java.util.List;
 
 @Profile("generateData")
 @Component
-@Order(4)
 public class SeatDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
