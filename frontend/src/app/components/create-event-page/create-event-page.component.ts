@@ -131,20 +131,8 @@ export class CreateEventPageComponent implements OnInit {
     this.showPerformanceModal = true;
   }
 
-  // Helper method to format ISO date strings for datetime-local inputs
   formatDateTimeForInput(dateTimeString: string): string {
-    if (!dateTimeString) return '';
-    const date = new Date(dateTimeString);
-    
-    // Get local date components
-    const year = date.getFullYear();
-    const month = (date.getMonth() + 1).toString().padStart(2, '0');
-    const day = date.getDate().toString().padStart(2, '0');
-    const hours = date.getHours().toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-    
-    // Format as YYYY-MM-DDThh:mm (datetime-local format)
-    return `${year}-${month}-${day}T${hours}:${minutes}`;
+    return dateTimeString || '';
   }
 
   closePerformanceModal(): void {
@@ -159,8 +147,8 @@ export class CreateEventPageComponent implements OnInit {
         id: this.currentPerformanceIndex !== null ? 
           this.performances[this.currentPerformanceIndex].id : 
           this.nextPerformanceId++,
-        startDateTime: new Date(formValue.startDateTime).toISOString(),
-        endDateTime: new Date(formValue.endDateTime).toISOString(),
+        startDateTime: formValue.startDateTime,
+        endDateTime: formValue.endDateTime,
         hallPlan: formValue.hallPlan,
         tickets: formValue.tickets
       };
@@ -223,15 +211,12 @@ export class CreateEventPageComponent implements OnInit {
 
   formatDateTime(dateTimeString: string): string {
     if (!dateTimeString) return '';
-    const date = new Date(dateTimeString);
-    return date.toLocaleString('en-US', {
-      weekday: 'short',
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    
+    const [datePart, timePart] = dateTimeString.split('T');
+    const [year, month, day] = datePart.split('-');
+    const [hours, minutes] = timePart.split(':');
+    
+    return `${day}.${month}.${year}, ${hours}:${minutes}`;
   }
 
   private dateTimeValidator(): ValidatorFn {
@@ -239,8 +224,11 @@ export class CreateEventPageComponent implements OnInit {
       const start = group.get('startDateTime')?.value;
       const end = group.get('endDateTime')?.value;
       
-      if (start && end && new Date(start) >= new Date(end)) {
-        return { dateTimeRangeInvalid: true };
+      if (start && end) {
+        // Compare as simple strings (works if format is always YYYY-MM-DDTHH:mm)
+        if (start >= end) {
+          return { dateTimeRangeInvalid: true };
+        }
       }
       return null;
     };
