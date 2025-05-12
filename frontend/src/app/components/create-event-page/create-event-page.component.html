@@ -1,6 +1,6 @@
 <div *ngIf="isAdmin; else noAccess" class="text-white min-h-screen flex flex-col">
   
-    <div class="flex-1 px-8 py-6 max-w-7xl mx-auto w-full">
+    <div class="flex-1 px-0 md:px-8 py-6 max-w-7xl mx-auto w-full">
       <!-- Back button -->
       <div class="flex items-center text-white hover:text-indigo-500 mb-6 cursor-pointer" (click)="backToEvents()">
         <i class="fas fa-arrow-left mr-2"></i> Back to Events
@@ -76,7 +76,7 @@
               <div *ngFor="let performance of performances; let i = index" class="bg-slate-800 rounded-lg px-4 py-3 mb-2 last:mb-0">
                 <div class="flex justify-between items-center">
                   <div>
-                    <h5 class="font-medium">{{ formatDateTime(performance.startDateTime) }} until {{ formatDateTime(performance.endDateTime) }}</h5>
+                    <h5 class="font-medium">{{ formatDateTime(performance.startDateTime) }} until {{ formatDateTime(performance.startDateTime) }}</h5>
                     <p class="text-slate-400 text-sm mb-0">{{ performance.hallPlan }} • Up to {{ getHighestPrice(performance) }}€</p>
                   </div>
                   <div class="flex space-x-2">
