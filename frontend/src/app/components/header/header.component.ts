@@ -30,7 +30,7 @@ closeDropdown() {
 }
 
 logout() {
-  this.authService.logoutUser()
+  this.authService.logoutUser();
 }
 
 /**
