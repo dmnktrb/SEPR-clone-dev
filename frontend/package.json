@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json.schemastore.org/package",
   "name": "sepr-group-phase",
   "version": "0.0.0",
   "scripts": {
