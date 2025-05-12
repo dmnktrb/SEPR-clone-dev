@@ -202,7 +202,7 @@ public class UserServiceUnitTest {
             .withPassword(pw)
             .withConfirmPassword(pw)
             .withStreet("Main Street")
-            .withHouseNr(10)
+            .withHouseNr("10")
             .withCountry("Germany")
             .withZipCode(1010)
             .build();
@@ -231,7 +231,7 @@ public class UserServiceUnitTest {
             .withPassword(rawPassword)
             .withConfirmPassword(rawPassword)
             .withStreet("Main Street")
-            .withHouseNr(10)
+            .withHouseNr("10")
             .withCountry("Germany")
             .withZipCode(1010)
             .build();
@@ -253,7 +253,7 @@ public class UserServiceUnitTest {
             .withPassword("Password1")
             .withConfirmPassword("Password12")
             .withStreet("Main Street")
-            .withHouseNr(10)
+            .withHouseNr("10")
             .withCountry("Germany")
             .withZipCode(1010)
             .build();

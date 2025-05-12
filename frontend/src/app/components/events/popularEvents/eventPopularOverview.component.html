@@ -1,0 +1,55 @@
+<div class="dashboard">
+  <div class="dashboard-container">
+    <div class="sidebar">
+      <div class="header-title">Popular Events</div>
+      <div class="visualization-selector">
+        <h1 class="section-title">Choose Presentation</h1>
+        <div class="button-group flex gap-2 flex-wrap">
+          <button *ngFor="let button of buttonsFilterPresentation; let i = index" [ngClass]="{
+              'bg-[#5249D0] text-white': selectedIndexFilterPresentation === i,
+              'bg-transparent text-white': selectedIndexFilterPresentation !== i
+            }" [style.border]="selectedIndexFilterPresentation !== i ? '1px solid #5249D0' : 'none'"
+            (click)="switchVisualization(i)" class="w-29 hover:opacity-90 font-bold py-2 rounded">
+            {{ button.name }}
+          </button>
+        </div>
+      </div>
+      <div class="month-selector mt-4">
+        <div class="month-input-container">
+          <h1 class="section-title">Choose Month</h1>
+          <input list="month-options" name="month" id="month-selector" [value]="lastMonth"
+            (change)="onMonthChange($event)" onfocus="this.value='';" onblur="if(this.value==='') this.value='January';"
+            class="w-32 h-10 rounded" />
+          <datalist id="month-options">
+            <option value="January">
+            <option value="February">
+            <option value="March">
+            <option value="April">
+            <option value="May">
+            <option value="June">
+            <option value="July">
+            <option value="August">
+            <option value="September">
+            <option value="October">
+            <option value="November">
+            <option value="December">
+            <option value="All">
+          </datalist>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="visualization-area">
+    <app-chart *ngIf="selectedIndexFilterPresentation === 0" [currentData]="currentData"></app-chart>
+    <app-image *ngIf="selectedIndexFilterPresentation === 1" [currentData]="currentData"></app-image>
+  </div>
+  <div class="category-filter flex gap-3 w-full items-center">
+    <button *ngFor="let button of buttonsFilterCategoryPerformance; let i = index" [ngClass]="{
+        'bg-[#5249D0] text-white': selectedIndexFilterCategoryPerformance === i,
+        'bg-transparent text-white': selectedIndexFilterCategoryPerformance !== i
+      }" [style.border]="selectedIndexFilterCategoryPerformance !== i ? '1px solid #5249D0' : 'none'"
+      (click)="toggleButton(i)" class="w-32 hover:opacity-90 font-bold py-2 rounded">
+      {{ button.name }}
+    </button>
+  </div>
+</div>

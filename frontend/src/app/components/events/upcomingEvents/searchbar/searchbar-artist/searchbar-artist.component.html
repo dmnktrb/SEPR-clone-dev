@@ -1,0 +1,18 @@
+<div class="searchbarArtist">
+
+    <div class="inputFields">
+        <h1 class="firstname">Firstname</h1>
+        <input type="text" class="input input-primary" [(ngModel)]="artist.firstname"
+            (focus)="onFocusInputFirstname()" />
+    </div>
+    <div class="inputFields">
+        <h1 class="firstname">Lastname</h1>
+        <input type="text" class="input input-primary" [(ngModel)]="artist.lastname" (focus)="onFocusInputLastname()" />
+    </div>
+
+    <div class="inputFields">
+        <h1 class="firstname">Artist-/Bandname</h1>
+        <input type="text" class="input input-primary" [(ngModel)]="artist.artistname"
+            (focus)="onFocusInputArtistname()" />
+    </div>
+</div>
