@@ -1,0 +1,107 @@
+.dashboard-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-right: 2rem;
+}
+
+.header-title {
+  font-family: -apple-system, "SF Pro", sans-serif;
+  font-size: 2.5rem;
+  color: rgb(255, 255, 255);
+  text-align: left;
+  margin-bottom: 1rem;
+}
+
+.month-input-container {
+  display: flex;
+  flex-direction: row;
+  justify-self: flex-start;
+  align-items: center;
+  gap: 16px;
+  border-radius: 0.5rem;
+  margin-bottom: 0rem;
+  border: none;
+}
+
+.chart-container {
+  background-color: #0e1a21;
+  padding: 2rem;
+  border-radius: 1rem;
+  width: 70rem;
+}
+
+.legend {
+  border-radius: 1rem;
+}
+
+.chart-container h1 {
+  font-family: -apple-system, "SF Pro", sans-serif;
+  font-size: 2rem;
+  color: rgb(240, 248, 255);
+  margin: 1rem 0rem 2rem 0rem;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  margin-left: 2rem;
+}
+
+.button-group {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  align-items: center;
+}
+
+.visualization-selector {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin: 0rem;
+  gap: 1rem;
+}
+
+.section-title {
+  font-size: 2rem;
+  font-family: "SF Pro", sans-serif;
+  font-weight: 100;
+  margin-bottom: 0rem;
+}
+
+.month-input-container input {
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  padding-left: 0.5rem;
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.chart-controls {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.visualization-area {
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+
+.category-filter {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}

@@ -7,7 +7,7 @@
       </div>
   
       <!-- Form container -->
-      <div class="bg-layer-2 rounded-lg p-8 border border-solid border-color-form">
+      <div class="bg-layer-2 rounded-lg p-4 md:p-8 border border-solid border-color-form">
         <h2 class="flex items-center text-2xl mb-2">
         Create Event
         </h2>
@@ -75,7 +75,7 @@
                 class="bg-indigo-600 hover:bg-indigo-700 py-2 px-4 rounded flex items-center text-sm"
                 (click)="openPerformanceModal()"
               >
-                <i class="material-icons-outlined mr-2">add</i>Add Performance
+              Add Performance
               </button>
             </div>
   
@@ -85,10 +85,10 @@
                 No performances added yet. Click "Add Performance" to add your first performance.
               </div>
   
-              <div *ngFor="let performance of performances; let i = index" class="bg-slate-800 rounded-lg px-4 py-3 mb-2 last:mb-0">
+              <div *ngFor="let performance of performances; let i = index" class="rounded-lg px-4 py-3 mb-2 last:mb-0">
                 <div class="flex justify-between items-center">
                   <div>
-                    <h5 class="font-medium">{{ formatDateTime(performance.startDateTime) }} until {{ formatDateTime(performance.startDateTime) }}</h5>
+                    <h5 class="font-medium">{{ formatDateTime(performance.startDateTime) }} - {{ formatDateTime(performance.endDateTime) }}</h5>
                     <p class="text-slate-400 text-sm mb-0">{{ performance.hallPlan }} • Up to {{ getHighestPrice(performance) }}€</p>
                   </div>
                   <div class="flex space-x-2">
@@ -311,10 +311,6 @@
         </form>
       </div>
     </div>
-  
-    <footer class="bg-slate-900 py-4 px-8 text-center text-slate-400 text-sm">
-      <p>© 2025 Ticketline. All rights reserved.</p>
-    </footer>
   </div>
 
   <ng-template #noAccess>
