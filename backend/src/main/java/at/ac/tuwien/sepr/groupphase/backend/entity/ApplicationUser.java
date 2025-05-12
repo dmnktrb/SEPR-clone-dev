@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -67,7 +68,7 @@ public class ApplicationUser {
      * The house number of the users place of residence.
      */
     @Column(nullable = true)
-    private Integer houseNr;
+    private String houseNr;
 
     /**
      * The zip code of the users place of residence.
@@ -80,6 +81,9 @@ public class ApplicationUser {
      */
     @Column(nullable = true, length = 100)
     private String country;
+
+    @Column(nullable = false, name = "failed_login_attempts", columnDefinition = "int default 0")
+    private int failedLoginAttempts = 0;
 
     /**
      * determines whether a user is an admin.
@@ -94,7 +98,7 @@ public class ApplicationUser {
     /**
      * A list of all newsPages that this user has read.
      */
-    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
+    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH}, fetch = FetchType.EAGER)
     @JoinTable(
         name = "user_read_news",
         joinColumns = @JoinColumn(name = "user_id"),
@@ -169,11 +173,11 @@ public class ApplicationUser {
         this.street = street;
     }
 
-    public Integer getHouseNr() {
+    public String getHouseNr() {
         return houseNr;
     }
 
-    public void setHouseNr(Integer houseNr) {
+    public void setHouseNr(String houseNr) {
         this.houseNr = houseNr;
     }
 
@@ -191,6 +195,14 @@ public class ApplicationUser {
 
     public void setCountry(String country) {
         this.country = country;
+    }
+
+    public int getFailedLoginAttempts() {
+        return failedLoginAttempts;
+    }
+
+    public void setFailedLoginAttempts(int failedLoginAttempts) {
+        this.failedLoginAttempts = failedLoginAttempts;
     }
 
     public boolean isAdmin() {
@@ -238,6 +250,7 @@ public class ApplicationUser {
             + ", houseNr=" + houseNr
             + ", zipCode=" + zipCode
             + ", country='" + country + '\''
+            + ", failedLoginAttempts='" + failedLoginAttempts + '\''
             + ", admin=" + admin
             + ", banned=" + banned
             + ", readNews=" + readNews
@@ -273,9 +286,10 @@ public class ApplicationUser {
         private String password;
         private int loyaltyPoints;
         private String street;
-        private Integer houseNr;
+        private String houseNr;
         private Integer zipCode;
         private String country;
+        private int failedLoginAttempts;
         private boolean admin;
         private boolean banned;
         private List<NewsPage> readNews;
@@ -316,7 +330,7 @@ public class ApplicationUser {
             return this;
         }
 
-        public Builder withHouseNr(Integer houseNr) {
+        public Builder withHouseNr(String houseNr) {
             this.houseNr = houseNr;
             return this;
         }
@@ -328,6 +342,11 @@ public class ApplicationUser {
 
         public Builder withCountry(String country) {
             this.country = country;
+            return this;
+        }
+
+        public Builder withFailedLoginAttempts(int failedLoginAttempts) {
+            this.failedLoginAttempts = failedLoginAttempts;
             return this;
         }
 
@@ -364,6 +383,7 @@ public class ApplicationUser {
             user.houseNr = this.houseNr;
             user.zipCode = this.zipCode;
             user.country = this.country;
+            user.failedLoginAttempts = this.failedLoginAttempts;
             user.admin = this.admin;
             user.banned = this.banned;
             user.readNews = this.readNews;

@@ -1,0 +1,233 @@
+<nav
+  class="fixed start-0 top-0 z-20 w-full border-b border-gray-200 bg-[#020D2B] px-4"
+>
+  <div
+    class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto px-4 py-2"
+  >
+    <a routerLink="" class="flex items-center space-x-3 rtl:space-x-reverse">
+      <svg
+        width="46"
+        height="31"
+        viewBox="0 0 46 31"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M28.3475 25.2031C28.9992 25.2031 29.5454 25.0625 29.9862 24.7031C30.4271 24.3438 30.6475 23.7344 30.6475 23.2031C30.6475 22.6719 30.4271 22.2266 29.9862 21.8672C29.5454 21.5078 28.9992 21.3281 28.3475 21.3281C27.6958 21.3281 27.1496 21.5078 26.7087 21.8672C26.2679 22.2266 26.0475 22.6719 26.0475 23.2031C26.0475 23.7344 26.2679 24.1797 26.7087 24.5391C27.1496 24.8984 27.6958 25.2031 28.3475 25.2031ZM28.3488 17.5781C29.0005 17.5781 29.5447 17.3984 29.9856 17.0391C30.4264 16.6797 30.6488 16.2344 30.6488 15.7031C30.6488 15.1719 30.4264 14.7266 29.9856 14.3672C29.5447 14.0078 29.0005 13.8281 28.3488 13.8281C27.6972 13.8281 27.1529 14.0078 26.7121 14.3672C26.2713 14.7266 26.0488 15.1719 26.0488 15.7031C26.0488 16.2344 26.2713 16.6797 26.7121 17.0391C27.1529 17.3984 27.6972 17.5781 28.3488 17.5781ZM28.3488 10.0781C29.0005 10.0781 29.5447 9.89844 29.9856 9.53906C30.4264 9.17969 30.6488 8.73438 30.6488 8.20312C30.6488 7.67188 30.4264 7.22656 29.9856 6.86719C29.5447 6.50781 29.0005 6.32812 28.3488 6.32812C27.6972 6.32812 27.1529 6.50781 26.7121 6.86719C26.2713 7.22656 26.0488 7.67188 26.0488 8.20312C26.0488 8.73438 26.2713 9.17969 26.7121 9.53906C27.1529 9.89844 27.6972 10.0781 28.3488 10.0781ZM41.4 30.7031H4.6C3.335 30.7031 2.25208 30.3359 1.35125 29.6016C0.450417 28.8672 0 27.9844 0 26.9531V19.4531C1.265 19.4531 2.34792 19.0859 3.24875 18.3516C4.14958 17.6172 4.6 16.7344 4.6 15.7031C4.6 14.6719 4.14958 13.7891 3.24875 13.0547C2.34792 12.3203 1.265 11.9531 0 11.9531V4.45312C0 3.42188 0.450417 2.53906 1.35125 1.80469C2.25208 1.07031 3.335 0.703125 4.6 0.703125H41.4C42.665 0.703125 43.7479 1.07031 44.6488 1.80469C45.5496 2.53906 46 3.42188 46 4.45312V11.9531C44.735 11.9531 43.6521 12.3203 42.7512 13.0547C41.8504 13.7891 41.4 14.6719 41.4 15.7031C41.4 16.7344 41.8504 17.6172 42.7512 18.3516C43.6521 19.0859 44.735 19.4531 46 19.4531V26.9531C46 27.9844 45.5496 28.8672 44.6488 29.6016C43.7479 30.3359 42.665 30.7031 41.4 30.7031ZM41.4 26.9531V22.1719C39.9817 21.4844 38.8604 20.5703 38.0363 19.4297C37.2121 18.2891 36.8 17.0469 36.8 15.7031C36.8 14.3594 37.2121 13.1172 38.0363 11.9766C38.8604 10.8359 39.9817 9.92188 41.4 9.23438V4.45312H4.6V9.23438C6.01833 9.92188 7.13958 10.8359 7.96375 11.9766C8.78792 13.1172 9.2 14.3594 9.2 15.7031C9.2 17.0469 8.78792 18.2891 7.96375 19.4297C7.13958 20.5703 6.01833 21.4844 4.6 22.1719V26.9531H41.4Z"
+          fill="#F0F8FF"
+        />
+      </svg>
+
+      <span
+        class="self-center text-2xl text-white font-semibold whitespace-nowrap"
+        >Ticketline</span
+      >
+    </a>
+    <div
+      *ngIf="!isLoginPage()"
+      class="flex md:order-2 gap-2 rounded-lg items-center"
+    >
+      <button
+        *ngIf="!authService.isLoggedIn()"
+        type="button"
+        routerLink="/login"
+        class="hidden md:block h-full rounded bg-blue-700 px-4 py-2 text-center text-sm font-medium text-white hover:bg-blue-800"
+      >
+        Sign in
+      </button>
+      <div *ngIf="isAdmin()" class="hidden md:block text-white text-sm font-medium">
+        Welcome, admin!
+      </div>
+
+      <button
+        *ngIf="authService.isLoggedIn()"
+        id="dropdownUserButton"
+        data-dropdown-toggle="dropdownUserMenu"
+        type="button"
+        class="rounded bg-blue-700 px-4 py-2 text-center text-sm font-medium text-white hover:bg-blue-800 hover:rounded-lg inline-flex items-center"
+      >
+        <span class="material-symbols-outlined">person</span>
+      </button>
+
+      <div
+        id="dropdownUserMenu"
+        class="z-10 hidden w-44 divide-y divide-gray-100 rounded-lg bg-[#131733] shadow-sm"
+      >
+        <ul
+          class="py-2 text-sm text-gray-700 px-2 m-0"
+          aria-labelledby="dropdownUserButton"
+        >
+          <li>
+            <button
+              type="button"
+              routerLink="/newspage"
+              class="w-full block text-center text-white py-2 hover:bg-[#21234a] hover:rounded-lg"
+            >
+              Profile
+            </button>
+          </li>
+          <li *ngIf="!isAdmin()">
+            <button
+              type="button"
+              routerLink="/tickets"
+              class="w-full block text-center text-white py-2 hover:bg-blue-700 hover:rounded-lg"
+            >
+              Tickets
+            </button>
+          </li>
+          <li *ngIf="!isAdmin()">
+            <button
+              type="button"
+              routerLink="/rewards"
+              class="w-full block text-center text-white py-2 hover:bg-blue-700 hover:rounded-lg"
+            >
+              Rewards
+            </button>
+          </li>
+        </ul>
+
+        <div class="text-center text-white py-2 text-sm text-gray-900">
+          <div>Signed in:</div>
+          <div class="truncate font-medium">John Doe</div>
+        </div>
+
+        <div class="p-0">
+          <button
+            type="button"
+            (click)="logout(); router.navigate(['/login'])"
+            class="bg-red-800 flex items-center rounded-b-lg justify-center gap-2 px-4 py-2 text-center text-white w-full hover:bg-red-600 hover:rounded-b-lg"
+          >
+            <span class="material-symbols-outlined">logout</span>
+            Sign out
+          </button>
+        </div>
+      </div>
+
+      <!-- Button zum Öffnen des Drawers -->
+<button
+  *ngIf="!isAdmin()"
+  type="button"
+  class="ml-3 rounded bg-blue-700 px-3 py-2 text-center text-sm font-medium text-white hover:bg-blue-800"
+  (click)="openDrawer()"
+>
+  <span class="material-symbols-outlined">shopping_cart</span>
+</button>
+
+<!-- Drawer-Komponente -->
+<div
+  id="drawer-js-example"
+  class="fixed top-0 right-0 z-40 h-screen p-4 bg-[#020D2B] overflow-y-auto transition-transform flex flex-col translate-x-full w-99"
+  tabindex="-1"
+  aria-labelledby="drawer-right-label"
+>
+  <!-- Header mit Schließen-Button -->
+  <div class="flex flex-row justify-between w-full border-b border-gray-200 bg-[#020D2B] py-2 text-white">
+    <div class="text-lg font-semibold">Your Cart</div>
+    <button (click)="closeDrawer()" class="text-white hover:text-red-500 font-bold text-xl">×</button>
+  </div>
+
+  <!-- Inhalt bei leerem Warenkorb -->
+  <div class="flex flex-grow flex-col items-center justify-center text-white">
+    <div>
+      <span class="material-symbols-outlined" style="font-size: 100px">shopping_cart</span>
+    </div>
+    <div class="flex flex-col items-center justify-center gap-2">
+      <div class="text-xl">The Cart is empty</div>
+      <div class="flex flex-col items-center justify-center text-center">
+        <div>Add some merchandise items to get started</div>
+      </div>
+      <button class="bg-blue-700 w-max p-2 rounded hover:bg-blue-800">
+        Continue Shopping
+      </button>
+    </div>
+  </div>
+</div>
+
+<!--
+        <div class="flex flex-col gap-2 mt-4">
+          <div class="flex flex-row justify-between">
+            <div>Item 1</div>
+            <div>Price</div>
+          </div>
+          <div class="flex flex-row justify-between">
+            <div>Item 2</div>
+            <div>Price</div>
+          </div>
+          <div class="flex flex-row justify-between">
+            <div>Item 3</div>
+            <div>Price</div>
+          </div>
+        </div>
+      </div>-->
+      <!-- Button zum Öffnen des Drawers -->
+
+      <button
+        data-collapse-toggle="navbar-sticky"
+        type="button"
+        class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-blue-700"
+        aria-controls="navbar-sticky"
+        aria-expanded="false"
+      >
+        <span class="sr-only">Open main menu</span>
+        <svg
+          class="w-5 h-5"
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 17 14"
+        >
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M1 1h15M1 7h15M1 13h15"
+          />
+        </svg>
+      </button>
+    </div>
+    <div
+      *ngIf="!isLoginPage()"
+      class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1"
+      id="navbar-sticky"
+    >
+      <ul
+        class="flex flex-col py-0 m-0 md:flex-row md:space-x-8 font-medium md:p-0 md:mt-0 md:border-0 md:bg-transparent"
+      >
+        <li>
+          <a
+            routerLink="/newspage"
+            class="block px-3 text-white md:text-blue-700 md:p-0"
+            >News</a
+          >
+        </li>
+        <li>
+          <a
+            routerLink="/events"
+            class="block px-3 text-white md:hover:text-blue-700 md:p-0"
+            >Events</a
+          >
+        </li>
+        <li>
+          <a
+            routerLink="/merchandise"
+            class="block px-3 text-white md:hover:text-blue-700 md:p-0"
+            >Merchandise</a
+          >
+        </li>
+         <li>
+          <a
+            routerLink="/login"
+            class="block px-3 text-white md:hover:text-blue-700 md:p-0"
+            >Sign in</a
+          >
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<link
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+  rel="stylesheet"
+/>

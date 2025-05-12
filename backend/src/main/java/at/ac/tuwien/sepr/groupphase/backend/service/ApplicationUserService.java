@@ -10,6 +10,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 public interface ApplicationUserService extends UserDetailsService {
+    int MAX_FAILED_ATTEMPTS = 5;
+    String GENERIC_LOGIN_ERROR = "Invalid email or password.";
 
     /**
      * Find a user in the context of Spring Security based on the email address.
@@ -50,4 +52,12 @@ public interface ApplicationUserService extends UserDetailsService {
      * @throws AuthenticationServiceException if there already exists a user with that email
      */
     String registration(UserRegistrationDto userRegistrationDto) throws ValidationException, AuthenticationServiceException;
+
+    /**
+     * marks a newspage with a specified id as read.
+     *
+     * @param newsPageId the id of the newspage that should be marked as read
+     * @param email the email of the user who read the newsPage
+     */
+    void markNewsPageAsRead(long newsPageId, String email);
 }

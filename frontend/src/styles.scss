@@ -1,5 +1,4 @@
 @import "tailwindcss";
-
-a {
-    text-decoration: none;
-  }
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
+@source "../node_modules/flowbite";
