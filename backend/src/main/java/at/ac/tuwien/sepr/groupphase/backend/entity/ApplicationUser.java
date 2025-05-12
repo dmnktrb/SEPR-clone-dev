@@ -295,6 +295,10 @@ public class ApplicationUser {
         private List<NewsPage> readNews;
         private Order cart;
 
+        public  static Builder anApplicationUser() {
+            return new Builder();
+        }
+
         public Builder withId(Long id) {
             this.id = id;
             return this;
