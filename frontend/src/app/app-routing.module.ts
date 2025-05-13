@@ -8,6 +8,7 @@ import { EventPopularOverviewComponent } from "./components/events/popularEvents
 import { EventUpcomingOverviewComponent } from "./components/events/upcomingEvents/event-upcoming-overview.component";
 import {RegisterComponent} from "./components/register/register.component";
 import { DetailedNewsComponent } from "./components/newsdetailpage/newsdetailpage.component";
+import { ProfileComponent } from "./components/profile/profile.component";
 
 const routes: Routes = [
   { path: "", component: HomeComponent },
@@ -27,6 +28,10 @@ const routes: Routes = [
   {
     path: "event/upcoming",
     component: EventUpcomingOverviewComponent,
+  },
+  {
+    path: "profile",
+    component: ProfileComponent,
   },
 ];
 
