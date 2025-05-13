@@ -8,11 +8,6 @@ import java.util.stream.Stream;
 
 public interface EventService {
 
-    /**
-     * Get the events which are still in the draft.
-     */
-    Stream<EventListDto> findEventsInDraft();
-    
     List<EventResponseBasedOnArtistIdDto> getEventsOfOneArtist(Long id);
 
 }

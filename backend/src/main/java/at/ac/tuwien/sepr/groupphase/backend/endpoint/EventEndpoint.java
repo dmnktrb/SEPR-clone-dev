@@ -33,18 +33,6 @@ public class EventEndpoint {
         this.eventService = eventService;
     }
 
-    @Secured("ROLE_ADMIN")
-    @Operation(summary = "Get all draft events", description = "Retrieves all events that are marked as drafts")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Successfully retrieved draft events"),
-        @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    @GetMapping("/drafts")
-    public Stream<EventListDto> findEventsInDraft() {
-        LOGGER.info("GET " + "event/drafts");
-        return eventService.findEventsInDraft();
-    }
-
     /**
      * Retrieves all upcoming events for a specific artist by their ID.
      * Access is restricted to users with the "ROLE_USER" authority.

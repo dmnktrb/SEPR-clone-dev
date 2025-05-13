@@ -10,6 +10,7 @@ import { CreateEventPageComponent } from './components/create-event-page/create-
 import { AdminGuard } from './guards/admin.guard';
 import {RegisterComponent} from "./components/register/register.component";
 import { DetailedNewsComponent } from "./components/newsdetailpage/newsdetailpage.component";
+import { DraftEventPageComponent } from "./components/draft-event-page/draft-event-page.component";
 
 const routes: Routes = [
   { path: "", component: HomeComponent },
@@ -34,7 +35,13 @@ const routes: Routes = [
     path: "event/create",
     canActivate: mapToCanActivate([AdminGuard]),
     component: CreateEventPageComponent
+  },
+  {
+    path: "event/drafts",
+    canActivate: mapToCanActivate([AdminGuard]),
+    component: DraftEventPageComponent
   }
+
 ];
 
 @NgModule({
