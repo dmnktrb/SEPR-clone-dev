@@ -1,5 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests.persistence;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,12 +11,59 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@ExtendWith(SpringExtension.class)
-@DataJpaTest
-@ActiveProfiles("test")
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.TimeZone;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
+
+@SpringBootTest
+@ActiveProfiles({"test", "generateData"})
 public class PerformanceRepositoryPersistenceUnitTest {
+    @Autowired
+    private PerformanceRepository repository;
 
+    @BeforeAll
+    static void setUpTimezone() {
+        TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+    }
 
+    @Test
+    public void filterWithDataOfExistingPerformanceReturnsMatchingPerformance() {
+        List<Performance> res = repository.findPerformancesByFilters(
+            LocalDate.parse("2025-05-13").atStartOfDay(),
+            LocalDate.parse("2025-07-10").atStartOfDay(),
+            10000L,
+            -8L,
+            -3L
+        );
 
+        assertAll(
+            () -> assertThat(res).hasSize(1),
+            () -> assertThat(res.get(0).getId()).isEqualTo(-8L)
+        );
+    }
 
+    @Test
+    public void findMinimalSeatPriceReturnsCorrectSeatprice() {
+        long price = repository.findMinAvailableSeatPrice(-8L);
+
+        assertThat(price).isEqualTo(100L);
+    }
+
+    @Test
+    public void getAllWhenPassingNoFilters() {
+        List<Performance> performances = repository.findPerformancesByFilters(
+            null,
+            null,
+            null,
+            null,
+            null
+        );
+
+        assertThat(performances).hasSize(10);
+    }
 }

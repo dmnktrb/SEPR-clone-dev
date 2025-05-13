@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
 import java.util.stream.Stream;
 
 @Service
@@ -38,10 +39,15 @@ public class PerformanceServiceImpl implements PerformanceService {
         LOGGER.info("getPerformanceByFilters {}", filters);
         validator.validateForSearch(filters);
 
+        //to avoid null exceptions
+        LocalDateTime startDate = filters.startDate() != null ? filters.startDate().atStartOfDay() : null;
+        LocalDateTime endDate = filters.endDate() != null ? filters.endDate().atStartOfDay() : null;
+        Long maxPrice = filters.price() != null ? filters.price() + (filters.price() / 100) * 5 : null;
+
         var performances = performanceRepository.findPerformancesByFilters(
-            filters.startDate().atStartOfDay(), //to convert LocalDate into LocalDateTime for comparison with entity
-            filters.endDate().atStartOfDay(), //to convert LocalDate into LocalDateTime for comparison with entity
-            filters.price() + (filters.price() / 100) * 5, //tolerance of 5% upwards
+            startDate,
+            endDate,
+            maxPrice,
             filters.eventId(),
             filters.venueId()
         );

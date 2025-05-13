@@ -88,6 +88,10 @@ public class SeatDataGenerator {
             return SeatCategory.ECONOMICAL;
         }
 
+        if (row <= 7) {
+            return SeatCategory.STANDING;
+        }
+
         if (row <= 8) {
             return SeatCategory.NOTVALID;
         }
