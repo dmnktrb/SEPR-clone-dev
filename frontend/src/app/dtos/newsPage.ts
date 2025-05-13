@@ -10,7 +10,6 @@ export class NewsPage {
   imageUrls?: string[] = [];
   eventIds?: number[];
   publishedAt?: string;
-  isDraft: boolean;
-  draft?: boolean;
+  isDraft: boolean = true;
 }
 

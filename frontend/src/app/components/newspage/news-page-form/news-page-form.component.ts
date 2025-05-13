@@ -7,7 +7,7 @@ import {NgbModal, NgbPaginationConfig} from "@ng-bootstrap/ng-bootstrap";
 import {AuthService} from "../../../services/auth.service";
 import {NewsPage} from "../../../dtos/newsPage";
 import {Events} from "../../../dtos/events";
-import {RouterLink} from "@angular/router";
+import {Router, RouterLink} from "@angular/router";
 
 @Component({
   selector: 'app-news-page-form',
@@ -29,6 +29,7 @@ export class NewsPageFormComponent implements OnInit {
   allEvents: Events[] = []
 
   constructor(private newsPageService: NewsPageService,
+              private router: Router,
               private eventService: EventService,
               private ngbPaginationConfig: NgbPaginationConfig,
               private formBuilder: UntypedFormBuilder,
@@ -142,9 +143,6 @@ export class NewsPageFormComponent implements OnInit {
 
       reader.readAsDataURL(file);
     });
-
-    console.log(this.currentNewsPage.images);
-    console.log(this.currentNewsPage.filetype);
   }
 
   private defaultServiceErrorHandling(error: any) {
@@ -157,7 +155,4 @@ export class NewsPageFormComponent implements OnInit {
     }
   }
 
-  public showPreview(){
-    console.log("Hier könnte Ihre Werbung stehen")
-  }
 }

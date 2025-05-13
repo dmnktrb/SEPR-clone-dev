@@ -14,6 +14,8 @@ export class NewsPageService {
   constructor(private httpClient: HttpClient, private globals: Globals) {
   }
 
+  public previewData: NewsPage | null = null;
+
   /**
    * Loads all newspages from the backend
    */
@@ -60,10 +62,15 @@ export class NewsPageService {
     formData.append('summary', NewsPage.summary);
     formData.append('text', NewsPage.text);
     formData.append('isDraft', String(NewsPage.isDraft));
-    NewsPage.images.forEach((file, index) => {
-      formData.append('image', file);
-      formData.append('filetype', NewsPage.filetype.get(index) ?? 'image/png');
-    });
+    if (NewsPage.images && NewsPage.images.length > 0) {
+      NewsPage.images.forEach((file, index) => {
+        formData.append('image', file);
+        formData.append('filetype', NewsPage.filetype.get(index) ?? 'image/png');
+      });
+    }else {
+      formData.append('image', new Blob([], { type: 'application/octet-stream' }), 'empty.png');
+      formData.append('filetype', 'image/png');
+    }
     formData.append('eventIds', JSON.stringify(NewsPage.events));
     console.log(formData)
     return this.httpClient.post(this.newsPageBaseUri, formData);
@@ -85,4 +92,13 @@ export class NewsPageService {
     console.log(formData)
     return this.httpClient.put(this.newsPageBaseUri, formData);
   }
+
+  deleteNewsPage(id: number): Observable<void> {
+    return this.httpClient.delete<void>(`${this.newsPageBaseUri}/${id}`);
+  }
+
+  publish(id: number): Observable<any> {
+    return this.httpClient.put(`${this.newsPageBaseUri}/publish/${id}`, null);
+  }
+
 }

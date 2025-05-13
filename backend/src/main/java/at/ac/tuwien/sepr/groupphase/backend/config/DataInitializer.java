@@ -45,7 +45,7 @@ public class DataInitializer {
                 .withArtist("Vienna Philharmonic")
                 .withCategory(Category.CONCERT)
                 .withDescription("An evening of classical music at the Musikverein.")
-                .withDate(LocalDate.now().minusDays(30))
+                .withDate(LocalDate.now().plusDays(50))
                 .withDuration(120)
                 .build();
 

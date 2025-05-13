@@ -40,7 +40,7 @@ public class NewsPage {
     @Column(nullable = false, length = 10000)
     private String text;
 
-    @OneToMany(mappedBy = "newsPage", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "newsPage", cascade = {CascadeType.ALL}, orphanRemoval = true)
     private List<Image> images = new ArrayList<>();
 
     @Column

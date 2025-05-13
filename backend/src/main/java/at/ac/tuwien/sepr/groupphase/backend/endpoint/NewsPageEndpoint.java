@@ -22,16 +22,19 @@ import org.springframework.security.access.annotation.Secured;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -114,6 +117,7 @@ public class NewsPageEndpoint {
             id, title, summary, text, isDraft, filetypes, eventIdsJson);
         DetailedNewsPageDto newspageDto = mapToDetailedNewsPageDto(id, title, summary, text, isDraft, image, filetypes, eventIdsJson);
         DetailedNewsPageDto savedNewsPage =  this.newsPageService.publishNewsPage(newspageDto);
+        System.out.println("IS DRAFT: " + isDraft);
         return mapToResponseDto(savedNewsPage);
     }
 
@@ -136,21 +140,31 @@ public class NewsPageEndpoint {
         return mapToResponseDto(changedNewsPage);
     }
 
+    @Secured("ROLE_ADMIN")
+    @PutMapping(path = "/publish/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void update(@PathVariable("id") Long id) {
+        LOGGER.info("PUT publishing /api/v1/newsPages/publish/{}", id);
+        this.newsPageService.publishDraft(id);
+    }
+
+    @Secured("ROLE_ADMIN")
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable("id") Long id) {
+        LOGGER.info("DELETE /api/v1/newsPages/{}", id);
+        newsPageService.delete(id);
+    }
+
+
     private DetailedNewsPageDto mapToDetailedNewsPageDto(Long id, String title, String summary, String text, boolean isDraft, MultipartFile[] image, List<String> filetypes, String eventIdsJson) throws IOException {
         DetailedNewsPageDto detailedNewsPageDto = new DetailedNewsPageDto();
-        System.out.println(1);
         detailedNewsPageDto.setId(id);
-        System.out.println(2);
         detailedNewsPageDto.setTitle(title);
-        System.out.println(3);
         detailedNewsPageDto.setSummary(summary);
-        System.out.println(4);
         detailedNewsPageDto.setText(text);
-        System.out.println(5);
         detailedNewsPageDto.setDraft(isDraft);
-        System.out.println(6);
         detailedNewsPageDto.setPublishedAt(null);
-        System.out.println(7);
         if (image != null && filetypes != null && filetypes.size() == image.length) {
             List<Image> images = new ArrayList<>();
 
@@ -162,16 +176,13 @@ public class NewsPageEndpoint {
             }
             detailedNewsPageDto.setImages(images);
         }
-        System.out.println(8);
         ObjectMapper mapper = new ObjectMapper();
-        System.out.println(9);
         if (eventIdsJson != null && !eventIdsJson.isBlank()) {
             Long[] ids = mapper.readValue(eventIdsJson, Long[].class);
             detailedNewsPageDto.setEventIds(ids.length == 0 ? new Long[0] : ids);
         } else {
             detailedNewsPageDto.setEventIds(new Long[0]);
         }
-        System.out.println(10);
         return detailedNewsPageDto;
     }
 
@@ -183,7 +194,13 @@ public class NewsPageEndpoint {
             .withText(dto.getText())
             .withDraft(dto.isDraft())
             .withPublishedAt(dto.getPublishedAt())
-            .withImageIds(dto.getImages().stream().map(Image::getId).toArray(Long[]::new))
+            .withImageIds(
+                Optional.ofNullable(dto.getImages())
+                    .orElse(List.of())
+                    .stream()
+                    .map(Image::getId)
+                    .toArray(Long[]::new)
+            )
             .withEventIds(dto.getEventIds())
             .build();
     }
@@ -195,7 +212,13 @@ public class NewsPageEndpoint {
             .withSummary(dto.getSummary())
             .withDraft(dto.isDraft())
             .withPublishedAt(dto.getPublishedAt())
-            .withImageIds(dto.getImages().stream().map(Image::getId).toArray(Long[]::new))
+            .withImageIds(
+                Optional.ofNullable(dto.getImages())
+                    .orElse(List.of())
+                    .stream()
+                    .map(Image::getId)
+                    .toArray(Long[]::new)
+            )
             .withEventIds(dto.getEventIds())
             .build();
     }

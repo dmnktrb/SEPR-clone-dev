@@ -10,6 +10,7 @@ import {forEach} from "lodash";
 import {convertElementSourceSpanToLoc} from "@angular-eslint/template-parser/dist/convert-source-span-to-loc";
 import {NavigationEnd, Router} from "@angular/router";
 import {filter} from "rxjs";
+import {NewsPagePreviewComponent} from "./news-page-preview/news-page-preview.component";
 
 @Component({
     selector: 'app-newspage',
@@ -23,6 +24,7 @@ export class NewspageComponent implements OnInit {
   errorMessage = '';
   // After first submission attempt, form validation will start
   submitted = false;
+  showDrafts = false;
 
   currentNewsPage: NewsPage;
   allEvents: Events[] = []
@@ -49,6 +51,7 @@ export class NewspageComponent implements OnInit {
 
 
   ngOnInit() {
+    this.showDrafts = false;
     this.loadNewsPage();
     this.currentNewsPage = new NewsPage();
     this.allEvents = [];
@@ -130,7 +133,11 @@ export class NewspageComponent implements OnInit {
   }
 
   getNewsPage(): NewsPage[] {
-    return this.newsPage;
+    if (!this.newsPage) return [];
+
+    return this.showDrafts
+      ? this.newsPage.filter(np => !this.isValidDate(np.publishedAt))
+      : this.newsPage.filter(np => this.isValidDate(np.publishedAt));
   }
 
   /**
@@ -177,6 +184,10 @@ export class NewspageComponent implements OnInit {
     this.newsPageService.getNewspageSimple().subscribe({
       next: (NewsPage: NewsPage[]) => {
         this.newsPage = NewsPage;
+        for (const newspage of NewsPage) {
+          console.log('Draft status:', newspage.isDraft);
+        }
+        console.log('NewsPage:', this.newsPage);
       },
       error: error => {
         this.defaultServiceErrorHandling(error);
@@ -262,12 +273,61 @@ export class NewspageComponent implements OnInit {
     console.log(this.currentNewsPage.filetype);
   }
 
-  public showPreview(){
-    console.log("Hier könnte Ihre Werbung stehen")
-  }
-
   isValidDate(date: string): boolean {
     return !isNaN(Date.parse(date));
   }
+
+  changeBetweenDraft(){
+    this.showDrafts = !this.showDrafts;
+  }
+
+  deleteDraft(id: number): void {
+    if (confirm("Are you sure you want to delete this draft?")) {
+      this.newsPageService.deleteNewsPage(id).subscribe({
+        next: () => {
+          this.loadNewsPage();
+        },
+        error: (error) => {
+          this.defaultServiceErrorHandling(error);
+        }
+      });
+    }
+  }
+
+  publish(id: number) {
+    console.log("Publihsing " + id);
+    this.newsPageService.publish(id).subscribe({
+      next: () => {
+        this.loadNewsPage();
+    },
+      error: (error) => {
+        this.defaultServiceErrorHandling(error);
+      }
+    })
+  }
+
+  public showPreview(id: number) {
+    this.newsPageService.getNewsPageByIdSimple(id).subscribe({
+      next: (page) => {
+        this.newsPageService.previewData = {
+          id: page.id,
+          title: page.title,
+          text: page.text,
+          imageIds: page.imageIds,
+          eventIds: page.eventIds,
+          summary: page.summary,
+          isDraft: page.isDraft,
+          publishedAt: page.publishedAt
+        };
+        this.router.navigate(['/news/preview']);
+      },
+      error: (err) => {
+        console.error('Error loading NewsPage:', err);
+      }
+    });
+  }
+
+
+
 
 }

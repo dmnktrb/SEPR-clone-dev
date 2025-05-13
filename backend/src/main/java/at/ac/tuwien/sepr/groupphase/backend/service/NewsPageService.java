@@ -39,4 +39,9 @@ public interface NewsPageService {
     Image findOneById(Long id);
 
     DetailedNewsPageDto saveChanges(DetailedNewsPageDto newsPageDto);
+
+    void delete(Long id);
+
+    void publishDraft(Long id);
+
 }

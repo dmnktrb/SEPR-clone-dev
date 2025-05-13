@@ -75,6 +75,7 @@ public class SimpleNewsPageService implements NewsPageService {
         } else {
             newsPage.setPublishedAt(LocalDateTime.now());
         }
+        System.out.println("THERE ARE IMAGES HERE " + newsPage.getImages());
         NewsPage saved = newsPageRepository.save(mapForSaving(newsPage));
         LOGGER.info("NewsPage saved with id {} and title '{}'", saved.getId(), saved.getTitle());
         return mapForSavingInverse(saved);
@@ -102,6 +103,27 @@ public class SimpleNewsPageService implements NewsPageService {
         return mapForSavingInverse(updated);
     }
 
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        LOGGER.debug("Deleting NewsPage with id {}", id);
+        NewsPage newsPage = newsPageRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("NewsPage not found with id: " + id));
+        newsPageRepository.delete(newsPage);
+    }
+
+    @Override
+    @Transactional
+    public void publishDraft(Long id) {
+        NewsPage newsPage = newsPageRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("Draft not found with id: " + id));
+        newsPage.setIsDraft(false);
+        newsPage.setPublishedAt(LocalDateTime.now());
+        newsPageRepository.save(newsPage);
+    }
+
+
+
     private NewsPage mapForSaving(DetailedNewsPageDto newsPageDto) {
         NewsPage message = new NewsPage();
         if (newsPageDto.getId() == 0L) {
@@ -112,10 +134,11 @@ public class SimpleNewsPageService implements NewsPageService {
         message.setTitle(newsPageDto.getTitle());
         message.setSummary(newsPageDto.getSummary());
         message.setText(newsPageDto.getText());
-        message.setImages(newsPageDto.getImages());
-        for (Image image : message.getImages()) {
+        List<Image> images = newsPageDto.getImages();
+        for (Image image : images) {
             image.setNewsPage(message);
         }
+        message.setImages(images);
         message.setEvents(
             Arrays.stream(newsPageDto.getEventIds())
                 .map(id -> eventRepository.findById(id)
