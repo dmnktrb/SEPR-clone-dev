@@ -8,15 +8,20 @@ import { EventPopularOverviewComponent } from "./components/events/popularEvents
 import { EventUpcomingOverviewComponent } from "./components/events/upcomingEvents/event-upcoming-overview.component";
 import { CreateEventPageComponent } from './components/create-event-page/create-event-page.component';
 import { AdminGuard } from './guards/admin.guard';
+import {RegisterComponent} from "./components/register/register.component";
+import { DetailedNewsComponent } from "./components/newsdetailpage/newsdetailpage.component";
 
 const routes: Routes = [
   { path: "", component: HomeComponent },
   { path: "login", component: LoginComponent },
+  {path: 'register', component: RegisterComponent},
   {
     path: "newspage",
     canActivate: mapToCanActivate([AuthGuard]),
     component: NewspageComponent,
   },
+  {path: "newspage/:id",
+   component: DetailedNewsComponent},
   {
     path: "event/popular",
     component: EventPopularOverviewComponent,

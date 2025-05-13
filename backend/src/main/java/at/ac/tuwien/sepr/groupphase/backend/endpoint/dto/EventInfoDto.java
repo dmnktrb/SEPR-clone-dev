@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -16,11 +18,8 @@ public record EventInfoDto(
     @NotBlank String summary,
     @NotNull LocalDate date,
     @Min(1) int duration,
-    String artistFirstName,
-    String artistSecondName,
-    String bandName,
-    String stageName,
+    List<Artist> artists,
     @NotNull Long eventId,
-    @Valid FloorplanDto floorplan,
-    @NotNull List<@Valid PerformanceInfoDto> performances
+    // @Valid FloorplanDto floorplan,
+    @NotNull List<@Valid Performance> performances
 ) {}

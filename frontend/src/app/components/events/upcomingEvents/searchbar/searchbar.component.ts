@@ -15,6 +15,7 @@ import { RouterLink } from "@angular/router";
 import { EventDto } from "src/app/dtos/eventDto";
 import { EventService } from "src/app/services/event.service";
 import { CommonModule } from "@angular/common";
+import {artistSearchService} from "../../../../services/artistsSearch.service";
 
 @Component({
   selector: "app-searchbar",
@@ -35,7 +36,7 @@ import { CommonModule } from "@angular/common";
 })
 export class SearchbarComponent {
   //Constructor that injects necessary services.
-  constructor(private router: Router, private service: EventService) {}
+  constructor(private router: Router, private service: EventService, private artistsService: artistSearchService) {}
 
   //Reference to the SearchbarArtistComponent.
   @ViewChild("searchArtistRef")
@@ -246,6 +247,7 @@ export class SearchbarComponent {
         this.showEvents = true;
       }
     } else if (this.currentIndex === 1) {
+      this.artists = [];
       this.artists = [
         { id: 0, firstname: "Adele", lastname: "Adkins", artistname: "Adele" },
         {
@@ -292,6 +294,20 @@ export class SearchbarComponent {
         },
       ];
 
+      const artistFilter: SearchArtistDto = {
+        firstname: this.searchbarArtistComponent?.artist.firstname ?? '',
+        lastname: this.searchbarArtistComponent?.artist.lastname ?? '',
+        artistname: this.searchbarArtistComponent?.artist.artistname ?? ''
+      };
+
+      this.artistsService.getMatchingArtists(artistFilter).subscribe({
+        next: (artists) => {
+          this.artists = artists;
+        },
+        error: (err) => {
+          console.error("Artist search failed", err);
+        },
+      });
       this.searchbarArtistComponent.search().subscribe({
         next: (artists) => {
           this.artists = artists;
@@ -300,6 +316,7 @@ export class SearchbarComponent {
           console.error("Artist search failed", err);
         },
       });
+
     } else if (this.currentIndex === 2) {
       if (
         this.searchbarDateTimeComponent.isHallValid() &&
