@@ -2,9 +2,9 @@
     <div class="form-column">
 
         <div class="input-wrapper">
-            <h1 class="label-title">Venuename</h1>
-            <input type="text" [(ngModel)]="searchVenueDto.venuename" (focus)="onFocus('venuename')"
-                class="input input-field" />
+            <h1 class="label-title">Venue Name</h1>
+            <input type="text" [(ngModel)]="searchVenueDto.name" (focus)="onFocus('name')"
+                   class="input input-field" />
         </div>
 
         <div class="input-wrapper">
@@ -30,15 +30,15 @@
         </div>
 
         <div class="input-wrapper">
-            <h1 class="label-title">PLZ</h1>
-            <input type="text" [(ngModel)]="searchVenueDto.plz" (focus)="onFocus('plz')" class="input input-field" />
+            <h1 class="label-title">zip Code</h1>
+            <input type="text" [(ngModel)]="searchVenueDto.zipCode" (focus)="onFocus('zipCode')" class="input input-field" />
         </div>
     </div>
 
 
     <div class="input-wrapper">
-        <h1 class="label-title">Location</h1>
-        <input type="text" [(ngModel)]="searchVenueDto.location" (focus)="onFocus('location')"
-            class="input input-field" />
+        <h1 class="label-title">City</h1>
+        <input type="text" [(ngModel)]="searchVenueDto.city" (focus)="onFocus('city')"
+               class="input input-field" />
     </div>
 </div>

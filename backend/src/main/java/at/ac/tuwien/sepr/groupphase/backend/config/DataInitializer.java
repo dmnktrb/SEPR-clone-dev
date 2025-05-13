@@ -6,6 +6,8 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import jakarta.annotation.PostConstruct;
 import org.springframework.context.annotation.Configuration;
@@ -21,12 +23,21 @@ public class DataInitializer {
     private final ArtistRepository artistRepository;
     private final PasswordEncoder passwordEncoder;
     private final EventRepository eventRepository;
+    private final VenueRepository venueRepository;
+    private final PerformanceRepository performanceRepository;
 
-    public DataInitializer(ApplicationUserRepository userRepository, ArtistRepository artistRepository, PasswordEncoder passwordEncoder, EventRepository eventRepository) {
+    public DataInitializer(ApplicationUserRepository userRepository,
+                           ArtistRepository artistRepository,
+                           PasswordEncoder passwordEncoder,
+                           EventRepository eventRepository,
+                           VenueRepository venueRepository,
+                           PerformanceRepository performanceRepository) {
         this.userRepository = userRepository;
         this.artistRepository = artistRepository;
         this.passwordEncoder = passwordEncoder;
         this.eventRepository = eventRepository;
+        this.venueRepository = venueRepository;
+        this.performanceRepository = performanceRepository;
     }
 
     @PostConstruct

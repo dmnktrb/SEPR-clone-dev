@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,4 +18,5 @@ public class PerformanceEndpoint {
     public PerformanceEndpoint(PerformanceService performanceService) {
         this.performanceService = performanceService;
     }
+
 }

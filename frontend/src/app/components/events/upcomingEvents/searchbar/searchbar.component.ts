@@ -357,25 +357,25 @@ export class SearchbarComponent {
     } else if (this.currentIndex === 3) {
       this.venues = [
         {
-          venuename: "Location Name",
+          name: "Location Name",
           street: "Main Street 1",
-          location: "Berlin",
+          city: "Berlin",
           country: "Germany",
-          plz: "10115",
+          zipCode: "10115",
         },
         {
-          venuename: "Kulturbrauerei",
+          name: "Kulturbrauerei",
           street: "Schönhauser Allee 36",
-          location: "Berlin",
+          city: "Berlin",
           country: "Germany",
-          plz: "10435",
+          zipCode: "10435",
         },
         {
-          venuename: "Elbphilharmonie",
+          name: "Elbphilharmonie",
           street: "Platz der Deutschen Einheit 1",
-          location: "Hamburg",
+          city: "Hamburg",
           country: "Germany",
-          plz: "20457",
+          zipCode: "20457",
         },
       ];
 

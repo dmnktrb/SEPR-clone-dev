@@ -37,7 +37,7 @@ security:
 
 management:
   server:
-    port: 8081
+    port: 8080
   endpoint:
     shutdown:
       enabled: true

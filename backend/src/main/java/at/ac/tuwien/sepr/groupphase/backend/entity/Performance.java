@@ -43,7 +43,7 @@ public class Performance {
      * The venue used for this performance.
      */
     @ManyToOne(optional = false, cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
-    @JoinColumn(name = "floorplan_id")
+    @JoinColumn(name = "venue_id")
     private Venue venue;
 
     /**
@@ -78,7 +78,7 @@ public class Performance {
      *
      * @return the venue of this performance
      */
-    public Venue getFloorplan() {
+    public Venue getVenue() {
         return venue;
     }
 
@@ -114,14 +114,13 @@ public class Performance {
      *
      * @param venue the new date of this performance
      */
-    public void setFloorplan(Venue venue) {
+    public void setVenue(Venue venue) {
         this.venue = venue;
     }
 
     @Override
     public String toString() {
         return "Performance{"
-            + "id=" + id
             + ", date=" + date
             + ", event=" + (event != null ? event.getId() : null)
             + ", venue=" + (venue != null ? venue.getId() : null)
@@ -139,21 +138,18 @@ public class Performance {
 
         Performance that = (Performance) o;
 
-        if (!id.equals(that.id)) {
-            return false;
-        }
         if (!date.equals(that.date)) {
             return false;
         }
         if (!event.equals(that.event)) {
             return false;
         }
-        return venue.equals(that.venue);
+        return id != null ? id.equals(that.id) : that.id == null;
     }
 
     @Override
     public int hashCode() {
-        int result = id.hashCode();
+        int result = 31;
         result = 31 * result + date.hashCode();
         result = 31 * result + event.hashCode();
         result = 31 * result + venue.hashCode();
@@ -161,7 +157,6 @@ public class Performance {
     }
 
     public static final class PerformanceBuilder {
-        private Long id;
         private Date date;
         private Event event;
         private Venue venue;
@@ -173,10 +168,6 @@ public class Performance {
             return new PerformanceBuilder();
         }
 
-        public PerformanceBuilder withId(Long id) {
-            this.id = id;
-            return this;
-        }
 
         public PerformanceBuilder withDate(Date date) {
             this.date = date;
@@ -188,17 +179,16 @@ public class Performance {
             return this;
         }
 
-        public PerformanceBuilder withFloorplan(Venue venue) {
+        public PerformanceBuilder withVenue(Venue venue) {
             this.venue = venue;
             return this;
         }
 
         public Performance build() {
             Performance performance = new Performance();
-            performance.setId(id);
             performance.setDate(date);
             performance.setEvent(event);
-            performance.setFloorplan(venue);
+            performance.setVenue(venue);
             return performance;
         }
     }

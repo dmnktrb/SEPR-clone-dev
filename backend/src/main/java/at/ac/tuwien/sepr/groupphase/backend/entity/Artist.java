@@ -175,4 +175,62 @@ public class Artist {
     public void setEvents(List<Event> events) {
         this.events = events;
     }
+
+    public static final class ArtistBuilder {
+        private Long id;
+        private String firstName;
+        private String lastName;
+        private String bandName;
+        private String artistName;
+        private List<Event> events;
+
+        private ArtistBuilder() {
+        }
+
+        public static ArtistBuilder anArtist() {
+            return new ArtistBuilder();
+        }
+
+        public ArtistBuilder withId(Long id) {
+            this.id = id;
+            return this;
+        }
+
+        public ArtistBuilder withFirstName(String firstName) {
+            this.firstName = firstName;
+            return this;
+        }
+
+        public ArtistBuilder withLastName(String lastName) {
+            this.lastName = lastName;
+            return this;
+        }
+
+        public ArtistBuilder withBandName(String bandName) {
+            this.bandName = bandName;
+            return this;
+        }
+
+        public ArtistBuilder withArtistName(String artistName) {
+            this.artistName = artistName;
+            return this;
+        }
+
+        public ArtistBuilder withEvents(List<Event> events) {
+            this.events = events;
+            return this;
+        }
+
+        public Artist build() {
+            Artist artist = new Artist();
+            artist.setId(id);
+            artist.setFirstName(firstName);
+            artist.setLastName(lastName);
+            artist.setBandName(bandName);
+            artist.setArtistName(artistName);
+            artist.setEvents(events);
+            return artist;
+        }
+    }
 }
+

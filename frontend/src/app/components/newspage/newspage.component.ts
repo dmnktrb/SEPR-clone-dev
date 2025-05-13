@@ -85,7 +85,7 @@ export class NewspageComponent implements OnInit {
    * @param newTab the new tab the active tab should be changed to
    */
   changeActiveTab(newTab: String) {
-    if ((newTab === 'news' && this.activeTab === 'past') || (newTab === 'past' && this.activeTab === 'news')) {
+    if ((newTab === 'news' && this.activeTab !== 'news') || (newTab === 'past' && this.activeTab !== 'past')) {
       this.activeTab = newTab;
       this.loadNewsPage()
     }
@@ -123,12 +123,14 @@ export class NewspageComponent implements OnInit {
           () => {
             console.log('News marked as read successfully');
             this.loadNewsPage();
-            this.router.navigate(['/newspages', id]);
+            this.router.navigate(['/newspage', id]);
           },
           error => {
             console.error('Error marking news as read:', error);
           }
         );
+    } else {
+      this.router.navigate(['/newspage', id]);
     }
   }
 
@@ -153,6 +155,14 @@ export class NewspageComponent implements OnInit {
     this.error = false;
   }
 
+  /**
+   * Gets all the newspage drafts as a Array of NewsPages
+   *
+   * @return a array of all drafts
+   */
+  getDrafts() {
+    //TODO: [us6] implement getting drafts
+  }
   /**
    * Sends message creation request
    *
@@ -199,6 +209,16 @@ export class NewspageComponent implements OnInit {
                 this.defaultServiceErrorHandling(error);
               }
             });
+          } else if (this.activeTab === 'drafts') {
+            //TODO: [US6] getter für alle drafts schreiben und hier alle drafts laden
+            /*this.getDrafts().subscribe({
+              next: (NewsPage: NewsPage[]) => {
+                this.newsPage = NewsPage;
+              },
+              error: error => {
+                this.defaultServiceErrorHandling(error);
+              }
+            }) */
           } else {
             this.newsPageService.getNewspage().subscribe({
               next: (NewsPage: NewsPage[]) => {
