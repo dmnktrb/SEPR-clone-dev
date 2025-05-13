@@ -1,11 +1,10 @@
 export class Events {
+  id: number;
   name: string;
   description: string;
   date: string;
   category: string;
-  duration: number;
-  artist: string;
-  id: number;
   floorplan?: string;
   performances?: string[];
 }
+

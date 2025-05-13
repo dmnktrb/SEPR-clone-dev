@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
 import org.slf4j.Logger;
@@ -25,8 +26,9 @@ public class EventEndpoint {
 
     @Secured("ROLE_ADMIN")
     @GetMapping("/all")
-    public ResponseEntity<List<Event>> getAllEventsInFuture() {
-        List<Event> events = eventService.getAllFutureEvents();
+    public ResponseEntity<List<BasicEventInfoDto>> getAllEventsInFuture() {
+        LOGGER.info("Get all events from future");
+        List<BasicEventInfoDto> events = eventService.getAllFutureEvents();
         return ResponseEntity.ok(events);
     }
 

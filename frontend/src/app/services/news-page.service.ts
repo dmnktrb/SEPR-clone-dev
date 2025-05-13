@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import {NewsPage} from '../dtos/newsPage';
 import {Observable} from 'rxjs';
 import {Globals} from '../global/globals';
+import {forEach} from "lodash";
 
 @Injectable({
   providedIn: 'root'
@@ -71,7 +72,8 @@ export class NewsPageService {
       formData.append('image', new Blob([], { type: 'application/octet-stream' }), 'empty.png');
       formData.append('filetype', 'image/png');
     }
-    formData.append('eventIds', JSON.stringify(NewsPage.events));
+    const eventIds = NewsPage.eventIds ?? [];
+    formData.append('eventIds', JSON.stringify(eventIds));
     console.log(formData)
     return this.httpClient.post(this.newsPageBaseUri, formData);
   }
@@ -88,7 +90,8 @@ export class NewsPageService {
       formData.append('image', file);
       formData.append('filetype', NewsPage.filetype.get(index) ?? 'image/png');
     });
-    formData.append('eventIds', JSON.stringify(NewsPage.eventIds ?? []));
+    const eventIds = NewsPage.eventIds ?? [];
+    formData.append('eventIds', JSON.stringify(eventIds));
     console.log(formData)
     return this.httpClient.put(this.newsPageBaseUri, formData);
   }

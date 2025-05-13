@@ -42,21 +42,24 @@ public class DataInitializer {
         if (eventRepository.count() == 0) {
             Event event1 = Event.EventBuilder.anEvent()
                 .withName("Vienna Philharmonic Concert")
-                .withArtist("Vienna Philharmonic")
                 .withCategory(Category.CONCERT)
                 .withDescription("An evening of classical music at the Musikverein.")
-                .withDate(LocalDate.now().plusDays(50))
-                .withDuration(120)
+                .withStartDate(LocalDate.now().plusDays(50))
+                .withEndDate(LocalDate.now().plusDays(70))
+                .withVenue("Musikverein Wien")
+                .withStageName("Goldener Saal")
                 .build();
 
             Event event2 = Event.EventBuilder.anEvent()
                 .withName("Techno Night")
-                .withArtist("DJ Neon")
                 .withCategory(Category.OPERA)
                 .withDescription("A night of electronic beats and dance.")
-                .withDate(LocalDate.now().plusDays(30))
-                .withDuration(90)
+                .withStartDate(LocalDate.now().plusDays(50))
+                .withEndDate(LocalDate.now().plusDays(70))
+                .withVenue("Grelle Forelle")
+                .withStageName("Main Floor")
                 .build();
+
 
             eventRepository.save(event1);
             eventRepository.save(event2);

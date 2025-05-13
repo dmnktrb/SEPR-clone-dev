@@ -167,4 +167,5 @@ export class NewsPageFormComponent implements OnInit {
     });
   }
 
+  protected readonly console = console;
 }

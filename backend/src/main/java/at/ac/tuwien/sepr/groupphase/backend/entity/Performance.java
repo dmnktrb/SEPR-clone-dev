@@ -8,9 +8,14 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 /**
  * Represents a performance of an event.
@@ -23,14 +28,15 @@ public class Performance {
      * A unique ID to identify a specific performance.
      */
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    //@GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(nullable = false)
     private Long id;
 
     /**
      * The date and time of the performance.
      */
     @Column(nullable = false)
-    private Date date;
+    private LocalDateTime date;
 
     /**
      * The event that this performance is based on.
@@ -47,6 +53,12 @@ public class Performance {
     private Venue venue;
 
     /**
+     * Seats of the performance.
+     */
+    @OneToMany(mappedBy = "performance", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Seat> seats = new ArrayList<>();
+
+    /**
      * Getter for the ID of the performance.
      *
      * @return the ID of this performance
@@ -60,7 +72,7 @@ public class Performance {
      *
      * @return the date of this performance
      */
-    public Date getDate() {
+    public LocalDateTime getDate() {
         return date;
     }
 
@@ -78,8 +90,26 @@ public class Performance {
      *
      * @return the venue of this performance
      */
-    public Venue getFloorplan() {
+    public Venue getVenue() {
         return venue;
+    }
+
+    /**
+     * Get seats of the performance.
+     *
+     * @return seats of the performance
+     */
+    public List<Seat> getSeats() {
+        return seats;
+    }
+
+    /**
+     * Set seats of the performance.
+     *
+     * @param seats seats to be set
+     */
+    public void setSeats(List<Seat> seats) {
+        this.seats = seats;
     }
 
     /**
@@ -105,7 +135,7 @@ public class Performance {
      *
      * @param date the new date of this performance
      */
-    public void setDate(Date date) {
+    public void setDate(LocalDateTime date) {
         this.date = date;
     }
 
@@ -162,7 +192,7 @@ public class Performance {
 
     public static final class PerformanceBuilder {
         private Long id;
-        private Date date;
+        private LocalDateTime date;
         private Event event;
         private Venue venue;
 
@@ -178,7 +208,7 @@ public class Performance {
             return this;
         }
 
-        public PerformanceBuilder withDate(Date date) {
+        public PerformanceBuilder withDate(LocalDateTime date) {
             this.date = date;
             return this;
         }
