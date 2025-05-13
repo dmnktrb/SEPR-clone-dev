@@ -9,10 +9,11 @@ import java.util.List;
 public interface EventRepository extends JpaRepository<Event, Long> {
 
     /**
-     * Finds all events where the draft attribute is set
+     * Finds all events where the draft attribute is set.
      *
      * @return List of draft events
      */
     List<Event> findByDraftTrue();
+
     List<Event> findByArtists_Id(Long artistId);
 }
