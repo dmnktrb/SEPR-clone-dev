@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,6 +46,14 @@ public class SimpleNewsPageService implements NewsPageService {
         LOGGER.debug("Publish new newsPage {}", newsPage);
         newsPage.setPublishedAt(LocalDateTime.now());
         return newsPageRepository.save(newsPage);
+    }
+
+    @Override
+    public List<NewsPage> findUnread(Long[] readIds) {
+        LOGGER.info("Find unread newsPages that dont match ids {}", (Object[]) readIds);
+        return newsPageRepository.findAllByOrderByPublishedAtDesc().stream()
+            .filter(news -> !Arrays.asList(readIds).contains(news.getId()))
+            .toList();
     }
 
 }

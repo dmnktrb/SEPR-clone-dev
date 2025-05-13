@@ -1,15 +1,25 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseBasedOnArtistIdDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.invoke.MethodHandles;
+import java.util.List;
 
+/**
+ * REST controller for handling event-related API endpoints.
+ * This controller provides endpoints for users to retrieve information
+ * about events, particularly events associated with a specific artist.
+ */
 @RestController
-@RequestMapping(value = "/api/v1/event")
+@RequestMapping(value = "/api/v1/events")
 public class EventEndpoint {
     private final EventService eventService;
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -17,4 +27,19 @@ public class EventEndpoint {
     public EventEndpoint(EventService eventService) {
         this.eventService = eventService;
     }
+
+    /**
+     * Retrieves all upcoming events for a specific artist by their ID.
+     * Access is restricted to users with the "ROLE_USER" authority.
+     *
+     * @param artistId the ID of the artist to search events for
+     * @return a list of events associated with the given artist
+     */
+    @Secured("ROLE_USER")
+    @GetMapping(path = "/upcoming/search/events/artist/{artistId}")
+    public List<EventResponseBasedOnArtistIdDto> getEvents(@PathVariable("artistId") Long artistId) {
+        LOGGER.info("Getting events for artist {}", artistId);
+        return this.eventService.getEventsOfOneArtist(artistId);
+    }
+
 }

@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -67,7 +68,7 @@ public class ApplicationUser {
      * The house number of the users place of residence.
      */
     @Column(nullable = true)
-    private Integer houseNr;
+    private String houseNr;
 
     /**
      * The zip code of the users place of residence.
@@ -97,7 +98,7 @@ public class ApplicationUser {
     /**
      * A list of all newsPages that this user has read.
      */
-    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
+    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH}, fetch = FetchType.EAGER)
     @JoinTable(
         name = "user_read_news",
         joinColumns = @JoinColumn(name = "user_id"),
@@ -172,11 +173,11 @@ public class ApplicationUser {
         this.street = street;
     }
 
-    public Integer getHouseNr() {
+    public String getHouseNr() {
         return houseNr;
     }
 
-    public void setHouseNr(Integer houseNr) {
+    public void setHouseNr(String houseNr) {
         this.houseNr = houseNr;
     }
 
@@ -285,7 +286,7 @@ public class ApplicationUser {
         private String password;
         private int loyaltyPoints;
         private String street;
-        private Integer houseNr;
+        private String houseNr;
         private Integer zipCode;
         private String country;
         private int failedLoginAttempts;
@@ -329,7 +330,7 @@ public class ApplicationUser {
             return this;
         }
 
-        public Builder withHouseNr(Integer houseNr) {
+        public Builder withHouseNr(String houseNr) {
             this.houseNr = houseNr;
             return this;
         }
