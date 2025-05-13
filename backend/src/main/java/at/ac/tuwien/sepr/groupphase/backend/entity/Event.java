@@ -55,6 +55,9 @@ public class Event {
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Performance> performances;
 
+    @Column(nullable = false)
+    private boolean draft;
+
     public Event() {}
 
     // Getters and setters
@@ -147,6 +150,14 @@ public class Event {
         this.performances = performances;
     }
 
+    public boolean isDraft() {
+        return draft;
+    }
+
+    public void setDraft(boolean draft) {
+        this.draft = draft;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -187,6 +198,7 @@ public class Event {
             + ", stageName='" + stageName + '\''
             + ", artists=" + artists
             + ", performances=" + performances
+            + ", draft=" + draft
             + '}';
     }
 
@@ -202,6 +214,7 @@ public class Event {
         private String venue;
         private String stageName;
         private List<Performance> performances;
+        private boolean draft;
 
         private EventBuilder() {}
 
@@ -264,6 +277,11 @@ public class Event {
             return this;
         }
 
+        public EventBuilder withDraft(boolean draft) {
+            this.draft = draft;
+            return this;
+        }
+
         public Event build() {
             Event event = new Event();
             event.setId(id);
@@ -277,6 +295,7 @@ public class Event {
             event.setVenue(venue);
             event.setStageName(stageName);
             event.setPerformances(performances);
+            event.setDraft(draft);
             return event;
         }
     }

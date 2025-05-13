@@ -29,28 +29,29 @@ public class Artist {
 
     /**
      * The artist's first name.
+     * Can be null for bands
      */
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String firstName;
 
     /**
      * The artist's last name.
      */
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String lastName;
 
     /**
      * The name of the band the artist is associated with.
-     * Nullable if the artist is a solo performer.
+     * Nullable if the artist is a solo performer or if it is already a band.
      */
     @Column(nullable = true)
     private String bandName;
 
     /**
      * The public or stage name of the artist.
-     * Nullable if the artist uses their real name.
+     * If the artist uses his real name it should also be his artistName
      */
-    @Column(nullable = true)
+    @Column(nullable = false)
     private String artistName;
 
     /**
