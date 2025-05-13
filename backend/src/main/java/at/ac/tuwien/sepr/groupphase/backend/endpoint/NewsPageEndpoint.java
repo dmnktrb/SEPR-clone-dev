@@ -156,6 +156,14 @@ public class NewsPageEndpoint {
         newsPageService.delete(id);
     }
 
+    @Secured("ROLE_ADMIN")
+    @DeleteMapping(path = "/image/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteImage(@PathVariable("id") Long id) {
+        LOGGER.info("DELETE /api/v1/newsPages/image/{}", id);
+        newsPageService.deleteImage(id);
+    }
+
 
     private DetailedNewsPageDto mapToDetailedNewsPageDto(Long id, String title, String summary, String text, boolean isDraft, MultipartFile[] image, List<String> filetypes, String eventIdsJson) throws IOException {
         DetailedNewsPageDto detailedNewsPageDto = new DetailedNewsPageDto();

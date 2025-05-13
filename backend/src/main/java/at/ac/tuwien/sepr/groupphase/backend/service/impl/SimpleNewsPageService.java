@@ -99,6 +99,10 @@ public class SimpleNewsPageService implements NewsPageService {
         NewsPage existing = newsPageRepository.findById(newsPageDto.getId()).orElseThrow();
         imageRepository.deleteAll(existing.getImages());
 
+        if(newsPageDto.getPublishedAt() == null) {
+            newsPageDto.setPublishedAt(LocalDateTime.now());
+        }
+
         NewsPage updated = newsPageRepository.save(mapForSaving(newsPageDto));
         return mapForSavingInverse(updated);
     }
@@ -120,6 +124,23 @@ public class SimpleNewsPageService implements NewsPageService {
         newsPage.setIsDraft(false);
         newsPage.setPublishedAt(LocalDateTime.now());
         newsPageRepository.save(newsPage);
+    }
+
+    @Override
+    @Transactional
+    public void deleteImage(Long id) {
+        LOGGER.debug("Attempting to delete image with id {}", id);
+
+        Image image = imageRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("Image not found with id: " + id));
+
+        NewsPage newsPage = image.getNewsPage();
+        if (newsPage != null) {
+            newsPage.getImages().remove(image);
+        }
+
+        imageRepository.delete(image);
+        LOGGER.info("Image with id {} deleted", id);
     }
 
 

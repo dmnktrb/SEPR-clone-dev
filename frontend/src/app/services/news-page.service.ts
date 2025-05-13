@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {NewsPage} from '../dtos/newsPage';
-import {Observable} from 'rxjs';
+import {Observable, ObservedValueOf} from 'rxjs';
 import {Globals} from '../global/globals';
 import {forEach} from "lodash";
 
@@ -62,7 +62,8 @@ export class NewsPageService {
     formData.append('title', NewsPage.title);
     formData.append('summary', NewsPage.summary);
     formData.append('text', NewsPage.text);
-    formData.append('isDraft', String(NewsPage.isDraft));
+    formData.append('isDraft', String(NewsPage.isDraft ?? true));
+
     if (NewsPage.images && NewsPage.images.length > 0) {
       NewsPage.images.forEach((file, index) => {
         formData.append('image', file);
@@ -85,13 +86,18 @@ export class NewsPageService {
     formData.append('title', NewsPage.title);
     formData.append('summary', NewsPage.summary);
     formData.append('text', NewsPage.text);
-    formData.append('isDraft', String(NewsPage.isDraft));
-    NewsPage.images.forEach((file, index) => {
-      formData.append('image', file);
-      formData.append('filetype', NewsPage.filetype.get(index) ?? 'image/png');
-    });
+    formData.append('isDraft', String(NewsPage.isDraft ?? true));
+    if (NewsPage.images && NewsPage.images.length > 0) {
+      NewsPage.images.forEach((file, index) => {
+        formData.append('image', file);
+        formData.append('filetype', NewsPage.filetype.get(index) ?? 'image/png');
+      });
+    }else{
+      formData.append('image', new Blob([], { type: 'application/octet-stream' }), 'empty.png');
+      formData.append('filetype', 'image/png');
+    }
     const eventIds = NewsPage.eventIds ?? [];
-    formData.append('eventIds', JSON.stringify(eventIds));
+    formData.append('eventIds', JSON.stringify(eventIds.length > 0 ? eventIds : []));
     console.log(formData)
     return this.httpClient.put(this.newsPageBaseUri, formData);
   }
@@ -102,6 +108,10 @@ export class NewsPageService {
 
   publish(id: number): Observable<any> {
     return this.httpClient.put(`${this.newsPageBaseUri}/publish/${id}`, null);
+  }
+
+  removeImage(id:number):Observable<void>{
+    return this.httpClient.delete<void>(`${this.newsPageBaseUri}/image/${id}`);
   }
 
 }

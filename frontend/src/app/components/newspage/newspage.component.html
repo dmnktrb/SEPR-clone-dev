@@ -54,24 +54,27 @@
                   class="absolute top-2 right-18 bg-amber-500 hover:bg-amber-600 text-white rounded w-6 h-6 text-xs font-bold flex items-center justify-center z-10">
             📖
           </button>
-          <h5 class="text-lg font-semibold text-white mb-2">{{ newsPage.title }}</h5>
+          <h5 class="text-lg font-semibold text-white mb-2 line-clamp-1">
+            {{ newsPage.title }}
+          </h5>
           <p class="text-sm text-white mb-2">
             {{ isValidDate(newsPage.publishedAt) ? (newsPage.publishedAt | date: 'mediumDate') : 'No Date Selected' }}
           </p>
-          <p class="text-white text-sm mb-4">{{ newsPage.summary }}</p>
+          <p class="text-sm text-white mb-2 line-clamp-2">
+            {{ newsPage.summary }}
+          </p>
         </div>
 
         <div>
-          <button (click)="openExistingNewsPageModal(newsPage.id)"
-                  type="button"
+          <button (click)="openExistingNewsPageModal(newsPage.id)
+                  "type="button"
                   class="w-full inline-flex justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300">
+                  <!--[routerLink]="newspage/{id}"-->
             Details
           </button>
         </div>
       </div>
     </ng-container>
-
-
 
   </div>
 

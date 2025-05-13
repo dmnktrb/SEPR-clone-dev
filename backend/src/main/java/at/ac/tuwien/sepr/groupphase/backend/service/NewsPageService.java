@@ -44,4 +44,6 @@ public interface NewsPageService {
 
     void publishDraft(Long id);
 
+    void deleteImage(Long id);
+
 }

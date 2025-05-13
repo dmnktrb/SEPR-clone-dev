@@ -77,7 +77,8 @@ export class NewsPageFormComponent implements OnInit {
    */
   private createNewsPage(NewsPage: NewsPage) {
     this.newsPageService.createNewsPage(NewsPage).subscribe({
-        next:  (response) => {
+        next:  () => {
+          this.router.navigate(['/newspage']).then(r => console.log(r));
         },
         error: error => {
           this.defaultServiceErrorHandling(error);
