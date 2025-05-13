@@ -83,7 +83,7 @@
               name="events"
               [(ngModel)]="currentNewsPage.events"
               multiple
-              class="bg-[#302e53] mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+              class="bg-[#302e53] mt-1 block w-full rounded-md border-gray-300 shadow-sm text-white focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
         <option *ngFor="let event of allEvents" [value]="event.id">
           {{ event.name }}
         </option>

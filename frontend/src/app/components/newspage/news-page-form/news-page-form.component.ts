@@ -8,6 +8,7 @@ import {AuthService} from "../../../services/auth.service";
 import {NewsPage} from "../../../dtos/newsPage";
 import {Events} from "../../../dtos/events";
 import {Router, RouterLink} from "@angular/router";
+import {every} from "rxjs";
 
 @Component({
   selector: 'app-news-page-form',
@@ -41,7 +42,7 @@ export class NewsPageFormComponent implements OnInit {
   ngOnInit(): void {
     this.currentNewsPage = new NewsPage();
     this.submitted = false;
-    this.allEvents = [];
+    this.getEvents();
   }
 
   /**
@@ -77,7 +78,6 @@ export class NewsPageFormComponent implements OnInit {
   private createNewsPage(NewsPage: NewsPage) {
     this.newsPageService.createNewsPage(NewsPage).subscribe({
         next:  (response) => {
-
         },
         error: error => {
           this.defaultServiceErrorHandling(error);
@@ -153,6 +153,18 @@ export class NewsPageFormComponent implements OnInit {
     } else {
       this.errorMessage = error.error;
     }
+  }
+
+  getEvents(): void {
+    this.allEvents = [];
+    this.eventService.getAllEventsInFuture().subscribe({
+      next: (allevents) => {
+        this.allEvents = allevents;
+      },
+      error: (error) => {
+        console.error('Failed to load events', error);
+      }
+    });
   }
 
 }

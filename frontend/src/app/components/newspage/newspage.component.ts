@@ -96,9 +96,18 @@ export class NewspageComponent implements OnInit {
             this.currentNewsPage.imageUrls.push(url);
           });
         });
-
         this.currentNewsPage.eventIds = res.eventIds;
-        console.log("NOW THE NEWSPAGE SHOULD OPEN")
+        this.newsPageService.previewData = {
+          id: res.id,
+          title: res.title,
+          text: res.text,
+          imageIds: res.imageIds,
+          eventIds: res.eventIds,
+          summary: res.summary,
+          isDraft: res.isDraft,
+          publishedAt: res.publishedAt
+        };
+        this.router.navigate(['/news/preview']);
       },
       error: err => {
         this.defaultServiceErrorHandling(err);
@@ -134,7 +143,6 @@ export class NewspageComponent implements OnInit {
 
   getNewsPage(): NewsPage[] {
     if (!this.newsPage) return [];
-
     return this.showDrafts
       ? this.newsPage.filter(np => !this.isValidDate(np.publishedAt))
       : this.newsPage.filter(np => this.isValidDate(np.publishedAt));
@@ -194,6 +202,7 @@ export class NewspageComponent implements OnInit {
       }
     });
   }
+
 
 
   private defaultServiceErrorHandling(error: any) {
@@ -285,6 +294,7 @@ export class NewspageComponent implements OnInit {
     if (confirm("Are you sure you want to delete this draft?")) {
       this.newsPageService.deleteNewsPage(id).subscribe({
         next: () => {
+          this.getAllEvents();
           this.loadNewsPage();
         },
         error: (error) => {
@@ -298,6 +308,7 @@ export class NewspageComponent implements OnInit {
     console.log("Publihsing " + id);
     this.newsPageService.publish(id).subscribe({
       next: () => {
+        this.getAllEvents();
         this.loadNewsPage();
     },
       error: (error) => {

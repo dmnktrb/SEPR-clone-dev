@@ -1,0 +1,90 @@
+<div>
+  <button type="button"
+          [routerLink]="['/newspage']"
+          class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition text-sm font-medium">
+    Go back to NewsPages
+  </button>
+</div>
+
+<div class="relative bg-[#302e53] text-white rounded-lg shadow-md p-6 m-4 flex flex-col gap-6">
+
+  <!-- Title Field -->
+  <div class="text-2xl font-bold text-center">
+    <ng-container *ngIf="isPreview; else editTitle">
+      {{ pageData?.title }}
+    </ng-container>
+    <ng-template #editTitle>
+      <input
+        [(ngModel)]="pageData.title"
+        name="title"
+        class="text-center bg-[#302e53]  text-white rounded px-2 py-1 text-2xl font-bold w-full"
+        placeholder="Enter title"
+      />
+    </ng-template>
+  </div>
+
+  <!-- Main Content Layout -->
+  <div class="flex flex-col md:flex-row gap-6">
+
+    <!-- Left Column -->
+    <div class="flex flex-col items-center md:w-1/2 gap-4">
+      <div class="text-sm text-white">
+        {{ today | date:'shortDate' }}
+
+        <!-- Event IDs -->
+        <div *ngIf="pageData?.eventIds?.length">
+          <span *ngFor="let eventId of pageData.eventIds; let i = index" class="block">
+            <ng-container *ngIf="isPreview; else editEventId">
+              Event ID: {{ eventId }}
+            </ng-container>
+            <ng-template #editEventId>
+              <input
+                [(ngModel)]="pageData.eventIds[i]"
+                [name]="'eventId' + i"
+                class="bg-[#302e53]  text-white rounded px-2 py-1 w-full mt-1"
+                placeholder="Edit event ID"
+              />
+            </ng-template>
+          </span>
+        </div>
+      </div>
+
+      <!-- Images -->
+      <div id="imageContainer" class="flex flex-wrap justify-center gap-4">
+        <img
+          *ngFor="let url of imageUrls"
+          [src]="url"
+          alt="News Image"
+          class="w-full sm:w-3/4 md:w-full h-auto rounded shadow object-contain"
+        />
+      </div>
+    </div>
+
+    <!-- Right Column: Text Content -->
+    <div class="md:w-1/2 text-base leading-relaxed whitespace-pre-line">
+      <ng-container *ngIf="isPreview; else editText">
+        {{ pageData?.text }}
+      </ng-container>
+      <ng-template #editText>
+        <textarea
+          [(ngModel)]="pageData.text"
+          name="text"
+          class="w-full h-64 bg-[#302e53]  text-white p-2 rounded"
+          placeholder="Enter full text"
+        ></textarea>
+      </ng-template>
+    </div>
+
+    <!-- Save Button (top-right) -->
+    <div *ngIf="!isPreview" class="absolute top-4 right-4">
+      <button
+        type="button"
+        (click)="publish(pageData.id)"
+        class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 transition text-sm font-medium">
+        ✓
+      </button>
+    </div>
+
+  </div>
+
+</div>
