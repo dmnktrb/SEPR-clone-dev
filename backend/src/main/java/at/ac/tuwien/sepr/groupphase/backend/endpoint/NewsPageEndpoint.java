@@ -6,7 +6,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsPageCreationResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleNewsPageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.NewsPageMapper;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.service.NewsPageService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,15 +28,8 @@ import java.util.List;
 import java.util.Optional;
 
 
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.*;
+
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
@@ -246,5 +238,20 @@ public class NewsPageEndpoint {
             .withEventIds(dto.getEventIds())
             .build();
     }
+
+
+    /**
+     * Gets all the newspages a user has not read yet.
+     *
+     * @param ids all the ids of the newspages the user has already red.
+     * @return a list of newspages that the user has not read yet.
+     */
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    @PostMapping(value = "/unread")
+    public List<SimpleNewsPageDto> findUnread(@RequestBody Long[] ids) {
+        return newsPageMapper.newsPageToSimpleNewsPageDto(newsPageService.findUnread(ids));
+    }
+
 
 }

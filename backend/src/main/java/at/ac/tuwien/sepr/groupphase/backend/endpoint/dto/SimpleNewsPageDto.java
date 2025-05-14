@@ -56,6 +56,14 @@ public class SimpleNewsPageDto {
         this.id = id;
     }
 
+    public boolean getIsDraft() {
+        return isDraft;
+    }
+
+    public void setIsDraft(boolean isDraft) {
+        this.isDraft = isDraft;
+    }
+
     public LocalDateTime getPublishedAt() {
         return publishedAt;
     }
@@ -91,12 +99,13 @@ public class SimpleNewsPageDto {
         return Objects.equals(id, that.id)
             && Objects.equals(publishedAt, that.publishedAt)
             && Objects.equals(title, that.title)
-            && Objects.equals(summary, that.summary);
+            && Objects.equals(summary, that.summary)
+            && Objects.equals(isDraft, that.isDraft);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, publishedAt, title, summary);
+        return Objects.hash(id, publishedAt, title, summary, isDraft);
     }
 
     @Override
@@ -106,6 +115,7 @@ public class SimpleNewsPageDto {
             + ", publishedAt=" + publishedAt
             + ", title='" + title + '\''
             + ", summary='" + summary + '\''
+            + ", isDraft=" + isDraft + '\''
             + '}';
     }
 
@@ -115,6 +125,7 @@ public class SimpleNewsPageDto {
         private LocalDateTime publishedAt;
         private String title;
         private String summary;
+        private boolean isDraft;
 
         private SimpleNewsPageDtoBuilder() {
         }
@@ -143,12 +154,18 @@ public class SimpleNewsPageDto {
             return this;
         }
 
+        public SimpleNewsPageDtoBuilder withIsDraft(boolean isDraft) {
+            this.isDraft = isDraft;
+            return this;
+        }
+
         public SimpleNewsPageDto build() {
             SimpleNewsPageDto simpleNewsPageDto = new SimpleNewsPageDto();
             simpleNewsPageDto.setId(id);
             simpleNewsPageDto.setPublishedAt(publishedAt);
             simpleNewsPageDto.setTitle(title);
             simpleNewsPageDto.setSummary(summary);
+            simpleNewsPageDto.setIsDraft(isDraft);
             return simpleNewsPageDto;
         }
     }

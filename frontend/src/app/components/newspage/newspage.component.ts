@@ -11,6 +11,9 @@ import {convertElementSourceSpanToLoc} from "@angular-eslint/template-parser/dis
 import {NavigationEnd, Router} from "@angular/router";
 import {filter} from "rxjs";
 import {NewsPagePreviewComponent} from "./news-page-preview/news-page-preview.component";
+import {ApplicationUser, ReadNewsByUser} from '../../dtos/applicationUser';
+import {ApplicationuserService} from "../../services/applicationuser.service";
+import {Observable} from "rxjs";
 
 @Component({
     selector: 'app-newspage',
@@ -30,6 +33,9 @@ export class NewspageComponent implements OnInit {
   allEvents: Events[] = []
 
   private newsPage: NewsPage[];
+  private readIds: number[];
+  activeTab: String = 'news';
+
 
   constructor(private newsPageService: NewsPageService,
               private eventService: EventService,
@@ -38,15 +44,8 @@ export class NewspageComponent implements OnInit {
               private cd: ChangeDetectorRef,
               private authService: AuthService,
               private modalService: NgbModal,
+              private applicationUserService: ApplicationuserService,
               private router: Router) {
-
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
-        if (event.urlAfterRedirects === '/newspage') {
-          this.loadNewsPage();
-        }
-      });
   }
 
 
@@ -54,15 +53,14 @@ export class NewspageComponent implements OnInit {
     this.showDrafts = false;
     this.loadNewsPage();
     this.currentNewsPage = new NewsPage();
-    this.allEvents = [];
     this.getAllEvents();
     this.currentNewsPage.isDraft = false;
   }
 
   private getAllEvents(): void {
-    this.allEvents = [];
     this.eventService.getAllEventsInFuture().subscribe({
       next: (events: Events[]) => {
+        this.allEvents = [];
         this.allEvents = events;
       },
       error: (error) => {
@@ -73,9 +71,21 @@ export class NewspageComponent implements OnInit {
 
   /**
    * Returns true if the authenticated user is an admin
+   *
+   * @return whether the user is a admin
    */
   isAdmin(): boolean {
+    console.log(this.authService.getUserRole());
     return this.authService.getUserRole() === 'ADMIN';
+  }
+
+  /**
+   * Gets all previously Read news by a user
+   *
+   * @return all Read news by a user
+   */
+  getReadNewsByUser(): Observable<ReadNewsByUser> {
+    return this.applicationUserService.getReadNewsByEmail(this.authService.getUserEmail())
   }
 
   openAddModal(newsPageAddModal: TemplateRef<any>) {
@@ -109,11 +119,74 @@ export class NewspageComponent implements OnInit {
     });
   }
 
+  /**
+   * Changes active tab
+   *
+   * @param newTab the new tab the active tab should be changed to
+   */
+  changeActiveTab(newTab: String) {
+    if ((newTab === 'news' && this.activeTab === 'past') || (newTab === 'past' && this.activeTab === 'news')) {
+      this.activeTab = newTab;
+      this.loadNewsPage()
+    }
+  }
+
+  /**
+   * Starts form validation and builds a NewsPage dto for sending a creation request if the form is valid.
+   * If the procedure was successful, the form will be cleared.
+   */
+  addNewsPage(form) {
+    this.submitted = true;
+
+
+    if (form.valid) {
+      this.currentNewsPage.publishedAt = new Date().toISOString();
+      this.createNewsPage(this.currentNewsPage);
+      this.clearForm();
+    }
+  }
+
   getNewsPage(): NewsPage[] {
     if (!this.newsPage) return [];
     return this.showDrafts
       ? this.newsPage.filter(np => !this.isValidDate(np.publishedAt))
       : this.newsPage.filter(np => this.isValidDate(np.publishedAt));
+  }
+
+  /**
+   * Marks a specific newspage as read
+   *
+   * @param id the id of the newspage that should be marked as read
+   */
+  public markNewsPageAsRead(id: number) {
+    if (!this.isNewsRead(id)) {
+      console.log('markNewsPageAsRead called with id:', id);
+      this.applicationUserService.markNewsAsRead(id, this.authService.getUserEmail())
+        .subscribe(
+          () => {
+            console.log('News marked as read successfully');
+            this.loadNewsPage();
+            this.router.navigate(['/newspages', id]);
+          },
+          error => {
+            console.error('Error marking news as read:', error);
+          }
+        );
+    }
+  }
+
+  /**
+   * Checks if a Newspage is already read by a user
+   *
+   * @param id the id of the newspage that is checked
+   * @return true if already read
+   */
+  isNewsRead(id : number): boolean {
+    if (this.readIds.includes(id)){
+      return true;
+    } else {
+      return false;
+    }
   }
 
   /**
@@ -130,7 +203,7 @@ export class NewspageComponent implements OnInit {
    */
   private createNewsPage(NewsPage: NewsPage) {
     this.newsPageService.createNewsPage(NewsPage).subscribe({
-        next:  (response) => {
+        next: () => {
           this.loadNewsPage();
         },
         error: error => {
@@ -152,18 +225,52 @@ export class NewspageComponent implements OnInit {
   }
 
   /**
-   * Loads the specified page of NewsPage from the backend
+   * Loads the specified page of NewsPage from the backend. Here, only unread news are loaded
    */
   private loadNewsPage() {
-    this.newsPageService.getNewspageSimple().subscribe({
-      next: (NewsPage: NewsPage[]) => {
-        this.newsPage = NewsPage;
-      },
-      error: error => {
-        this.defaultServiceErrorHandling(error);
-      }
-    });
+      this.readIds = [];
+      this.getReadNewsByUser().subscribe({
+        next: (user: ReadNewsByUser) => {
+          user.readNews.forEach(readNew => {
+            this.readIds.push(readNew.id);
+          });
+
+          if (this.readIds.length > 0 && this.activeTab === 'news') {
+            this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
+              next: (NewsPage: NewsPage[]) => {
+                this.newsPage = NewsPage;
+              },
+              error: error => {
+                this.defaultServiceErrorHandling(error);
+              }
+            });
+          } else if (this.activeTab === 'past') {
+            this.getReadNewsByUser().subscribe({
+              next: (user:ReadNewsByUser) => {
+                this.newsPage = user.readNews;
+              },
+              error: error => {
+                this.defaultServiceErrorHandling(error);
+              }
+            });
+          } else {
+            this.newsPageService.getNewspage().subscribe({
+              next: (NewsPage: NewsPage[]) => {
+                this.newsPage = NewsPage;
+              },
+              error: error => {
+                this.defaultServiceErrorHandling(error);
+              }
+            });
+          }
+        },
+        error: error => {
+          this.defaultServiceErrorHandling(error);
+        }
+      });
+
   }
+
 
   private defaultServiceErrorHandling(error: any) {
     console.log(error);

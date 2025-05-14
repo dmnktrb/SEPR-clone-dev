@@ -7,9 +7,30 @@ import {NewspageComponent} from './components/newspage/newspage.component';
 import {NewsPageFormComponent} from "./components/newspage/news-page-form/news-page-form.component";
 import {NewsPagePreviewComponent} from "./components/newspage/news-page-preview/news-page-preview.component";
 import {NewsPageImageEditComponent} from "./components/newspage/news-page-image-edit/news-page-image-edit.component";
-
+import { EventPopularOverviewComponent } from "./components/events/popularEvents/eventPopularOverview.component";
+import { EventUpcomingOverviewComponent } from "./components/events/upcomingEvents/event-upcoming-overview.component";
+import {RegisterComponent} from "./components/register/register.component";
+import { DetailedNewsComponent } from "./components/newsdetailpage/newsdetailpage.component";
 
 const routes: Routes = [
+  { path: "", component: HomeComponent },
+  { path: "login", component: LoginComponent },
+  {path: 'register', component: RegisterComponent},
+  {
+    path: "newspage",
+    canActivate: mapToCanActivate([AuthGuard]),
+    component: NewspageComponent,
+  },
+  {path: "newspage/:id",
+   component: DetailedNewsComponent},
+  {
+    path: "event/popular",
+    component: EventPopularOverviewComponent,
+  },
+  {
+    path: "event/upcoming",
+    component: EventUpcomingOverviewComponent,
+  },
   {path: '', component: HomeComponent},
   {path: 'login', component: LoginComponent},
   {path: 'newspage', component: NewspageComponent},
@@ -19,8 +40,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, {useHash: true})],
-  exports: [RouterModule]
+  imports: [RouterModule.forRoot(routes, { useHash: true })],
+  exports: [RouterModule],
 })
-export class AppRoutingModule {
-}
+export class AppRoutingModule {}

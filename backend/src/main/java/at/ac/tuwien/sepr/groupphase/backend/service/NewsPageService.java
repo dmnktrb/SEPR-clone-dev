@@ -28,8 +28,8 @@ public interface NewsPageService {
     /**
      * Publish a single newsPage entry.
      *
-     * @param newsPage to publish
-     * @return published newsPage entry
+     * @param newsPage to publish.
+     * @return published newsPage entry.
      */
     DetailedNewsPageDto publishNewsPage(DetailedNewsPageDto newsPage);
 
@@ -49,4 +49,11 @@ public interface NewsPageService {
 
     BasicEventInfoDto[] getEvents(Long id);
 
+    /**
+     * Gets all the newspages a user has not read yet.
+     *
+     * @param readIds all the ids of the newspages the user has already red.
+     * @return a list of newspages that the user has not read yet.
+     */
+    List<NewsPage> findUnread(Long[] readIds);
 }

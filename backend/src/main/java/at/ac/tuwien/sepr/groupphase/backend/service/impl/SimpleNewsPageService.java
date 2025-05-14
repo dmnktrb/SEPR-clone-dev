@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsPageCreationResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
@@ -235,5 +234,13 @@ public class SimpleNewsPageService implements NewsPageService {
         return dto;
     }
 
+
+    @Override
+    public List<NewsPage> findUnread(Long[] readIds) {
+        LOGGER.info("Find unread newsPages that dont match ids {}", (Object[]) readIds);
+        return newsPageRepository.findAllByOrderByPublishedAtDesc().stream()
+            .filter(news -> !Arrays.asList(readIds).contains(news.getId()))
+            .toList();
+    }
 
 }

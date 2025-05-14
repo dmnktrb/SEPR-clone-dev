@@ -19,6 +19,8 @@ public interface NewsPageRepository extends JpaRepository<NewsPage, Long> {
      */
     List<NewsPage> findAllByOrderByPublishedAtDesc();
 
+    NewsPage findNewsPageById(Long id);
+
     @Query("SELECT DISTINCT n FROM NewsPage n LEFT JOIN FETCH n.images")
     List<NewsPage> findAllWithImages();
 

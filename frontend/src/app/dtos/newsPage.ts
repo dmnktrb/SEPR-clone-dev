@@ -12,4 +12,3 @@ export class NewsPage {
   publishedAt?: string;
   isDraft: boolean = true;
 }
-

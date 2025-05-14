@@ -119,7 +119,6 @@ public class NewsPage {
         this.text = text;
     }
 
-    // Builder-Klasse für NewsPage
     public static final class NewsPageBuilder {
         private Long id;
         private LocalDateTime publishedAt;

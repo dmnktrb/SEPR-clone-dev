@@ -45,7 +45,7 @@ public class Artist {
      * The public or stage name of the artist.
      * If the artist uses his real name it should also be his artistName.
      */
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String artistName;
 
     /**

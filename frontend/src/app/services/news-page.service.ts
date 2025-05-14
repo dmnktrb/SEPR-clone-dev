@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import {NewsPage} from '../dtos/newsPage';
 import {Observable, ObservedValueOf} from 'rxjs';
 import {Globals} from '../global/globals';
@@ -35,6 +35,7 @@ export class NewsPageService {
    * @param id of newsPage to load
    */
   getNewsPageById(id: number): Observable<NewsPage> {
+    console.log('Load NewsPage details for ' + id);
     return this.httpClient.get<NewsPage>(this.newsPageBaseUri + '/' + id);
   }
 
@@ -113,6 +114,11 @@ export class NewsPageService {
   removeImage(id:number):Observable<void>{
     return this.httpClient.delete<void>(`${this.newsPageBaseUri}/image/${id}`);
   }
+
+  getUnreadNewsPages(ids: number[]): Observable<NewsPage[]> {
+    return this.httpClient.post<NewsPage[]>(`${this.newsPageBaseUri}/unread`, ids);
+  }
+
 
   getLinkedEvents(id: number): Observable<Events[]> {
     return this.httpClient.get<Events[]>(`${this.newsPageBaseUri}/events/${id}`);
