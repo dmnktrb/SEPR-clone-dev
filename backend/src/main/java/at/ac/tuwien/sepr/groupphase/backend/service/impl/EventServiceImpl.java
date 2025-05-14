@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseBasedOnArtistIdDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
@@ -48,5 +49,10 @@ public class EventServiceImpl implements EventService {
             dto.setEndDate(event.getEndDate().toString());
             return dto;
         }).toList();
+    }
+
+    @Override
+    public List<Event> filterForEvents(SearchForEventsDto searchForEventsDto) {
+        return List.of();
     }
 }
