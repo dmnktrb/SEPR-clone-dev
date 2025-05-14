@@ -30,19 +30,26 @@ public class Performance {
      * The date and time of the performance.
      */
     @Column(nullable = false)
-    private Date date;
+    private LocalDateTime startDate;
+
+    /**
+     * The date and time  when the performance end.
+     * */
+    @Column(nullable = false)
+    private LocalDateTime endDate;
+
 
     /**
      * The event that this performance is based on.
      */
-    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
+    @ManyToOne(optional = false, cascade = CascadeType.ALL)
     @JoinColumn(name = "event_id")
     private Event event;
 
     /**
      * The venue used for this performance.
      */
-    @ManyToOne(optional = false, cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
+    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
     @JoinColumn(name = "venue_id")
     private Venue venue;
 
@@ -58,7 +65,7 @@ public class Performance {
     /**
      * Getter for the date of the performance.
      *
-     * @return the date of this performance
+     * @return the end date of this performance
      */
     public Date getDate() {
         return date;
@@ -87,7 +94,7 @@ public class Performance {
      *
      * @param id the new id of this performance
      */
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -101,12 +108,21 @@ public class Performance {
     }
 
     /**
-     * Setter for the date of the performance.
+     * Setter for the start date of the performance.
      *
-     * @param date the new date of this performance
+     * @param startDate the new start date of this performance
      */
-    public void setDate(Date date) {
-        this.date = date;
+    public void setStartDate(LocalDateTime startDate) {
+        this.startDate = startDate;
+    }
+
+    /**
+     * Setter for the end date of the performance.
+     *
+     * @param endDate the end start date of this performance
+     */
+    public void setEndDate(LocalDateTime endDate) {
+        this.endDate = endDate;
     }
 
     /**
@@ -118,12 +134,90 @@ public class Performance {
         this.venue = venue;
     }
 
+    /**
+     * Getter for economical price.
+     *
+     * @return economical price
+     */
+    public Long getEconomicalPrice() {
+        return economicalPrice;
+    }
+
+    /**
+     * Setter for economical price.
+     *
+     * @param economicalPrice economical price
+     */
+    public void setEconomicalPrice(Long economicalPrice) {
+        this.economicalPrice = economicalPrice;
+    }
+
+    /**
+     * Getter for standard price.
+     *
+     * @returns standard price
+     */
+    public Long getStandardPrice() {
+        return standardPrice;
+    }
+
+    /**
+     * Setter for stnadard price.
+     *
+     * @param standardPrice standard price
+     */
+    public void setStandardPrice(Long standardPrice) {
+        this.standardPrice = standardPrice;
+    }
+
+    /**
+     * Getter for vip price.
+     *
+     * @return vip price
+     */
+    public Long getVipPrice() {
+        return vipPrice;
+    }
+
+    /**
+     * Setter for vip price.
+     *
+     * @param vipPrice vip price
+     */
+    public void setVipPrice(Long vipPrice) {
+        this.vipPrice = vipPrice;
+    }
+
+    /**
+     * Getter for stnading price.
+     *
+     * @return stnading price
+     */
+    public Long getStandingPrice() {
+        return standingPrice;
+    }
+
+    /**
+     * Setter for standing price.
+     *
+     * @param standingPrice standing price
+     */
+    public void setStandingPrice(Long standingPrice) {
+        this.standingPrice = standingPrice;
+    }
+
     @Override
     public String toString() {
         return "Performance{"
-            + ", date=" + date
+            + "id=" + id
+            + ", startDate=" + startDate
+            + ", endDate=" + endDate
             + ", event=" + (event != null ? event.getId() : null)
             + ", venue=" + (venue != null ? venue.getId() : null)
+            + ", economicalPrice=" + economicalPrice
+            + ", standardPrice=" + standardPrice
+            + ", vipPrice=" + vipPrice
+            + ", standingPrice=" + standingPrice
             + '}';
     }
 
@@ -138,28 +232,58 @@ public class Performance {
 
         Performance that = (Performance) o;
 
-        if (!date.equals(that.date)) {
+        if (!id.equals(that.id)) {
+            return false;
+        }
+        if (!startDate.equals(that.startDate)) {
+            return false;
+        }
+
+        if (!endDate.equals(that.endDate)) {
             return false;
         }
         if (!event.equals(that.event)) {
             return false;
         }
-        return id != null ? id.equals(that.id) : that.id == null;
+        if (!venue.equals(that.venue)) {
+            return false;
+        }
+        if (!economicalPrice.equals(that.economicalPrice)) {
+            return false;
+        }
+        if (!standardPrice.equals(that.standardPrice)) {
+            return false;
+        }
+        if (!vipPrice.equals(that.vipPrice)) {
+            return false;
+        }
+        return standingPrice.equals(that.standingPrice);
     }
 
     @Override
     public int hashCode() {
-        int result = 31;
-        result = 31 * result + date.hashCode();
+        int result = id.hashCode();
+        result = 31 * result + startDate.hashCode();
+        result = 31 * result + endDate.hashCode();
         result = 31 * result + event.hashCode();
         result = 31 * result + venue.hashCode();
+        result = 31 * result + economicalPrice.hashCode();
+        result = 31 * result + standardPrice.hashCode();
+        result = 31 * result + vipPrice.hashCode();
+        result = 31 * result + standingPrice.hashCode();
         return result;
     }
 
     public static final class PerformanceBuilder {
-        private Date date;
+        private Long id;
+        private LocalDateTime startDate;
+        private LocalDateTime endDate;
         private Event event;
         private Venue venue;
+        private Long economicalPrice;
+        private Long standardPrice;
+        private Long vipPrice;
+        private Long standingPrice;
 
         private PerformanceBuilder() {
         }
@@ -168,9 +292,18 @@ public class Performance {
             return new PerformanceBuilder();
         }
 
+        public PerformanceBuilder withId(Long id) {
+            this.id = id;
+            return this;
+        }
 
-        public PerformanceBuilder withDate(Date date) {
-            this.date = date;
+        public PerformanceBuilder withStartDate(LocalDateTime startDate) {
+            this.startDate = startDate;
+            return this;
+        }
+
+        public PerformanceBuilder withEndDate(LocalDateTime endDate) {
+            this.endDate = endDate;
             return this;
         }
 
@@ -184,11 +317,37 @@ public class Performance {
             return this;
         }
 
+        public PerformanceBuilder withEconomicalPrice(Long economicalPrice) {
+            this.economicalPrice = economicalPrice;
+            return this;
+        }
+
+        public PerformanceBuilder withStandardPrice(Long standardPrice) {
+            this.standardPrice = standardPrice;
+            return this;
+        }
+
+        public PerformanceBuilder withVipPrice(Long vipPrice) {
+            this.vipPrice = vipPrice;
+            return this;
+        }
+
+        public PerformanceBuilder withStandingPrice(Long standingPrice) {
+            this.standingPrice = standingPrice;
+            return this;
+        }
+
         public Performance build() {
             Performance performance = new Performance();
-            performance.setDate(date);
+            performance.setId(id);
+            performance.setStartDate(startDate);
+            performance.setEndDate(endDate);
             performance.setEvent(event);
             performance.setVenue(venue);
+            performance.setEconomicalPrice(economicalPrice);
+            performance.setStandardPrice(standardPrice);
+            performance.setVipPrice(vipPrice);
+            performance.setStandingPrice(standingPrice);
             return performance;
         }
     }

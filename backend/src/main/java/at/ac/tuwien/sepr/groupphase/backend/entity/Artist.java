@@ -29,29 +29,23 @@ public class Artist {
 
     /**
      * The artist's first name.
-     * Can be null for bands
+     * Can be null for bands.
      */
     @Column(nullable = true)
     private String firstName;
 
     /**
      * The artist's last name.
+     * Can be null for bands.
      */
     @Column(nullable = true)
     private String lastName;
 
     /**
-     * The name of the band the artist is associated with.
-     * Nullable if the artist is a solo performer or if it is already a band.
-     */
-    @Column(nullable = true)
-    private String bandName;
-
-    /**
      * The public or stage name of the artist.
-     * If the artist uses his real name it should also be his artistName
+     * If the artist uses his real name it should also be his artistName.
      */
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String artistName;
 
     /**
@@ -123,24 +117,6 @@ public class Artist {
     }
 
     /**
-     * Gets the band name the artist is affiliated with.
-     *
-     * @return the band name, or null if solo
-     */
-    public String getBandName() {
-        return bandName;
-    }
-
-    /**
-     * Sets the band name for the artist.
-     *
-     * @param bandName the band name to assign
-     */
-    public void setBandName(String bandName) {
-        this.bandName = bandName;
-    }
-
-    /**
      * Gets the artist's public or stage name.
      *
      * @return the artist name
@@ -176,19 +152,19 @@ public class Artist {
         this.events = events;
     }
 
-    public static final class ArtistBuilder {
+    // Builder implementation
+    public static class ArtistBuilder {
         private Long id;
         private String firstName;
         private String lastName;
-        private String bandName;
         private String artistName;
         private List<Event> events;
 
-        private ArtistBuilder() {
-        }
-
         public static ArtistBuilder anArtist() {
             return new ArtistBuilder();
+        }
+
+        public ArtistBuilder() {
         }
 
         public ArtistBuilder withId(Long id) {
@@ -206,10 +182,6 @@ public class Artist {
             return this;
         }
 
-        public ArtistBuilder withBandName(String bandName) {
-            this.bandName = bandName;
-            return this;
-        }
 
         public ArtistBuilder withArtistName(String artistName) {
             this.artistName = artistName;
@@ -226,11 +198,10 @@ public class Artist {
             artist.setId(id);
             artist.setFirstName(firstName);
             artist.setLastName(lastName);
-            artist.setBandName(bandName);
             artist.setArtistName(artistName);
             artist.setEvents(events);
+
             return artist;
         }
     }
 }
-

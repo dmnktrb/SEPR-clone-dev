@@ -1,9 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
-
-import java.util.List;
+import java.util.stream.Stream;
 
 public interface PerformanceService {
 
@@ -14,4 +15,11 @@ public interface PerformanceService {
      * @return all Performances as a list that take place in a given venue
      */
     List<SimplePerformanceDto> getAllPerformancesOfVenue(Long venueId);
+    /**
+     * Get Perormance Information according to certain filters.
+     *
+     * @param filters filters to query according to user preferences
+     * @return Stream of Performances that match the filters
+     */
+    Stream<PerformanceInfoDto> getPerformancesByFilters(SearchForPerformanceDto filters) throws ValidationException;
 }
