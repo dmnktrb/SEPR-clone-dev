@@ -1,8 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
-import at.ac.tuwien.sepr.groupphase.backend.type.Category;
+import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -10,8 +9,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Represents a seat in the system.
@@ -20,7 +23,6 @@ import jakarta.persistence.Table;
 @Table(name = "seat")
 public class Seat {
 
-
     /**
      * A unique ID to identify the seat.
      */
@@ -28,48 +30,39 @@ public class Seat {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /**
+     * Version for optimistic locking.
+     */
+    @Version
+    private Long version;
 
     @Column(nullable = false)
-    private Category category;
+    private SeatCategory seatCategory;
 
     /**
      * The seat number.
      */
     @Column(nullable = false)
-    private int seatNumber;
+    private int colNr;
 
     /**
-     * The price of the seat in cents.
+     * Row number of the seat.
      */
     @Column(nullable = false)
-    private long price; // in cent
+    private int rowNr;
 
     /**
-     * The order to which this seat belongs.
+     * Venue the seat belongs to.
      */
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "order_id", nullable = false)
-    private Order order;
-
-    /**
-     * The user who has purchased this seat.
-     */
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "user_id", nullable = false)
-    private ApplicationUser user;
-
-    /**
-     * The receipt associated with this seat.
-     */
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "receipt_id", nullable = false)
-    private Receipt receipt;
+    @ManyToOne
+    @JoinColumn(name = "venue_id", nullable = false)
+    private Venue venue;
 
     /**
      * The ticket for this seat.
      */
-    @OneToOne(mappedBy = "seat", cascade = CascadeType.ALL)
-    private Ticket ticket;
+    @OneToMany(mappedBy = "seat")
+    private List<Ticket> tickets;
 
     /**
      * Default constructor.
@@ -81,8 +74,8 @@ public class Seat {
      *
      * @return the category of the seat
      */
-    public Category getCategory() {
-        return category;
+    public SeatCategory getSeatCategory() {
+        return seatCategory;
     }
 
     /**
@@ -90,8 +83,8 @@ public class Seat {
      *
      * @param category the category to set
      */
-    public void setCategory(Category category) {
-        this.category = category;
+    public void setSeatCategory(SeatCategory category) {
+        this.seatCategory = category;
     }
 
     /**
@@ -99,89 +92,71 @@ public class Seat {
      *
      * @return the seat number
      */
-    public int getSeatNumber() {
-        return seatNumber;
+    public int getColNr() {
+        return colNr;
     }
 
     /**
      * Setter for the seat number.
      *
-     * @param seatNumber the seat number to set
+     * @param colNr the seat number to set
      */
-    public void setSeatNumber(int seatNumber) {
-        this.seatNumber = seatNumber;
+    public void setColNr(int colNr) {
+        this.colNr = colNr;
     }
 
     /**
-     * Getter for the price of the seat.
+     * Get id.
      *
-     * @return the price in cents
+     * @return id
      */
-    public long getPrice() {
-        return price;
+    public Long getId() {
+        return id;
     }
 
     /**
-     * Setter for the price of the seat.
+     * Set id.
      *
-     * @param price the price to set (in cents)
+     * @param id id
      */
-    public void setPrice(long price) {
-        this.price = price;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     /**
-     * Getter for the order associated with the seat.
+     * Get version.
      *
-     * @return the order
+     * @return version
      */
-    public Order getOrder() {
-        return order;
+    public Long getVersion() {
+        return version;
     }
 
     /**
-     * Setter for the order associated with the seat.
+     * Set version.
      *
-     * @param order the order to set
+     * @param version version
      */
-    public void setOrder(Order order) {
-        this.order = order;
+    public void setVersion(Long version) {
+        this.version = version;
     }
 
     /**
-     * Getter for the user who purchased the seat.
+     * Get seat number of seat.
      *
-     * @return the user
+     * @return seat
      */
-    public ApplicationUser getUser() {
-        return user;
+    public int getRowNr() {
+        return rowNr;
     }
 
     /**
-     * Setter for the user who purchased the seat.
+     * Set row number of seat.
      *
-     * @param user the user to set
+     * @param rowNr row number of the seat
      */
-    public void setUser(ApplicationUser user) {
-        this.user = user;
-    }
-
-    /**
-     * Getter for the receipt associated with the seat.
-     *
-     * @return the receipt
-     */
-    public Receipt getReceipt() {
-        return receipt;
-    }
-
-    /**
-     * Setter for the receipt associated with the seat.
-     *
-     * @param receipt the receipt to set
-     */
-    public void setReceipt(Receipt receipt) {
-        this.receipt = receipt;
+    public void setRowNr(int rowNr) {
+        this.rowNr = rowNr;
     }
 
     /**
@@ -189,29 +164,44 @@ public class Seat {
      *
      * @return the ticket
      */
-    public Ticket getTicket() {
-        return ticket;
+    public List<Ticket> getTickets() {
+        return tickets;
     }
 
     /**
      * Setter for the ticket associated with the seat.
      *
-     * @param ticket the ticket to set
+     * @param tickets the tickets to set
      */
-    public void setTicket(Ticket ticket) {
-        this.ticket = ticket;
+    public void setTickets(List<Ticket> tickets) {
+        this.tickets = tickets;
+    }
+
+    /**
+     * Getter for venue.
+     *
+     * @return venue where the seats are located
+     */
+    public Venue getVenue() {
+        return venue;
+    }
+
+    /**
+     * Setter for the venue.
+     *
+     * @param venue where the seats are located
+     */
+    public void setVenue(Venue venue) {
+        this.venue = venue;
     }
 
     @Override
     public String toString() {
         return "Seat{"
-            + "category=" + (category != null)
-            + ", seatNumber=" + seatNumber
-            + ", price=" + price
-            + ", order=" + (order != null ? order.getId() : null)
-            + ", user=" + (user != null ? user.getId() : null)
-            + ", receipt=" + (receipt != null ? receipt.getId() : null)
-            + ", ticket=" + (ticket != null ? ticket.getId() : null)
+            + "id=" + id
+            + ", seatCategory=" + seatCategory
+            + ", colNr=" + colNr
+            + ", rowNr=" + rowNr
             + '}';
     }
 
@@ -226,47 +216,41 @@ public class Seat {
 
         Seat seat = (Seat) o;
 
-        if (seatNumber != seat.seatNumber) {
+        if (id != null && seat.id != null) {
+            return Objects.equals(id, seat.id);
+        }
+
+        if (colNr != seat.colNr) {
             return false;
         }
-        if (price != seat.price) {
+        if (rowNr != seat.rowNr) {
             return false;
         }
-        if (!category.equals(seat.category)) {
+        if (!Objects.equals(seatCategory, seat.seatCategory)) {
             return false;
         }
-        if (!order.equals(seat.order)) {
-            return false;
-        }
-        if (!user.equals(seat.user)) {
-            return false;
-        }
-        if (!receipt.equals(seat.receipt)) {
-            return false;
-        }
-        return ticket != null ? ticket.equals(seat.ticket) : seat.ticket == null;
+        return Objects.equals(venue, seat.venue);
     }
 
     @Override
     public int hashCode() {
-        int result = category.hashCode();
-        result = 31 * result + seatNumber;
-        result = 31 * result + (int) (price ^ (price >>> 32));
-        result = 31 * result + order.hashCode();
-        result = 31 * result + user.hashCode();
-        result = 31 * result + receipt.hashCode();
-        result = 31 * result + (ticket != null ? ticket.hashCode() : 0);
+        if (id != null) {
+            return id.hashCode();
+        }
+        int result = seatCategory != null ? seatCategory.hashCode() : 0;
+        result = 31 * result + colNr;
+        result = 31 * result + rowNr;
+        result = 31 * result + (venue != null ? venue.getId().hashCode() : 0);
         return result;
     }
 
     public static final class SeatBuilder {
-        private Category category;
-        private int seatNumber;
-        private long price;
-        private Order order;
-        private ApplicationUser user;
-        private Receipt receipt;
-        private Ticket ticket;
+        private Long id;
+        private SeatCategory seatCategory;
+        private int colNr;
+        private List<Ticket> tickets;
+        private int rowNr;
+        private Venue venue;
 
         private SeatBuilder() {}
 
@@ -274,50 +258,44 @@ public class Seat {
             return new SeatBuilder();
         }
 
-        public SeatBuilder withCategory(Category category) {
-            this.category = category;
+        public SeatBuilder withId(long id) {
+            this.id = id;
             return this;
         }
 
-        public SeatBuilder withSeatNumber(int seatNumber) {
-            this.seatNumber = seatNumber;
+        public SeatBuilder withSeatCategory(SeatCategory seatCategory) {
+            this.seatCategory = seatCategory;
             return this;
         }
 
-        public SeatBuilder withPrice(long price) {
-            this.price = price;
+        public SeatBuilder withColNr(int colNr) {
+            this.colNr = colNr;
             return this;
         }
 
-        public SeatBuilder withOrder(Order order) {
-            this.order = order;
+        public SeatBuilder withTickets(List<Ticket> tickets) {
+            this.tickets = tickets;
             return this;
         }
 
-        public SeatBuilder withUser(ApplicationUser user) {
-            this.user = user;
+        public SeatBuilder withRowNr(int rowNr) {
+            this.rowNr = rowNr;
             return this;
         }
 
-        public SeatBuilder withReceipt(Receipt receipt) {
-            this.receipt = receipt;
-            return this;
-        }
-
-        public SeatBuilder withTicket(Ticket ticket) {
-            this.ticket = ticket;
+        public SeatBuilder withVenue(Venue venue) {
+            this.venue = venue;
             return this;
         }
 
         public Seat build() {
             Seat seat = new Seat();
-            seat.setCategory(category);
-            seat.setSeatNumber(seatNumber);
-            seat.setPrice(price);
-            seat.setOrder(order);
-            seat.setUser(user);
-            seat.setReceipt(receipt);
-            seat.setTicket(ticket);
+            seat.setId(id);
+            seat.setSeatCategory(seatCategory);
+            seat.setColNr(colNr);
+            seat.setTickets(tickets);
+            seat.setRowNr(rowNr);
+            seat.setVenue(venue);
             return seat;
         }
     }

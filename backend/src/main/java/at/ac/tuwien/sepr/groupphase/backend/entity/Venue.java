@@ -1,11 +1,16 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import org.mapstruct.Mapper;
+
+import java.util.List;
 
 /**
  * Represents a floor plan with seats and a location name.
@@ -26,6 +31,9 @@ public class Venue {
      */
     @Column(nullable = false)
     private String locationName;
+
+    @OneToMany(mappedBy = "venue", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Seat> seats;
 
     /**
      * The default constructor for a venue.
@@ -48,6 +56,24 @@ public class Venue {
      */
     public void setId(Long id) {
         this.id = id;
+    }
+
+    /**
+     * Get seats of venue.
+     *
+     * @return seats of venue
+     */
+    public List<Seat> getSeats() {
+        return seats;
+    }
+
+    /**
+     * Set seats for venue.
+     *
+     * @param seats to be set
+     */
+    public void setSeats(List<Seat> seats) {
+        this.seats = seats;
     }
 
     /**
