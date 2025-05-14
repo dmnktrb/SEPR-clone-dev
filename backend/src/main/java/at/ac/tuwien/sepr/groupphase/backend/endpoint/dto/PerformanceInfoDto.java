@@ -12,7 +12,8 @@ import java.time.LocalDateTime;
  */
 public record PerformanceInfoDto(
     @NotNull Long performanceId,
-    @NotNull LocalDateTime date,
+    @NotNull LocalDateTime startDate,
+    @NotNull LocalDateTime endDate,
     @Min(0) Long price,
     @NotNull Long eventId,
     @NotNull Long venueId,

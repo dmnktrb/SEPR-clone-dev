@@ -63,7 +63,8 @@ public class PerformanceDataGenerator {
 
                 Performance performance = Performance.PerformanceBuilder.aPerformance()
                     //.withId(i * (-1) - 1) //start from -1 downwards
-                    .withDate(LocalDateTime.now().plusDays(i).truncatedTo(ChronoUnit.HOURS))
+                    .withStartDate(LocalDateTime.now().plusDays(i).truncatedTo(ChronoUnit.HOURS))
+                    .withEndDate(LocalDateTime.now().plusDays(i).plusHours(i + 1).truncatedTo(ChronoUnit.HOURS))
                     .withEvent(events.get((int) i % events.size()))
                     .withFloorplan(venues.get((int) i % venues.size()))
                     .withEconomicalPrice(3000L)

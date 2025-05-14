@@ -40,7 +40,8 @@ public class PerformanceMapper {
 
         return new PerformanceInfoDto(
             performance.getId(),
-            performance.getDate(),
+            performance.getStartDate(),
+            performance.getEndDate(),
             minPriceAvailable,
             performance.getEvent().getId(),
             performance.getVenue().getId(),
