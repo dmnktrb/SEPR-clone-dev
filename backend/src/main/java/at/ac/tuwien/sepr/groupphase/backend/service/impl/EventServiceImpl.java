@@ -43,7 +43,6 @@ public class EventServiceImpl implements EventService {
             EventResponseBasedOnArtistIdDto dto = new EventResponseBasedOnArtistIdDto();
             dto.setId(event.getId());
             dto.setTitle(event.getName());
-            dto.setVenue(event.getVenue());
             dto.setStageName(event.getStageName());
             dto.setBeginDate(event.getStartDate().toString());
             dto.setEndDate(event.getEndDate().toString());

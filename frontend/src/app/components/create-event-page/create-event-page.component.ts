@@ -5,6 +5,8 @@ import { SearchArtistDto } from 'src/app/dtos/searchArtistDto';
 import { AuthService } from 'src/app/services/auth.service';
 import { SearchArtistInputComponent } from 'src/app/components/create-event-page/search-artist-input/search-artist-input.component';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { VenueService } from 'src/app/services/venue.service';
+import { SearchVenueDto } from 'src/app/dtos/searchVenueDto';
 
 
 interface Performance {
@@ -95,8 +97,15 @@ export class CreateEventPageComponent implements OnInit {
   }
 
   searchVenues(query: string): void {
+    const searchDto: SearchVenueDto = {
+      name: query,
+      street: "",
+      city: "",
+      country: "",
+      zipCode: ""
+    }
     this.isLoadingVenues = true;
-    this.venueService.filter(query).subscribe({
+    this.venueService.getVenuesBySearch(searchDto).subscribe({
       next: (results) => {
         this.venueSearchResults = results;
         this.isLoadingVenues = false;
@@ -212,6 +221,7 @@ export class CreateEventPageComponent implements OnInit {
         startDateTime: formValue.startDateTime,
         endDateTime: formValue.endDateTime,
         hallPlan: formValue.hallPlan,
+        venue: formValue.venue,
         tickets: formValue.tickets
       };
       

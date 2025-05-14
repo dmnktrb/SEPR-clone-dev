@@ -65,7 +65,6 @@ public class EventDataGenerator {
                     .withDescription(TEST_DESCRIPTION + " " + i)
                     .withStartDate(LocalDate.now().plusDays(10))
                     .withEndDate(LocalDate.now().plusDays(10))
-                    .withVenue("Elbphilharmonie")
                     .withStageName("Großer Saal")
                     .build();
                 LOGGER.debug("saving event {}", event);
