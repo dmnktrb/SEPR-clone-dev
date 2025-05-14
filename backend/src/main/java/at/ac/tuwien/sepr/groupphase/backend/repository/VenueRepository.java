@@ -19,11 +19,11 @@ public interface VenueRepository extends JpaRepository<Venue, Long> {
     List<Venue> findAllByOrderByLocationNameAsc();
 
     /**
-     * Query all venues.
+     * Query all test venues.
      *
      * @return all venues
      */
-    @Query("SELECT v FROM Venue v WHERE v.id < 0 ORDER BY v.locationName")
+    @Query(value = "SELECT v FROM Venue v ORDER BY v.id DESC")
     List<Venue> findAllTestVenues();
 
     @Transactional

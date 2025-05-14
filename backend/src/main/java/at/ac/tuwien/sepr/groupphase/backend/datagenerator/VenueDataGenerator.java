@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -22,11 +23,11 @@ public class VenueDataGenerator {
 
     private final VenueRepository venueRepository;
 
+    @Autowired
     public VenueDataGenerator(VenueRepository venueRepository) {
         this.venueRepository = venueRepository;
     }
 
-    @Transactional
     @PostConstruct
     public void generateVenues() {
 

@@ -32,6 +32,7 @@ public class PerformanceDataGenerator {
     private final VenueRepository venueRepository;
     private final EventRepository eventRepository;
 
+    @Autowired
     public PerformanceDataGenerator(PerformanceRepository performanceRepository,
                                     VenueRepository venueRepository,
                                     EventRepository eventRepository) {
@@ -40,17 +41,17 @@ public class PerformanceDataGenerator {
         this.eventRepository = eventRepository;
     }
 
-    @Transactional
     @PostConstruct
     public void generatePerformances() {
+        LOGGER.info("=== Starting complete data generation in performance ===");
 
-        if (performanceRepository.findAllTestPerformances().size() > 0) {
-            LOGGER.debug("Performances already generated");
+        if (performanceRepository.count() > 0) {
+            LOGGER.info("Performances already generated");
         } else {
-            LOGGER.debug("Generating {} performance entries", NUMBER_OF_PERFORMANCES);
+            LOGGER.info("Generating {} performance entries", NUMBER_OF_PERFORMANCES);
 
-            List<Venue> venues = venueRepository.findAllTestVenues();
-            List<Event> events = eventRepository.findAllEvents();
+            List<Venue> venues = venueRepository.findAll().stream().limit(10).toList();
+            List<Event> events = eventRepository.findAll().stream().limit(10).toList();
 
             if (venues.isEmpty() || events.isEmpty()) {
                 LOGGER.error("Cannot generate performances - no venues or events available");
@@ -71,7 +72,7 @@ public class PerformanceDataGenerator {
                     .build();
 
                 LOGGER.debug("Saving performance {}", performance);
-                performanceRepository.save(performance);
+                performanceRepository.saveAndFlush(performance);
             }
         }
     }

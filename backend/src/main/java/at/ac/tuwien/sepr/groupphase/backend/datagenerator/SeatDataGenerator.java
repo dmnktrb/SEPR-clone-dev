@@ -35,6 +35,7 @@ public class SeatDataGenerator {
     private final TicketRepository ticketRepository;
     private final VenueRepository venueRepository;
 
+    @Autowired
     public SeatDataGenerator(SeatRepository seatRepository,
                              PerformanceRepository performanceRepository,
                              TicketRepository ticketRepository,
@@ -45,7 +46,6 @@ public class SeatDataGenerator {
         this.venueRepository = venueRepository;
     }
 
-    @Transactional
     @PostConstruct
     public void generateSeats() {
 
@@ -57,6 +57,9 @@ public class SeatDataGenerator {
             List<Performance> performances = performanceRepository.findAllTestPerformances();
             List<Ticket> tickets = ticketRepository.findAllTestTickets();
             List<Venue> venues = venueRepository.findAllTestVenues();
+            performances = performances.stream().limit(10).toList(); // Limit to 10 because 10 test entries
+            tickets = tickets.stream().limit(10).toList(); // Limit to 10 because 10 test entries
+            venues = venues.stream().limit(10).toList(); // Limit to 10 because 10 test entries
 
             if (performances.isEmpty()) {
                 LOGGER.error("Cannot generate seats - no performances available");

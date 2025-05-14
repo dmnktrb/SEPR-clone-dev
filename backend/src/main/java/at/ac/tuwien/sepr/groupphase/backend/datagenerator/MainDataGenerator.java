@@ -8,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -36,6 +37,7 @@ public class MainDataGenerator {
     private final VenueRepository venueRepository;
     private final ArtistRepository artistRepository;
 
+    @Autowired
     public MainDataGenerator(VenueDataGenerator venueDataGenerator,
                              EventDataGenerator eventDataGenerator,
                              PerformanceDataGenerator performanceDataGenerator,
@@ -59,8 +61,8 @@ public class MainDataGenerator {
         this.artistRepository = artistRepository;
     }
 
-    @Transactional
     @PostConstruct
+
     public void generateAllData() {
         LOGGER.info("=== Starting complete data generation ===");
 
@@ -74,23 +76,8 @@ public class MainDataGenerator {
         LOGGER.info("=== Data generation completed successfully ===");
     }
 
-    @Transactional
-    public void deleteAllData() {
-        LOGGER.info("=== Starting complete data deletion ===");
-
-        // Delete in reverse order
-        seatRepository.deleteTestData();
-        performanceRepository.deleteTestData();
-        eventRepository.deleteTestData();
-        venueRepository.deleteTestData();
-        artistRepository.deleteTestData();
-
-        LOGGER.info("=== Data deletion completed successfully ===");
-    }
-
-    @Transactional
+    //@Transactional
     public void regenerateAllData() {
-        //deleteAllData();
         generateAllData();
     }
 }

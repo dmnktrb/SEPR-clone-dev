@@ -101,7 +101,7 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      *
      * @return all performances
      */
-    @Query("SELECT p FROM Performance p WHERE p.id < 0 ORDER BY p.id")
+    @Query(value = "SELECT p FROM Performance p ORDER BY p.id DESC")
     List<Performance> findAllTestPerformances();
 
     @Transactional

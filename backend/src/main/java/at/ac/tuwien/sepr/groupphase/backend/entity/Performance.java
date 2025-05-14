@@ -40,7 +40,7 @@ public class Performance {
     /**
      * The event that this performance is based on.
      */
-    @ManyToOne(optional = false, cascade = CascadeType.ALL)
+    @ManyToOne(optional = false, cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
     @JoinColumn(name = "event_id")
     private Event event;
 
@@ -116,7 +116,7 @@ public class Performance {
      *
      * @param id the new id of this performance
      */
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

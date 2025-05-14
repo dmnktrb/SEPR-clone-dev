@@ -22,10 +22,10 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     List<Event> findAllByOrderByNameAsc();
 
     /**
-     * Query all events.
+     * Query all test events.
      */
-    @Query("SELECT e FROM Event e ORDER BY e.name")
-    List<Event> findAllEvents();
+    @Query(value = "SELECT e FROM Event e ORDER BY e.id DESC")
+    List<Event> findAllTestEvents();
 
     @Transactional
     @Modifying

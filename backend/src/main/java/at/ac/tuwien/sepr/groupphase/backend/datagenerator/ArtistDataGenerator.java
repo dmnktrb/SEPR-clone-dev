@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -26,17 +27,18 @@ public class ArtistDataGenerator {
 
     private final ArtistRepository artistRepository;
 
+    @Autowired
     public ArtistDataGenerator(ArtistRepository artistRepository) {
         this.artistRepository = artistRepository;
     }
 
-    @Transactional
     @PostConstruct
     public void generateArtists() {
+        LOGGER.info("=== Starting complete data generation in artists ===");
         if (artistRepository.count() > 0) {
-            LOGGER.debug("artists already generated");
+            LOGGER.info("artists already generated");
         } else {
-            LOGGER.debug("generating {} artist entries", NUMBER_OF_ARTISTS_TO_GENERATE);
+            LOGGER.info("generating {} artists entries", NUMBER_OF_ARTISTS_TO_GENERATE);
 
             // Generate solo artists
             for (long i = 0; i < NUMBER_OF_ARTISTS_TO_GENERATE / 2; i++) {
@@ -51,8 +53,10 @@ public class ArtistDataGenerator {
                     .withArtistName(artistName)
                     .build();
 
-                LOGGER.debug("saving solo artist {}", artist.getArtistName());
-                artistRepository.save(artist);
+                LOGGER.debug("saving solo artists {}", artist.getArtistName());
+                var artist1 = artistRepository.save(artist);
+                LOGGER.info("generated {} artists: ", artist1);
+
             }
 
             // Generate band artists

@@ -34,16 +34,16 @@ public class EventDataGenerator {
     private final EventRepository eventRepository;
     private final ArtistRepository artistRepository;
 
+    @Autowired
     public EventDataGenerator(EventRepository eventRepository, ArtistRepository artistRepository) {
         this.eventRepository = eventRepository;
         this.artistRepository = artistRepository;
     }
 
-    @Transactional
     @PostConstruct
     public void generateEvents() {
 
-        if (eventRepository.findAllEvents().size() > 0) {
+        if (eventRepository.findAllTestEvents().size() > 0) {
             LOGGER.debug("events already generated");
         } else {
             LOGGER.debug("generating {} event entries", NUMBER_OF_EVENTS_TO_GENERATE);
