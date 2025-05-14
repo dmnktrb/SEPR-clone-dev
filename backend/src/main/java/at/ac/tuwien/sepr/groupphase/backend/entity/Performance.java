@@ -12,7 +12,6 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-
 /**
  * Represents a performance of an event.
  */
@@ -28,7 +27,7 @@ public class Performance {
     private Long id;
 
     /**
-     * The date and time  when the performance starts.
+     * The date and time of the performance.
      */
     @Column(nullable = false)
     private LocalDateTime startDate;
@@ -43,7 +42,7 @@ public class Performance {
     /**
      * The event that this performance is based on.
      */
-    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
+    @ManyToOne(optional = false, cascade = CascadeType.ALL)
     @JoinColumn(name = "event_id")
     private Event event;
 
@@ -53,6 +52,7 @@ public class Performance {
     @ManyToOne(optional = false, cascade = CascadeType.MERGE)
     @JoinColumn(name = "venue_id")
     private Venue venue;
+
 
     /**
      * Price for the economical category.
@@ -87,23 +87,6 @@ public class Performance {
         return id;
     }
 
-    /**
-     * Getter for the startDate of the performance.
-     *
-     * @return the start date of this performance
-     */
-    public LocalDateTime getStartDate() {
-        return startDate;
-    }
-
-    /**
-     * Getter for the endDate of the performance.
-     *
-     * @return the end date of this performance
-     */
-    public LocalDateTime getEndDate() {
-        return endDate;
-    }
 
     /**
      * Getter for the event of the performance.
@@ -231,6 +214,14 @@ public class Performance {
         return standingPrice;
     }
 
+    public LocalDateTime getStartDate() {
+        return startDate;
+    }
+
+    public LocalDateTime getEndDate() {
+        return endDate;
+    }
+
     /**
      * Setter for standing price.
      *
@@ -276,7 +267,6 @@ public class Performance {
         if (!endDate.equals(that.endDate)) {
             return false;
         }
-
         if (!event.equals(that.event)) {
             return false;
         }
@@ -347,7 +337,7 @@ public class Performance {
             return this;
         }
 
-        public PerformanceBuilder withFloorplan(Venue venue) {
+        public PerformanceBuilder withVenue(Venue venue) {
             this.venue = venue;
             return this;
         }

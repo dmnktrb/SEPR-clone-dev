@@ -1,44 +1,45 @@
 <div class="form-row">
-    <div class="form-column">
-
-        <div class="input-wrapper">
-            <h1 class="label-title">Venuename</h1>
-            <input type="text" [(ngModel)]="searchVenueDto.venuename" (focus)="onFocus('venuename')"
-                class="input input-field" />
-        </div>
-
-        <div class="input-wrapper">
-            <h1 class="label-title">Street</h1>
-            <input type="text" [(ngModel)]="searchVenueDto.street" (focus)="onFocus('street')"
-                class="input input-field" />
-        </div>
-    </div>
-
-    <div class="form-column">
-
-        <div class="input-wrapper">
-            <h1 class="label-title">Country</h1>
-            <input type="text" class="input input-field" [ngClass]="{'invalid': !isCountryValid()}"
-                [(ngModel)]="searchVenueDto.country" (focus)="onFocus('country'); onCountryFocus()"
-                (blur)="onCountryBlur()" (input)="filterCountrySuggestions()" />
-            <ul *ngIf="countryInputFocused && filteredCountrySuggestions.length > 0" class="suggestion-list">
-                <li *ngFor="let suggestion of filteredCountrySuggestions" class="suggestion-item"
-                    (mousedown)="selectCountrySuggestion(suggestion)">
-                    {{ suggestion }}
-                </li>
-            </ul>
-        </div>
-
-        <div class="input-wrapper">
-            <h1 class="label-title">PLZ</h1>
-            <input type="text" [(ngModel)]="searchVenueDto.plz" (focus)="onFocus('plz')" class="input input-field" />
-        </div>
-    </div>
-
+  <div class="form-column">
 
     <div class="input-wrapper">
-        <h1 class="label-title">Location</h1>
-        <input type="text" [(ngModel)]="searchVenueDto.location" (focus)="onFocus('location')"
-            class="input input-field" />
+      <h1 class="label-title">Venue Name</h1>
+      <input type="text" [(ngModel)]="searchVenueDto.name" (focus)="onFocus('name')"
+             class="input input-field" placeholder="Kalturbrauerei" />
     </div>
+
+    <div class="input-wrapper">
+      <h1 class="label-title">Street</h1>
+      <input type="text" [(ngModel)]="searchVenueDto.street" (focus)="onFocus('street')"
+             class="input input-field" placeholder="Favouritenstraße 1" />
+    </div>
+  </div>
+
+  <div class="form-column">
+
+    <div class="input-wrapper">
+      <h1 class="label-title">Country</h1>
+      <input type="text" class="input input-field" [ngClass]="{'invalid': !isCountryValid()}"
+             [(ngModel)]="searchVenueDto.country" (focus)="onFocus('country'); onCountryFocus()"
+             (blur)="onCountryBlur()" (input)="filterCountrySuggestions()"
+             placeholder="Austria" />
+      <ul *ngIf="countryInputFocused && filteredCountrySuggestions.length > 0" class="suggestion-list">
+        <li *ngFor="let suggestion of filteredCountrySuggestions" class="suggestion-item"
+            (mousedown)="selectCountrySuggestion(suggestion)">
+          {{ suggestion }}
+        </li>
+      </ul>
+    </div>
+
+    <div class="input-wrapper">
+      <h1 class="label-title">Zip Code</h1>
+      <input type="text" [(ngModel)]="searchVenueDto.zipCode" (focus)="onFocus('zipCode')"
+             class="input input-field" placeholder="1040" />
+    </div>
+  </div>
+
+  <div class="input-wrapper">
+    <h1 class="label-title">City</h1>
+    <input type="text" [(ngModel)]="searchVenueDto.city" (focus)="onFocus('city')"
+           class="input input-field" placeholder="Vienna" />
+  </div>
 </div>

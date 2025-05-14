@@ -1,28 +1,31 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import java.util.Collection;
+
 @Repository
 public interface PerformanceRepository extends JpaRepository<Performance, Long> {
+
+    List<Performance> findByVenue_Id(Long venueId);
+
+    List<Performance> findByVenue_IdIn(Collection<Long> venueId);
+
     /**
      * Query List of performances that match some filters.
      *
      * @param startDate lower bound for the date
-     * @param endDate upper bound for the date
-     * @param maxPrice maximum price the user wants to pay
-     * @param eventId id of the event the performance should be part of
-     * @param venueId id of the venue the performance should take place at
+     * @param endDate   upper bound for the date
+     * @param maxPrice  maximum price the user wants to pay
+     * @param eventId   id of the event the performance should be part of
+     * @param venueId   id of the venue the performance should take place at
      * @return all events that match filters
      */
     @Query("SELECT DISTINCT p FROM Performance p "
@@ -103,8 +106,4 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     @Query("SELECT p FROM Performance p")
     List<Performance> findAllTestPerformances();
 
-    @Transactional
-    @Modifying
-    @Query("DELETE FROM Performance p WHERE p.id < 0 ")
-    void deleteTestData();
 }

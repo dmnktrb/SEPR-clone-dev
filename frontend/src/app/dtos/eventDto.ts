@@ -6,3 +6,8 @@ export interface EventDto {
   venue: string;
   stageName: string;
 }
+
+export interface MinimalEventInfoDto  {
+  id?: number;
+  name: string;
+}
