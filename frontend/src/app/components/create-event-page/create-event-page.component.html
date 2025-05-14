@@ -27,16 +27,46 @@
             >
           </div>
 
+          <!-- Artists Section -->
           <div class="mb-6">
-            <label for="artist" class="block mb-2 font-medium">Artist</label>
-            <input 
-              type="text" 
-              id="artist" 
-              formControlName="artist" 
-              placeholder="Enter event artist"
-              class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
-              [ngClass]="{'border-red-500': eventForm.get('artist')?.touched && eventForm.get('artist')?.invalid}"
-            >
+            <div class="flex justify-between items-center mb-4">
+              <label class="block font-medium">Artists</label>
+              <button 
+                type="button" 
+                class="bg-indigo-600 hover:bg-indigo-700 py-2 px-4 rounded flex items-center text-sm"
+                (click)="toggleArtistSearch()"
+              >
+                <i class="material-icons-outlined mr-1">add</i> Add Artist
+              </button>
+            </div>
+
+            <!-- Artist search component -->
+            <div *ngIf="showArtistSearch" class="mb-4">
+              <app-search-artist-input (artistSelected)="onArtistSelected($event)"></app-search-artist-input>
+            </div>
+
+            <!-- Selected artists list -->
+            <div class="bg-layer-3 rounded-lg p-1">
+              <div *ngIf="selectedArtists.length === 0" class="text-slate-400 text-center py-8">
+                No artists added yet. Click "Add Artist" to add your first artist.
+              </div>
+
+              <div *ngFor="let artist of selectedArtists; let i = index" class="flex justify-between items-center bg-layer-3 rounded-lg px-4 py-3 mb-2 last:mb-0">
+                <div>
+                  <h5 class="font-medium">{{ getArtistDisplayName(artist) }}</h5>
+                  <p *ngIf="artist.artistname && (artist.firstname || artist.lastname)" class="text-sm text-slate-400">
+                    {{ artist.firstname }} {{ artist.lastname }}
+                  </p>
+                </div>
+                <button 
+                  type="button"
+                  class="p-2 text-slate-400 hover:text-red-500 transition-colors"
+                  (click)="removeArtist(i)"
+                >
+                  <i class="material-icons-outlined">delete</i>
+                </button>
+              </div>
+            </div>
           </div>
   
           <!-- Details -->

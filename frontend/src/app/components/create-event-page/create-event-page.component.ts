@@ -1,7 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { SearchArtistDto } from 'src/app/dtos/searchArtistDto';
 import { AuthService } from 'src/app/services/auth.service';
+import { SearchArtistInputComponent } from 'src/app/components/create-event-page/search-artist-input/search-artist-input.component';
+
 
 interface Performance {
   id: number;
@@ -20,7 +23,8 @@ interface TicketType {
   selector: 'app-create-event-page',
   imports: [
     CommonModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    SearchArtistInputComponent
   ],
   templateUrl: './create-event-page.component.html',
   styleUrl: './create-event-page.component.scss'
@@ -37,10 +41,12 @@ export class CreateEventPageComponent implements OnInit {
   performances: Performance[] = [];
   nextPerformanceId = 1;
 
+  selectedArtists: SearchArtistDto[] = [];
+  showArtistSearch = false;
+
   constructor(private fb: FormBuilder, private authService: AuthService) {
     this.eventForm = this.fb.group({
       title: ['', Validators.required],
-      artist: ['', Validators.required],
       details: ['', Validators.required],
       isDraft: [true],
       category: ['Theater'],
@@ -187,6 +193,7 @@ export class CreateEventPageComponent implements OnInit {
     if (this.eventForm.valid && this.performances.length > 0) {
       const eventData = {
         ...this.eventForm.value,
+        artists: this.selectedArtists,
         performances: this.performances,
         image: this.selectedFile
       };
@@ -195,6 +202,9 @@ export class CreateEventPageComponent implements OnInit {
       // Additional logic for form submission
     } else {
       // Mark all form controls as touched to show validation errors
+      if (this.selectedArtists.length === 0) {
+        alert('Please add at least one artist');
+      }
       this.markFormGroupTouched(this.eventForm);
     }
   }
@@ -279,5 +289,34 @@ export class CreateEventPageComponent implements OnInit {
 
   get isAdmin(): boolean {
     return this.authService.isAdmin();
+  }
+
+  toggleArtistSearch(): void {
+    this.showArtistSearch = !this.showArtistSearch;
+  }
+
+  onArtistSelected(artist: SearchArtistDto): void {
+    // Check if artist is already in the list
+    const exists = this.selectedArtists.some(a => 
+      (a.id && a.id === artist.id) || 
+      (a.artistname === artist.artistname && a.firstname === artist.firstname && a.lastname === artist.lastname)
+    );
+    
+    if (!exists) {
+      this.selectedArtists.push(artist);
+    }
+    
+    this.showArtistSearch = false;
+  }
+
+  removeArtist(index: number): void {
+    this.selectedArtists.splice(index, 1);
+  }
+
+  getArtistDisplayName(artist: SearchArtistDto): string {
+    if (artist.artistname) {
+      return artist.artistname;
+    }
+    return `${artist.firstname} ${artist.lastname}`.trim();
   }
 }
