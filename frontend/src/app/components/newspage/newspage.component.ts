@@ -69,7 +69,6 @@ export class NewspageComponent implements OnInit {
         this.defaultServiceErrorHandling(error);
       }
     });
-    console.log(this.allEvents);
   }
 
   /**
@@ -80,7 +79,6 @@ export class NewspageComponent implements OnInit {
   }
 
   openAddModal(newsPageAddModal: TemplateRef<any>) {
-    console.log(this.allEvents);
     this.currentNewsPage = new NewsPage();
     this.modalService.open(newsPageAddModal, {ariaLabelledBy: 'modal-basic-title'});
   }
@@ -90,12 +88,6 @@ export class NewspageComponent implements OnInit {
       next: res => {
         this.currentNewsPage = res;
         this.currentNewsPage.imageUrls = [];
-        this.currentNewsPage.imageIds?.forEach(imageId => {
-          this.newsPageService.getImageBlob(imageId).subscribe(blob => {
-            const url = URL.createObjectURL(blob);
-            this.currentNewsPage.imageUrls.push(url);
-          });
-        });
         this.currentNewsPage.eventIds = res.eventIds;
         this.newsPageService.previewData = {
           id: res.id,
@@ -107,7 +99,7 @@ export class NewspageComponent implements OnInit {
           isDraft: res.isDraft,
           publishedAt: res.publishedAt,
           imageUrls: this.currentNewsPage.imageUrls,
-          images: this.currentNewsPage.images
+          images: this.currentNewsPage.images,
         };
         this.router.navigate(['/news/preview']);
       },
@@ -115,32 +107,6 @@ export class NewspageComponent implements OnInit {
         this.defaultServiceErrorHandling(err);
       }
     });
-  }
-
-
-
-  /**
-   * Starts form validation and builds a NewsPage dto for sending a creation request if the form is valid.
-   * If the procedure was successful, the form will be cleared.
-   */
-  addNewsPage(form) {
-    this.submitted = true;
-    if (form.valid) {
-      this.currentNewsPage.publishedAt = new Date().toISOString();
-      this.createNewsPage(this.currentNewsPage);
-      this.clearForm();
-    }
-  }
-
-  saveChanges(form){
-    this.submitted = true;
-    if(form.valid){
-      this.currentNewsPage.publishedAt = new Date().toISOString();
-      this.currentNewsPage.images = [];
-      this.currentNewsPage.isDraft = false;
-      this.saveChangesToNewsPage(this.currentNewsPage)
-      this.clearForm();
-    }
   }
 
   getNewsPage(): NewsPage[] {
@@ -166,7 +132,6 @@ export class NewspageComponent implements OnInit {
     this.newsPageService.createNewsPage(NewsPage).subscribe({
         next:  (response) => {
           this.loadNewsPage();
-          console.log(response)
         },
         error: error => {
           this.defaultServiceErrorHandling(error);
@@ -179,7 +144,6 @@ export class NewspageComponent implements OnInit {
     this.newsPageService.saveChanges(NewsPage).subscribe({
       next: (response) =>{
         this.loadNewsPage();
-        console.log(response)
       },
       error: err =>
         this.defaultServiceErrorHandling(err)
@@ -205,8 +169,6 @@ export class NewspageComponent implements OnInit {
     });
   }
 
-
-
   private defaultServiceErrorHandling(error: any) {
     console.log(error);
     this.error = true;
@@ -220,68 +182,6 @@ export class NewspageComponent implements OnInit {
   private clearForm() {
     this.currentNewsPage = new NewsPage();
     this.submitted = false;
-  }
-
-  public addNewImageToNewsPage(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const previewContainer = document.getElementById('imagePreview');
-    if (!input.files || !previewContainer) return;
-
-    const files = Array.from(input.files);
-
-    files.forEach(file => {
-      if (!file.type.startsWith('image/')) return;
-
-      const reader = new FileReader();
-
-      reader.onload = (e) => {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'relative group';
-
-        const img = document.createElement('img');
-        img.src = e.target?.result as string;
-        img.className = 'w-full h-auto rounded shadow z-0';
-
-        this.currentNewsPage.images.push(file);
-        const imageKey = this.currentNewsPage.images.length - 1;
-        this.currentNewsPage.filetype.set(imageKey, file.type);
-
-        const removeButton = document.createElement('button');
-        removeButton.innerText = '✕';
-        removeButton.className = `
-        absolute top-2 right-2 z-20
-        bg-red-600 text-white
-        rounded-full w-6 h-6
-        flex items-center justify-center
-        text-xs font-bold
-        hover:bg-red-700
-        shadow-lg
-        transition`;
-
-        removeButton.onclick = () => {
-          previewContainer.removeChild(wrapper);
-
-          const fileIndex = this.currentNewsPage.images.indexOf(file);
-          if (fileIndex !== -1) {
-            this.currentNewsPage.images.splice(fileIndex, 1);
-          }
-
-          this.currentNewsPage.filetype.clear();
-          this.currentNewsPage.images.forEach((imgFile, idx) => {
-            this.currentNewsPage.filetype.set(idx, imgFile.type);
-          });
-        };
-
-        wrapper.appendChild(img);
-        wrapper.appendChild(removeButton);
-        previewContainer.appendChild(wrapper);
-      };
-
-      reader.readAsDataURL(file);
-    });
-
-    console.log(this.currentNewsPage.images);
-    console.log(this.currentNewsPage.filetype);
   }
 
   isValidDate(date: string): boolean {

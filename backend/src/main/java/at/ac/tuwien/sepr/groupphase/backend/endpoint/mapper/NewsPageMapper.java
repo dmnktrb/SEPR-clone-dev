@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Named;
+import org.mapstruct.Mapping;
 
 import java.util.List;
 
@@ -23,6 +24,7 @@ public interface NewsPageMapper {
     @IterableMapping(qualifiedByName = "simpleNewsPage")
     List<SimpleNewsPageDto> newsPageToSimpleNewsPageDto(List<NewsPage> newsPage);
 
+    @Mapping(target = "eventIds", expression = "java(newsPage.getEvents() != null ? newsPage.getEvents().stream().map(e -> e.getId()).toArray(Long[]::new) : new Long[0])")
     DetailedNewsPageDto newsPageToDetailedNewsPageDto(NewsPage newsPage);
 
     NewsPage detailedNewsPageDtoToNewsPage(DetailedNewsPageDto detailedNewsPageDto);

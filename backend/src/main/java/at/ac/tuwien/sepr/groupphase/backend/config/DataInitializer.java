@@ -60,9 +60,32 @@ public class DataInitializer {
                 .withStageName("Main Floor")
                 .build();
 
+            Event event3 = Event.EventBuilder.anEvent()
+                .withName("Test Night")
+                .withCategory(Category.CONCERT)
+                .withDescription("This is only a test.")
+                .withStartDate(LocalDate.now().plusDays(60))
+                .withEndDate(LocalDate.now().plusDays(70))
+                .withVenue("Musikverein Wien")
+                .withStageName("Goldener Saal")
+                .build();
+
+            Event event4 = Event.EventBuilder.anEvent()
+                .withName("Smooth Jazz")
+                .withCategory(Category.OPERA)
+                .withDescription("Smooth Operator - We have received a penalty for that.")
+                .withStartDate(LocalDate.now().plusDays(50))
+                .withEndDate(LocalDate.now().plusDays(70))
+                .withVenue("Grelle Forelle")
+                .withStageName("Main Floor")
+                .build();
+
+
 
             eventRepository.save(event1);
             eventRepository.save(event2);
+            eventRepository.save(event3);
+            eventRepository.save(event4);
         }
 
         if (userRepository.findUserByEmail("user@email.com") == null) {

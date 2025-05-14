@@ -3,8 +3,9 @@ import {NewsPageService} from "../../../services/news-page.service";
 import {Router, RouterLink} from "@angular/router";
 import {NewsPage} from "../../../dtos/newsPage";
 import {CommonModule, DatePipe, NgForOf} from "@angular/common";
-import {isValidDate} from "rxjs/internal/util/isDate";
 import {FormsModule} from "@angular/forms";
+import {Events} from "../../../dtos/events";
+import {EventService} from "../../../services/event.service";
 
 @Component({
   selector: 'app-news-page-preview',
@@ -24,45 +25,55 @@ export class NewsPagePreviewComponent implements OnInit{
   public today: Date = new Date();
   imageUrls: String[];
   isPreview = false;
+  LinkedEvents: Events[] = [];
+  eventSearch: string = '';
+  allEvents: Events[] = [];
+  filteredAvailableEvents: Events[] = [];
 
-  constructor(private router: Router, private newsPageService: NewsPageService, private cdRef: ChangeDetectorRef) {
+  constructor(private router: Router, private newsPageService: NewsPageService, private eventService: EventService, private cdRef: ChangeDetectorRef) {
   }
 
   ngOnInit() {
     this.pageData = this.newsPageService.previewData;
     this.getImages();
+    this.getLinkedEvents()
     this.isPreview = this.isValidDate(this.pageData.publishedAt);
   }
 
   getImages(): void {
     this.imageUrls = [];
-    if (!this.pageData.images) {
-      this.pageData.images = [];
-    }
+
+    const alreadyFetched = new Set<string>();
 
     for (const id of this.pageData.imageIds ?? []) {
-      this.newsPageService.getImageBlob(id).subscribe({
-        next: (blob: Blob) => {
-          const imageUrl = URL.createObjectURL(blob);
-          this.imageUrls.push(imageUrl);
-          this.cdRef.detectChanges();
-        },
-        error: (error) => {
-          console.error(`Failed to load image with ID ${id}`, error);
-        }
-      });
+      if (!alreadyFetched.has(id.toString())) {
+        alreadyFetched.add(id.toString());
+        this.newsPageService.getImageBlob(id).subscribe({
+          next: (blob: Blob) => {
+            const imageUrl = URL.createObjectURL(blob);
+            this.imageUrls.push(imageUrl);
+            this.cdRef.detectChanges();
+          },
+          error: (error) => {
+            console.error(`Failed to load image with ID ${id}`, error);
+          }
+        });
+      }
     }
 
     for (const file of this.pageData.images ?? []) {
       const reader = new FileReader();
       reader.onload = (e) => {
-        this.imageUrls.push(e.target?.result as string);
-        this.cdRef.detectChanges();
+        const result = e.target?.result as string;
+        if (!this.imageUrls.includes(result)) {
+          this.imageUrls.push(result);
+          this.cdRef.detectChanges();
+        }
       };
       reader.readAsDataURL(file);
     }
-
   }
+
 
   isValidDate(date: string): boolean {
     return !isNaN(Date.parse(date));
@@ -155,6 +166,42 @@ export class NewsPagePreviewComponent implements OnInit{
       filetype: this.pageData.filetype,
       imageUrls: this.pageData.imageUrls
     };
+  }
+
+  getLinkedEvents(): void {
+    this.newsPageService.getLinkedEvents(this.pageData.id).subscribe({
+      next: (events) => {
+        this.LinkedEvents = events;
+        this.eventService.getAllEventsInFuture().subscribe({
+          next: all => {
+            this.allEvents = all;
+            this.filterAvailableEvents();
+          }
+        });
+      },
+      error: (err) => console.error('Failed to fetch linked events', err)
+    });
+  }
+
+  filterAvailableEvents(): void {
+    const query = this.eventSearch.toLowerCase();
+    this.filteredAvailableEvents = this.allEvents.filter(e =>
+      e.title.toLowerCase().includes(query) &&
+      !this.LinkedEvents.find(linked => linked.id === e.id)
+    );
+  }
+
+  addEvent(event: Events): void {
+    this.LinkedEvents.push(event);
+    this.pageData.eventIds ??= [];
+    this.pageData.eventIds.push(event.id);
+    this.eventSearch = '';
+    this.filterAvailableEvents();
+  }
+
+  removeEvent(event: Events): void {
+    this.LinkedEvents = this.LinkedEvents.filter(e => e.id !== event.id);
+    this.pageData.eventIds = this.pageData.eventIds?.filter(id => id !== event.id);
   }
 
 

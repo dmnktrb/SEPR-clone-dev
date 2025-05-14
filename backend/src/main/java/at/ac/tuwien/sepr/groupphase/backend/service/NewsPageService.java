@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
@@ -45,5 +46,7 @@ public interface NewsPageService {
     void publishDraft(Long id);
 
     void deleteImage(Long id);
+
+    BasicEventInfoDto[] getEvents(Long id);
 
 }

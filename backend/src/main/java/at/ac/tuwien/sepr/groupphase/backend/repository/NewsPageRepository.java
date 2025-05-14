@@ -25,4 +25,8 @@ public interface NewsPageRepository extends JpaRepository<NewsPage, Long> {
     @Query("SELECT n FROM NewsPage n LEFT JOIN FETCH n.images WHERE n.id = :id")
     Optional<NewsPage> findByIdWithImages(@Param("id") Long id);
 
+    @Query("SELECT n FROM NewsPage n LEFT JOIN FETCH n.images LEFT JOIN FETCH n.events WHERE n.id = :id")
+    Optional<NewsPage> findByIdWithImagesAndEvents(@Param("id") Long id);
+
+
 }

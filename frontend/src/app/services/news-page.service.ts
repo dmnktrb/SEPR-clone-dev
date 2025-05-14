@@ -4,6 +4,7 @@ import {NewsPage} from '../dtos/newsPage';
 import {Observable, ObservedValueOf} from 'rxjs';
 import {Globals} from '../global/globals';
 import {forEach} from "lodash";
+import {Events} from "../dtos/events";
 
 @Injectable({
   providedIn: 'root'
@@ -75,6 +76,7 @@ export class NewsPageService {
     }
     const eventIds = NewsPage.eventIds ?? [];
     formData.append('eventIds', JSON.stringify(eventIds));
+    console.log(NewsPage)
     console.log(formData)
     return this.httpClient.post(this.newsPageBaseUri, formData);
   }
@@ -118,6 +120,10 @@ export class NewsPageService {
 
   removeImage(id:number):Observable<void>{
     return this.httpClient.delete<void>(`${this.newsPageBaseUri}/image/${id}`);
+  }
+
+  getLinkedEvents(id: number): Observable<Events[]> {
+    return this.httpClient.get<Events[]>(`${this.newsPageBaseUri}/events/${id}`);
   }
 
 }

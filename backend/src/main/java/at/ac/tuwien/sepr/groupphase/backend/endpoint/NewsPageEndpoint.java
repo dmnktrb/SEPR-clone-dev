@@ -1,10 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsPageCreationResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleNewsPageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.NewsPageMapper;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.service.NewsPageService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -83,6 +85,13 @@ public class NewsPageEndpoint {
             .body(image.getData());
     }
 
+    @Secured("ROLE_USER")
+    @GetMapping(path = "events/{id}")
+    public BasicEventInfoDto[] getEvets(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/events/{id}");
+        return this.newsPageService.getEvents(id);
+    }
+
 
     @Secured("ROLE_USER")
     @GetMapping(value = "/{id}")
@@ -97,6 +106,7 @@ public class NewsPageEndpoint {
     public NewsPageCreationResponseDto findResponseDto(@PathVariable(name = "id") Long id) {
         LOGGER.info("GET /api/v1/newsPages/id/simple");
         DetailedNewsPageDto newsPageDto = newsPageMapper.newsPageToDetailedNewsPageDto(newsPageService.findOneWithImages(id));
+        System.out.println(Arrays.toString(newsPageDto.getEventIds()));
         return mapToResponseDto(newsPageDto);
     }
 
@@ -115,9 +125,9 @@ public class NewsPageEndpoint {
         @RequestParam("eventIds") String eventIdsJson) throws IOException {
         LOGGER.info("POST /api/v1/newsPages - id: {}, title: {}, summary: {}, text: {}, isDraft: {}, filetype: {}, eventIdsJson: {}",
             id, title, summary, text, isDraft, filetypes, eventIdsJson);
+        System.out.println(eventIdsJson);
         DetailedNewsPageDto newspageDto = mapToDetailedNewsPageDto(id, title, summary, text, isDraft, image, filetypes, eventIdsJson);
         DetailedNewsPageDto savedNewsPage =  this.newsPageService.publishNewsPage(newspageDto);
-        System.out.println("IS DRAFT: " + isDraft);
         return mapToResponseDto(savedNewsPage);
     }
 

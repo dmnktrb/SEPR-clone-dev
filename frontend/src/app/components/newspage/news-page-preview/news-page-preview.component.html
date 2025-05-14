@@ -32,21 +32,43 @@
         {{ today | date:'shortDate' }}
 
         <!-- Event IDs -->
-        <div *ngIf="pageData?.eventIds?.length">
-          <span *ngFor="let eventId of pageData.eventIds; let i = index" class="block">
-            <ng-container *ngIf="isPreview; else editEventId">
-              Event ID: {{ eventId }}
-            </ng-container>
-            <ng-template #editEventId>
-              <input
-                [(ngModel)]="pageData.eventIds[i]"
-                [name]="'eventId' + i"
-                class="bg-[#302e53]  text-white rounded px-2 py-1 w-full mt-1"
-                placeholder="Edit event ID"
-              />
-            </ng-template>
-          </span>
+        <!-- Only when editing -->
+        <div *ngIf="!isPreview" class="w-full">
+          <label class="text-sm text-white">Add Events</label>
+          <input
+            type="text"
+            class="text-black w-full px-2 py-1 rounded mt-1"
+            [(ngModel)]="eventSearch"
+            (input)="filterAvailableEvents()"
+            placeholder="Search for event..."
+            [ngModelOptions]="{standalone: true}"
+          />
+
+          <ul *ngIf="filteredAvailableEvents.length > 0" class="bg-white text-black rounded shadow mt-1">
+            <li *ngFor="let event of filteredAvailableEvents" (click)="addEvent(event)" class="px-2 py-1 hover:bg-gray-200 cursor-pointer">
+              {{ event.title }}
+            </li>
+          </ul>
         </div>
+
+        <!-- Display all selected events -->
+        <div class="mt-2 flex flex-wrap gap-2">
+          <ng-container *ngFor="let event of LinkedEvents">
+            <span class="bg-blue-600 text-white px-2 py-1 rounded flex items-center gap-1">
+              {{ event.title }}
+              <!-- Show remove button only if NOT in preview mode -->
+              <button
+                *ngIf="!isPreview"
+                type="button"
+                (click)="removeEvent(event)"
+                class="ml-1 text-white hover:text-red-300 font-bold">
+                ×
+              </button>
+            </span>
+          </ng-container>
+        </div>
+
+
       </div>
 
       <!-- Images -->

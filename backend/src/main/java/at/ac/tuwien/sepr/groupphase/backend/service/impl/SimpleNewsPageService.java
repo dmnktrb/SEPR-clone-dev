@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsPageCreationResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
@@ -61,10 +62,11 @@ public class SimpleNewsPageService implements NewsPageService {
 
     @Override
     public NewsPage findOneWithImages(Long id) {
-        LOGGER.debug("Find message with id {}", id);
-        return newsPageRepository.findByIdWithImages(id)
+        LOGGER.info("Find newspage with id {}", id);
+        return newsPageRepository.findByIdWithImagesAndEvents(id)
             .orElseThrow(() -> new NotFoundException("Could not find message with id " + id));
     }
+
 
 
     @Override
@@ -76,8 +78,8 @@ public class SimpleNewsPageService implements NewsPageService {
         } else {
             newsPage.setPublishedAt(LocalDateTime.now());
         }
-        System.out.println("THERE ARE IMAGES HERE " + newsPage.getImages());
         NewsPage saved = newsPageRepository.save(mapForSaving(newsPage));
+        System.out.println(saved.getEvents());
         LOGGER.info("NewsPage saved with id {} and title '{}'", saved.getId(), saved.getTitle());
         return mapForSavingInverse(saved);
     }
@@ -162,6 +164,19 @@ public class SimpleNewsPageService implements NewsPageService {
         LOGGER.info("Image with id {} deleted", id);
     }
 
+    @Override
+    public BasicEventInfoDto[] getEvents(Long id) {
+        LOGGER.info("GET /api/v1/newsPages/events/{}", id);
+        NewsPage page = this.newsPageRepository.findByIdWithImagesAndEvents(id)
+            .orElseThrow(() -> new NotFoundException("NewsPage not found with id: " + id));
+
+        return page.getEvents().stream()
+            .map(event -> {
+                BasicEventInfoDto dto = new BasicEventInfoDto(event.getName(), event.getDescription(), event.getId());
+                return dto;
+            })
+            .toArray(BasicEventInfoDto[]::new);
+    }
 
 
     private NewsPage mapForSaving(DetailedNewsPageDto newsPageDto) {

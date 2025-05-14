@@ -28,6 +28,9 @@ export class NewsPageFormComponent implements OnInit {
   currentNewsPage: NewsPage;
   submitted = false;
   allEvents: Events[] = []
+  searchTerm: string = '';
+  filteredEvents: Events[] = [];
+  selectedEvents: Events[] = [];
 
   constructor(private newsPageService: NewsPageService,
               private router: Router,
@@ -160,13 +163,47 @@ export class NewsPageFormComponent implements OnInit {
     this.allEvents = [];
     this.eventService.getAllEventsInFuture().subscribe({
       next: (allevents) => {
-        this.allEvents = allevents;
+        this.allEvents = allevents.map(e => {
+          return {
+            id: e.id,
+            name: e.title,
+            description: e.description,
+            date: '',
+            category: ''
+          };
+        });
       },
       error: (error) => {
         console.error('Failed to load events', error);
       }
     });
   }
+
+
+  filterEvents(): void {
+    console.log(this.allEvents)
+    const term = this.searchTerm?.toLowerCase() || '';
+    this.filteredEvents = this.allEvents
+      .filter(event =>
+        event.name.toLowerCase().includes(term) &&
+        !this.selectedEvents.some(e => e.id === event.id)
+      );
+  }
+
+  selectEvent(event: Events): void {
+    this.selectedEvents.push(event);
+    this.currentNewsPage.eventIds ??= [];
+    this.currentNewsPage.eventIds.push(event.id);
+    console.log(event.id)
+    this.searchTerm = '';
+    this.filteredEvents = [];
+  }
+
+  removeEvent(event: Events): void {
+    this.selectedEvents = this.selectedEvents.filter(e => e.id !== event.id);
+    this.currentNewsPage.eventIds = this.currentNewsPage.eventIds?.filter(id => id !== event.id);
+  }
+
 
   protected readonly console = console;
 }
