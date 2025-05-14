@@ -35,7 +35,7 @@ public class Performance {
     /**
      * The event that this performance is based on.
      */
-    @ManyToOne(optional = false, cascade = CascadeType.ALL)
+    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
     @JoinColumn(name = "event_id")
     private Event event;
 

@@ -1,9 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchByVenuesDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueWithPerformancesDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleVenueDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.VenueMapper;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
@@ -14,9 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,7 +33,7 @@ public class VenueServiceImpl implements VenueService {
 
 
     @Override
-    public List<VenueWithPerformancesDto> filterForVenues(SearchByVenuesDto searchByVenuesDto) {
+    public List<SimpleVenueDto> filterForVenues(SearchByVenuesDto searchByVenuesDto) {
 
         String name;
         if (searchByVenuesDto.name() != null) {
@@ -74,20 +71,10 @@ public class VenueServiceImpl implements VenueService {
         }
 
         List<Venue> filteredVenues = venueRepository.findByAttributes(name, street, city, country, zipCode);
-        LOGGER.info("found: " + filteredVenues.size());
-        List<Long> venueIds = filteredVenues.stream().map(Venue::getId).toList();
 
-        List<Performance> performances = performanceRepository.findByVenue_IdIn(venueIds);
-        Map<Long, List<Performance>> performancesByVenueId = performances.stream()
-            .collect(Collectors.groupingBy(p -> p.getVenue().getId()));
+        return filteredVenues.stream()
+            .map(venueMapper::venueToSimpleVenueDto)
+            .collect(Collectors.toList());
 
-        List<VenueWithPerformancesDto> result = filteredVenues.stream()
-            .map(venue -> venueMapper.venueAndPerformancesToVenueWithPerformanceDto(
-                venue,
-                performancesByVenueId.getOrDefault(venue.getId(), Collections.emptyList())
-            ))
-            .toList();
-
-        return result;
     }
 }

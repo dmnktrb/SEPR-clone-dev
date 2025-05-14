@@ -6,6 +6,7 @@ import { Router } from "@angular/router";
 import { SearchVenueDto } from "src/app/dtos/searchVenueDto";
 import { EventService } from "src/app/services/event.service";
 import {VenueService} from "../../../../../services/venue.service";
+import {PerformanceService} from "../../../../../services/performance.service";
 
 @Component({
   selector: "app-searchbar-location",
@@ -17,11 +18,11 @@ import {VenueService} from "../../../../../services/venue.service";
 export class SearchbarLocationComponent implements OnInit {
   // Holds the values entered by the user for venue search
   searchVenueDto: SearchVenueDto = {
-    name: "Kalturbrauerei",
-    street: "Favouritenstraße 1",
-    city: "Vienna",
-    country: "Austria",
-    zipCode: "1040",
+    name: "",
+    street: "",
+    city: "",
+    country: "",
+    zipCode: "",
   };
 
   // List of all available countries from the API
@@ -33,7 +34,7 @@ export class SearchbarLocationComponent implements OnInit {
   // Indicates if the country input field is currently focused
   countryInputFocused = false;
 
-  constructor(private router: Router, private eventService: EventService, private venueService: VenueService) {}
+  constructor(private router: Router, private eventService: EventService, private venueService: VenueService, private performanceService: PerformanceService) {}
 
   /**
    * On component initialization, fetch available countries for suggestions
@@ -96,7 +97,7 @@ export class SearchbarLocationComponent implements OnInit {
     });
 
     // TODO: Improve error handling here
-    return this.eventService.getEventsByVenue(id);
+    return this.performanceService.getPerformancesByVenue(id);
   }
 
   /**

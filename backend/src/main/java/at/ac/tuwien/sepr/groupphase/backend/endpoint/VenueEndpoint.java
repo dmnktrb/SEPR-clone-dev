@@ -1,7 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchByVenuesDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueWithPerformancesDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleVenueDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.VenueService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -29,10 +29,10 @@ public class VenueEndpoint {
 
     @Secured("ROLE_USER")
     @GetMapping(value = "/search")
-    @Operation(summary = "Get list of Performances that fit Venue Search Criteria", security = @SecurityRequirement(name = "apiKey"))
+    @Operation(summary = "Get list of Venues hat fit Venue Search Criteria", security = @SecurityRequirement(name = "apiKey"))
     @PermitAll
-    public List<VenueWithPerformancesDto> filterForVenues(@ModelAttribute SearchByVenuesDto searchByVenuesDto) {
-        LOGGER.info("GET /api/v1/performance/{}", searchByVenuesDto);
+    public List<SimpleVenueDto> filterForVenues(@ModelAttribute SearchByVenuesDto searchByVenuesDto) {
+        LOGGER.info("GET /api/v1/venue/{}", searchByVenuesDto);
         return venueService.filterForVenues(searchByVenuesDto);
     }
 }

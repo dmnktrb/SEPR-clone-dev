@@ -1,0 +1,68 @@
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import java.util.Date;
+
+public class SimplePerformanceDto {
+    Long id;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private Date date;
+
+    private MinimalEventInfoDto event;
+
+
+    /**
+     * Getter for the ID of the performance.
+     *
+     * @return the ID of this performance
+     */
+    public Long getId() {
+        return id;
+    }
+
+    /**
+     * Getter for the date of the performance.
+     *
+     * @return the date of this performance
+     */
+    public Date getDate() {
+        return date;
+    }
+
+
+    /**
+     * Setter for the ID of the performance.
+     *
+     * @param id the new id of this performance
+     */
+    public void setId(long id) {
+        this.id = id;
+    }
+
+
+
+    /**
+     * Setter for the date of the performance.
+     *
+     * @param date the new date of this performance
+     */
+    public void setDate(Date date) {
+        this.date = date;
+    }
+
+    public MinimalEventInfoDto getEvent() {
+        return event;
+    }
+
+    public void setEvent(MinimalEventInfoDto event) {
+        this.event = event;
+    }
+
+    @Override
+    public String toString() {
+        return "id: " + id + ", date: " + date;
+    }
+
+}

@@ -52,7 +52,7 @@ public class Event {
     @Column(nullable = false)
     private String stageName;
 
-    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "event", cascade = CascadeType.MERGE, orphanRemoval = true)
     private List<Performance> performances;
 
     @Column(nullable = false)

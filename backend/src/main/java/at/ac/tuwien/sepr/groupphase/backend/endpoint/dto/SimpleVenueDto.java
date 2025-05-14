@@ -1,17 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
-
-import java.util.List;
-
-public class VenueWithPerformancesDto {
+public class SimpleVenueDto {
     private Long id;
     private String name;
     private String street;
     private String city;
     private String country;
     private int zipCode;
-    private List<Performance> performanceList;
 
 
     public Long getId() {
@@ -62,11 +57,4 @@ public class VenueWithPerformancesDto {
         this.zipCode = zipCode;
     }
 
-    public List<Performance> getPerformanceList() {
-        return performanceList;
-    }
-
-    public void setPerformanceList(List<Performance> performanceList) {
-        this.performanceList = performanceList;
-    }
 }

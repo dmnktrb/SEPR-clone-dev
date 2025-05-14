@@ -4,7 +4,7 @@ import { SearchbarDateTimeComponent } from "./searchbar-date-time/searchbar-date
 import { SearchbarLocationComponent } from "./searchbar-location/searchbar-location.component";
 import { SearchbarEventsComponent } from "./searchbar-events/searchbar-events.component";
 import { NgFor, NgClass, NgIf } from "@angular/common";
-import { PerformanceDto } from "src/app/dtos/performanceDto";
+import {mapSimpleToPerformance, PerformanceDto} from "src/app/dtos/performanceDto";
 import { SearchArtistDto } from "src/app/dtos/searchArtistDto";
 import { Router } from "@angular/router";
 import { ViewChild } from "@angular/core";
@@ -503,6 +503,7 @@ export class SearchbarComponent {
    * @param id - The ID of the selected venue.
    */
   onVenueClick(id: number) {
+    console.log('Venue clicked with ID:', id);
     this.showPerformances = true;
     this.performances = [
       {
@@ -529,7 +530,11 @@ export class SearchbarComponent {
     ];
     this.searchbarLocationComponent.searchByLocation(id).subscribe({
       next: (performances) => {
-        this.performances = performances;
+        this.performances = [];
+        performances.forEach((simplePerformance) => {
+          const performance: PerformanceDto = mapSimpleToPerformance(simplePerformance)
+          this.performances.push(performance);  // PerformanceDto zur performances-Liste hinzufügen
+        });
       },
       error: (err) => {
         console.error("Artist search failed", err);

@@ -3,6 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.config;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
@@ -11,11 +13,13 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import jakarta.annotation.PostConstruct;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
 import java.util.List;
 
+@Profile("generateData")
 @Configuration
 public class DataInitializer {
 
@@ -42,6 +46,7 @@ public class DataInitializer {
 
     @PostConstruct
     public void init() {
+        System.out.println(">>> Running DataInitializer");
         if (userRepository.findUserByEmail("admin@email.com") == null) {
             ApplicationUser admin = new ApplicationUser.Builder()
                 .withFirstName("Admin")
@@ -119,6 +124,85 @@ public class DataInitializer {
 
             eventRepository.saveAll(List.of(event1, event2));
             artistRepository.save(a1);
+        }
+        if (venueRepository.count() == 0) {
+            Venue venue1 = Venue.VenueBuilder.aVenue()
+                .withName("Stadthalle Wien")
+                .withStreet("Vogelweidplatz 14")
+                .withCity("Vienna")
+                .withCountry("Austria")
+                .withZipCode("1150")
+                .build();
+
+            Venue venue2 = Venue.VenueBuilder.aVenue()
+                .withName("Messezentrum Salzburg")
+                .withStreet("Am Messezentrum 1")
+                .withCity("Salzburg")
+                .withCountry("Austria")
+                .withZipCode("5020")
+                .build();
+
+            Venue venue3 = Venue.VenueBuilder.aVenue()
+                .withName("Olympiastadion Berlin")
+                .withStreet("Olympischer Platz 3")
+                .withCity("Berlin")
+                .withCountry("Germany")
+                .withZipCode("14053")
+                .build();
+
+            Venue venue4 = Venue.VenueBuilder.aVenue()
+                .withName("Accor Arena")
+                .withStreet("8 Boulevard de Bercy")
+                .withCity("Paris")
+                .withCountry("France")
+                .withZipCode("75012")
+                .build();
+
+            Venue venue5 = Venue.VenueBuilder.aVenue()
+                .withName("Madison Square Garden")
+                .withStreet("4 Pennsylvania Plaza")
+                .withCity("New York")
+                .withCountry("USA")
+                .withZipCode("10001")
+                .build();
+
+            venueRepository.saveAll(List.of(venue1, venue2, venue3, venue4, venue5));
+        }
+        if (performanceRepository.count() == 0) {
+            List<Event> events = eventRepository.findAll();
+            List<Venue> venues = venueRepository.findAll();
+
+            Performance p1 = Performance.PerformanceBuilder.aPerformance()
+                .withDate(java.sql.Date.valueOf(LocalDate.now().plusDays(11)))
+                .withEvent(events.get(0))
+                .withVenue(venues.get(0))
+                .build();
+
+            Performance p2 = Performance.PerformanceBuilder.aPerformance()
+                .withDate(java.sql.Date.valueOf(LocalDate.now().plusDays(12)))
+                .withEvent(events.get(1))
+                .withVenue(venues.get(0))
+                .build();
+
+            Performance p3 = Performance.PerformanceBuilder.aPerformance()
+                .withDate(java.sql.Date.valueOf(LocalDate.now().plusDays(13)))
+                .withEvent(events.get(0))
+                .withVenue(venues.get(1))
+                .build();
+
+            Performance p4 = Performance.PerformanceBuilder.aPerformance()
+                .withDate(java.sql.Date.valueOf(LocalDate.now().plusDays(14)))
+                .withEvent(events.get(1))
+                .withVenue(venues.get(2))
+                .build();
+
+            Performance p5 = Performance.PerformanceBuilder.aPerformance()
+                .withDate(java.sql.Date.valueOf(LocalDate.now().plusDays(15)))
+                .withEvent(events.get(0))
+                .withVenue(venues.get(3))
+                .build();
+
+            performanceRepository.saveAll(List.of(p1, p2, p3, p4, p5));
         }
     }
 }

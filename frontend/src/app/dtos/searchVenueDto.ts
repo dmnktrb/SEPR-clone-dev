@@ -1,5 +1,5 @@
 export interface SearchVenueDto {
-  venueId?: number;
+  id?: number;
   name?: string;
   street?: string;
   city?: string;

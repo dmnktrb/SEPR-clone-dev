@@ -37,7 +37,7 @@ public class Venue {
     private String country;
 
     @Column(nullable = false)
-    private int zipCode;
+    private String zipCode;
 
     /**
      * The default constructor for a venue.
@@ -142,7 +142,7 @@ public class Venue {
      *
      * @return the ZIP code of the venue
      */
-    public int getZipCode() {
+    public String getZipCode() {
         return zipCode;
     }
 
@@ -151,7 +151,7 @@ public class Venue {
      *
      * @param zipCode the new ZIP code
      */
-    public void setZipCode(int zipCode) {
+    public void setZipCode(String zipCode) {
         this.zipCode = zipCode;
     }
 
@@ -197,7 +197,7 @@ public class Venue {
         private String street;
         private String city;
         private String country;
-        private int zipCode;
+        private String zipCode;
 
         private VenueBuilder() {}
 
@@ -220,10 +220,6 @@ public class Venue {
             return this;
         }
 
-        public VenueBuilder withHouseNr(String houseNr) {
-            return this;
-        }
-
         public VenueBuilder withCity(String city) {
             this.city = city;
             return this;
@@ -234,7 +230,7 @@ public class Venue {
             return this;
         }
 
-        public VenueBuilder withZipCode(int zipCode) {
+        public VenueBuilder withZipCode(String zipCode) {
             this.zipCode = zipCode;
             return this;
         }

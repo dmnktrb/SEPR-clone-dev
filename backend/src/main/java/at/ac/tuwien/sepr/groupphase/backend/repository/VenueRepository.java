@@ -24,7 +24,7 @@ public interface VenueRepository extends JpaRepository<Venue, Long> {
     @Query("SELECT v FROM Venue v WHERE "
         + "(:street IS NULL OR LOWER(v.street) LIKE LOWER(CONCAT('%', :street, '%'))) AND "
         + "(:country IS NULL OR LOWER(v.country) LIKE LOWER(CONCAT('%', :country, '%'))) AND "
-        + "(:zipCode IS NULL OR v.zipCode = :zipCode) AND "
+        + "(:zipCode IS NULL OR :zipCode = '' OR v.zipCode = :zipCode) AND "
         + "(:name IS NULL OR LOWER(v.name) LIKE LOWER(CONCAT('%', :name, '%'))) AND "
         + "(:city IS NULL OR LOWER(v.city) LIKE LOWER(CONCAT('%', :city, '%')))")
     List<Venue> findByAttributes(
