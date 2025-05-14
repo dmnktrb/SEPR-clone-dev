@@ -30,7 +30,7 @@ public class VenueDataGenerator {
     @PostConstruct
     public void generateVenues() {
 
-        if (venueRepository.findAllVenues().size() > 0) {
+        if (venueRepository.findAllTestVenues().size() > 0) {
             LOGGER.debug("venues already generated");
         } else {
             LOGGER.debug("generating {} venue entries", NUMBER_OF_VENUES_TO_GENERATE);

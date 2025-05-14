@@ -44,12 +44,12 @@ public class PerformanceDataGenerator {
     @PostConstruct
     public void generatePerformances() {
 
-        if (performanceRepository.findAllPerformances().size() > 0) {
+        if (performanceRepository.findAllTestPerformances().size() > 0) {
             LOGGER.debug("Performances already generated");
         } else {
             LOGGER.debug("Generating {} performance entries", NUMBER_OF_PERFORMANCES);
 
-            List<Venue> venues = venueRepository.findAllVenues();
+            List<Venue> venues = venueRepository.findAllTestVenues();
             List<Event> events = eventRepository.findAllEvents();
 
             if (venues.isEmpty() || events.isEmpty()) {
@@ -64,6 +64,10 @@ public class PerformanceDataGenerator {
                     .withDate(LocalDateTime.now().plusDays(i).truncatedTo(ChronoUnit.HOURS))
                     .withEvent(events.get((int) i % events.size()))
                     .withFloorplan(venues.get((int) i % venues.size()))
+                    .withEconomicalPrice(3000L)
+                    .withStandardPrice(1000L)
+                    .withStandingPrice(100L)
+                    .withVipPrice(10000L)
                     .build();
 
                 LOGGER.debug("Saving performance {}", performance);

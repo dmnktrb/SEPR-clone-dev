@@ -10,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 
 @SpringBootTest
 @ActiveProfiles({"test", "generateData"})
+@Transactional
 public class PerformanceRepositoryPersistenceUnitTest {
     @Autowired
     private PerformanceRepository repository;
@@ -45,13 +47,6 @@ public class PerformanceRepositoryPersistenceUnitTest {
             () -> assertThat(res).hasSize(1),
             () -> assertThat(res.get(0).getId()).isEqualTo(-8L)
         );
-    }
-
-    @Test
-    public void findMinimalSeatPriceReturnsCorrectSeatprice() {
-        long price = repository.findMinAvailableSeatPrice(-8L);
-
-        assertThat(price).isEqualTo(100L);
     }
 
     @Test

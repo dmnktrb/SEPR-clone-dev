@@ -26,19 +26,29 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @return all events that match filters
      */
     @Query("SELECT DISTINCT p FROM Performance p "
-        + "JOIN p.venue v "
         + "JOIN p.event e "
+        + "JOIN p.venue v "
         + "WHERE (:startDate IS NULL OR p.date >= :startDate) "
         + "AND (:endDate IS NULL OR p.date <= :endDate) "
         + "AND (:eventId IS NULL OR e.id = :eventId) "
         + "AND (:venueId IS NULL OR v.id = :venueId) "
-        + "AND EXISTS (SELECT 1 FROM Seat s "
-        + "           WHERE s.performance = p "
-        + "           AND s.seatCategory NOT IN ("
-        + "               at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.NOTVALID, "
-        + "               at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.RESERVED"
-        + "           ) "
-        + "           AND (:maxPrice IS NULL OR s.price <= :maxPrice))")
+        + "AND (EXISTS (SELECT 1 FROM Seat s "
+        + "            JOIN v.seats vs WHERE s = vs "
+        + "            AND NOT EXISTS (SELECT 1 FROM Ticket t "
+        + "                           WHERE t.seat = s "
+        + "                           AND t.performance = p) "
+        + "            AND NOT EXISTS (SELECT 1 FROM SeatReservation sr "
+        + "                           WHERE sr.seat = s "
+        + "                           AND sr.performance = p "
+        + "                           AND sr.expiresAt > CURRENT_TIMESTAMP) "
+        + "            AND (:maxPrice IS NULL OR "
+        + "                (CASE s.seatCategory "
+        + "                    WHEN at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.ECONOMICAL THEN p.economicalPrice "
+        + "                    WHEN at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDARD THEN p.standardPrice "
+        + "                    WHEN at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP THEN p.vipPrice "
+        + "                    WHEN at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDING THEN p.standingPrice "
+        + "                    ELSE 0 END) <= :maxPrice)"
+        + "))")
     List<Performance> findPerformancesByFilters(
         @Param("startDate") LocalDateTime startDate,
         @Param("endDate") LocalDateTime endDate,
@@ -53,13 +63,37 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @param performanceId id of the performance the lowest seat price should be determined
      * @return lowest seat price for this performance
      */
-    @Query("SELECT MIN(s.price) "
-        + "FROM Seat s "
-        + "WHERE s.performance.id = :performanceId "
-        + "AND s.seatCategory NOT IN ("
-        + "   at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.NOTVALID, "
-        + "   at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.RESERVED"
-        + ")")
+    @Query("SELECT MIN("
+        + "  CASE WHEN EXISTS ("
+        + "    SELECT 1 FROM Seat s "
+        + "    WHERE s.venue = p.venue "
+        + "    AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.ECONOMICAL "
+        + "    AND NOT EXISTS (SELECT 1 FROM Ticket t WHERE t.seat = s AND t.performance = p) "
+        + "    AND NOT EXISTS (SELECT 1 FROM SeatReservation sr WHERE sr.seat = s AND sr.performance = p AND sr.expiresAt > CURRENT_TIMESTAMP)"
+        + "  ) THEN p.economicalPrice "
+        + "  WHEN EXISTS ("
+        + "    SELECT 1 FROM Seat s "
+        + "    WHERE s.venue = p.venue "
+        + "    AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDARD "
+        + "    AND NOT EXISTS (SELECT 1 FROM Ticket t WHERE t.seat = s AND t.performance = p) "
+        + "    AND NOT EXISTS (SELECT 1 FROM SeatReservation sr WHERE sr.seat = s AND sr.performance = p AND sr.expiresAt > CURRENT_TIMESTAMP)"
+        + "  ) THEN p.standardPrice "
+        + "  WHEN EXISTS ("
+        + "    SELECT 1 FROM Seat s "
+        + "    WHERE s.venue = p.venue "
+        + "    AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP "
+        + "    AND NOT EXISTS (SELECT 1 FROM Ticket t WHERE t.seat = s AND t.performance = p) "
+        + "    AND NOT EXISTS (SELECT 1 FROM SeatReservation sr WHERE sr.seat = s AND sr.performance = p AND sr.expiresAt > CURRENT_TIMESTAMP)"
+        + "   ) THEN p.vipPrice "
+        + "  WHEN EXISTS ("
+        + "    SELECT 1 FROM Seat s "
+        + "    WHERE s.venue = p.venue "
+        + "    AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP "
+        + "    AND NOT EXISTS (SELECT 1 FROM Ticket t WHERE t.seat = s AND t.performance = p) "
+        + "    AND NOT EXISTS (SELECT 1 FROM SeatReservation sr WHERE sr.seat = s AND sr.performance = p AND sr.expiresAt > CURRENT_TIMESTAMP)"
+        + "  ) THEN p.standingPrice "
+        + "  ELSE 0 END"
+        + ") FROM Performance p WHERE p.id = :performanceId")
     Long findMinAvailableSeatPrice(@Param("performanceId") Long performanceId);
 
     /**
@@ -67,8 +101,8 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      *
      * @return all performances
      */
-    @Query("SELECT p FROM Performance p ORDER BY p.id")
-    List<Performance> findAllPerformances();
+    @Query("SELECT p FROM Performance p WHERE p.id < 0 ORDER BY p.id")
+    List<Performance> findAllTestPerformances();
 
     @Transactional
     @Modifying

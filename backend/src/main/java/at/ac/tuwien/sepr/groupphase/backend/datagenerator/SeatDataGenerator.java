@@ -2,6 +2,10 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
@@ -24,15 +28,21 @@ public class SeatDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private static final int SEATS_PER_ROW = 20;
-    private static final int ROWS_PER_PERFORMANCE = 10;
+    private static final int ROWS_PER_VENUE = 10;
 
     private final SeatRepository seatRepository;
     private final PerformanceRepository performanceRepository;
+    private final TicketRepository ticketRepository;
+    private final VenueRepository venueRepository;
 
     public SeatDataGenerator(SeatRepository seatRepository,
-                             PerformanceRepository performanceRepository) {
+                             PerformanceRepository performanceRepository,
+                             TicketRepository ticketRepository,
+                             VenueRepository venueRepository) {
         this.seatRepository = seatRepository;
         this.performanceRepository = performanceRepository;
+        this.ticketRepository = ticketRepository;
+        this.venueRepository = venueRepository;
     }
 
     @Transactional
@@ -44,7 +54,9 @@ public class SeatDataGenerator {
         } else {
             LOGGER.debug("Generating seat entries");
 
-            List<Performance> performances = performanceRepository.findAll();
+            List<Performance> performances = performanceRepository.findAllTestPerformances();
+            List<Ticket> tickets = ticketRepository.findAllTestTickets();
+            List<Venue> venues = venueRepository.findAllTestVenues();
 
             if (performances.isEmpty()) {
                 LOGGER.error("Cannot generate seats - no performances available");
@@ -52,19 +64,17 @@ public class SeatDataGenerator {
             }
 
             int id = -1;
-            for (Performance performance : performances) {
-                for (int row = 1; row <= ROWS_PER_PERFORMANCE; row++) {
+            for (Venue venue : venues) {
+                for (int row = 1; row <= ROWS_PER_VENUE; row++) {
                     for (int col = 1; col <= SEATS_PER_ROW; col++) {
                         SeatCategory category = determineCategory(row);
-                        long price = calculatePrice(category);
 
                         Seat seat = Seat.SeatBuilder.aSeat()
                             .withId(id--)
                             .withColNr(col)
                             .withRowNr(row)
-                            .withPerformance(performance)
                             .withSeatCategory(category)
-                            .withPrice(price)
+                            .withVenue(venue)
                             .build();
 
                         LOGGER.debug("Saving seat {}", seat);
@@ -88,24 +98,8 @@ public class SeatDataGenerator {
             return SeatCategory.ECONOMICAL;
         }
 
-        if (row <= 7) {
-            return SeatCategory.STANDING;
-        }
+        return SeatCategory.STANDING;
 
-        if (row <= 8) {
-            return SeatCategory.NOTVALID;
-        }
-        return SeatCategory.RESERVED;
     }
 
-    private long calculatePrice(SeatCategory category) {
-        return switch (category) {
-            case VIP -> 10000L;        // 100.00 in cents
-            case STANDARD -> 5000L;    // 50.00 in cents
-            case ECONOMICAL -> 3000L;  // 30.00 in cents
-            case STANDING -> 100L;
-            case RESERVED -> 0L;       // Reserved seats are not for sale
-            case NOTVALID -> 0L;      // Not valid seats
-        };
-    }
 }

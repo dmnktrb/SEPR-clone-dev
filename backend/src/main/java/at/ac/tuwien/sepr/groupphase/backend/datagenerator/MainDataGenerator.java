@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.datagenerator;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
@@ -27,27 +29,34 @@ public class MainDataGenerator {
     private final EventDataGenerator eventDataGenerator;
     private final PerformanceDataGenerator performanceDataGenerator;
     private final SeatDataGenerator seatDataGenerator;
+    private final ArtistDataGenerator artistDataGenerator;
     private final SeatRepository seatRepository;
     private final PerformanceRepository performanceRepository;
     private final EventRepository eventRepository;
     private final VenueRepository venueRepository;
+    private final ArtistRepository artistRepository;
 
     public MainDataGenerator(VenueDataGenerator venueDataGenerator,
                              EventDataGenerator eventDataGenerator,
                              PerformanceDataGenerator performanceDataGenerator,
                              SeatDataGenerator seatDataGenerator,
+                             ArtistDataGenerator artistDataGenerator,
                              SeatRepository seatRepository,
                              PerformanceRepository performanceRepository,
                              EventRepository eventRepository,
-                             VenueRepository venueRepository) {
+                             VenueRepository venueRepository,
+                             ArtistRepository artistRepository
+                             ) {
         this.venueDataGenerator = venueDataGenerator;
         this.eventDataGenerator = eventDataGenerator;
         this.performanceDataGenerator = performanceDataGenerator;
         this.seatDataGenerator = seatDataGenerator;
+        this.artistDataGenerator = artistDataGenerator;
         this.seatRepository = seatRepository;
         this.performanceRepository = performanceRepository;
         this.eventRepository = eventRepository;
         this.venueRepository = venueRepository;
+        this.artistRepository = artistRepository;
     }
 
     @Transactional
@@ -56,6 +65,7 @@ public class MainDataGenerator {
         LOGGER.info("=== Starting complete data generation ===");
 
         // Generate in correct order
+        artistDataGenerator.generateArtists();
         venueDataGenerator.generateVenues();
         eventDataGenerator.generateEvents();
         performanceDataGenerator.generatePerformances();
@@ -73,6 +83,7 @@ public class MainDataGenerator {
         performanceRepository.deleteTestData();
         eventRepository.deleteTestData();
         venueRepository.deleteTestData();
+        artistRepository.deleteTestData();
 
         LOGGER.info("=== Data deletion completed successfully ===");
     }

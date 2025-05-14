@@ -21,8 +21,7 @@ import java.util.Objects;
 public class Event {
 
     @Id
-    //@GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
@@ -45,9 +44,6 @@ public class Event {
     private LocalDate endDate;
 
     @Column(nullable = false)
-    private int duration;
-
-    @Column(nullable = false)
     private String venue;
 
     @Column(nullable = false)
@@ -55,9 +51,6 @@ public class Event {
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Performance> performances;
-
-    @Column(nullable = false)
-    private boolean draft;
 
     public Event() {}
 
@@ -119,14 +112,6 @@ public class Event {
         this.endDate = endDate;
     }
 
-    public int getDuration() {
-        return duration;
-    }
-
-    public void setDuration(int duration) {
-        this.duration = duration;
-    }
-
     public String getVenue() {
         return venue;
     }
@@ -151,14 +136,6 @@ public class Event {
         this.performances = performances;
     }
 
-    public boolean isDraft() {
-        return draft;
-    }
-
-    public void setDraft(boolean draft) {
-        this.draft = draft;
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -167,8 +144,7 @@ public class Event {
         if (!(o instanceof Event event)) {
             return false;
         }
-        return duration == event.duration
-            && Objects.equals(id, event.id)
+        return Objects.equals(id, event.id)
             && Objects.equals(name, event.name)
             && Objects.equals(artists, event.artists)
             && category == event.category
@@ -182,7 +158,7 @@ public class Event {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, artists, category, description, startDate, endDate, duration, venue, stageName, performances);
+        return Objects.hash(id, name, artists, category, description, startDate, endDate, venue, stageName, performances);
     }
 
     @Override
@@ -194,12 +170,10 @@ public class Event {
             + ", description='" + description + '\''
             + ", startDate=" + startDate
             + ", endDate=" + endDate
-            + ", duration=" + duration
             + ", venue='" + venue + '\''
             + ", stageName='" + stageName + '\''
             + ", artists=" + artists
             + ", performances=" + performances
-            + ", draft=" + draft
             + '}';
     }
 
@@ -211,7 +185,6 @@ public class Event {
         private String description;
         private LocalDate startDate;
         private LocalDate endDate;
-        private int duration;
         private String venue;
         private String stageName;
         private List<Performance> performances;
@@ -258,11 +231,6 @@ public class Event {
             return this;
         }
 
-        public EventBuilder withDuration(int duration) {
-            this.duration = duration;
-            return this;
-        }
-
         public EventBuilder withVenue(String venue) {
             this.venue = venue;
             return this;
@@ -278,10 +246,6 @@ public class Event {
             return this;
         }
 
-        public EventBuilder withDraft(boolean draft) {
-            this.draft = draft;
-            return this;
-        }
 
         public Event build() {
             Event event = new Event();
@@ -292,11 +256,9 @@ public class Event {
             event.setDescription(description);
             event.setStartDate(startDate);
             event.setEndDate(endDate);
-            event.setDuration(duration);
             event.setVenue(venue);
             event.setStageName(stageName);
             event.setPerformances(performances);
-            event.setDraft(draft);
             return event;
         }
     }
