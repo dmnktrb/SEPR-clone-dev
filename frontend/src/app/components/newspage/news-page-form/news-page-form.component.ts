@@ -181,7 +181,6 @@ export class NewsPageFormComponent implements OnInit {
 
 
   filterEvents(): void {
-    console.log(this.allEvents)
     const term = this.searchTerm?.toLowerCase() || '';
     this.filteredEvents = this.allEvents
       .filter(event =>
@@ -194,7 +193,6 @@ export class NewsPageFormComponent implements OnInit {
     this.selectedEvents.push(event);
     this.currentNewsPage.eventIds ??= [];
     this.currentNewsPage.eventIds.push(event.id);
-    console.log(event.id)
     this.searchTerm = '';
     this.filteredEvents = [];
   }

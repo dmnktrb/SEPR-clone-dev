@@ -35,12 +35,10 @@ export class NewsPageService {
    * @param id of newsPage to load
    */
   getNewsPageById(id: number): Observable<NewsPage> {
-    console.log('Load NewsPage details for ' + id);
     return this.httpClient.get<NewsPage>(this.newsPageBaseUri + '/' + id);
   }
 
   getNewsPageByIdSimple(id: number): Observable<NewsPage> {
-    console.log('Load NewsPage details for ' + id);
     return this.httpClient.get<NewsPage>(this.newsPageBaseUri + '/' + id + '/simple');
   }
 
@@ -57,7 +55,6 @@ export class NewsPageService {
    * @param NewsPage to persist
    */
   createNewsPage(NewsPage: NewsPage): Observable<any> {
-    console.log('Create NewsPage with title ' + NewsPage.title);
     const formData = new FormData();
     formData.append('id', '0');
     formData.append('title', NewsPage.title);
@@ -76,14 +73,10 @@ export class NewsPageService {
     }
     const eventIds = NewsPage.eventIds ?? [];
     formData.append('eventIds', JSON.stringify(eventIds));
-    console.log(NewsPage)
-    console.log(formData)
     return this.httpClient.post(this.newsPageBaseUri, formData);
   }
 
   saveChanges(NewsPage: NewsPage): Observable<any>{
-    console.log('Saving changes to Newspage with title ' + NewsPage.title);
-    console.log(NewsPage)
     const formData = new FormData();
     formData.append('id', String(NewsPage.id));
     formData.append('title', NewsPage.title);
@@ -106,7 +99,6 @@ export class NewsPageService {
     }
     const eventIds = NewsPage.eventIds ?? [];
     formData.append('eventIds', JSON.stringify(eventIds.length > 0 ? eventIds : []));
-    console.log(formData)
     return this.httpClient.put(this.newsPageBaseUri, formData);
   }
 

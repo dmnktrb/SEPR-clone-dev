@@ -158,10 +158,6 @@ export class NewspageComponent implements OnInit {
     this.newsPageService.getNewspageSimple().subscribe({
       next: (NewsPage: NewsPage[]) => {
         this.newsPage = NewsPage;
-        for (const newspage of NewsPage) {
-          console.log('Draft status:', newspage.isDraft);
-        }
-        console.log('NewsPage:', this.newsPage);
       },
       error: error => {
         this.defaultServiceErrorHandling(error);
@@ -207,7 +203,6 @@ export class NewspageComponent implements OnInit {
   }
 
   publish(id: number) {
-    console.log("Publihsing " + id);
     this.newsPageService.publish(id).subscribe({
       next: () => {
         this.getAllEvents();

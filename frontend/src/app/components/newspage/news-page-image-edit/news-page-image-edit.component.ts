@@ -29,6 +29,7 @@ export class NewsPageImageEditComponent implements OnInit {
     this.originalPageData = this.deepCopy(this.newsPageService.previewData);
 
     this.imageList = [];
+    this.pageData.imageIds = [...new Set(this.pageData.imageIds)]
 
     for (const id of this.pageData.imageIds ?? []) {
       this.newsPageService.getImageBlob(id).subscribe({

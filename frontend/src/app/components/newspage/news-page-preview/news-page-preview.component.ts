@@ -80,7 +80,6 @@ export class NewsPagePreviewComponent implements OnInit{
   }
 
   publishWithChanges(id: number) {
-    console.log("Publishing with Changes NewsPage Number " + id);
     let page = this.pageData;
     page.isDraft = false;
     page.publishedAt = new Date().toISOString();

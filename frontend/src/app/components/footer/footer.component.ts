@@ -31,7 +31,6 @@ export class FooterComponent implements OnInit {
     this.service.fetchEventsBySearchingByArtists(artistData).subscribe({
       next: (events) => {
         this.events = events;
-        console.log('Events:', events);
       },
       error: (error) => {
         console.error('Search failed:', error);
