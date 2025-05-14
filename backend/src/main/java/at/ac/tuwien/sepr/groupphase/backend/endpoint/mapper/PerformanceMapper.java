@@ -8,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import org.mapstruct.Mapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.lang.invoke.MethodHandles;
@@ -18,12 +19,24 @@ public class PerformanceMapper {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final PerformanceRepository repository;
 
+    @Autowired
+    public PerformanceMapper(PerformanceRepository repository) {
+        this.repository = repository;
+    }
 
-    @Mapping(target = "id", source = "performance.id")
-    @Mapping(target = "date", source = "performance.date")
-    @Mapping(target = "event", source = "minimalEventInfoDto")
-    SimplePerformanceDto mapPerformanceToSimplePerformanceDto(Performance performance, MinimalEventInfoDto minimalEventInfoDto);
 
+    public SimplePerformanceDto mapPerformanceToSimplePerformanceDto(Performance performance, MinimalEventInfoDto minimalEventInfoDto) {
+        if (performance == null || minimalEventInfoDto == null) {
+            return null;
+        }
+
+        SimplePerformanceDto dto = new SimplePerformanceDto();
+        dto.setId(performance.getId());
+        dto.setDate(performance.getStartDate()); // oder .getEndDate(), je nach Kontext
+        dto.setEvent(minimalEventInfoDto);
+
+        return dto;
+    }
     /**
      * Converts a {@Link Performance} entity into a {@Link PerformanceInfoDto}.
      *

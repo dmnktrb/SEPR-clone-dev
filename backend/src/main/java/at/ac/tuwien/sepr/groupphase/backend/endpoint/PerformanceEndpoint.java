@@ -1,6 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
+import io.swagger.v3.oas.annotations.Operation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.annotation.Secured;
@@ -28,7 +33,6 @@ public class PerformanceEndpoint {
     @Secured("ROLE_USER")
     @GetMapping(value = "/search")
     @Operation(summary = "Get list of all Performances in a venue", security = @SecurityRequirement(name = "apiKey"))
-    @PermitAll
     public List<SimplePerformanceDto> getAllPerformancesOfVenue(@RequestParam("venueId") Long venueId) {
         LOGGER.info("GET /api/v1/performance/{}", venueId);
         return performanceService.getAllPerformancesOfVenue(venueId);
@@ -42,6 +46,10 @@ public class PerformanceEndpoint {
 
         LOGGER.info("Searching performances with filters: filters={}", dto);
 
-        return performanceService.getPerformancesByFilters(dto);
+        try {
+            return performanceService.getPerformancesByFilters(dto);
+        } catch (ValidationException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

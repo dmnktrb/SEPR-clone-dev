@@ -10,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
@@ -53,6 +54,31 @@ public class Performance {
     @JoinColumn(name = "venue_id")
     private Venue venue;
 
+
+    /**
+     * Price for the economical category.
+     */
+    @Column(nullable = false)
+    private Long economicalPrice;
+
+    /**
+     * Price for the standing category.
+     */
+    @Column(nullable = false)
+    private Long standardPrice;
+
+    /**
+     * Price for the vip category.
+     */
+    @Column(nullable = false)
+    private Long vipPrice;
+
+    /**
+     * Price for the standing category.
+     */
+    @Column(nullable = false)
+    private Long standingPrice;
+
     /**
      * Getter for the ID of the performance.
      *
@@ -62,14 +88,6 @@ public class Performance {
         return id;
     }
 
-    /**
-     * Getter for the date of the performance.
-     *
-     * @return the end date of this performance
-     */
-    public Date getDate() {
-        return date;
-    }
 
     /**
      * Getter for the event of the performance.
@@ -195,6 +213,14 @@ public class Performance {
      */
     public Long getStandingPrice() {
         return standingPrice;
+    }
+
+    public LocalDateTime getStartDate() {
+        return startDate;
+    }
+
+    public LocalDateTime getEndDate() {
+        return endDate;
     }
 
     /**

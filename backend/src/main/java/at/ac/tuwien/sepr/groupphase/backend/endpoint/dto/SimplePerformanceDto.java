@@ -2,13 +2,15 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 public class SimplePerformanceDto {
     Long id;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private Date date;
+    private LocalDateTime date;
 
     private MinimalEventInfoDto event;
 
@@ -27,7 +29,7 @@ public class SimplePerformanceDto {
      *
      * @return the date of this performance
      */
-    public Date getDate() {
+    public LocalDateTime getDate() {
         return date;
     }
 
@@ -48,7 +50,7 @@ public class SimplePerformanceDto {
      *
      * @param date the new date of this performance
      */
-    public void setDate(Date date) {
+    public void setDate(LocalDateTime date) {
         this.date = date;
     }
 

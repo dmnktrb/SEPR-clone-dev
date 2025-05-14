@@ -22,15 +22,15 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     List<Performance> findByVenue_Id(Long venueId);
 
     List<Performance> findByVenue_IdIn(Collection<Long> venueId);
-}
+
     /**
      * Query List of performances that match some filters.
      *
      * @param startDate lower bound for the date
-     * @param endDate upper bound for the date
-     * @param maxPrice maximum price the user wants to pay
-     * @param eventId id of the event the performance should be part of
-     * @param venueId id of the venue the performance should take place at
+     * @param endDate   upper bound for the date
+     * @param maxPrice  maximum price the user wants to pay
+     * @param eventId   id of the event the performance should be part of
+     * @param venueId   id of the venue the performance should take place at
      * @return all events that match filters
      */
     @Query("SELECT DISTINCT p FROM Performance p "
@@ -110,3 +110,5 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      */
     @Query("SELECT p FROM Performance p")
     List<Performance> findAllTestPerformances();
+
+}

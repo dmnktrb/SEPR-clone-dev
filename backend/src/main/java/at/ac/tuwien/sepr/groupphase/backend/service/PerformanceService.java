@@ -3,8 +3,11 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 
 import java.util.stream.Stream;
+import java.util.List;
+
 
 public interface PerformanceService {
 
@@ -15,6 +18,7 @@ public interface PerformanceService {
      * @return all Performances as a list that take place in a given venue
      */
     List<SimplePerformanceDto> getAllPerformancesOfVenue(Long venueId);
+
     /**
      * Get Perormance Information according to certain filters.
      *

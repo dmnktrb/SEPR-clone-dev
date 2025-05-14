@@ -41,6 +41,7 @@ public interface VenueRepository extends JpaRepository<Venue, Long> {
     );
 
     Venue getVenueByName(String venueName);
+
     /**
      * Query all venues by location name ascending.
      *
