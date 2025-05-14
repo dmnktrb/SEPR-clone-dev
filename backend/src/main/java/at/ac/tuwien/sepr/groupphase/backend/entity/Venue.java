@@ -30,7 +30,19 @@ public class Venue {
      * The name of the location of the venue.
      */
     @Column(nullable = false)
-    private String locationName;
+    private String name;
+
+    @Column(nullable = false)
+    private String street;
+
+    @Column(nullable = false)
+    private String city;
+
+    @Column(nullable = false)
+    private String country;
+
+    @Column(nullable = false)
+    private String zipCode;
 
     @OneToMany(mappedBy = "venue", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Seat> seats;
@@ -81,8 +93,8 @@ public class Venue {
      *
      * @return the location name of the venue
      */
-    public String getLocationName() {
-        return locationName;
+    public String getName() {
+        return name;
     }
 
     /**
@@ -90,15 +102,94 @@ public class Venue {
      *
      * @param locationName the new location name of the venue
      */
-    public void setLocationName(String locationName) {
-        this.locationName = locationName;
+    public void setName(String locationName) {
+        this.name = locationName;
+    }
+
+    /**
+     * A getter for the street of the venue.
+     *
+     * @return the street of the venue
+     */
+    public String getStreet() {
+        return street;
+    }
+
+    /**
+     * A setter for the street of the venue.
+     *
+     * @param street the new street
+     */
+    public void setStreet(String street) {
+        this.street = street;
+    }
+
+    /**
+     * A getter for the house number of the venue.
+
+    /**
+     * A getter for the city of the venue.
+     *
+     * @return the city of the venue
+     */
+    public String getCity() {
+        return city;
+    }
+
+    /**
+     * A setter for the city of the venue.
+     *
+     * @param city the new city
+     */
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    /**
+     * A getter for the country of the venue.
+     *
+     * @return the country of the venue
+     */
+    public String getCountry() {
+        return country;
+    }
+
+    /**
+     * A setter for the country of the venue.
+     *
+     * @param country the new country
+     */
+    public void setCountry(String country) {
+        this.country = country;
+    }
+
+    /**
+     * A getter for the ZIP code of the venue.
+     *
+     * @return the ZIP code of the venue
+     */
+    public String getZipCode() {
+        return zipCode;
+    }
+
+    /**
+     * A setter for the ZIP code of the venue.
+     *
+     * @param zipCode the new ZIP code
+     */
+    public void setZipCode(String zipCode) {
+        this.zipCode = zipCode;
     }
 
     @Override
     public String toString() {
         return "Venue{"
             + "id=" + id
-            + ", locationName='" + locationName + '\''
+            + ", locationName='" + name + '\''
+            + ", Street='" + street + '\''
+            + ", City='" + city + '\''
+            + ", Country='" + country + '\''
+            + ", zipCode=" + zipCode
             + '}';
     }
 
@@ -116,19 +207,23 @@ public class Venue {
         if (!id.equals(venue.id)) {
             return false;
         }
-        return locationName != null ? locationName.equals(venue.locationName) : venue.locationName == null;
+        return name != null ? name.equals(venue.name) : venue.name == null;
     }
 
     @Override
     public int hashCode() {
         int result = id.hashCode();
-        result = 31 * result + (locationName != null ? locationName.hashCode() : 0);
+        result = 31 * result + (name != null ? name.hashCode() : 0);
         return result;
     }
 
     public static final class VenueBuilder {
         private Long id;
-        private String locationName;
+        private String name;
+        private String street;
+        private String city;
+        private String country;
+        private String zipCode;
 
         private VenueBuilder() {}
 
@@ -141,15 +236,39 @@ public class Venue {
             return this;
         }
 
-        public VenueBuilder withLocationName(String locationName) {
-            this.locationName = locationName;
+        public VenueBuilder withName(String locationName) {
+            this.name = locationName;
+            return this;
+        }
+
+        public VenueBuilder withStreet(String street) {
+            this.street = street;
+            return this;
+        }
+
+        public VenueBuilder withCity(String city) {
+            this.city = city;
+            return this;
+        }
+
+        public VenueBuilder withCountry(String country) {
+            this.country = country;
+            return this;
+        }
+
+        public VenueBuilder withZipCode(String zipCode) {
+            this.zipCode = zipCode;
             return this;
         }
 
         public Venue build() {
             Venue venue = new Venue();
             venue.setId(id);
-            venue.setLocationName(locationName);
+            venue.setName(name);
+            venue.setStreet(street);
+            venue.setCity(city);
+            venue.setCountry(country);
+            venue.setZipCode(zipCode);
             return venue;
         }
     }
