@@ -8,14 +8,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+
 
 /**
  * Represents a performance of an event.
@@ -32,10 +28,17 @@ public class Performance {
     private Long id;
 
     /**
-     * The date and time of the performance.
+     * The date and time  when the performance starts.
      */
     @Column(nullable = false)
-    private LocalDateTime date;
+    private LocalDateTime startDate;
+
+    /**
+     * The date and time  when the performance end.
+     * */
+    @Column(nullable = false)
+    private LocalDateTime endDate;
+
 
     /**
      * The event that this performance is based on.
@@ -85,12 +88,21 @@ public class Performance {
     }
 
     /**
-     * Getter for the date of the performance.
+     * Getter for the startDate of the performance.
      *
-     * @return the date of this performance
+     * @return the start date of this performance
      */
-    public LocalDateTime getDate() {
-        return date;
+    public LocalDateTime getStartDate() {
+        return startDate;
+    }
+
+    /**
+     * Getter for the endDate of the performance.
+     *
+     * @return the end date of this performance
+     */
+    public LocalDateTime getEndDate() {
+        return endDate;
     }
 
     /**
@@ -130,12 +142,21 @@ public class Performance {
     }
 
     /**
-     * Setter for the date of the performance.
+     * Setter for the start date of the performance.
      *
-     * @param date the new date of this performance
+     * @param startDate the new start date of this performance
      */
-    public void setDate(LocalDateTime date) {
-        this.date = date;
+    public void setStartDate(LocalDateTime startDate) {
+        this.startDate = startDate;
+    }
+
+    /**
+     * Setter for the end date of the performance.
+     *
+     * @param endDate the end start date of this performance
+     */
+    public void setEndDate(LocalDateTime endDate) {
+        this.endDate = endDate;
     }
 
     /**
@@ -143,7 +164,7 @@ public class Performance {
      *
      * @param venue the new date of this performance
      */
-    public void setFloorplan(Venue venue) {
+    public void setVenue(Venue venue) {
         this.venue = venue;
     }
 
@@ -223,7 +244,8 @@ public class Performance {
     public String toString() {
         return "Performance{"
             + "id=" + id
-            + ", date=" + date
+            + ", startDate=" + startDate
+            + ", endDate=" + endDate
             + ", event=" + (event != null ? event.getId() : null)
             + ", venue=" + (venue != null ? venue.getId() : null)
             + ", economicalPrice=" + economicalPrice
@@ -247,9 +269,14 @@ public class Performance {
         if (!id.equals(that.id)) {
             return false;
         }
-        if (!date.equals(that.date)) {
+        if (!startDate.equals(that.startDate)) {
             return false;
         }
+
+        if (!endDate.equals(that.endDate)) {
+            return false;
+        }
+
         if (!event.equals(that.event)) {
             return false;
         }
@@ -271,7 +298,8 @@ public class Performance {
     @Override
     public int hashCode() {
         int result = id.hashCode();
-        result = 31 * result + date.hashCode();
+        result = 31 * result + startDate.hashCode();
+        result = 31 * result + endDate.hashCode();
         result = 31 * result + event.hashCode();
         result = 31 * result + venue.hashCode();
         result = 31 * result + economicalPrice.hashCode();
@@ -283,7 +311,8 @@ public class Performance {
 
     public static final class PerformanceBuilder {
         private Long id;
-        private LocalDateTime date;
+        private LocalDateTime startDate;
+        private LocalDateTime endDate;
         private Event event;
         private Venue venue;
         private Long economicalPrice;
@@ -303,8 +332,13 @@ public class Performance {
             return this;
         }
 
-        public PerformanceBuilder withDate(LocalDateTime date) {
-            this.date = date;
+        public PerformanceBuilder withStartDate(LocalDateTime startDate) {
+            this.startDate = startDate;
+            return this;
+        }
+
+        public PerformanceBuilder withEndDate(LocalDateTime endDate) {
+            this.endDate = endDate;
             return this;
         }
 
@@ -341,9 +375,10 @@ public class Performance {
         public Performance build() {
             Performance performance = new Performance();
             performance.setId(id);
-            performance.setDate(date);
+            performance.setStartDate(startDate);
+            performance.setEndDate(endDate);
             performance.setEvent(event);
-            performance.setFloorplan(venue);
+            performance.setVenue(venue);
             performance.setEconomicalPrice(economicalPrice);
             performance.setStandardPrice(standardPrice);
             performance.setVipPrice(vipPrice);
