@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Objects;
 
@@ -52,6 +53,11 @@ public class Event {
     @Column(nullable = false)
     private String description;
 
+    /**
+     * An image of the event.
+     */
+    @Column(nullable = false)
+    private byte[] image;
 
     // Constructors, getters and setters
 
@@ -71,6 +77,14 @@ public class Event {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public void setImage(byte[] image) {
+        this.image = image;
+    }
+
+    public byte[] getImage() {
+        return this.image;
     }
 
     public String getArtist() {

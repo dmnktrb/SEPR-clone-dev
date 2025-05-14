@@ -1,2 +1,12 @@
-package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;public record EventTop10SingleDto() {
-}
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
+
+/**
+ * DTO representing a single event for the top sold chart.
+ */
+public record EventTop10SingleDto(
+    Long eventId,
+    String title,
+    byte[] image,
+    Long saleFigures
+) {}
+

@@ -40,6 +40,12 @@ public class Performance {
     private Event event;
 
     /**
+     * The amount of tickets that were sold of this performance.
+     */
+    @Column(nullable = false)
+    private Long saleFigures;
+
+    /**
      * The venue used for this performance.
      */
     @ManyToOne(optional = false, cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
@@ -73,6 +79,17 @@ public class Performance {
         return event;
     }
 
+
+    /**
+     * Getter for the sales Figures of a performance.
+     *
+     * @return  the number of sales
+     */
+    public Long getSaleFigures() {
+        return saleFigures;
+    }
+
+
     /**
      * Getter for the venue of the performance.
      *
@@ -82,10 +99,12 @@ public class Performance {
         return venue;
     }
 
+
+
     /**
      * Setter for the ID of the performance.
      *
-     * @param id the new id of this performance
+     * @param id the new id of this performance.
      */
     public void setId(long id) {
         this.id = id;
@@ -98,6 +117,16 @@ public class Performance {
      */
     public void setEvent(Event event) {
         this.event = event;
+    }
+
+
+    /**
+     * Setter for the sales Figures of a performance.
+     *
+     * @param salesFigures for the performance
+     */
+    public void setSaleFigures(Long salesFigures) {
+        this.saleFigures = salesFigures;
     }
 
     /**
