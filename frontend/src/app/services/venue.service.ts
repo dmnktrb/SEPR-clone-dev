@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
+import { SearchVenueDto } from '../dtos/searchVenueDto';
 
 
 @Injectable({
@@ -46,7 +47,7 @@ export class VenueService {
    * @param searchVenueDto The DTO containing the search criteria for venues
    * @returns   An observable containing an array of venues
    */
-  getVenuesBySearch(searchVenueDto: any): Observable<any[]> {
+  getVenuesBySearch(searchVenueDto: any): Observable<SearchVenueDto[]> {
     const params = {
       name: searchVenueDto.name,
       street: searchVenueDto.street,
@@ -56,7 +57,7 @@ export class VenueService {
     };
 
     console.log("API call for venue with the following params: ", params);
-    return this.httpClient.get<any[]>(
+    return this.httpClient.get<SearchVenueDto[]>(
       `${this.venueBaseURI}/search`,
       {
         params,
