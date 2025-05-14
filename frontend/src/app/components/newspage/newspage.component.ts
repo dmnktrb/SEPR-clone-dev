@@ -105,7 +105,9 @@ export class NewspageComponent implements OnInit {
           eventIds: res.eventIds,
           summary: res.summary,
           isDraft: res.isDraft,
-          publishedAt: res.publishedAt
+          publishedAt: res.publishedAt,
+          imageUrls: this.currentNewsPage.imageUrls,
+          images: this.currentNewsPage.images
         };
         this.router.navigate(['/news/preview']);
       },

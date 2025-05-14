@@ -87,14 +87,14 @@ export class NewsPageService {
     formData.append('summary', NewsPage.summary);
     formData.append('text', NewsPage.text);
     formData.append('isDraft', String(NewsPage.isDraft ?? true));
+    (NewsPage.imageIds ?? []).forEach(id => {
+      formData.append('alreadyExistingImages', String(id));
+    });
     if (NewsPage.images && NewsPage.images.length > 0) {
       NewsPage.images.forEach((file, index) => {
-        formData.append('image', file);
+        formData.append('NewImages', file);
         formData.append('filetype', NewsPage.filetype.get(index) ?? 'image/png');
       });
-    }else{
-      formData.append('image', new Blob([], { type: 'application/octet-stream' }), 'empty.png');
-      formData.append('filetype', 'image/png');
     }
     const eventIds = NewsPage.eventIds ?? [];
     formData.append('eventIds', JSON.stringify(eventIds.length > 0 ? eventIds : []));

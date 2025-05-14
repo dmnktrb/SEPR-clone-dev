@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -83,27 +84,45 @@ public class SimpleNewsPageService implements NewsPageService {
 
     @Override
     public Image findOneById(Long id) {
+        System.out.println(imageRepository.findById(id).isEmpty());
         return imageRepository.findById(id)
             .orElseThrow(() -> new NotFoundException("Image not found with id: " + id));
     }
 
     @Override
     @Transactional
-    public DetailedNewsPageDto saveChanges(DetailedNewsPageDto newsPageDto) {
+    public DetailedNewsPageDto saveChanges(DetailedNewsPageDto newsPageDto, List<Long> retainedImageIds) {
         LOGGER.debug("Updating NewsPage with id {}", newsPageDto.getId());
 
-        if (!newsPageRepository.existsById(newsPageDto.getId())) {
-            throw new NotFoundException("Cannot update non-existent NewsPage with id: " + newsPageDto.getId());
-        }
+        NewsPage existing = newsPageRepository.findByIdWithImages(newsPageDto.getId())
+            .orElseThrow(() -> new NotFoundException("NewsPage not found with id: " + newsPageDto.getId()));
 
-        NewsPage existing = newsPageRepository.findById(newsPageDto.getId()).orElseThrow();
-        imageRepository.deleteAll(existing.getImages());
+        List<Image> toDelete = existing.getImages().stream()
+            .filter(image -> !retainedImageIds.contains(image.getId()))
+            .toList();
 
-        if(newsPageDto.getPublishedAt() == null) {
+        LOGGER.info("Deleting {} old images: {}", toDelete.size(),
+            toDelete.stream().map(Image::getId).toList());
+
+        imageRepository.deleteAll(toDelete);
+
+        List<Image> retained = existing.getImages().stream()
+            .filter(image -> retainedImageIds.contains(image.getId()))
+            .toList();
+
+        List<Image> uploaded = newsPageDto.getImages();
+
+        List<Image> allImages = new ArrayList<>();
+        allImages.addAll(retained);
+        allImages.addAll(uploaded);
+
+        if (newsPageDto.getPublishedAt() == null) {
             newsPageDto.setPublishedAt(LocalDateTime.now());
         }
 
+        newsPageDto.setImages(allImages);
         NewsPage updated = newsPageRepository.save(mapForSaving(newsPageDto));
+        newsPageRepository.flush();
         return mapForSavingInverse(updated);
     }
 

@@ -130,13 +130,19 @@ public class NewsPageEndpoint {
         @RequestParam("summary") String summary,
         @RequestParam("text") String text,
         @RequestParam("isDraft") boolean isDraft,
-        @RequestParam("filetype") List<String> filetypes,
-        @RequestParam("image") MultipartFile[] image,
+        @RequestParam(value = "filetype", required = false) List<String> filetypes,
+        @RequestParam(value = "NewImages", required = false) MultipartFile[] image,
+        @RequestParam("alreadyExistingImages") List<Long> alreadyExistingImages,
         @RequestParam("eventIds") String eventIdsJson) throws IOException {
         LOGGER.info("PUT /api/v1/newsPages - id: {}, title: {}, summary: {}, text: {}, isDraft: {}, filetype: {}, eventIdsJson: {}",
             id, title, summary, text, isDraft, filetypes, eventIdsJson);
+        List<Long> idsOfImagesAlreadyHere = alreadyExistingImages;
+        if (image == null) {
+            image = new MultipartFile[0];
+            filetypes = new ArrayList<>();
+        }
         DetailedNewsPageDto newspageDto = mapToDetailedNewsPageDto(id, title, summary, text, isDraft, image, filetypes, eventIdsJson);
-        DetailedNewsPageDto changedNewsPage = this.newsPageService.saveChanges(newspageDto);
+        DetailedNewsPageDto changedNewsPage = this.newsPageService.saveChanges(newspageDto, idsOfImagesAlreadyHere);
         return mapToResponseDto(changedNewsPage);
     }
 

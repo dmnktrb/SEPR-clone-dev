@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {ChangeDetectorRef, Component, OnInit} from '@angular/core';
 import {NewsPageService} from "../../../services/news-page.service";
 import {Router, RouterLink} from "@angular/router";
 import {NewsPage} from "../../../dtos/newsPage";
@@ -25,7 +25,7 @@ export class NewsPagePreviewComponent implements OnInit{
   imageUrls: String[];
   isPreview = false;
 
-  constructor(private router: Router, private newsPageService: NewsPageService) {
+  constructor(private router: Router, private newsPageService: NewsPageService, private cdRef: ChangeDetectorRef) {
   }
 
   ngOnInit() {
@@ -36,11 +36,16 @@ export class NewsPagePreviewComponent implements OnInit{
 
   getImages(): void {
     this.imageUrls = [];
+    if (!this.pageData.images) {
+      this.pageData.images = [];
+    }
+
     for (const id of this.pageData.imageIds ?? []) {
       this.newsPageService.getImageBlob(id).subscribe({
         next: (blob: Blob) => {
           const imageUrl = URL.createObjectURL(blob);
           this.imageUrls.push(imageUrl);
+          this.cdRef.detectChanges();
         },
         error: (error) => {
           console.error(`Failed to load image with ID ${id}`, error);
@@ -53,10 +58,10 @@ export class NewsPagePreviewComponent implements OnInit{
       reader.onload = (e) => {
         this.imageUrls.push(e.target?.result as string);
       };
+      this.pageData.images.push(file);
       reader.readAsDataURL(file);
     }
   }
-
 
   isValidDate(date: string): boolean {
     return !isNaN(Date.parse(date));
@@ -68,12 +73,49 @@ export class NewsPagePreviewComponent implements OnInit{
     page.isDraft = false;
     page.publishedAt = new Date().toISOString();
 
-    page.images ??= [];
-    page.filetype ??= new Map<number, string>(); // Important
-
     this.newsPageService.saveChanges(page).subscribe({
-      next: () => {
-        this.router.navigate(['/newspage']);
+      next: (updatedPage) => {
+        this.newsPageService.previewData = {
+          id: updatedPage.id,
+          title: updatedPage.title,
+          text: updatedPage.text,
+          summary: updatedPage.summary,
+          eventIds: updatedPage.eventIds,
+          imageIds: updatedPage.imageIds,
+          isDraft: updatedPage.isDraft,
+          publishedAt: updatedPage.publishedAt,
+          images: [],
+          filetype: new Map(),
+          imageUrls: []
+        };
+
+        let loaded = 0;
+        const total = updatedPage.imageIds?.length ?? 0;
+
+        if (total === 0) {
+          this.router.navigate(['/newspage']);
+          return;
+        }
+
+        updatedPage.imageIds?.forEach((id) => {
+          this.newsPageService.getImageBlob(id).subscribe({
+            next: (blob) => {
+              const url = URL.createObjectURL(blob);
+              this.newsPageService.previewData.imageUrls.push(url);
+              loaded++;
+              if (loaded === total) {
+                this.router.navigate(['/newspage']);
+              }
+            },
+            error: (err) => {
+              console.error("Failed to load image with ID", id, err);
+              loaded++;
+              if (loaded === total) {
+                this.router.navigate(['/newspage']);
+              }
+            }
+          });
+        });
       },
       error: (error) => {
         console.error("Error saving changes", error);
@@ -81,6 +123,7 @@ export class NewsPagePreviewComponent implements OnInit{
       }
     });
   }
+
 
 
   deleteDraft(id: number): void {
@@ -108,7 +151,8 @@ export class NewsPagePreviewComponent implements OnInit{
       isDraft: this.pageData.isDraft,
       publishedAt: this.pageData.publishedAt,
       images: this.pageData.images,
-      filetype: this.pageData.filetype
+      filetype: this.pageData.filetype,
+      imageUrls: this.pageData.imageUrls
     };
   }
 
