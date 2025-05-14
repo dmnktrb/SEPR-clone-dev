@@ -4,7 +4,7 @@ import { SearchbarDateTimeComponent } from "./searchbar-date-time/searchbar-date
 import { SearchbarLocationComponent } from "./searchbar-location/searchbar-location.component";
 import { SearchbarEventsComponent } from "./searchbar-events/searchbar-events.component";
 import { NgFor, NgClass, NgIf } from "@angular/common";
-import { PerformanceDto } from "src/app/dtos/performanceDto";
+import {mapSimpleToPerformance, PerformanceDto} from "src/app/dtos/performanceDto";
 import { SearchArtistDto } from "src/app/dtos/searchArtistDto";
 import { Router } from "@angular/router";
 import { ViewChild } from "@angular/core";
@@ -15,6 +15,7 @@ import { RouterLink } from "@angular/router";
 import { EventDto } from "src/app/dtos/eventDto";
 import { EventService } from "src/app/services/event.service";
 import { CommonModule } from "@angular/common";
+import {artistSearchService} from "../../../../services/artistsSearch.service";
 
 @Component({
   selector: "app-searchbar",
@@ -35,7 +36,7 @@ import { CommonModule } from "@angular/common";
 })
 export class SearchbarComponent {
   //Constructor that injects necessary services.
-  constructor(private router: Router, private service: EventService) {}
+  constructor(private router: Router, private service: EventService, private artistsService: artistSearchService) {}
 
   //Reference to the SearchbarArtistComponent.
   @ViewChild("searchArtistRef")
@@ -246,6 +247,7 @@ export class SearchbarComponent {
         this.showEvents = true;
       }
     } else if (this.currentIndex === 1) {
+      this.artists = [];
       this.artists = [
         { id: 0, firstname: "Adele", lastname: "Adkins", artistname: "Adele" },
         {
@@ -292,6 +294,20 @@ export class SearchbarComponent {
         },
       ];
 
+      const artistFilter: SearchArtistDto = {
+        firstname: this.searchbarArtistComponent?.artist.firstname ?? '',
+        lastname: this.searchbarArtistComponent?.artist.lastname ?? '',
+        artistname: this.searchbarArtistComponent?.artist.artistname ?? ''
+      };
+
+      this.artistsService.getMatchingArtists(artistFilter).subscribe({
+        next: (artists) => {
+          this.artists = artists;
+        },
+        error: (err) => {
+          console.error("Artist search failed", err);
+        },
+      });
       this.searchbarArtistComponent.search().subscribe({
         next: (artists) => {
           this.artists = artists;
@@ -300,6 +316,7 @@ export class SearchbarComponent {
           console.error("Artist search failed", err);
         },
       });
+
     } else if (this.currentIndex === 2) {
       if (
         this.searchbarDateTimeComponent.isHallValid() &&
@@ -340,25 +357,25 @@ export class SearchbarComponent {
     } else if (this.currentIndex === 3) {
       this.venues = [
         {
-          venuename: "Location Name",
+          name: "Location Name",
           street: "Main Street 1",
-          location: "Berlin",
+          city: "Berlin",
           country: "Germany",
-          plz: "10115",
+          zipCode: "10115",
         },
         {
-          venuename: "Kulturbrauerei",
+          name: "Kulturbrauerei",
           street: "Schönhauser Allee 36",
-          location: "Berlin",
+          city: "Berlin",
           country: "Germany",
-          plz: "10435",
+          zipCode: "10435",
         },
         {
-          venuename: "Elbphilharmonie",
+          name: "Elbphilharmonie",
           street: "Platz der Deutschen Einheit 1",
-          location: "Hamburg",
+          city: "Hamburg",
           country: "Germany",
-          plz: "20457",
+          zipCode: "20457",
         },
       ];
 
@@ -486,6 +503,7 @@ export class SearchbarComponent {
    * @param id - The ID of the selected venue.
    */
   onVenueClick(id: number) {
+    console.log('Venue clicked with ID:', id);
     this.showPerformances = true;
     this.performances = [
       {
@@ -512,7 +530,11 @@ export class SearchbarComponent {
     ];
     this.searchbarLocationComponent.searchByLocation(id).subscribe({
       next: (performances) => {
-        this.performances = performances;
+        this.performances = [];
+        performances.forEach((simplePerformance) => {
+          const performance: PerformanceDto = mapSimpleToPerformance(simplePerformance)
+          this.performances.push(performance);  // PerformanceDto zur performances-Liste hinzufügen
+        });
       },
       error: (err) => {
         console.error("Artist search failed", err);

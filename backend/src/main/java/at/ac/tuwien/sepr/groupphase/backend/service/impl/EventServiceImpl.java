@@ -1,11 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10AllCategoriesDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10SingleDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapperImplemenation;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseBasedOnArtistIdDto;
+
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
@@ -15,9 +19,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
+
 import java.util.ArrayList;
 import java.util.List;
 
+import java.util.List;
+
+/**
+ * Service implementation for handling event-related operations.
+ * Specifically, this class contains logic to retrieve events associated with a given artist.
+ */
 @Service
 public class EventServiceImpl implements EventService {
     private final EventRepository eventRepository;
@@ -35,6 +46,7 @@ public class EventServiceImpl implements EventService {
     }
 
     /**
+<<<<<<< HEAD
      * Converts a full English month name to its corresponding two-digit numerical string.
      *
      * @param month the name of the month (case-insensitive, e.g., "January")
@@ -96,5 +108,28 @@ public class EventServiceImpl implements EventService {
         return finalList;
     }
 
+
+    /**
+     * Retrieves all events associated with a specific artist ID.
+     * Converts each Event entity into a simplified DTO for API responses.
+     *
+     * @param id the ID of the artist
+     * @return list of event response DTOs related to the given artist
+     */
+    @Override
+    public List<EventResponseBasedOnArtistIdDto> getEventsOfOneArtist(Long id) {
+        LOGGER.info("Getting events of one artist with id {}", id);
+        List<Event> matchingEvents = this.eventRepository.findByArtists_Id(id);
+        return matchingEvents.stream().map(event -> {
+            EventResponseBasedOnArtistIdDto dto = new EventResponseBasedOnArtistIdDto();
+            dto.setId(event.getId());
+            dto.setTitle(event.getName());
+            dto.setVenue(event.getVenue());
+            dto.setStageName(event.getStageName());
+            dto.setBeginDate(event.getStartDate().toString());
+            dto.setEndDate(event.getEndDate().toString());
+            return dto;
+        }).toList();
+    }
 
 }

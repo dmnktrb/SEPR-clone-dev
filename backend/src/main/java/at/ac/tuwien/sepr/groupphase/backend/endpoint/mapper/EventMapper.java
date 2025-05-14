@@ -1,7 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10SingleDto;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MinimalEventInfoDto;
+
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -15,5 +18,8 @@ public interface EventMapper {
     @Mapping(target = "saleFigures", source = "saleFigures")
     EventTop10SingleDto eventToSingleDto(Event event, Long saleFigures);
 
+    @Mapping(target = "id", source = "event.id")
+    @Mapping(target = "name", source = "event.name")
+    MinimalEventInfoDto eventToMinimalEventInfoDto(Event event);
 
 }

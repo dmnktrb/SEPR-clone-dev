@@ -5,6 +5,8 @@ import { Router } from "@angular/router";
 
 import { SearchVenueDto } from "src/app/dtos/searchVenueDto";
 import { EventService } from "src/app/services/event.service";
+import {VenueService} from "../../../../../services/venue.service";
+import {PerformanceService} from "../../../../../services/performance.service";
 
 @Component({
   selector: "app-searchbar-location",
@@ -16,11 +18,11 @@ import { EventService } from "src/app/services/event.service";
 export class SearchbarLocationComponent implements OnInit {
   // Holds the values entered by the user for venue search
   searchVenueDto: SearchVenueDto = {
-    venuename: "Kalturbrauerei",
-    street: "Favouritenstraße 1",
-    location: "Vienna",
-    country: "Austria",
-    plz: "1040",
+    name: "",
+    street: "",
+    city: "",
+    country: "",
+    zipCode: "",
   };
 
   // List of all available countries from the API
@@ -32,13 +34,13 @@ export class SearchbarLocationComponent implements OnInit {
   // Indicates if the country input field is currently focused
   countryInputFocused = false;
 
-  constructor(private router: Router, private service: EventService) {}
+  constructor(private router: Router, private eventService: EventService, private venueService: VenueService, private performanceService: PerformanceService) {}
 
   /**
    * On component initialization, fetch available countries for suggestions
    */
   ngOnInit(): void {
-    this.service.getAllCountries().subscribe({
+    this.eventService.getAllCountries().subscribe({
       next: (data: string[]) => {
         this.countrySuggestions = data;
       },
@@ -64,16 +66,16 @@ export class SearchbarLocationComponent implements OnInit {
       queryParams: {
         searchEvents: false,
         searchFilter: "venue",
-        venuename: this.searchVenueDto.venuename,
+        name: this.searchVenueDto.name,
         street: this.searchVenueDto.street,
-        location: this.searchVenueDto.location,
+        city: this.searchVenueDto.city,
         country: this.searchVenueDto.country,
-        plz: this.searchVenueDto.plz,
+        zipCode: this.searchVenueDto.zipCode,
       },
       queryParamsHandling: "merge", // Keeps other existing query parameters
     });
 
-    return this.service.getVenuesBySearch(this.searchVenueDto);
+    return this.venueService.getVenuesBySearch(this.searchVenueDto);
   }
 
   /**
@@ -85,17 +87,17 @@ export class SearchbarLocationComponent implements OnInit {
       queryParams: {
         searchEvents: true,
         searchFilter: "venue",
-        venuename: this.searchVenueDto.venuename,
+        name: this.searchVenueDto.name,
         street: this.searchVenueDto.street,
-        location: this.searchVenueDto.location,
+        city: this.searchVenueDto.city,
         country: this.searchVenueDto.country,
-        plz: this.searchVenueDto.plz,
+        zipCode: this.searchVenueDto.zipCode,
       },
       queryParamsHandling: "merge",
     });
 
     // TODO: Improve error handling here
-    return this.service.getEventsByVenue(id);
+    return this.performanceService.getPerformancesByVenue(id);
   }
 
   /**

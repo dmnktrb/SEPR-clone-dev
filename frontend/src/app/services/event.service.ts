@@ -205,28 +205,6 @@ export class EventService {
     );
   }
 
-  /**
-   *  Gets venues based on venue search criteria
-   * @param searchVenueDto The DTO containing the search criteria for venues
-   * @returns   An observable containing an array of venues
-   */
-  getVenuesBySearch(searchVenueDto: any): Observable<any[]> {
-    const params = {
-      venuename: searchVenueDto.venuename,
-      street: searchVenueDto.street,
-      location: searchVenueDto.location,
-      country: searchVenueDto.country,
-      plz: searchVenueDto.plz,
-    };
-
-    console.log("API call for venue with the following params: ", params);
-    return this.httpClient.get<any[]>(
-      `${this.eventBaseUri}/upcoming/search/venues`,
-      {
-        params,
-      }
-    );
-  }
 
   /**
    * Gets events based on venue ID
