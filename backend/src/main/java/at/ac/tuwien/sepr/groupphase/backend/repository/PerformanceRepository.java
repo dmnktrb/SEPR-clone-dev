@@ -64,44 +64,43 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @return lowest seat price for this performance
      */
     @Query("SELECT MIN("
-        + "  CASE WHEN EXISTS ("
-        + "    SELECT 1 FROM Seat s "
-        + "    WHERE s.venue = p.venue "
-        + "    AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.ECONOMICAL "
-        + "    AND NOT EXISTS (SELECT 1 FROM Ticket t WHERE t.seat = s AND t.performance = p) "
-        + "    AND NOT EXISTS (SELECT 1 FROM SeatReservation sr WHERE sr.seat = s AND sr.performance = p AND sr.expiresAt > CURRENT_TIMESTAMP)"
-        + "  ) THEN p.economicalPrice "
-        + "  WHEN EXISTS ("
-        + "    SELECT 1 FROM Seat s "
-        + "    WHERE s.venue = p.venue "
-        + "    AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDARD "
-        + "    AND NOT EXISTS (SELECT 1 FROM Ticket t WHERE t.seat = s AND t.performance = p) "
-        + "    AND NOT EXISTS (SELECT 1 FROM SeatReservation sr WHERE sr.seat = s AND sr.performance = p AND sr.expiresAt > CURRENT_TIMESTAMP)"
-        + "  ) THEN p.standardPrice "
-        + "  WHEN EXISTS ("
-        + "    SELECT 1 FROM Seat s "
-        + "    WHERE s.venue = p.venue "
-        + "    AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP "
-        + "    AND NOT EXISTS (SELECT 1 FROM Ticket t WHERE t.seat = s AND t.performance = p) "
-        + "    AND NOT EXISTS (SELECT 1 FROM SeatReservation sr WHERE sr.seat = s AND sr.performance = p AND sr.expiresAt > CURRENT_TIMESTAMP)"
-        + "   ) THEN p.vipPrice "
-        + "  WHEN EXISTS ("
-        + "    SELECT 1 FROM Seat s "
-        + "    WHERE s.venue = p.venue "
-        + "    AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP "
-        + "    AND NOT EXISTS (SELECT 1 FROM Ticket t WHERE t.seat = s AND t.performance = p) "
-        + "    AND NOT EXISTS (SELECT 1 FROM SeatReservation sr WHERE sr.seat = s AND sr.performance = p AND sr.expiresAt > CURRENT_TIMESTAMP)"
-        + "  ) THEN p.standingPrice "
-        + "  ELSE 0 END"
+        + "  CASE "
+        + "    WHEN EXISTS ("
+        + "      SELECT 1 FROM Seat s "
+        + "      WHERE s.venue = p.venue AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDING "
+        + "        AND NOT EXISTS (SELECT 1 FROM Ticket t WHERE t.seat = s AND t.performance = p) "
+        + "        AND NOT EXISTS (SELECT 1 FROM SeatReservation sr WHERE sr.seat = s AND sr.performance = p AND sr.expiresAt > CURRENT_TIMESTAMP)"
+        + "    ) THEN p.standingPrice "
+        + "    WHEN EXISTS ("
+        + "      SELECT 1 FROM Seat s "
+        + "      WHERE s.venue = p.venue AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDARD "
+        + "        AND NOT EXISTS (SELECT 1 FROM Ticket t WHERE t.seat = s AND t.performance = p) "
+        + "        AND NOT EXISTS (SELECT 1 FROM SeatReservation sr WHERE sr.seat = s AND sr.performance = p AND sr.expiresAt > CURRENT_TIMESTAMP)"
+        + "    ) THEN p.standardPrice "
+        + "    WHEN EXISTS ("
+        + "      SELECT 1 FROM Seat s "
+        + "      WHERE s.venue = p.venue AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.ECONOMICAL "
+        + "        AND NOT EXISTS (SELECT 1 FROM Ticket t WHERE t.seat = s AND t.performance = p) "
+        + "        AND NOT EXISTS (SELECT 1 FROM SeatReservation sr WHERE sr.seat = s AND sr.performance = p AND sr.expiresAt > CURRENT_TIMESTAMP)"
+        + "    ) THEN p.economicalPrice "
+        + "    WHEN EXISTS ("
+        + "      SELECT 1 FROM Seat s "
+        + "      WHERE s.venue = p.venue AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP "
+        + "        AND NOT EXISTS (SELECT 1 FROM Ticket t WHERE t.seat = s AND t.performance = p) "
+        + "        AND NOT EXISTS (SELECT 1 FROM SeatReservation sr WHERE sr.seat = s AND sr.performance = p AND sr.expiresAt > CURRENT_TIMESTAMP)"
+        + "    ) THEN p.vipPrice "
+        + "    ELSE 0 "
+        + "  END"
         + ") FROM Performance p WHERE p.id = :performanceId")
     Long findMinAvailableSeatPrice(@Param("performanceId") Long performanceId);
+
 
     /**
      * Query all performances.
      *
      * @return all performances
      */
-    @Query(value = "SELECT p FROM Performance p ORDER BY p.id DESC")
+    @Query("SELECT p FROM Performance p")
     List<Performance> findAllTestPerformances();
 
     @Transactional

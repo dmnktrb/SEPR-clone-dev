@@ -62,7 +62,7 @@ public class MainDataGenerator {
     }
 
     @PostConstruct
-
+    @Transactional
     public void generateAllData() {
         LOGGER.info("=== Starting complete data generation ===");
 
@@ -74,6 +74,9 @@ public class MainDataGenerator {
         seatDataGenerator.generateSeats();
 
         LOGGER.info("=== Data generation completed successfully ===");
+        for (int i = 0; i < 2; i++) {
+            LOGGER.info(seatRepository.findAll().get(0).toString());
+        }
     }
 
     //@Transactional

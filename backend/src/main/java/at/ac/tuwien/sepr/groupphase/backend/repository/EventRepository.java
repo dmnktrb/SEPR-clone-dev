@@ -24,7 +24,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     /**
      * Query all test events.
      */
-    @Query(value = "SELECT e FROM Event e ORDER BY e.id DESC")
+    @Query("SELECT e FROM Event e")
     List<Event> findAllTestEvents();
 
     @Transactional

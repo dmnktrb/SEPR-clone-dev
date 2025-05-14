@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
+@Profile("generateData")
+@Order(0)
 public class ArtistDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -32,7 +34,7 @@ public class ArtistDataGenerator {
         this.artistRepository = artistRepository;
     }
 
-    @PostConstruct
+    @Transactional
     public void generateArtists() {
         LOGGER.info("=== Starting complete data generation in artists ===");
         if (artistRepository.count() > 0) {

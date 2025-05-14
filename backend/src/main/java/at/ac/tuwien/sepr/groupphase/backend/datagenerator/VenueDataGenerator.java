@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.lang.invoke.MethodHandles;
 
 @Component
+
 public class VenueDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -28,7 +29,7 @@ public class VenueDataGenerator {
         this.venueRepository = venueRepository;
     }
 
-    @PostConstruct
+    @Transactional
     public void generateVenues() {
 
         if (venueRepository.findAllTestVenues().size() > 0) {

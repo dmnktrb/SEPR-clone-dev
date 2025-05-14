@@ -40,14 +40,14 @@ public class Performance {
     /**
      * The event that this performance is based on.
      */
-    @ManyToOne(optional = false, cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
+    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
     @JoinColumn(name = "event_id")
     private Event event;
 
     /**
      * The venue used for this performance.
      */
-    @ManyToOne(optional = false, cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
+    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
     @JoinColumn(name = "venue_id")
     private Venue venue;
 

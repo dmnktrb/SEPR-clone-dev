@@ -23,6 +23,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Component
+@DependsOn({"venueDataGenerator", "eventDataGenerator"})
 public class PerformanceDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -41,7 +42,7 @@ public class PerformanceDataGenerator {
         this.eventRepository = eventRepository;
     }
 
-    @PostConstruct
+    @Transactional
     public void generatePerformances() {
         LOGGER.info("=== Starting complete data generation in performance ===");
 

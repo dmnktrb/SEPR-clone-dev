@@ -43,19 +43,24 @@ public class PerformanceRepositoryPersistenceUnitTest {
             LocalDate.parse("2025-05-13").atStartOfDay(),
             LocalDate.parse("2025-07-10").atStartOfDay(),
             10000L,
-            -8L,
-            -3L
+            8L,
+            3L
         );
-        LOGGER.info(res.get(0).toString());
         assertAll(
-
-            () -> assertThat(res).hasSize(1)
-            //() -> assertThat(res.)
+            () -> assertThat(res).hasSize(1),
+            () -> assertThat(res.get(0).getId()).isEqualTo(8L)
         );
     }
 
     @Test
-    public void getAllWhenPassingNoFilters() {
+    public void findMinimalSeatPriceReturnsCorrectPrice() {
+        long res = repository.findMinAvailableSeatPrice(1L);
+
+        assertThat(res).isEqualTo(100L);
+    }
+
+    @Test
+    public void findAllWhenPassingNoFilters() {
         List<Performance> performances = repository.findPerformancesByFilters(
             null,
             null,

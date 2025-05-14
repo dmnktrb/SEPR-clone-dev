@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.List;
 
 @Component
+
 public class EventDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -40,7 +41,7 @@ public class EventDataGenerator {
         this.artistRepository = artistRepository;
     }
 
-    @PostConstruct
+    @Transactional
     public void generateEvents() {
 
         if (eventRepository.findAllTestEvents().size() > 0) {

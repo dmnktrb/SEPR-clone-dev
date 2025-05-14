@@ -11,8 +11,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.util.List;
 import java.util.Objects;
@@ -31,6 +31,11 @@ public class Seat {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /**
+     * Version for optimistic locking.
+     */
+    @Version
+    private Long version;
 
     @Column(nullable = false)
     private SeatCategory seatCategory;
@@ -40,7 +45,6 @@ public class Seat {
      */
     @Column(nullable = false)
     private int colNr;
-
 
     /**
      * Row number of the seat.
@@ -58,7 +62,7 @@ public class Seat {
     /**
      * The ticket for this seat.
      */
-    @OneToMany(mappedBy = "seat", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "seat")
     private List<Ticket> tickets;
 
     /**
@@ -121,6 +125,24 @@ public class Seat {
     }
 
     /**
+     * Get version.
+     *
+     * @return version
+     */
+    public Long getVersion() {
+        return version;
+    }
+
+    /**
+     * Set version.
+     *
+     * @param version version
+     */
+    public void setVersion(Long version) {
+        this.version = version;
+    }
+
+    /**
      * Get seat number of seat.
      *
      * @return seat
@@ -150,9 +172,9 @@ public class Seat {
     /**
      * Setter for the ticket associated with the seat.
      *
-     * @param ticket the ticket to set
+     * @param tickets the tickets to set
      */
-    public void setTickets(List<Ticket> ticket) {
+    public void setTickets(List<Ticket> tickets) {
         this.tickets = tickets;
     }
 
@@ -177,8 +199,10 @@ public class Seat {
     @Override
     public String toString() {
         return "Seat{"
-            + "seatCategory=" + (seatCategory != null)
+            + "id=" + id
+            + ", seatCategory=" + seatCategory
             + ", colNr=" + colNr
+            + ", rowNr=" + rowNr
             + '}';
     }
 
@@ -193,25 +217,36 @@ public class Seat {
 
         Seat seat = (Seat) o;
 
+        if (id != null && seat.id != null) {
+            return Objects.equals(id, seat.id);
+        }
+
         if (colNr != seat.colNr) {
             return false;
         }
-        if (!seatCategory.equals(seat.seatCategory)) {
+        if (rowNr != seat.rowNr) {
             return false;
         }
-        return Objects.equals(tickets, seat.tickets);
+        if (!Objects.equals(seatCategory, seat.seatCategory)) {
+            return false;
+        }
+        return Objects.equals(venue, seat.venue);
     }
 
     @Override
     public int hashCode() {
-        int result = seatCategory.hashCode();
+        if (id != null) {
+            return id.hashCode();
+        }
+        int result = seatCategory != null ? seatCategory.hashCode() : 0;
         result = 31 * result + colNr;
-        result = 31 * result + (tickets != null ? tickets.hashCode() : 0);
+        result = 31 * result + rowNr;
+        result = 31 * result + (venue != null ? venue.getId().hashCode() : 0);
         return result;
     }
 
     public static final class SeatBuilder {
-        private long id;
+        private Long id;
         private SeatCategory seatCategory;
         private int colNr;
         private List<Ticket> tickets;

@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
@@ -13,17 +12,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.DependsOn;
-import org.springframework.context.annotation.Profile;
-import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-
-import jakarta.annotation.PostConstruct;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 
 @Component
+@DependsOn({"performanceDataGenerator", "venueDataGenerator", "eventDataGenerator"})
 public class SeatDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -35,7 +32,6 @@ public class SeatDataGenerator {
     private final TicketRepository ticketRepository;
     private final VenueRepository venueRepository;
 
-    @Autowired
     public SeatDataGenerator(SeatRepository seatRepository,
                              PerformanceRepository performanceRepository,
                              TicketRepository ticketRepository,
@@ -46,46 +42,54 @@ public class SeatDataGenerator {
         this.venueRepository = venueRepository;
     }
 
-    @PostConstruct
+    @Transactional
     public void generateSeats() {
-
-        if (seatRepository.findAll().size() > 0) {
+        if (seatRepository.count() > 0) {
             LOGGER.debug("Seats already generated");
-        } else {
-            LOGGER.debug("Generating seat entries");
+            return;
+        }
 
-            List<Performance> performances = performanceRepository.findAllTestPerformances();
-            List<Ticket> tickets = ticketRepository.findAllTestTickets();
-            List<Venue> venues = venueRepository.findAllTestVenues();
-            performances = performances.stream().limit(10).toList(); // Limit to 10 because 10 test entries
-            tickets = tickets.stream().limit(10).toList(); // Limit to 10 because 10 test entries
-            venues = venues.stream().limit(10).toList(); // Limit to 10 because 10 test entries
+        LOGGER.debug("Generating seat entries");
 
-            if (performances.isEmpty()) {
-                LOGGER.error("Cannot generate seats - no performances available");
-                return;
-            }
+        List<Venue> venues = venueRepository.findAllTestVenues();
 
-            int id = -1;
-            for (Venue venue : venues) {
-                for (int row = 1; row <= ROWS_PER_VENUE; row++) {
-                    for (int col = 1; col <= SEATS_PER_ROW; col++) {
-                        SeatCategory category = determineCategory(row);
+        if (venues.isEmpty()) {
+            LOGGER.error("Cannot generate seats - no venues available");
+            return;
+        }
 
-                        Seat seat = Seat.SeatBuilder.aSeat()
-                            //.withId(id--)
-                            .withColNr(col)
-                            .withRowNr(row)
-                            .withSeatCategory(category)
-                            .withVenue(venue)
-                            .build();
+        // Process venues one by one
+        for (Venue venue : venues) {
+            generateSeatsForVenue(venue);
+        }
+    }
 
-                        LOGGER.debug("Saving seat {}", seat);
-                        seatRepository.save(seat);
-                    }
-                }
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void generateSeatsForVenue(Venue venue) {
+        LOGGER.debug("Creating seats for venue: {}", venue.getId());
+
+        for (int row = 1; row <= ROWS_PER_VENUE; row++) {
+            for (int col = 1; col <= SEATS_PER_ROW; col++) {
+                SeatCategory category = determineCategory(row);
+
+                // Create and save each seat individually
+                Seat seat = Seat.SeatBuilder.aSeat()
+                    .withColNr(col)
+                    .withRowNr(row)
+                    .withSeatCategory(category)
+                    .withVenue(venue)
+                    .build();
+
+                // Save each seat in its own transaction
+                saveSeatIndividually(seat);
             }
         }
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void saveSeatIndividually(Seat seat) {
+        seatRepository.save(seat);
+        seatRepository.flush();
     }
 
     private SeatCategory determineCategory(int row) {
@@ -102,7 +106,5 @@ public class SeatDataGenerator {
         }
 
         return SeatCategory.STANDING;
-
     }
-
 }
