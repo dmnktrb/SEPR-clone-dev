@@ -1,27 +1,36 @@
 <div class="flex items-center justify-center min-h-screen bg-[#302e53] rounded">
-  <div class="w-full max-w-3xl p-4 flex flex-wrap justify-center gap-4">
+  <div class="relative w-full max-w-3xl p-4 flex flex-wrap justify-center gap-4">
+
     <button
-      [routerLink]="['/newspage']"
-      class="bg-gray-600 hover:bg-gray-800 rounded text-white text-sm font-medium px-10 pt-2 pb-2">
+      (click)="cancelChanges()"
+      class="absolute mx-2 top-4 left-4 bg-gray-600 hover:bg-gray-800 rounded text-white text-base font-semibold px-6 py-3 shadow">
       Cancel
     </button>
-    <div
-      class="relative"
-      *ngFor="let image of imageList; let i = index">
-      <img
-        [src]="image.url"
-        alt="News image"
-        class="w-full sm:w-3/4 md:w-full h-auto rounded shadow object-contain"
-      />
-      <button
-        (click)="markImageForRemoval(i)"
-        class="absolute top-2 right-2 bg-red-600 text-white rounded w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-red-700 shadow-lg transition"
-        title="Remove Image">
-        ✕
-      </button>
-    </div>
 
-    <!-- File input stays the same -->
+    <button
+      (click)="saveChagnedImages()"
+      class="absolute top-4 right-4 bg-green-700 hover:bg-green-900 rounded text-white text-base font-semibold px-6 py-3 shadow">
+      Save
+    </button>
+
+    <ng-container *ngIf="imageList.length > 0">
+      <div
+        class="relative"
+        *ngFor="let image of imageList; let i = index">
+        <img
+          [src]="image.url"
+          alt="News image"
+          class="w-full sm:w-3/4 md:w-full h-auto rounded shadow object-contain"
+        />
+        <button
+          (click)="markImageForRemoval(i)"
+          class="absolute top-2 right-2 bg-red-600 text-white rounded w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-red-700 shadow-lg transition"
+          title="Remove Image">
+          ✕
+        </button>
+      </div>
+    </ng-container>
+
     <div class="w-full mt-6">
       <label for="inputImage" class="block text-sm font-medium text-white">Add images</label>
       <input type="file"
@@ -34,10 +43,6 @@
             file:bg-blue-50 file:text-blue-700
             hover:file:bg-blue-100" />
     </div>
-    <button
-      (click)="saveChagnedImages()"
-      class="bg-green-700 hover:bg-green-900 rounded text-white text-sm font-medium px-10 pt-2 pb-2">
-      Save
-    </button>
+
   </div>
 </div>

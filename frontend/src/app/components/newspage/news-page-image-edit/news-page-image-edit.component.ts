@@ -14,9 +14,10 @@ import {NgForOf, NgIf} from "@angular/common";
   templateUrl: './news-page-image-edit.component.html',
   styleUrl: './news-page-image-edit.component.css'
 })
-export class NewsPageImageEditComponent implements OnInit{
+export class NewsPageImageEditComponent implements OnInit {
 
   pageData: NewsPage;
+  originalPageData: NewsPage;
   imageList: { url: string, id?: number, file?: File }[] = [];
   deletedImageIds: number[] = [];
 
@@ -24,7 +25,9 @@ export class NewsPageImageEditComponent implements OnInit{
   }
 
   ngOnInit(): void {
-    this.pageData = this.newsPageService.previewData;
+    this.pageData = this.deepCopy(this.newsPageService.previewData);
+    this.originalPageData = this.deepCopy(this.newsPageService.previewData);
+
     this.imageList = [];
 
     for (const id of this.pageData.imageIds ?? []) {
@@ -42,11 +45,25 @@ export class NewsPageImageEditComponent implements OnInit{
 
   markImageForRemoval(index: number): void {
     const removed = this.imageList.splice(index, 1)[0];
+
     if (removed.id) {
       this.deletedImageIds.push(removed.id);
       this.pageData.imageIds = this.pageData.imageIds.filter(id => id !== removed.id);
+    } else if (removed.file) {
+      const fileIndex = this.pageData.images?.indexOf(removed.file);
+      if (fileIndex !== undefined && fileIndex >= 0) {
+        this.pageData.images?.splice(fileIndex, 1);
+        this.pageData.filetype?.delete(fileIndex);
+
+        const newFiletypeMap = new Map<number, string>();
+        this.pageData.images?.forEach((file, idx) => {
+          newFiletypeMap.set(idx, file.type);
+        });
+        this.pageData.filetype = newFiletypeMap;
+      }
     }
   }
+
 
   addNewImageToNewsPage(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -78,13 +95,14 @@ export class NewsPageImageEditComponent implements OnInit{
     input.value = '';
   }
 
-  saveChagnedImages(){
-    for (const oldImageId of this.deletedImageIds){
+  saveChagnedImages() {
+    for (const oldImageId of this.deletedImageIds) {
       this.newsPageService.removeImage(oldImageId).subscribe({
         next: () => console.log(`Image ${oldImageId} removed`),
         error: (err) => console.error(`Failed to remove image ${oldImageId}`, err)
       });
     }
+
     this.newsPageService.previewData = {
       id: this.pageData.id,
       title: this.pageData.title,
@@ -95,13 +113,19 @@ export class NewsPageImageEditComponent implements OnInit{
       isDraft: this.pageData.isDraft,
       publishedAt: this.pageData.publishedAt,
       images: this.pageData.images,
+      imageUrls: [],
       filetype: this.pageData.filetype
     };
+
     this.router.navigate(['/news/preview']);
   }
 
+  cancelChanges(): void {
+    this.newsPageService.previewData = this.deepCopy(this.originalPageData);
+    this.router.navigate(['/news/preview']);
+  }
 
-
-
-
+  private deepCopy(obj: any): any {
+    return structuredClone(obj); // for Angular 15+ / modern browser support
+  }
 }

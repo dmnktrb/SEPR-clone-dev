@@ -81,15 +81,21 @@ export class NewsPageService {
 
   saveChanges(NewsPage: NewsPage): Observable<any>{
     console.log('Saving changes to Newspage with title ' + NewsPage.title);
+    console.log(NewsPage)
     const formData = new FormData();
     formData.append('id', String(NewsPage.id));
     formData.append('title', NewsPage.title);
     formData.append('summary', NewsPage.summary);
     formData.append('text', NewsPage.text);
     formData.append('isDraft', String(NewsPage.isDraft ?? true));
-    (NewsPage.imageIds ?? []).forEach(id => {
-      formData.append('alreadyExistingImages', String(id));
-    });
+    const imageIds = NewsPage.imageIds ?? [];
+    if (imageIds.length > 0) {
+      imageIds.forEach(id => {
+        formData.append('alreadyExistingImages', String(id));
+      });
+    } else {
+      formData.append('alreadyExistingImages', '');
+    }
     if (NewsPage.images && NewsPage.images.length > 0) {
       NewsPage.images.forEach((file, index) => {
         formData.append('NewImages', file);

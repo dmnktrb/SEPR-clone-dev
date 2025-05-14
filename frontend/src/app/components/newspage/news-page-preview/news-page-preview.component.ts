@@ -57,10 +57,11 @@ export class NewsPagePreviewComponent implements OnInit{
       const reader = new FileReader();
       reader.onload = (e) => {
         this.imageUrls.push(e.target?.result as string);
+        this.cdRef.detectChanges();
       };
-      this.pageData.images.push(file);
       reader.readAsDataURL(file);
     }
+
   }
 
   isValidDate(date: string): boolean {
