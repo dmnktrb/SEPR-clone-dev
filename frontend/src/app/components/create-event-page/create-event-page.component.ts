@@ -4,6 +4,7 @@ import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationError
 import { SearchArtistDto } from 'src/app/dtos/searchArtistDto';
 import { AuthService } from 'src/app/services/auth.service';
 import { SearchArtistInputComponent } from 'src/app/components/create-event-page/search-artist-input/search-artist-input.component';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
 
 
 interface Performance {
@@ -11,12 +12,18 @@ interface Performance {
   startDateTime: string;
   endDateTime: string;
   hallPlan: string;
+  venue: string;
   tickets: TicketType[];
 }
 
 interface TicketType {
   name: string;
   price: number;
+}
+
+interface Venue {
+  id: number;
+  name: string;
 }
 
 @Component({
@@ -44,11 +51,14 @@ export class CreateEventPageComponent implements OnInit {
   selectedArtists: SearchArtistDto[] = [];
   showArtistSearch = false;
 
-  constructor(private fb: FormBuilder, private authService: AuthService) {
+  venueSearchResults: Venue[] = [];
+  isLoadingVenues = false;
+
+
+  constructor(private fb: FormBuilder, private authService: AuthService, private venueService: VenueService) {
     this.eventForm = this.fb.group({
       title: ['', Validators.required],
       details: ['', Validators.required],
-      isDraft: [true],
       category: ['Theater'],
       author: ['admin'],
       performances: this.fb.array([])
@@ -58,6 +68,7 @@ export class CreateEventPageComponent implements OnInit {
     this.performanceForm = this.fb.group({
       startDateTime: ['', Validators.required],
       endDateTime: ['', Validators.required],
+      venue: ['', Validators.required],
       hallPlan: ['', Validators.required],
       tickets: this.fb.array([
         this.createTicketType('Premium Seat', 120),
@@ -69,6 +80,40 @@ export class CreateEventPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.performanceForm.get('venue')?.valueChanges
+    .pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    )
+    .subscribe(value => {
+      if (value && value.length >= 2) {
+        this.searchVenues(value);
+      } else {
+        this.venueSearchResults = [];
+      }
+    });
+  }
+
+  searchVenues(query: string): void {
+    this.isLoadingVenues = true;
+    this.venueService.filter(query).subscribe({
+      next: (results) => {
+        this.venueSearchResults = results;
+        this.isLoadingVenues = false;
+      },
+      error: (error) => {
+        console.error('Error fetching venues:', error);
+        this.isLoadingVenues = false;
+        this.venueSearchResults = [];
+      }
+    });
+  }
+
+  selectVenue(venue: Venue): void {
+    this.performanceForm.patchValue({
+      venue: venue.name
+    });
+    this.venueSearchResults = [];
   }
 
   createTicketType(name: string, price: number): FormGroup {
@@ -318,5 +363,8 @@ export class CreateEventPageComponent implements OnInit {
       return artist.artistname;
     }
     return `${artist.firstname} ${artist.lastname}`.trim();
+  }
+  getVenueDisplay(performance: Performance): string {
+    return performance.venue || 'No venue';
   }
 }

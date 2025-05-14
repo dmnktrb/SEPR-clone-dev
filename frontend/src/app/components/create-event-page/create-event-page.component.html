@@ -170,29 +170,15 @@
             </div>
           </div>
           
-           <!-- Draft Checkbox -->
-           <div class="mb-6">
-            <div class="flex items-center">
-              <input 
-                type="checkbox" 
-                id="isDraft" 
-                formControlName="isDraft"
-                class="w-5 h-5 mr-2 text-indigo-600 bg-layer-3 border-slate-600 rounded focus:ring-indigo-500"
-              >
-              <label for="isDraft" class="font-medium ms-2">Save as draft</label>
-            </div>
-            <p class="text-sm text-slate-400 mt-1">Draft events are not visible to users until published</p>
-          </div>
-
           <!-- Form Actions -->
           <div class="flex justify-end mt-8">
             <button 
               type="submit" 
               class="bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-6 rounded font-medium"
-              [disabled]="eventForm.invalid || performances.length === 0"
+              [disabled]="eventForm.invalid || performances.length === 0 || artists.length === 0"
               [ngClass]="{'opacity-50 cursor-not-allowed': eventForm.invalid || performances.length === 0}"
             >
-              {{ eventForm.get('isDraft')?.value ? 'Save Draft' : 'Publish Event' }}
+              Publish Event
             </button>
           </div>
         </form>
@@ -248,6 +234,38 @@
           <div *ngIf="performanceForm.errors?.dateTimeRangeInvalid" class="text-red-500 text-sm mb-4">
             End date/time must be after start date/time.
           </div>
+
+              <!-- Venue Search -->
+              <div class="mb-6 relative">
+                <label for="venue" class="block mb-2 text-sm font-medium">Venue</label>
+                <div class="relative">
+                  <input 
+                    type="text" 
+                    id="venue" 
+                    formControlName="venue"
+                    class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
+                    placeholder="Search for venue..."
+                    [ngClass]="{'border-red-500': performanceForm.get('venue')?.touched && performanceForm.get('venue')?.invalid}"
+                  >
+                  <div *ngIf="isLoadingVenues" class="absolute right-3 top-1/2 transform -translate-y-1/2">
+                    <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                  </div>
+                </div>
+                
+                <!-- Venue search results -->
+                <div *ngIf="venueSearchResults.length > 0" class="absolute z-10 mt-1 w-full bg-layer-3 rounded-md shadow-lg max-h-60 overflow-auto">
+                  <div 
+                    *ngFor="let venue of venueSearchResults" 
+                    class="px-4 py-2 hover:bg-indigo-600 cursor-pointer text-white"
+                    (click)="selectVenue(venue)"
+                  >
+                    {{ venue.name }}
+                  </div>
+                </div>
+                <div *ngIf="performanceForm.get('venue')?.touched && performanceForm.get('venue')?.invalid" class="text-red-500 text-sm mt-1">
+                  Please select a venue
+                </div>
+              </div>
   
           <!-- Hall Plan -->
           <div class="mb-6">
