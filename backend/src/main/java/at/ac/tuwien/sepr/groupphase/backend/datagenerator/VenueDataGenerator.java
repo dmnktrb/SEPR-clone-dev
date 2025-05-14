@@ -21,6 +21,12 @@ public class VenueDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private static final int NUMBER_OF_VENUES_TO_GENERATE = 5;
     private static final String TEST_LOCATION_NAME = "Test Venue";
+    private static final String TEST_VENUE_STREET = "Test STREET";
+    private static final String TEST_VENUE_CITY = "Test CITY";
+    private static final long TEST_VENUE_ZIP = 0L;
+    private static final String TEST_VENUE_COUNTRY = "TEST COUNTY";
+
+
 
     private final VenueRepository venueRepository;
 
@@ -39,8 +45,13 @@ public class VenueDataGenerator {
             for (long i = 0; i < NUMBER_OF_VENUES_TO_GENERATE; i++) {
                 Venue venue = Venue.VenueBuilder.aVenue()
                     //.withId(i * (-1) - 1) //start from -1 downwards
-                    .withLocationName(TEST_LOCATION_NAME + " " + i)
+                    .withName(TEST_LOCATION_NAME + " " + i)
+                    .withStreet(TEST_VENUE_STREET + " " + i)
+                    .withCity(TEST_VENUE_CITY + " " + i)
+                    .withZipCode("0" + i)
+                    .withCountry(TEST_VENUE_COUNTRY + " " + i)
                     .build();
+
                 LOGGER.debug("saving venue {}", venue);
                 venueRepository.save(venue);
             }

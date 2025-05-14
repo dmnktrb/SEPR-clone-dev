@@ -14,7 +14,6 @@ import org.springframework.stereotype.Component;
 import java.lang.invoke.MethodHandles;
 
 @Component
-@Mapper(componentModel = "spring")
 public class PerformanceMapper {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final PerformanceRepository repository;
@@ -37,6 +36,7 @@ public class PerformanceMapper {
 
         return dto;
     }
+
     /**
      * Converts a {@Link Performance} entity into a {@Link PerformanceInfoDto}.
      *

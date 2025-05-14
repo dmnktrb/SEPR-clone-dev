@@ -19,6 +19,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -68,7 +69,6 @@ public class PerformanceServiceUnitTest {
             .withCategory(Category.CONCERT)
             .withStartDate(LocalDate.now().plusDays(10))
             .withEndDate(LocalDate.now().plusDays(10))
-            .withDuration(120)
             .withVenue("test")
             .withStageName("Großer Saal")
             .withArtists(null)
@@ -78,9 +78,14 @@ public class PerformanceServiceUnitTest {
         eventRepository.save(event);
 
         Performance performance = Performance.PerformanceBuilder.aPerformance()
-            .withDate(java.sql.Date.valueOf(LocalDate.now().plusDays(15)))
+            .withStartDate(LocalDateTime.MIN)
+            .withEndDate(LocalDateTime.MAX)
             .withEvent(event)
             .withVenue(venue)
+            .withStandardPrice(1000L)
+            .withEconomicalPrice(900L)
+            .withVipPrice(2000L)
+            .withStandingPrice(800L)
             .build();
 
         performanceRepository.save(performance);

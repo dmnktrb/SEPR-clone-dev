@@ -10,7 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-import java.util.List;
 
 @Repository
 public interface EventRepository extends JpaRepository<Event, Long> {
@@ -34,6 +33,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
 
     List<Event> findByArtists_Id(Long artistId);
 
+    /*
     @Query("SELECT e FROM Event e WHERE "
         + "(:name IS NULL OR :name = '' OR LOWER(e.name) LIKE LOWER(CONCAT('%', :name, '%'))) AND "
         + "(:description IS NULL OR :description = '' OR LOWER(e.description) LIKE LOWER(CONCAT('%', :description, '%'))) AND "
@@ -43,4 +43,5 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         + "  (:maxTime IS NULL OR (p.endDate - p.startDate) * 24 * 60 <= :maxTime)"
         + "))")
     List<Event> findByAttributes(int maxTime, int minTime, String name, String description);
+    */
 }

@@ -32,9 +32,10 @@ public class PerformanceServiceImpl implements PerformanceService {
     private final EventMapper eventMapper;
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    public PerformanceServiceImpl(PerformanceRepository performanceRepository) {
+    public PerformanceServiceImpl(PerformanceRepository performanceRepository, PerformanceMapper performanceMapper, EventMapper eventMapper, PerformanceValidator validator) {
         this.performanceRepository = performanceRepository;
         this.performanceMapper = performanceMapper;
+        this.validator = validator;
         this.eventMapper = eventMapper;
     }
 
@@ -77,7 +78,7 @@ public class PerformanceServiceImpl implements PerformanceService {
 
         return performances.stream()
             //performance stream only contains performances that are not sold out, so there is always a lowest price available
-            .map(performance -> mapper.entityToInfoDto(performance, performanceRepository.findMinAvailableSeatPrice(performance.getId())));
+            .map(performance -> performanceMapper.entityToInfoDto(performance, performanceRepository.findMinAvailableSeatPrice(performance.getId())));
     }
 
 }

@@ -6,7 +6,7 @@ public class SimpleVenueDto {
     private String street;
     private String city;
     private String country;
-    private int zipCode;
+    private String zipCode;
 
 
     public Long getId() {
@@ -49,11 +49,11 @@ public class SimpleVenueDto {
         this.country = country;
     }
 
-    public int getZipCode() {
+    public String getZipCode() {
         return zipCode;
     }
 
-    public void setZipCode(int zipCode) {
+    public void setZipCode(String zipCode) {
         this.zipCode = zipCode;
     }
 

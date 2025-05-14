@@ -66,7 +66,7 @@ public class PerformanceDataGenerator {
                     .withStartDate(LocalDateTime.now().plusDays(i).truncatedTo(ChronoUnit.HOURS))
                     .withEndDate(LocalDateTime.now().plusDays(i).plusHours(i + 1).truncatedTo(ChronoUnit.HOURS))
                     .withEvent(events.get((int) i % events.size()))
-                    .withFloorplan(venues.get((int) i % venues.size()))
+                    .withVenue(venues.get((int) i % venues.size()))
                     .withEconomicalPrice(3000L)
                     .withStandardPrice(1000L)
                     .withStandingPrice(100L)

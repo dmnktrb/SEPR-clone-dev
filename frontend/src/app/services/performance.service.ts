@@ -26,7 +26,7 @@ export class PerformanceService {
     console.log("API call for Performance with the following params: ", params);
     console.log(this.performanceBaseUri)
     return this.httpClient.get<SimplePerformanceDto[]>(
-      `${this.performanceBaseUri}/search`,
+      `${this.performanceBaseUri}/search/venues`,
       {
         params,
       }
