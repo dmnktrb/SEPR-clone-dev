@@ -57,7 +57,7 @@ public class EventDataGenerator {
                 );
 
                 Event event = Event.EventBuilder.anEvent()
-                    .withId(i * (-1) - 1) //start from -1 downwards
+                    //.withId(i * (-1) - 1) //start from -1 downwards
                     .withName(TEST_EVENT_NAME + " " + i)
                     .withArtists(eventArtists)
                     .withCategory(Category.values()[(int) i % Category.values().length])

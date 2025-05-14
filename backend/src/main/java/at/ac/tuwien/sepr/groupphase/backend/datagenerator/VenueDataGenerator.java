@@ -36,7 +36,7 @@ public class VenueDataGenerator {
             LOGGER.debug("generating {} venue entries", NUMBER_OF_VENUES_TO_GENERATE);
             for (long i = 0; i < NUMBER_OF_VENUES_TO_GENERATE; i++) {
                 Venue venue = Venue.VenueBuilder.aVenue()
-                    .withId(i * (-1) - 1) //start from -1 downwards
+                    //.withId(i * (-1) - 1) //start from -1 downwards
                     .withLocationName(TEST_LOCATION_NAME + " " + i)
                     .build();
                 LOGGER.debug("saving venue {}", venue);

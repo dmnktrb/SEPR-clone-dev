@@ -45,7 +45,7 @@ public class ArtistDataGenerator {
                 String artistName = firstName + " " + lastName;
 
                 Artist artist = Artist.ArtistBuilder.anArtist()
-                    .withId(i * (-1) - 1) // start from -1 downwards
+                    //.withId(i * (-1) - 1) // start from -1 downwards
                     .withFirstName(firstName)
                     .withLastName(lastName)
                     .withArtistName(artistName)
@@ -60,7 +60,7 @@ public class ArtistDataGenerator {
                 String artistName = TEST_ARTIST_NAME_PREFIX + " " + i;
 
                 Artist artist = Artist.ArtistBuilder.anArtist()
-                    .withId(i * (-1) - 1) // continue from solo artists
+                    //.withId(i * (-1) - 1) // continue from solo artists
                     .withArtistName(artistName)
                     .build();
 

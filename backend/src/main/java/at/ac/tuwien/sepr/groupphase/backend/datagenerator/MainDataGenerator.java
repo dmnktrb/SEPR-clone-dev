@@ -90,7 +90,7 @@ public class MainDataGenerator {
 
     @Transactional
     public void regenerateAllData() {
-        deleteAllData();
+        //deleteAllData();
         generateAllData();
     }
 }

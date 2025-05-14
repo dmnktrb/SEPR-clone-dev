@@ -70,7 +70,7 @@ public class SeatDataGenerator {
                         SeatCategory category = determineCategory(row);
 
                         Seat seat = Seat.SeatBuilder.aSeat()
-                            .withId(id--)
+                            //.withId(id--)
                             .withColNr(col)
                             .withRowNr(row)
                             .withSeatCategory(category)
