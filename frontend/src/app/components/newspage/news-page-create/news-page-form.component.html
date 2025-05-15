@@ -1,0 +1,159 @@
+<div class="min-h-screen flex flex-col">
+  <!-- Error Alert -->
+  <div *ngIf="error" class="bg-red-600 text-white px-4 py-3 mt-10 rounded relative" role="alert">
+    <strong class="font-bold">Error! </strong> {{ errorMessage }}
+    <button type="button" (click)="vanishError()" class="absolute top-2 right-2 text-white hover:text-gray-200">
+      &times;
+    </button>
+  </div>
+
+<body class="color">
+<div *ngIf="isAdmin()" class="bg-[#302e53] p-6 max-w-4xl rounded-xl shadow-md space-y-6 mt-10 mx-auto">
+
+  <h2 class="text-xl font-semibold text-white">Newspage</h2>
+
+  <form (ngSubmit)="onSubmit(messageForm)" #messageForm="ngForm" class="space-y-6">
+
+    <!-- Title -->
+    <div>
+      <label for="inputTitle" class="block text-sm font-medium text-white">Title</label>
+      <input type="text"
+             name="title"
+             id="inputTitle"
+             required
+             placeholder="Enter title"
+             [(ngModel)]="currentNewsPage.title"
+             [readOnly]="currentNewsPage.id"
+             class="bg-[#302e53] mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm text-white" />
+      <div *ngIf="submitted && messageForm.controls.title?.errors">
+        <p class="text-sm text-yellow-600 mt-1">Your title is required!</p>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div>
+      <label for="inputSummary" class="block text-sm font-medium text-white">Summary</label>
+      <textarea id="inputSummary"
+                name="summary"
+                required
+                rows="3"
+                placeholder="Enter summary"
+                [(ngModel)]="currentNewsPage.summary"
+                [readOnly]="currentNewsPage.id"
+                class="bg-[#302e53] mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm text-white"></textarea>
+      <div *ngIf="submitted && messageForm.controls.summary?.errors">
+        <p class="text-sm text-yellow-600 mt-1">Your summary is required!</p>
+      </div>
+    </div>
+
+    <!-- Text -->
+    <div>
+      <label for="inputText" class="block text-sm font-medium text-white">Text</label>
+      <textarea id="inputText"
+                name="text"
+                required
+                rows="6"
+                placeholder="Enter text"
+                [(ngModel)]="currentNewsPage.text"
+                [readOnly]="currentNewsPage.id"
+                class="bg-[#302e53] mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm text-white"></textarea>
+      <div *ngIf="submitted && messageForm.controls.text?.errors">
+        <p class="text-sm text-yellow-600 mt-1">Your text is required!</p>
+      </div>
+    </div>
+
+    <!-- Images -->
+    <div>
+      <div class="w-full mt-6">
+        <label for="inputImage" class="block text-sm font-medium text-white mb-2">Add images</label>
+        <label
+          for="inputImage"
+          class="inline-block cursor-pointer px-4 py-2 bg-blue-600 text-white font-semibold rounded-md shadow hover:bg-blue-700 transition"
+        >
+          Choose Image
+        </label>
+        <input
+          type="file"
+          id="inputImage"
+          (change)="addNewImageToNewsPage($event)"
+          class="hidden"
+        />
+      </div>
+
+
+      <!-- Image Previews -->
+      <div id="imagePreview" class="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+
+      <div class="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4" *ngIf="currentNewsPage.imageUrls?.length">
+        <img *ngFor="let url of currentNewsPage.imageUrls" [src]="url" alt="News image" class="rounded shadow-md w-full h-auto" />
+      </div>
+    </div>
+
+    <!-- Events -->
+    <div>
+      <label class="block text-sm font-medium text-white">Add Events</label>
+      <div class="relative">
+        <input
+          type="text"
+          name="eventSearch"
+          [(ngModel)]="searchTerm"
+          (input)="filterEvents()"
+          placeholder="Search for events"
+          class="w-full p-2 border rounded text-black"
+        />
+
+        <ul *ngIf="filteredEvents.length > 0" class="absolute bg-white text-black w-full border rounded shadow mt-1 z-10">
+          <li *ngFor="let event of filteredEvents" (click)="selectEvent(event)" class="p-2 hover:bg-gray-200 cursor-pointer">
+            {{ event.name }}
+          </li>
+        </ul>
+
+        <div class="mt-2 text-white">
+    <span *ngFor="let event of selectedEvents" class="inline-block bg-blue-600 text-white px-2 py-1 rounded mr-2">
+      {{ event.name }}
+      <button (click)="removeEvent(event)" class="ml-1 text-xs">×</button>
+    </span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Draft toggle -->
+    <div>
+      <button type="button"
+              (click)="currentNewsPage.isDraft = !currentNewsPage.isDraft"
+              [ngClass]="{
+                'bg-green-500 text-white': currentNewsPage.isDraft,
+                'bg-red-600 text-white': !currentNewsPage.isDraft
+              }"
+              class="px-4 py-2 rounded shadow hover:opacity-90 transition">
+        {{ currentNewsPage.isDraft ? 'Draft Active' : 'Draft Inactive' }}
+      </button>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="flex justify-between items-center flex-wrap gap-2">
+
+      <button type="submit"
+              *ngIf="!currentNewsPage.id"
+              id="add-msg"
+              class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition text-sm font-medium">
+        Add NewsPage
+      </button>
+
+      <button type="button"
+              [routerLink]="['/newspage']"
+              class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition text-sm font-medium">
+        Go back to NewsPages
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<div *ngIf="!isAdmin()" class="p-6 max-w-2xl mx-auto text-center bg-red-50 border border-red-200 rounded mt-10">
+  <h5 class="text-red-700 font-semibold">You do not have authorisation to create news!</h5>
+</div>
+
+</body>
+</div>

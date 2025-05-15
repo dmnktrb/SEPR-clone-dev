@@ -4,6 +4,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSalesProjection;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -17,6 +18,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Repository
 public interface EventRepository extends JpaRepository<Event, Long> {
@@ -58,6 +63,10 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     Long getTotalSaleFigures(@Param("eventId") Long eventId, @Param("month") String month);
 
 
+
+    List<Event> findByStartDateGreaterThan(LocalDate startDate);
+
+
     /**
      * Query all events with event name ascending.
      *
@@ -78,6 +87,8 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     void deleteTestData();
 
     List<Event> findByArtists_Id(Long artistId);
+
+    Event findByName(String technoNight);
 
     @Query("""
             SELECT DISTINCT e FROM Event e

@@ -1,3 +1,4 @@
+import {Events} from "../dtos/events";
 import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
@@ -12,6 +13,10 @@ export class EventService {
   private eventBaseUri: string = this.globals.backendUri + "/events";
 
   constructor(private httpClient: HttpClient, private globals: Globals) {}
+
+  getAllEventsInFuture():Observable<Events[]>{
+    return this.httpClient.get<Events[]>(`${this.eventBaseUri}/all`);
+  }
 
   /**
    * Gets full event by id

@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
 
@@ -11,6 +13,9 @@ import jakarta.annotation.security.PermitAll;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 
@@ -45,6 +50,15 @@ public class EventEndpoint {
     public EventEndpoint(EventService eventService) {
         this.eventService = eventService;
     }
+
+    @Secured("ROLE_USER")
+    @GetMapping("/all")
+    public ResponseEntity<List<BasicEventInfoDto>> getAllEventsInFuture() {
+        LOGGER.info("Get all events from future");
+        List<BasicEventInfoDto> events = eventService.getAllFutureEvents();
+        return ResponseEntity.ok(events);
+    }
+
 
     /**
      * Retrieves the top 10 most popular events for a given month.

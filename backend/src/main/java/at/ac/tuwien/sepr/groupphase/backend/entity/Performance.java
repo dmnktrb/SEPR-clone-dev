@@ -8,9 +8,16 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 /**
  * Represents a performance of an event.
@@ -336,6 +343,7 @@ public class Performance {
         private Long id;
         private LocalDateTime startDate;
         private LocalDateTime endDate;
+        private LocalDateTime date;
         private Event event;
         private Venue venue;
         private Long saleFigures;

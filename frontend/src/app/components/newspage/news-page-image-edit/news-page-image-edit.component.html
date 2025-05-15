@@ -1,0 +1,76 @@
+<div class="flex items-center justify-center min-h-screen bg-[#302e53] rounded max-w-4xl mx-auto mt-10">
+    <div class="relative w-full max-w-3xl p-4 flex flex-col items-center gap-6">
+
+      <div class="w-full flex justify-between">
+        <button
+          (click)="cancelChanges()"
+          class="bg-gray-600 hover:bg-gray-800 rounded text-white text-base font-semibold px-4 py-2 shadow">
+          Cancel
+        </button>
+        <button
+          (click)="saveChangedImages()"
+          class="bg-green-700 hover:bg-green-900 rounded text-white text-base font-semibold px-4 py-2 shadow">
+          Save
+        </button>
+      </div>
+
+      <div *ngIf="imageList.length > 0" class="relative w-full max-w-md">
+
+        <div class="relative">
+          <img
+            [src]="imageList[0]?.url"
+            class="w-full h-auto rounded shadow object-contain"
+          />
+          <button
+            (click)="markImageForRemoval(0)"
+            class="absolute top-2 right-2 bg-red-600 text-white rounded w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-red-700 shadow-lg transition"
+            title="Remove Image">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <ng-container *ngFor="let image of imageList.slice(1); let i = index">
+        <div class="relative w-full max-w-md flex justify-center">
+          <img
+            [src]="image.url"
+            class="w-full h-auto rounded shadow object-contain"
+          />
+          <button
+            (click)="markImageForRemoval(i + 1)"
+            class="absolute top-2 right-2 bg-red-600 text-white rounded w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-red-700 shadow-lg transition"
+            title="Remove Image">
+            ✕
+          </button>
+        </div>
+      </ng-container>
+
+      <div *ngIf="imageList.length === 0" class="w-full max-w-md">
+        <div class="relative w-full rounded overflow-hidden shadow">
+          <img
+            alt="No Images Selected"
+            class="text-center w-full h-auto object-contain"
+          />
+        </div>
+      </div>
+
+      <div class="w-full mt-6">
+        <label for="inputImage" class="block text-sm font-medium text-white mb-2">Add images</label>
+        <label
+          for="inputImage"
+          class="inline-block cursor-pointer px-4 py-2 bg-blue-600 text-white font-semibold rounded-md shadow hover:bg-blue-700 transition"
+        >
+          Choose Image
+        </label>
+        <input
+          type="file"
+          id="inputImage"
+          (change)="addNewImageToNewsPage($event)"
+          class="hidden"
+        />
+      </div>
+
+
+    </div>
+
+</div>

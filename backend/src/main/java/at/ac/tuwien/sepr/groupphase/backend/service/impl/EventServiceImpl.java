@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
 
@@ -20,8 +21,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
+import java.time.LocalDate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -104,6 +107,18 @@ public class EventServiceImpl implements EventService {
         return mapperImplemenation.eventEntityToEventTop10Dto(events, normalizedMonth);
     }
 
+
+    @Transactional
+    public List<BasicEventInfoDto> getAllFutureEvents() {
+        LOGGER.info("Getting all future events");
+        return eventRepository.findByStartDateGreaterThan(LocalDate.now()).stream()
+            .map(event -> new BasicEventInfoDto(
+                event.getName(),
+                event.getDescription(),
+                event.getId()
+            ))
+            .toList();
+    }
 
 
     /**
