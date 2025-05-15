@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSalesProjection;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSalesProjection;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10SingleDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
@@ -10,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.lang.invoke.MethodHandles;
+import java.sql.Blob;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,11 +39,12 @@ public class EventMapperImplemenation {
      * @param month  the month for which sales figures are retrieved.
      * @return an {@link EventTop10Dto} containing aggregated data for the top 10 events for a specific month.
      */
-    public EventTop10Dto eventEntityToEventTop10Dto(List<Event> events, String month) {
+    public EventTop10Dto eventEntityToEventTop10Dto(List<EventSalesProjection> events, String month) {
         List<EventTop10SingleDto> singleDtos = new ArrayList<>();
-        for (Event event : events) {
+        for (EventSalesProjection event : events) {
             Long totalSaleFigures = eventRepository.getTotalSaleFigures(event.getId(), month);
-            singleDtos.add(eventMapper.eventToSingleDto(event, totalSaleFigures));
+            byte[] image = convertBlobToBytes(event.getImage()); // <<< hier
+            singleDtos.add(eventMapper.eventToSingleDto(event, totalSaleFigures, image));
         }
 
         List<Long> eventIds = new ArrayList<>();
@@ -56,6 +60,19 @@ public class EventMapperImplemenation {
         }
 
         return new EventTop10Dto(eventIds, titles, imageUrls, saleFigures);
+    }
+
+
+    private byte[] convertBlobToBytes(Blob blob) {
+        if (blob == null) {
+            return null;
+        }
+        try {
+            return blob.getBytes(1, (int) blob.length());
+        } catch (Exception e) {
+            LOGGER.error("Failed to convert Blob to byte[]", e);
+            return null;
+        }
     }
 
 }

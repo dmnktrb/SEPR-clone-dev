@@ -3,6 +3,10 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
+
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSalesProjection;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapperImplemenation;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
@@ -94,32 +98,13 @@ public class EventServiceImpl implements EventService {
      * @param month the month for which to retrieve top events.
      * @return a list of {@link EventTop10Dto} objects, including all events, concerts, theater, opera, and festivals
      */
-    public List<EventTop10Dto> getTop10EventsByMonth(String month) {
+    public EventTop10Dto getTop10EventsByMonth(String month, String category) {
         String normalizedMonth = normalizeMonth(month);
 
-        List<EventTop10Dto> finalList = new ArrayList<>();
+        List<EventSalesProjection> events = eventRepository
+            .findTop10ByMonthAndOptionalCategory(normalizedMonth, category);
 
-        List<Event> allEvents = eventRepository.findTop10ByMonthOrderBySalesDesc(normalizedMonth);
-        EventTop10Dto allEventsMapped = mapperImplemenation.eventEntityToEventTop10Dto(allEvents, normalizedMonth);
-        finalList.add(allEventsMapped);
-
-        List<Event> concertEvents = eventRepository.findTop10ByMonthAndCategoryConcertOrderBySalesDesc(normalizedMonth);
-        EventTop10Dto concertEventsMapped = mapperImplemenation.eventEntityToEventTop10Dto(concertEvents, normalizedMonth);
-        finalList.add(concertEventsMapped);
-
-        List<Event> theaterEvents = eventRepository.findTop10ByMonthAndCategoryTheaterOrderBySalesDesc(normalizedMonth);
-        EventTop10Dto theaterEventsMapped = mapperImplemenation.eventEntityToEventTop10Dto(theaterEvents, normalizedMonth);
-        finalList.add(theaterEventsMapped);
-
-        List<Event> operaEvents = eventRepository.findTop10ByMonthAndCategoryOperaOrderBySalesDesc(normalizedMonth);
-        EventTop10Dto operaEventsMapped = mapperImplemenation.eventEntityToEventTop10Dto(operaEvents, normalizedMonth);
-        finalList.add(operaEventsMapped);
-
-        List<Event> festivalEvents = eventRepository.findTop10ByMonthAndCategoryFestivalOrderBySalesDesc(normalizedMonth);
-        EventTop10Dto festivalEventsMapped = mapperImplemenation.eventEntityToEventTop10Dto(festivalEvents, normalizedMonth);
-        finalList.add(festivalEventsMapped);
-
-        return finalList;
+        return mapperImplemenation.eventEntityToEventTop10Dto(events, normalizedMonth);
     }
 
 
@@ -134,6 +119,7 @@ public class EventServiceImpl implements EventService {
             ))
             .toList();
     }
+
 
     /**
      * Retrieves all events associated with a specific artist ID.

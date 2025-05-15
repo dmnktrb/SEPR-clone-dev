@@ -420,7 +420,7 @@ public class Performance {
             performance.setStandardPrice(standardPrice);
             performance.setVipPrice(vipPrice);
             performance.setStandingPrice(standingPrice);
-
+            performance.setSaleFigures(saleFigures);
             if (startDate != null && endDate != null) {
                 performance.setDuration(
                     java.time.Duration.between(startDate, endDate).toMinutes()

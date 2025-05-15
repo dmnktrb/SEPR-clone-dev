@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSalesProjection;
+
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
@@ -26,105 +28,44 @@ public interface EventRepository extends JpaRepository<Event, Long> {
 
     @Query(value = """
                 SELECT
-                    e.id AS id,
-                    e.name AS name,
-                    e.artist AS artist,
-                    e.category AS category,
-                    e.description AS description,
-                    e.image AS image,
+                    e.id,
+                    e.name,
+                    e.description,
+                    e.image,
+                    e.venue,
+                    e.stage_name,
+                    e.category,
+                    e.start_date,
+                    e.end_date,
                     SUM(p.sale_figures) AS totalSales
                 FROM event e
                 JOIN performance p ON e.id = p.event_id
-                WHERE TO_CHAR(p.date, 'MM') = :month
-                GROUP BY e.id, e.name, e.artist, e.category, e.description, e.image
+                WHERE TO_CHAR(p.start_date, 'MM') = :month
+                  AND (:category IS NULL OR :category = 'All' OR e.category = :category)
+                GROUP BY
+                    e.id, e.name, e.description, e.image,
+                    e.venue, e.stage_name, e.category,
+                    e.start_date, e.end_date
                 ORDER BY totalSales DESC
                 LIMIT 10
-                """, nativeQuery = true)
-    List<Event> findTop10ByMonthOrderBySalesDesc(@Param("month") String month);
-
+            """, nativeQuery = true)
+    List<EventSalesProjection> findTop10ByMonthAndOptionalCategory(
+        @Param("month") String month,
+        @Param("category") String category
+    );
 
     @Query(value = """
-                SELECT
-                    e.id AS id,
-                    e.name AS name,
-                    e.artist AS artist,
-                    e.category AS category,
-                    e.description AS description,
-                    e.image AS image,
-                    SUM(p.sale_figures) AS totalSales
-                FROM event e
-                JOIN performance p ON e.id = p.event_id
-                WHERE TO_CHAR(p.date, 'MM') = :month AND e.category = 'CONCERT'
-                GROUP BY e.id, e.name, e.artist, e.category, e.description, e.image
-                ORDER BY totalSales DESC
-                LIMIT 10
-                """, nativeQuery = true)
-    List<Event> findTop10ByMonthAndCategoryConcertOrderBySalesDesc(@Param("month") String month);
-
-
-    @Query(value = """
-                SELECT
-                    e.id AS id,
-                    e.name AS name,
-                    e.artist AS artist,
-                    e.category AS category,
-                    e.description AS description,
-                    e.image AS image,
-                    SUM(p.sale_figures) AS totalSales
-                FROM event e
-                JOIN performance p ON e.id = p.event_id
-                WHERE TO_CHAR(p.date, 'MM') = :month AND e.category = 'THEATER'
-                GROUP BY e.id, e.name, e.artist, e.category, e.description, e.image
-                ORDER BY totalSales DESC
-                LIMIT 10
-                """, nativeQuery = true)
-    List<Event> findTop10ByMonthAndCategoryTheaterOrderBySalesDesc(@Param("month") String month);
-
-
-    @Query(value = """
-                SELECT
-                    e.id AS id,
-                    e.name AS name,
-                    e.artist AS artist,
-                    e.category AS category,
-                    e.description AS description,
-                    e.image AS image,
-                    SUM(p.sale_figures) AS totalSales
-                FROM event e
-                JOIN performance p ON e.id = p.event_id
-                WHERE TO_CHAR(p.date, 'MM') = :month AND e.category = 'OPERA'
-                GROUP BY e.id, e.name, e.artist, e.category, e.description, e.image
-                ORDER BY totalSales DESC
-                LIMIT 10
-                """, nativeQuery = true)
-    List<Event> findTop10ByMonthAndCategoryOperaOrderBySalesDesc(@Param("month") String month);
-
-
-    @Query(value = """
-                SELECT
-                    e.id AS id,
-                    e.name AS name,
-                    e.artist AS artist,
-                    e.category AS category,
-                    e.description AS description,
-                    e.image AS image,
-                    SUM(p.sale_figures) AS totalSales
-                FROM event e
-                JOIN performance p ON e.id = p.event_id
-                WHERE TO_CHAR(p.date, 'MM') = :month AND e.category = 'FESTIVAL'
-                GROUP BY e.id, e.name, e.artist, e.category, e.description, e.image
-                ORDER BY totalSales DESC
-                LIMIT 10
-                """, nativeQuery = true)
-    List<Event> findTop10ByMonthAndCategoryFestivalOrderBySalesDesc(@Param("month") String month);
-
-
-
-    @Query("SELECT COALESCE(SUM(p.saleFigures), 0) FROM Performance p WHERE p.event.id = :eventId AND TO_CHAR(p.startDate, 'MM') = :month")
+                    SELECT COALESCE(SUM(p.sale_figures), 0)
+                    FROM performance p
+                    WHERE p.event_id = :eventId
+                      AND TO_CHAR(p.start_date, 'MM') = :month
+                    """, nativeQuery = true)
     Long getTotalSaleFigures(@Param("eventId") Long eventId, @Param("month") String month);
 
 
+
     List<Event> findByStartDateGreaterThan(LocalDate startDate);
+
 
     /**
      * Query all events with event name ascending.
