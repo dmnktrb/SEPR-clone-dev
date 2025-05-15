@@ -41,6 +41,8 @@ export class FilterPipe implements PipeTransform {
 export class DetailedNewsComponent implements OnInit, AfterViewInit {
   newsPage?: NewsPage;
   imageUrls: string[];
+  error = false;
+  errorMessage = '';
   activeSlideIndex = 0;
   linkedEvents: Events[] = [];
   allEvents: Events[] = [];
@@ -68,6 +70,41 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
         error: (err) => console.error('Error loading newspage', err),
       });
     }
+  }
+
+  /**
+   * Handles errors and sets the error message accordingly.
+   *
+   * @param error the error to handle
+   */
+  private defaultServiceErrorHandling(error: any): void {
+    console.error('Backend error:', error);
+    this.error = true;
+
+    if (error.error && typeof error.error === 'object') {
+      const errorMsg = error.error.message || 'An error occurred';
+      const validationErrors = error.error.errors;
+
+      if (Array.isArray(validationErrors) && validationErrors.length > 0) {
+        this.errorMessage = `${errorMsg}: ${validationErrors.join(', ')}`;
+      } else {
+        this.errorMessage = errorMsg;
+      }
+
+    } else if (typeof error.error === 'string') {
+      this.errorMessage = error.error;
+
+    } else {
+      this.errorMessage = 'An unexpected error occurred.';
+    }
+    window.location.reload();
+  }
+
+  /**
+   * Clears any existing error message state.
+   */
+  vanishError() {
+    this.error = false;
   }
 
   @ViewChild('editableContent', { static: false }) editableContent!: ElementRef;
@@ -132,7 +169,7 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
   loadAllEvents(): void {
     this.eventService.getAllEventsInFuture().subscribe({
       next: (events) => this.allEvents = events,
-      error: (err) => console.error('Error loading all events', err),
+      error: (err) => this.defaultServiceErrorHandling(err),
     });
   }
 
@@ -230,8 +267,7 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
           this.router.navigate(['/newspage']);
         },
         error: (error) => {
-          console.error('Failed to delete draft:', error);
-          alert('An error occurred while deleting the draft.');
+          this.defaultServiceErrorHandling(error);
         }
       });
     }
@@ -247,8 +283,7 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
         this.router.navigate(['/newspage']);
       },
       error: (error) => {
-        console.error("Error saving changes", error);
-        alert("Failed to save changes. Please check console.");
+        this.defaultServiceErrorHandling(error);
       }
     });
   }

@@ -1,4 +1,4 @@
-<div class="flex items-center justify-center min-h-screen bg-[#302e53] rounded">
+<div class="flex items-center justify-center min-h-screen bg-[#302e53] rounded max-w-4xl mx-auto mt-10">
     <div class="relative w-full max-w-3xl p-4 flex flex-col items-center gap-6">
 
       <div class="w-full flex justify-between">
@@ -55,17 +55,21 @@
       </div>
 
       <div class="w-full mt-6">
-        <label for="inputImage" class="block text-sm font-medium text-white">Add images</label>
-        <input type="file"
-               id="inputImage"
-               (change)="addNewImageToNewsPage($event)"
-               class="bg-[#302e53] mt-1 block w-full text-sm text-gray-500
-            file:mr-4 ml-4 file:py-2 file:px-4 pl-4
-            file:rounded-md file:border-0
-            file:text-sm file:font-semibold
-            file:bg-blue-50 file:text-blue-700
-            hover:file:bg-blue-100" />
+        <label for="inputImage" class="block text-sm font-medium text-white mb-2">Add images</label>
+        <label
+          for="inputImage"
+          class="inline-block cursor-pointer px-4 py-2 bg-blue-600 text-white font-semibold rounded-md shadow hover:bg-blue-700 transition"
+        >
+          Choose Image
+        </label>
+        <input
+          type="file"
+          id="inputImage"
+          (change)="addNewImageToNewsPage($event)"
+          class="hidden"
+        />
       </div>
+
 
     </div>
 
