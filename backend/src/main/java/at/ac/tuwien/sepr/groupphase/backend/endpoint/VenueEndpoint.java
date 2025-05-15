@@ -28,7 +28,6 @@ public class VenueEndpoint {
 
     @GetMapping(value = "/search")
     @Operation(summary = "Get list of Venues hat fit Venue Search Criteria", security = @SecurityRequirement(name = "apiKey"))
-    @PermitAll
     public List<SimpleVenueDto> filterForVenues(@ModelAttribute SearchByVenuesDto searchByVenuesDto) {
         LOGGER.info("GET /api/v1/venue/{}", searchByVenuesDto);
         return venueService.filterForVenues(searchByVenuesDto);

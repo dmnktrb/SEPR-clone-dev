@@ -2,9 +2,9 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapperImplemenation;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
 
@@ -44,7 +44,6 @@ public class EventServiceImpl implements EventService {
     }
 
     /**
-     * <<<<<<< HEAD
      * Converts a full English month name to its corresponding two-digit numerical string.
      *
      * @param month the name of the month (case-insensitive, e.g., "January")
