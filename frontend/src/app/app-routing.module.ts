@@ -8,7 +8,9 @@ import { NewspageComponent } from "./components/newspage/newspage.component";
 import { TotalOverviewComponent } from "./components/events/total-overview.component";
 import { EventPopularOverviewComponent } from "./components/events/popularEvents/eventPopularOverview.component";
 import { EventUpcomingOverviewComponent } from "./components/events/upcomingEvents/event-upcoming-overview.component";
-import { RegisterComponent } from "./components/register/register.component";
+import { CreateEventPageComponent } from './components/events/create-event-page/create-event-page.component';
+import { AdminGuard } from './guards/admin.guard';
+import {RegisterComponent} from "./components/register/register.component";
 import { DetailedNewsComponent } from "./components/newsdetailpage/newsdetailpage.component";
 
 const routes: Routes = [
@@ -25,6 +27,11 @@ const routes: Routes = [
     path: "events",
     component: TotalOverviewComponent,
   },
+  {
+    path: "event/create",
+    canActivate: mapToCanActivate([AdminGuard]),
+    component: CreateEventPageComponent
+  }
 ];
 
 @NgModule({

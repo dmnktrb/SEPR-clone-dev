@@ -30,8 +30,9 @@ public class PerformanceMapper {
 
         SimplePerformanceDto dto = new SimplePerformanceDto();
         dto.setId(performance.getId());
-        dto.setDate(performance.getStartDate()); // oder .getEndDate(), je nach Kontext
+        dto.setDate(performance.getStartDate());
         dto.setEvent(minimalEventInfoDto);
+        dto.setVenue(performance.getVenue().getName());
 
         return dto;
     }

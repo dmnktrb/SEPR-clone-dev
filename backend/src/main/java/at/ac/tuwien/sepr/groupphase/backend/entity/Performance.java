@@ -48,7 +48,7 @@ public class Performance {
     /**
      * The event that this performance is based on.
      */
-    @ManyToOne(optional = false, cascade = CascadeType.ALL)
+    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
     @JoinColumn(name = "event_id")
     private Event event;
 
@@ -83,6 +83,11 @@ public class Performance {
      */
     @Column(nullable = false)
     private Long standingPrice;
+
+    @Column
+    private Long duration;
+
+
 
     /**
      * Getter for the ID of the performance.
@@ -245,6 +250,14 @@ public class Performance {
         this.standingPrice = standingPrice;
     }
 
+    private void setDuration(long minutes) {
+        this.duration = minutes;
+    }
+
+    private Long getDuration() {
+        return duration;
+    }
+
     @Override
     public String toString() {
         return "Performance{"
@@ -400,7 +413,15 @@ public class Performance {
             performance.setVipPrice(vipPrice);
             performance.setStandingPrice(standingPrice);
             performance.setSaleFigures(saleFigures);
+            if (startDate != null && endDate != null) {
+                performance.setDuration(
+                    java.time.Duration.between(startDate, endDate).toMinutes()
+                );
+            }
+
             return performance;
         }
     }
+
+
 }

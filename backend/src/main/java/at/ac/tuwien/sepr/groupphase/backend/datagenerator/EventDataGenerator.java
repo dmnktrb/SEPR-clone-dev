@@ -75,7 +75,8 @@ public class EventDataGenerator {
                     .withStartDate(LocalDate.now().plusDays(10).plusMonths(i))
                     .withEndDate(LocalDate.now().plusDays(10).plusMonths((i + 1)))
                     .withImage(imageBlob)
-                    .withVenue("Elbphilharmonie")
+                    .withStartDate(LocalDate.now().plusDays(10))
+                    .withEndDate(LocalDate.now().plusDays(10))
                     .withStageName("Großer Saal")
                     .build();
                 LOGGER.debug("saving event {}", event);

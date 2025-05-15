@@ -26,4 +26,12 @@ public interface PerformanceService {
      * @return Stream of Performances that match the filters
      */
     Stream<PerformanceInfoDto> getPerformancesByFilters(SearchForPerformanceDto filters) throws ValidationException;
+
+    /**
+     * Gets a list of all Performances that are part of an event.
+     *
+     * @param eventId the event id of the event we want to get the performances of
+     * @return a list of all performances
+     */
+    List<SimplePerformanceDto> getAllPerformancesOfEvent(Long eventId);
 }
