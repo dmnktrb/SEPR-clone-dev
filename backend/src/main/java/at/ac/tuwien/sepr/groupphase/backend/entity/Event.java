@@ -193,7 +193,6 @@ public class Event {
         private LocalDate endDate;
         private String stageName;
         private List<Performance> performances;
-        private boolean draft;
 
         private EventBuilder() {}
 
@@ -235,7 +234,6 @@ public class Event {
             this.endDate = endDate;
             return this;
         }
-
 
         public EventBuilder withStageName(String stageName) {
             this.stageName = stageName;
