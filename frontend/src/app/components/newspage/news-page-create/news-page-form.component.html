@@ -1,5 +1,14 @@
+<div class="min-h-screen flex flex-col">
+  <!-- Error Alert -->
+  <div *ngIf="error" class="bg-red-600 text-white px-4 py-3 mt-10 rounded relative" role="alert">
+    <strong class="font-bold">Error! </strong> {{ errorMessage }}
+    <button type="button" (click)="vanishError()" class="absolute top-2 right-2 text-white hover:text-gray-200">
+      &times;
+    </button>
+  </div>
+
 <body class="color">
-<div *ngIf="isAdmin()" class="bg-[#302e53] p-6 max-w-4xl mx-auto rounded-xl shadow-md space-y-6">
+<div *ngIf="isAdmin()" class="bg-[#302e53] p-6 max-w-4xl mx-auto rounded-xl shadow-md space-y-6 mt-10">
 
   <h2 class="text-xl font-semibold text-white">Newspage</h2>
 
@@ -138,8 +147,9 @@
   </form>
 </div>
 
-<div *ngIf="!isAdmin()" class="p-6 max-w-2xl mx-auto text-center bg-red-50 border border-red-200 rounded">
+<div *ngIf="!isAdmin()" class="p-6 max-w-2xl mx-auto text-center bg-red-50 border border-red-200 rounded mt-10">
   <h5 class="text-red-700 font-semibold">You do not have authorisation to create news!</h5>
 </div>
 
 </body>
+</div>

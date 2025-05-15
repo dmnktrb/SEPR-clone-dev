@@ -46,6 +46,13 @@ export class NewsPageFormComponent implements OnInit {
   }
 
   /**
+   * Clears any existing error message state.
+   */
+  vanishError() {
+    this.error = false;
+  }
+
+  /**
    * Validates the newspage has the correct form
    *
    * @param form the form of the newspage
@@ -176,14 +183,27 @@ export class NewsPageFormComponent implements OnInit {
    * @param error the error response to process
    */
   private defaultServiceErrorHandling(error: any): void {
-    console.log(error);
+    console.error('Backend error:', error);
     this.error = true;
-    if (typeof error.error === 'object') {
-      this.errorMessage = error.error.error;
-    } else {
+
+    if (error.error && typeof error.error === 'object') {
+      const errorMsg = error.error.message || 'An error occurred';
+      const validationErrors = error.error.errors;
+
+      if (Array.isArray(validationErrors) && validationErrors.length > 0) {
+        this.errorMessage = `${errorMsg}: ${validationErrors.join(', ')}`;
+      } else {
+        this.errorMessage = errorMsg;
+      }
+
+    } else if (typeof error.error === 'string') {
       this.errorMessage = error.error;
+
+    } else {
+      this.errorMessage = 'An unexpected error occurred.';
     }
   }
+
 
   /**
    * Retrieves all upcoming events to be used in the selection dropdown.

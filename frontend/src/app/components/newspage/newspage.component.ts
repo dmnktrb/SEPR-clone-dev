@@ -200,13 +200,25 @@ export class NewspageComponent implements OnInit {
    *
    * @param error the error to handle
    */
-  private defaultServiceErrorHandling(error: any) {
-    console.log(error);
+  private defaultServiceErrorHandling(error: any): void {
+    console.error('Backend error:', error);
     this.error = true;
-    if (typeof error.error === 'object') {
-      this.errorMessage = error.error.error;
-    } else {
+
+    if (error.error && typeof error.error === 'object') {
+      const errorMsg = error.error.message || 'An error occurred';
+      const validationErrors = error.error.errors;
+
+      if (Array.isArray(validationErrors) && validationErrors.length > 0) {
+        this.errorMessage = `${errorMsg}: ${validationErrors.join(', ')}`;
+      } else {
+        this.errorMessage = errorMsg;
+      }
+
+    } else if (typeof error.error === 'string') {
       this.errorMessage = error.error;
+
+    } else {
+      this.errorMessage = 'An unexpected error occurred.';
     }
   }
 
