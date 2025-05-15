@@ -3,30 +3,12 @@ import { Component, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { SearchArtistDto } from 'src/app/dtos/searchArtistDto';
 import { AuthService } from 'src/app/services/auth.service';
-import { SearchArtistInputComponent } from 'src/app/components/create-event-page/search-artist-input/search-artist-input.component';
+import { SearchArtistInputComponent } from 'src/app/components/events/create-event-page/search-artist-input/search-artist-input.component';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { VenueService } from 'src/app/services/venue.service';
 import { SearchVenueDto } from 'src/app/dtos/searchVenueDto';
-
-
-interface Performance {
-  id: number;
-  startDateTime: string;
-  endDateTime: string;
-  hallPlan: string;
-  venue: string;
-  tickets: TicketType[];
-}
-
-interface TicketType {
-  name: string;
-  price: number;
-}
-
-interface Venue {
-  id: number;
-  name: string;
-}
+import { PerformanceCreateDto } from 'src/app/dtos/performanceCreateDto';
+import { VenueMinimalDto } from 'src/app/dtos/venueMinimalDto';
 
 @Component({
   selector: 'app-create-event-page',
@@ -47,13 +29,13 @@ export class CreateEventPageComponent implements OnInit {
   hallPlans = ['Theater template', 'Concert hall template', 'Stadium template'];
   selectedFile: File | null = null;
   fileName = 'No file chosen';
-  performances: Performance[] = [];
+  performances: PerformanceCreateDto[] = [];
   nextPerformanceId = 1;
 
   selectedArtists: SearchArtistDto[] = [];
   showArtistSearch = false;
 
-  venueSearchResults: Venue[] = [];
+  venueSearchResults: VenueMinimalDto[] = [];
   isLoadingVenues = false;
 
 
@@ -118,7 +100,7 @@ export class CreateEventPageComponent implements OnInit {
     });
   }
 
-  selectVenue(venue: Venue): void {
+  selectVenue(venue: VenueMinimalDto): void {
     this.performanceForm.patchValue({
       venue: venue.name
     });
@@ -214,7 +196,7 @@ export class CreateEventPageComponent implements OnInit {
     if (this.performanceForm.valid) {
       const formValue = this.performanceForm.value;
       
-      const performance: Performance = {
+      const performance: PerformanceCreateDto = {
         id: this.currentPerformanceIndex !== null ? 
           this.performances[this.currentPerformanceIndex].id : 
           this.nextPerformanceId++,
@@ -265,7 +247,7 @@ export class CreateEventPageComponent implements OnInit {
   }
 
   // Use this to display in summary in performance list
-  getHighestPrice(performance: Performance): number {
+  getHighestPrice(performance: PerformanceCreateDto): number {
     return Math.max(...performance.tickets.map(ticket => ticket.price));
   }
 
@@ -374,7 +356,7 @@ export class CreateEventPageComponent implements OnInit {
     }
     return `${artist.firstname} ${artist.lastname}`.trim();
   }
-  getVenueDisplay(performance: Performance): string {
+  getVenueDisplay(performance: PerformanceCreateDto): string {
     return performance.venue || 'No venue';
   }
 }

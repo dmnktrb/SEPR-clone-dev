@@ -6,7 +6,7 @@ import { AuthGuard } from "./guards/auth.guard";
 import { NewspageComponent } from "./components/newspage/newspage.component";
 import { EventPopularOverviewComponent } from "./components/events/popularEvents/eventPopularOverview.component";
 import { EventUpcomingOverviewComponent } from "./components/events/upcomingEvents/event-upcoming-overview.component";
-import { CreateEventPageComponent } from './components/create-event-page/create-event-page.component';
+import { CreateEventPageComponent } from './components/events/create-event-page/create-event-page.component';
 import { AdminGuard } from './guards/admin.guard';
 import {RegisterComponent} from "./components/register/register.component";
 import { DetailedNewsComponent } from "./components/newsdetailpage/newsdetailpage.component";
