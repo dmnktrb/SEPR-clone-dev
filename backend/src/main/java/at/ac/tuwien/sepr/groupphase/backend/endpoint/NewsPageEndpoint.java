@@ -101,7 +101,7 @@ public class NewsPageEndpoint {
      */
     @Secured("ROLE_USER")
     @GetMapping(path = "events/{id}")
-    public BasicEventInfoDto[] getEvets(@PathVariable("id") Long id) throws ValidationException {
+    public BasicEventInfoDto[] getEvents(@PathVariable("id") Long id) throws ValidationException {
         LOGGER.info("GET /api/v1/events/{id}");
         return this.newsPageService.getEvents(id);
     }
