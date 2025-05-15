@@ -35,7 +35,7 @@
       >
         Sign in
       </button>
-      <div *ngIf="isAdmin()" class="hidden md:block text-white text-sm font-medium">
+      <div *ngIf="isAdmin()" class="hidden lg:block text-white text-sm font-medium">
         Welcome, admin!
       </div>
 
@@ -44,14 +44,14 @@
         id="dropdownUserButton"
         data-dropdown-toggle="dropdownUserMenu"
         type="button"
-        class="rounded bg-blue-700 px-4 py-2 text-center text-sm font-medium text-white hover:bg-blue-800 hover:rounded-lg inline-flex items-center"
+        class="rounded bg-blue-700 px-3 py-2 text-center text-sm font-medium text-white hover:bg-blue-800 hover:rounded-lg inline-flex items-center"
       >
         <span class="material-symbols-outlined">person</span>
       </button>
 
       <div
         id="dropdownUserMenu"
-        class="z-10 hidden w-44 divide-y divide-gray-100 rounded-lg bg-[#131733] shadow-sm"
+        class="z-10 hidden w-44 divide-y divide-gray-100 rounded bg-[#131733] shadow-sm"
       >
         <ul
           class="py-2 text-sm text-gray-700 px-2 m-0"
@@ -60,7 +60,7 @@
           <li>
             <button
               type="button"
-              routerLink="/newspage"
+              routerLink="/profile"
               class="w-full block text-center text-white py-2 hover:bg-[#21234a] hover:rounded-lg"
             >
               Profile
@@ -88,14 +88,14 @@
 
         <div class="text-center text-white py-2 text-sm text-gray-900">
           <div>Signed in:</div>
-          <div class="truncate font-medium">John Doe</div>
+          <div class="truncate font-medium">{{ getUserName() }}</div>
         </div>
 
         <div class="p-0">
           <button
             type="button"
             (click)="logout(); router.navigate(['/login'])"
-            class="bg-red-800 flex items-center rounded-b-lg justify-center gap-2 px-4 py-2 text-center text-white w-full hover:bg-red-600 hover:rounded-b-lg"
+            class="bg-red-800 flex items-center rounded justify-center gap-2 px-4 py-2 text-center text-white w-full hover:bg-red-600 hover:rounded-b-lg"
           >
             <span class="material-symbols-outlined">logout</span>
             Sign out
@@ -203,7 +203,7 @@
         </li>
         <li>
           <a
-            routerLink="/events"
+            routerLink="/event"
             class="block px-3 text-white md:hover:text-blue-700 md:p-0"
             >Events</a
           >
@@ -218,7 +218,7 @@
          <li>
           <a
             routerLink="/login"
-            class="block px-3 text-white md:hover:text-blue-700 md:p-0"
+            class="md:hidden block px-3 text-white md:hover:text-blue-700 md:p-0"
             >Sign in</a
           >
         </li>
