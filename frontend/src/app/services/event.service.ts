@@ -205,7 +205,6 @@ export class EventService {
     );
   }
 
-
   /**
    * Gets events based on venue ID
    * @param venueId The ID of the venue
