@@ -8,5 +8,5 @@ import jakarta.validation.Valid;
  * @param newInfo Complete user registration info, even if some fields remain unchanged
  */
 public record UpdateUserDto(
-    @Valid RegisterUserDto newInfo
+    @Valid UserRegistrationDto newInfo
 ) {}

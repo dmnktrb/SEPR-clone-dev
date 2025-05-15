@@ -1,17 +1,15 @@
-.dashboard-container {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  margin-right: 2rem;
+:root {
+  --main-font: "Roboto", sans-serif;
 }
 
-.header-title {
-  font-family: -apple-system, "SF Pro", sans-serif;
-  font-size: 2.5rem;
-  color: rgb(255, 255, 255);
-  text-align: left;
-  margin-bottom: 1rem;
+.dashboard-container {
+  display: flex;
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: row;
+  gap: 1.2rem;
 }
 
 .month-input-container {
@@ -21,8 +19,7 @@
   align-items: center;
   gap: 16px;
   border-radius: 0.5rem;
-  margin-bottom: 0rem;
-  border: none;
+  background-color: transparent;
 }
 
 .chart-container {
@@ -39,21 +36,27 @@
 .chart-container h1 {
   font-family: -apple-system, "SF Pro", sans-serif;
   font-size: 2rem;
-  color: rgb(240, 248, 255);
+
   margin: 1rem 0rem 2rem 0rem;
 }
 
 .sidebar {
   display: flex;
-  flex-direction: column;
-  margin-left: 2rem;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .button-group {
   display: flex;
   flex-direction: row;
-  gap: 1rem;
+  gap: 4rem;
   align-items: center;
+}
+
+.button-align {
+  width: 21rem;
 }
 
 .visualization-selector {
@@ -69,18 +72,6 @@
   font-family: "SF Pro", sans-serif;
   font-weight: 100;
   margin-bottom: 0rem;
-}
-
-.month-input-container input {
-  border-radius: 5px;
-  border: 1px solid #ccc;
-  padding-left: 0.5rem;
-}
-
-.dashboard {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
 }
 
 .chart-controls {
@@ -104,4 +95,145 @@
   flex-direction: row;
   justify-content: center;
   align-items: center;
+}
+
+.button {
+  font-family: var(--main-font);
+  background-color: #5249d0;
+  border: 0.1rem solid #414153;
+
+  padding: 0rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  transition: background-color 0.2s ease;
+  padding: 0.5rem 1rem;
+}
+
+.button:hover {
+  background-color: rgba(73, 65, 145, 0.452);
+}
+
+.title {
+  font-size: 2rem;
+  font-family: var(--main-font);
+  margin: 0rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.totalFilter {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 0rem;
+}
+
+.inputField {
+  border-radius: 0.5rem;
+  border: 1px solid white;
+  padding-left: 0.5rem;
+  transition: border 0.2s ease;
+}
+
+.invalid {
+  border: 2px solid red;
+}
+
+.header {
+  display: flex;
+
+  flex-direction: row;
+  justify-content: space-between;
+  align-self: center;
+
+  gap: 24rem;
+}
+
+@media (max-width: 1455px) {
+  .header {
+    gap: 9rem;
+  }
+}
+
+@media (max-width: 1420px) {
+  .header {
+    gap: 8rem;
+  }
+}
+
+@media (max-width: 1399px) {
+  .header {
+    gap: 4rem;
+  }
+}
+
+@media (max-width: 1270px) {
+  .header {
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 1270px) {
+  .header {
+    gap: 2rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .button-align {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+@media (max-width: 500px) {
+  .header {
+    transform: scale(0.75);
+    gap: 1rem;
+  }
+
+  .category-filter {
+    transform: scale(0.4);
+  }
+
+  .visualization-area {
+    margin: 0rem;
+  }
+
+  .visualization-selector {
+    transform: scale(0.9s);
+  }
+
+  .month-selector {
+    transform: scale(0.9);
+  }
+}
+
+@media (max-width: 375px) {
+  .header {
+    transform: scale(0.75);
+    gap: 1rem;
+  }
+
+  .category-filter {
+    transform: scale(0.4);
+  }
+
+  .visualization-area {
+    margin: 0rem;
+  }
+
+  .visualization-selector {
+    transform: scale(0.9s);
+  }
+
+  .month-selector {
+    transform: scale(0.9);
+  }
 }

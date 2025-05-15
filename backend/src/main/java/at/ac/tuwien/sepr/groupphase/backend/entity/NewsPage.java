@@ -127,7 +127,7 @@ public class NewsPage {
         private String text;
         private boolean draft;
 
-        private NewsPageBuilder() {
+        public NewsPageBuilder() {
         }
 
         public static NewsPageBuilder aNewsPage() {

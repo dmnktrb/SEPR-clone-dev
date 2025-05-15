@@ -27,9 +27,7 @@
               "src/assets"
             ],
             "styles": [
-              "src/styles.scss",
-              "node_modules/bootstrap/dist/css/bootstrap.css"
-            ],
+              "src/styles.scss"            ],
             "scripts": [
               "node_modules/flowbite/dist/flowbite.min.js"
             ],

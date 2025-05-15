@@ -1,17 +1,20 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Table;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.EnumType;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.CascadeType;
+import jakarta.persistence.Table;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -28,7 +31,8 @@ public class Event {
     @Column(nullable = false)
     private String name;
 
-    @ManyToMany(mappedBy = "events")
+
+    @ManyToMany(mappedBy = "events", fetch = FetchType.EAGER)
     private List<Artist> artists;
 
     @Column(nullable = false)
@@ -38,19 +42,23 @@ public class Event {
     @Column(nullable = false)
     private String description;
 
+    /**
+     * An image of the event.
+     */
+    @Column(nullable = true)
+    private byte[] image;
+
     @Column(nullable = false)
     private LocalDate startDate;
+
 
     @Column(nullable = false)
     private LocalDate endDate;
 
     @Column(nullable = false)
-    private String venue;
-
-    @Column(nullable = false)
     private String stageName;
 
-    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "event", cascade = CascadeType.MERGE, orphanRemoval = true)
     private List<Performance> performances;
 
     public Event() {}
@@ -73,8 +81,17 @@ public class Event {
         this.name = name;
     }
 
+    public void setImage(byte[] image) {
+        this.image = image;
+    }
+
+    public byte[] getImage() {
+        return this.image;
+    }
+
     public List<Artist> getArtists() {
         return artists;
+
     }
 
     public void setArtists(List<Artist> artists) {
@@ -113,14 +130,6 @@ public class Event {
         this.endDate = endDate;
     }
 
-    public String getVenue() {
-        return venue;
-    }
-
-    public void setVenue(String venue) {
-        this.venue = venue;
-    }
-
     public String getStageName() {
         return stageName;
     }
@@ -152,14 +161,13 @@ public class Event {
             && Objects.equals(description, event.description)
             && Objects.equals(startDate, event.startDate)
             && Objects.equals(endDate, event.endDate)
-            && Objects.equals(venue, event.venue)
             && Objects.equals(stageName, event.stageName)
             && Objects.equals(performances, event.performances);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, artists, category, description, startDate, endDate, venue, stageName, performances);
+        return Objects.hash(id, name, artists, category, description, startDate, endDate, stageName, performances);
     }
 
     @Override
@@ -171,7 +179,6 @@ public class Event {
             + ", description='" + description + '\''
             + ", startDate=" + startDate
             + ", endDate=" + endDate
-            + ", venue='" + venue + '\''
             + ", stageName='" + stageName + '\''
             + ", artists=" + artists
             + ", performances=" + performances
@@ -186,10 +193,8 @@ public class Event {
         private String description;
         private LocalDate startDate;
         private LocalDate endDate;
-        private String venue;
         private String stageName;
         private List<Performance> performances;
-        private boolean draft;
 
         private EventBuilder() {}
 
@@ -232,11 +237,6 @@ public class Event {
             return this;
         }
 
-        public EventBuilder withVenue(String venue) {
-            this.venue = venue;
-            return this;
-        }
-
         public EventBuilder withStageName(String stageName) {
             this.stageName = stageName;
             return this;
@@ -257,7 +257,6 @@ public class Event {
             event.setDescription(description);
             event.setStartDate(startDate);
             event.setEndDate(endDate);
-            event.setVenue(venue);
             event.setStageName(stageName);
             event.setPerformances(performances);
             return event;

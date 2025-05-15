@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -38,7 +37,7 @@ public record UserRegistrationDto(
         message = "Invalid house number format")
     String houseNr,
 
-    @Max(value = 9999, message = "Zip code must be at most 9999")
+    @Max(value = 99999, message = "Zip code must be at most 99999")
     Integer zipCode,
 
     @Size(max = 100, message = "Country cannot exceed 100 characters")

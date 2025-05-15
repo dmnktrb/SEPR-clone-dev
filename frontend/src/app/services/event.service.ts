@@ -4,6 +4,7 @@ import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
 import { map } from "rxjs/operators";
+import { EventInfoDto } from "../dtos/eventDto";
 
 @Injectable({
   providedIn: "root",
@@ -138,21 +139,36 @@ export class EventService {
    * @param searchEventDto The DTO containing the search criteria
    * @returns An observable containing an array of events
    */
-  getEventsByEvent(searchEventDto: any): Observable<any[]> {
-    const params = {
-      title: searchEventDto.title,
-      duration: searchEventDto.duration,
-      type: searchEventDto.type,
-      content: searchEventDto.content,
-    };
+  getEventsByEvent(searchEventDto: any): Observable<EventInfoDto[]> {
+    if (searchEventDto.duration != null) {
+      const params = {
+        name: searchEventDto.title,
+        type: searchEventDto.type,
+        content: searchEventDto.content,
+        duration: searchEventDto.duration,
+      };
+      console.log("Api call for the events with the following params: ", params);
+      return this.httpClient.get<EventInfoDto[]>(
+        `${this.eventBaseUri}/upcoming/search/events`,
+        {
+          params,
+        }
+      );
 
-    console.log("Api call for the events with the following params: ", params);
-    return this.httpClient.get<any[]>(
-      `${this.eventBaseUri}/upcoming/search/events`,
-      {
-        params,
-      }
-    );
+    } else {
+      const params = {
+        name: searchEventDto.title,
+        type: searchEventDto.type,
+        content: searchEventDto.content,
+      };
+      console.log("Api call for the events with the following params: ", params);
+      return this.httpClient.get<EventInfoDto[]>(
+        `${this.eventBaseUri}/upcoming/search/events`,
+        {
+          params,
+        }
+      );
+    }
   }
 
   /**
@@ -210,28 +226,6 @@ export class EventService {
     );
   }
 
-  /**
-   *  Gets venues based on venue search criteria
-   * @param searchVenueDto The DTO containing the search criteria for venues
-   * @returns   An observable containing an array of venues
-   */
-  getVenuesBySearch(searchVenueDto: any): Observable<any[]> {
-    const params = {
-      venuename: searchVenueDto.venuename,
-      street: searchVenueDto.street,
-      location: searchVenueDto.location,
-      country: searchVenueDto.country,
-      plz: searchVenueDto.plz,
-    };
-
-    console.log("API call for venue with the following params: ", params);
-    return this.httpClient.get<any[]>(
-      `${this.eventBaseUri}/upcoming/search/venues`,
-      {
-        params,
-      }
-    );
-  }
 
   /**
    * Gets events based on venue ID
@@ -260,5 +254,16 @@ export class EventService {
             .sort()
         )
       );
+  }
+
+  /**
+   *  Gets the top 10 sold events by month
+   * @returns An observable containing an array of all events of each category
+   */
+  getTop10EventsByMonth(selectedMonth: string): Observable<any[]> {
+    console.log("API call for top 10 events by month " + selectedMonth);
+    return this.httpClient.get<any[]>(
+      `${this.eventBaseUri}/top10/${selectedMonth}`
+    );
   }
 }

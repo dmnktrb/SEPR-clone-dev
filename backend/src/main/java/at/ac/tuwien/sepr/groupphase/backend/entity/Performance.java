@@ -34,7 +34,7 @@ public class Performance {
     private Long id;
 
     /**
-     * The date and time  when the performance starts.
+     * The date and time of the performance.
      */
     @Column(nullable = false)
     private LocalDateTime startDate;
@@ -44,6 +44,12 @@ public class Performance {
      * */
     @Column(nullable = false)
     private LocalDateTime endDate;
+
+    /**
+     * The amount of tickets that were sold of this performance.
+     */
+    @Column(nullable = true)
+    private Long saleFigures;
 
 
     /**
@@ -59,6 +65,7 @@ public class Performance {
     @ManyToOne(optional = false, cascade = CascadeType.MERGE)
     @JoinColumn(name = "venue_id")
     private Venue venue;
+
 
     /**
      * Price for the economical category.
@@ -84,6 +91,11 @@ public class Performance {
     @Column(nullable = false)
     private Long standingPrice;
 
+    @Column
+    private Long duration;
+
+
+
     /**
      * Getter for the ID of the performance.
      *
@@ -93,23 +105,6 @@ public class Performance {
         return id;
     }
 
-    /**
-     * Getter for the startDate of the performance.
-     *
-     * @return the start date of this performance
-     */
-    public LocalDateTime getStartDate() {
-        return startDate;
-    }
-
-    /**
-     * Getter for the endDate of the performance.
-     *
-     * @return the end date of this performance
-     */
-    public LocalDateTime getEndDate() {
-        return endDate;
-    }
 
     /**
      * Getter for the event of the performance.
@@ -118,6 +113,14 @@ public class Performance {
      */
     public Event getEvent() {
         return event;
+    }
+
+    public Long getSaleFigures() {
+        return this.saleFigures;
+    }
+
+    public void setSaleFigures(Long saleFigures) {
+        this.saleFigures = saleFigures;
     }
 
     /**
@@ -237,6 +240,14 @@ public class Performance {
         return standingPrice;
     }
 
+    public LocalDateTime getStartDate() {
+        return startDate;
+    }
+
+    public LocalDateTime getEndDate() {
+        return endDate;
+    }
+
     /**
      * Setter for standing price.
      *
@@ -244,6 +255,14 @@ public class Performance {
      */
     public void setStandingPrice(Long standingPrice) {
         this.standingPrice = standingPrice;
+    }
+
+    private void setDuration(long minutes) {
+        this.duration = minutes;
+    }
+
+    private Long getDuration() {
+        return duration;
     }
 
     @Override
@@ -254,6 +273,7 @@ public class Performance {
             + ", endDate=" + endDate
             + ", event=" + (event != null ? event.getId() : null)
             + ", venue=" + (venue != null ? venue.getId() : null)
+            + ", saleFigures=" + saleFigures
             + ", economicalPrice=" + economicalPrice
             + ", standardPrice=" + standardPrice
             + ", vipPrice=" + vipPrice
@@ -282,7 +302,6 @@ public class Performance {
         if (!endDate.equals(that.endDate)) {
             return false;
         }
-
         if (!event.equals(that.event)) {
             return false;
         }
@@ -298,6 +317,10 @@ public class Performance {
         if (!vipPrice.equals(that.vipPrice)) {
             return false;
         }
+
+        if (!saleFigures.equals(that.saleFigures)) {
+            return false;
+        }
         return standingPrice.equals(that.standingPrice);
     }
 
@@ -305,6 +328,7 @@ public class Performance {
     public int hashCode() {
         int result = id.hashCode();
         result = 31 * result + startDate.hashCode();
+        result = 31 * result + saleFigures.hashCode();
         result = 31 * result + endDate.hashCode();
         result = 31 * result + event.hashCode();
         result = 31 * result + venue.hashCode();
@@ -322,6 +346,7 @@ public class Performance {
         private LocalDateTime date;
         private Event event;
         private Venue venue;
+        private Long saleFigures;
         private Long economicalPrice;
         private Long standardPrice;
         private Long vipPrice;
@@ -354,8 +379,13 @@ public class Performance {
             return this;
         }
 
-        public PerformanceBuilder withFloorplan(Venue venue) {
+        public PerformanceBuilder withVenue(Venue venue) {
             this.venue = venue;
+            return this;
+        }
+
+        public PerformanceBuilder withSaleFigures(Long saleFigures) {
+            this.saleFigures = saleFigures;
             return this;
         }
 
@@ -390,7 +420,16 @@ public class Performance {
             performance.setStandardPrice(standardPrice);
             performance.setVipPrice(vipPrice);
             performance.setStandingPrice(standingPrice);
+
+            if (startDate != null && endDate != null) {
+                performance.setDuration(
+                    java.time.Duration.between(startDate, endDate).toMinutes()
+                );
+            }
+
             return performance;
         }
     }
+
+
 }

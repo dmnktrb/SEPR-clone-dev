@@ -88,7 +88,7 @@ export class NewspageComponent implements OnInit {
    * @param newTab tab to switch to
    */
   changeActiveTab(newTab: String) {
-    if ((newTab === 'news' && this.activeTab === 'past') || (newTab === 'past' && this.activeTab === 'news')) {
+    if ((newTab === 'news' && this.activeTab !== 'news') || (newTab === 'past' && this.activeTab !== 'past')) {
       this.activeTab = newTab;
       this.loadNewsPage()
     }

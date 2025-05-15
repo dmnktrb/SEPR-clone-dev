@@ -63,19 +63,19 @@
 
       <ul class="results-list">
         <li *ngFor="let venue of venues; let i = index" class="result-item">
-          <button (click)="onVenueClick(venue.venueId)" class="result-button">
+          <button (click)="onVenueClick(venue.id)" class="result-button">
             <div class="result-card">
               <div class="result-3details">
                 <div class="groupy">
-                  <span class="equal2">{{ venue?.venuename }}</span>
+                  <span class="equal2">{{ venue?.name }}</span>
                   <span class="equal2">{{ venue?.street }}</span>
                 </div>
                 <div class="groupy">
-                  <span class="equal2">{{ venue?.location }}</span>
+                  <span class="equal2">{{ venue?.city }}</span>
 
                   <span class="equal2">{{ venue?.country }}</span>
                 </div>
-                <span class="equal2">{{ venue?.plz }}</span>
+                <span class="equal2">{{ venue?.zipCode }}</span>
 
 
               </div>
@@ -102,7 +102,7 @@
             </div>
           </div>
           <div class="info-group">
-            <span class="info-item">{{ event?.venue }}</span>
+            <span class="info-item">{{ event?.artistName }}</span>
             <span class="info-item">{{ event?.stageName }}</span>
           </div>
         </button>
@@ -119,7 +119,7 @@
       <div class="result-card">
         <button [routerLink]="['/event/popular']" class="result-details">
           <div class="info-group">
-            <span class="info-item">{{ performance?.title }}</span>
+            <span class="info-item">{{ performance?.event.name }}</span>
             <div class="date-info info-item">
               <span> {{performance.date?.toString() | slice: 0:15}}</span>
               <span class="time-info"> {{performance.date.toString() | slice: 15:21}}</span>

@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReadNewsByUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -10,12 +11,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.invoke.MethodHandles;
 
@@ -38,7 +41,6 @@ public class ApplicationUserEndpoint {
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Get all read newsPages by a user", security = @SecurityRequirement(name = "apiKey"))
     public ReadNewsByUserDto getAllReadNews(@PathVariable(name = "email") String email) {
-
         return applicationUserMapper.applicationUserToReadNewsByUserDto(applicationUserService.findApplicationUserByEmail(email));
     }
 
@@ -47,7 +49,16 @@ public class ApplicationUserEndpoint {
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "adds a read newsPage to the readNewsPages", security = @SecurityRequirement(name = "apiKey"))
     public void markNewsPageAsRead(@PathVariable(name = "newsPageId") Long newsPageId, @PathVariable(name = "email") String email) {
-
-        applicationUserService.markNewsPageAsRead(newsPageId, email);
+        try {
+            applicationUserService.markNewsPageAsRead(newsPageId, email);
+        } catch (NotFoundException e) {
+            LOGGER.warn(e.getMessage());
+            HttpStatus status = HttpStatus.NOT_FOUND;
+            throw new ResponseStatusException(status, e.getMessage(), e);
+        } catch (UsernameNotFoundException e) {
+            LOGGER.warn(e.getMessage());
+            HttpStatus status = HttpStatus.NOT_FOUND;
+            throw new ResponseStatusException(status, e.getMessage(), e);
+        }
     }
 }

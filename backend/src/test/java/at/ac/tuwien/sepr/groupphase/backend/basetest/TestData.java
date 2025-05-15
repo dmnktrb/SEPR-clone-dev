@@ -16,6 +16,7 @@ public interface TestData {
 
     String BASE_URI = "/api/v1";
     String NEWSPAGE_BASE_URI = BASE_URI + "/newsPages";
+    String APPLICATIONUSER_BASE_URI = BASE_URI + "/user";
 
     String ADMIN_USER = "admin@email.com";
     List<String> ADMIN_ROLES = new ArrayList<>() {

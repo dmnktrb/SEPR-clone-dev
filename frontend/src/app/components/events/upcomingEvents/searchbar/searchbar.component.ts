@@ -4,7 +4,7 @@ import { SearchbarDateTimeComponent } from "./searchbar-date-time/searchbar-date
 import { SearchbarLocationComponent } from "./searchbar-location/searchbar-location.component";
 import { SearchbarEventsComponent } from "./searchbar-events/searchbar-events.component";
 import { NgFor, NgClass, NgIf } from "@angular/common";
-import { PerformanceDto } from "src/app/dtos/performanceDto";
+import {mapSimpleToPerformance, PerformanceDto, SimplePerformanceDto} from "src/app/dtos/performanceDto";
 import { SearchArtistDto } from "src/app/dtos/searchArtistDto";
 import { Router } from "@angular/router";
 import { ViewChild } from "@angular/core";
@@ -12,10 +12,11 @@ import { ActivatedRoute } from "@angular/router";
 import { OnInit } from "@angular/core";
 import { SearchVenueDto } from "src/app/dtos/searchVenueDto";
 import { RouterLink } from "@angular/router";
-import { EventDto } from "src/app/dtos/eventDto";
+import { EventDto, EventInfoDto } from "src/app/dtos/eventDto";
 import { EventService } from "src/app/services/event.service";
 import { CommonModule } from "@angular/common";
 import {artistSearchService} from "../../../../services/artistsSearch.service";
+import {PerformanceService} from "../../../../services/performance.service";
 
 @Component({
   selector: "app-searchbar",
@@ -36,7 +37,7 @@ import {artistSearchService} from "../../../../services/artistsSearch.service";
 })
 export class SearchbarComponent {
   //Constructor that injects necessary services.
-  constructor(private router: Router, private service: EventService, private artistsService: artistSearchService) {}
+  constructor(private router: Router, private service: EventService, private artistsService: artistSearchService, private performanceService : PerformanceService) {}
 
   //Reference to the SearchbarArtistComponent.
   @ViewChild("searchArtistRef")
@@ -75,10 +76,10 @@ export class SearchbarComponent {
   searchTerm: string = "Eventssearch";
 
   //List of performances to be displayed based on search filters.
-  performances: PerformanceDto[] | null = null;
+  performances: SimplePerformanceDto[] | null = null;
 
   // List of events to be displayed based on search filters.
-  events: EventDto[] | null = null;
+  events: EventInfoDto[] | null = null;
 
   //List of artists for search results.
   artists: SearchArtistDto[] | null = null;
@@ -146,7 +147,7 @@ export class SearchbarComponent {
             title: "Jazz Nights",
             beginDate: new Date("2025-07-12T19:00:00"),
             endDate: new Date("2025-07-12T22:00:00"),
-            venue: "Elbphilharmonie, Hamburg",
+            artistName: "Elbphilharmonie, Hamburg",
             stageName: "Großer Saal",
           },
           {
@@ -154,7 +155,7 @@ export class SearchbarComponent {
             title: "Theaterstück: Faust",
             beginDate: new Date("2025-07-12T19:00:00"),
             endDate: new Date("2025-07-12T22:00:00"),
-            venue: "Staatstheater Stuttgart",
+            artistName: "Staatstheater Stuttgart",
             stageName: "Hauptbühne",
           },
           {
@@ -162,7 +163,7 @@ export class SearchbarComponent {
             title: "Electronic Beats Festival",
             beginDate: new Date("2025-07-12T19:00:00"),
             endDate: new Date("2025-07-12T22:00:00"),
-            venue: "Berghain, Berlin",
+            artistName: "Berghain, Berlin",
             stageName: "Main Floor",
           },
           {
@@ -170,7 +171,7 @@ export class SearchbarComponent {
             title: "Open Air Kino",
             beginDate: new Date("2025-07-12T19:00:00"),
             endDate: new Date("2025-07-12T22:00:00"),
-            venue: "Volkspark Friedrichshain, Berlin",
+            artistName: "Volkspark Friedrichshain, Berlin",
             stageName: "Leinwand 1",
           },
           {
@@ -178,7 +179,7 @@ export class SearchbarComponent {
             title: "Rock am Rhein",
             beginDate: new Date("2025-07-12T19:00:00"),
             endDate: new Date("2025-07-12T22:00:00"),
-            venue: "Rheinufer, Düsseldorf",
+            artistName: "Rheinufer, Düsseldorf",
             stageName: "Outdoor Stage",
           },
           {
@@ -186,7 +187,7 @@ export class SearchbarComponent {
             title: "Kinderoper Hänsel und Gretel",
             beginDate: new Date("2025-07-12T19:00:00"),
             endDate: new Date("2025-07-12T22:00:00"),
-            venue: "Oper Köln",
+            artistName: "Oper Köln",
             stageName: "Kinderbühne",
           },
           {
@@ -194,7 +195,7 @@ export class SearchbarComponent {
             title: "Jazz Nights",
             beginDate: new Date("2025-07-12T19:00:00"),
             endDate: new Date("2025-07-12T22:00:00"),
-            venue: "Elbphilharmonie, Hamburg",
+            artistName: "Elbphilharmonie, Hamburg",
             stageName: "Großer Saal",
           },
           {
@@ -202,7 +203,7 @@ export class SearchbarComponent {
             title: "Theaterstück: Faust",
             beginDate: new Date("2025-07-12T19:00:00"),
             endDate: new Date("2025-07-12T22:00:00"),
-            venue: "Staatstheater Stuttgart",
+            artistName: "Staatstheater Stuttgart",
             stageName: "Hauptbühne",
           },
           {
@@ -210,7 +211,7 @@ export class SearchbarComponent {
             title: "Electronic Beats Festival",
             beginDate: new Date("2025-07-12T19:00:00"),
             endDate: new Date("2025-07-12T22:00:00"),
-            venue: "Berghain, Berlin",
+            artistName: "Berghain, Berlin",
             stageName: "Main Floor",
           },
           {
@@ -218,7 +219,7 @@ export class SearchbarComponent {
             title: "Open Air Kino",
             beginDate: new Date("2025-07-12T19:00:00"),
             endDate: new Date("2025-07-12T22:00:00"),
-            venue: "Volkspark Friedrichshain, Berlin",
+            artistName: "Volkspark Friedrichshain, Berlin",
             stageName: "Leinwand 1",
           },
           {
@@ -226,7 +227,7 @@ export class SearchbarComponent {
             title: "Rock am Rhein",
             beginDate: new Date("2025-07-12T19:00:00"),
             endDate: new Date("2025-07-12T22:00:00"),
-            venue: "Rheinufer, Düsseldorf",
+            artistName: "Rheinufer, Düsseldorf",
             stageName: "Outdoor Stage",
           },
           {
@@ -234,7 +235,7 @@ export class SearchbarComponent {
             title: "Kinderoper Hänsel und Gretel",
             beginDate: new Date("2025-07-12T19:00:00"),
             endDate: new Date("2025-07-12T22:00:00"),
-            venue: "Oper Köln",
+            artistName: "Oper Köln",
             stageName: "Kinderbühne",
           },
         ];
@@ -316,26 +317,7 @@ export class SearchbarComponent {
         this.searchbarDateTimeComponent.isHallValid() &&
         this.searchbarDateTimeComponent.isPriceValid()
       ) {
-        this.performances = [
-          {
-            title: "Rock3 am Ring",
-            date: new Date("2025-06-15T20:30:00"),
-            venue: "Nürburgring",
-            stageName: "Main Stage",
-          },
-          {
-            title: "Rock3 am Ring",
-            date: new Date("2025-06-15T20:30:00"),
-            venue: "Nürburgring",
-            stageName: "Main Stage",
-          },
-          {
-            title: "Rock3 am Ring",
-            date: new Date("2025-06-15T20:30:00"),
-            venue: "Nürburgring",
-            stageName: "Main Stage",
-          },
-        ];
+        this.performances = [];
 
         this.searchbarDateTimeComponent.searchPerformances().subscribe({
           next: (performances) => {
@@ -349,30 +331,7 @@ export class SearchbarComponent {
         this.showPerformances = true;
       }
     } else if (this.currentIndex === 3) {
-      this.venues = [
-        {
-          venuename: "Location Name",
-          street: "Main Street 1",
-          location: "Berlin",
-          country: "Germany",
-          plz: "10115",
-        },
-        {
-          venuename: "Kulturbrauerei",
-          street: "Schönhauser Allee 36",
-          location: "Berlin",
-          country: "Germany",
-          plz: "10435",
-        },
-        {
-          venuename: "Elbphilharmonie",
-          street: "Platz der Deutschen Einheit 1",
-          location: "Hamburg",
-          country: "Germany",
-          plz: "20457",
-        },
-      ];
-
+      this.venues = [];
       this.searchbarLocationComponent.search().subscribe({
         next: (venues) => {
           this.venues = venues;
@@ -397,7 +356,7 @@ export class SearchbarComponent {
         title: "Rock am Ring",
         beginDate: new Date("2025-07-12T19:00:00"),
         endDate: new Date("2025-07-12T22:00:00"),
-        venue: "Nürburgring",
+        artistName: "Nürburgring",
         stageName: "Main Stage",
       },
       {
@@ -405,7 +364,7 @@ export class SearchbarComponent {
         title: "Jazz Nights",
         beginDate: new Date("2025-07-12T19:00:00"),
         endDate: new Date("2025-07-12T22:00:00"),
-        venue: "Berlin Philharmonie",
+        artistName: "Berlin Philharmonie",
         stageName: "Blue Lounge",
       },
       {
@@ -413,7 +372,7 @@ export class SearchbarComponent {
         title: "Classical Evening",
         beginDate: new Date("2025-07-12T19:00:00"),
         endDate: new Date("2025-07-12T22:00:00"),
-        venue: "Elbphilharmonie Hamburg",
+        artistName: "Elbphilharmonie Hamburg",
         stageName: "Großer Saal",
       },
       {
@@ -421,7 +380,7 @@ export class SearchbarComponent {
         title: "Summer Festival",
         beginDate: new Date("2025-07-12T19:00:00"),
         endDate: new Date("2025-07-12T22:00:00"),
-        venue: "Tempelhofer Feld",
+        artistName: "Tempelhofer Feld",
         stageName: "Open Air Stage",
       },
       {
@@ -429,7 +388,7 @@ export class SearchbarComponent {
         title: "Techno Parade",
         beginDate: new Date("2025-07-12T19:00:00"),
         endDate: new Date("2025-07-12T22:00:00"),
-        venue: "Berghain Berlin",
+        artistName: "Berghain Berlin",
         stageName: "Main Floor",
       },
       {
@@ -437,7 +396,7 @@ export class SearchbarComponent {
         title: "Opera Gala",
         beginDate: new Date("2025-07-12T19:00:00"),
         endDate: new Date("2025-07-12T22:00:00"),
-        venue: "Staatsoper Wien",
+        artistName: "Staatsoper Wien",
         stageName: "Hauptbühne",
       },
       {
@@ -445,7 +404,7 @@ export class SearchbarComponent {
         title: "Indie Vibes",
         beginDate: new Date("2025-07-12T19:00:00"),
         endDate: new Date("2025-07-12T22:00:00"),
-        venue: "Columbiahalle Berlin",
+        artistName: "Columbiahalle Berlin",
         stageName: "Stage B",
       },
       {
@@ -453,7 +412,7 @@ export class SearchbarComponent {
         title: "Hip-Hop Jam",
         beginDate: new Date("2025-07-12T19:00:00"),
         endDate: new Date("2025-07-12T22:00:00"),
-        venue: "Lanxess Arena Köln",
+        artistName: "Lanxess Arena Köln",
         stageName: "Urban Stage",
       },
       {
@@ -461,7 +420,7 @@ export class SearchbarComponent {
         title: "Folk Open Air",
         beginDate: new Date("2025-07-12T19:00:00"),
         endDate: new Date("2025-07-12T22:00:00"),
-        venue: "Donauinsel Wien",
+        artistName: "Donauinsel Wien",
         stageName: "Grüne Bühne",
       },
       {
@@ -469,7 +428,7 @@ export class SearchbarComponent {
         title: "Metal Mania",
         beginDate: new Date("2025-07-12T19:00:00"),
         endDate: new Date("2025-07-12T22:00:00"),
-        venue: "Wacken",
+        artistName: "Wacken",
         stageName: "Inferno Stage",
       },
       {
@@ -477,7 +436,7 @@ export class SearchbarComponent {
         title: "Electronic Beats",
         beginDate: new Date("2025-07-12T19:00:00"),
         endDate: new Date("2025-07-12T22:00:00"),
-        venue: "Bootshaus Köln",
+        artistName: "Bootshaus Köln",
         stageName: "Basement",
       },
     ];
@@ -497,30 +456,9 @@ export class SearchbarComponent {
    * @param id - The ID of the selected venue.
    */
   onVenueClick(id: number) {
+    console.log('Venue clicked with ID:', id);
     this.showPerformances = true;
-    this.performances = [
-      {
-        performanceId: 0,
-        title: "Performance of Rock4 am Ring",
-        date: new Date("2025-06-15T20:30:00"),
-        venue: "Nürburgring",
-        stageName: "Main Stage",
-      },
-      {
-        performanceId: 1,
-        title: "Performance of Rock4 am Ring",
-        date: new Date("2025-06-15T20:30:00"),
-        venue: "Nürburgring",
-        stageName: "Main Stage",
-      },
-      {
-        performanceId: 2,
-        title: "Performance of Rock4 am Ring",
-        date: new Date("2025-06-15T20:30:00"),
-        venue: "Nürburgring",
-        stageName: "Main Stage",
-      },
-    ];
+    this.performances = [];
     this.searchbarLocationComponent.searchByLocation(id).subscribe({
       next: (performances) => {
         this.performances = performances;
@@ -536,24 +474,9 @@ export class SearchbarComponent {
     this.showEvents = false;
     this.showPerformances = true;
 
-    this.performances = [
-      {
-        performanceId: 0,
-        title: "Performance of Jazzz Nights",
-        date: new Date("2025-06-15T20:30:00"),
-        venue: "Nürburgring",
-        stageName: "Main Stage",
-      },
-      {
-        performanceId: 1,
-        title: "Performance of Jazzz Nights",
-        date: new Date("2025-07-10T19:00:00"),
-        venue: "Berlin Philharmonie",
-        stageName: "Blue Lounge",
-      },
-    ];
+    this.performances = [];
 
-    this.service.getPerformancesOfEvent(id).subscribe({
+    this.performanceService.getPerformancesOfEvent(id).subscribe({
       next: (performances) => {
         this.performances = performances;
       },

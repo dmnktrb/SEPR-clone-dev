@@ -52,9 +52,7 @@ export class AuthService {
    */
   getUserRole() {
     if (this.getToken() != null) {
-      // console.log(this.getToken())
       const decoded: any = jwtDecode(this.getToken());
-      // console.log(decoded);
       const authInfo: string[] = decoded.rol;
       if (authInfo.includes('ROLE_ADMIN')) {
         return 'ADMIN';
@@ -75,6 +73,13 @@ export class AuthService {
       return decoded.sub;
     }
     return 'UNDEFINED';
+  }
+
+  /**
+   * Returns true if the user is an admin
+   */
+  isAdmin() {
+    return this.getUserRole() == "ADMIN";
   }
 
   private setToken(authResponse: string) {

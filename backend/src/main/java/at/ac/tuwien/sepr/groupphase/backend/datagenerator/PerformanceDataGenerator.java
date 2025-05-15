@@ -10,11 +10,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.DependsOn;
-import org.springframework.context.annotation.Profile;
-import org.springframework.core.annotation.Order;
+
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.PostConstruct;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
@@ -66,7 +64,8 @@ public class PerformanceDataGenerator {
                     .withStartDate(LocalDateTime.now().plusDays(i).truncatedTo(ChronoUnit.HOURS))
                     .withEndDate(LocalDateTime.now().plusDays(i).plusHours(i + 1).truncatedTo(ChronoUnit.HOURS))
                     .withEvent(events.get((int) i % events.size()))
-                    .withFloorplan(venues.get((int) i % venues.size()))
+                    .withVenue(venues.get((int) i % venues.size()))
+                    .withSaleFigures(1L)
                     .withEconomicalPrice(3000L)
                     .withStandardPrice(1000L)
                     .withStandingPrice(100L)
