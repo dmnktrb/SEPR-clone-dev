@@ -11,6 +11,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
+import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -169,7 +170,26 @@ public class EventServiceImpl implements EventService {
         }
         LOGGER.info("Search parameters: name: " + name + ", content: " + content + ", minDuration: " + minDuration + ", maxDuration: " + maxDuration);
 
-        List<Event> result = eventRepository.findByAttributes(minDuration, maxDuration, name, content);
+        Category category;
+        switch (searchForEventsDto.type()) {
+            case "Concert":
+                category = Category.CONCERT;
+                break;
+            case "Theater":
+                category = Category.THEATER;
+                break;
+            case "Opera":
+                category = Category.OPERA;
+                break;
+            case "Festival":
+                category = Category.FESTIVAL;
+                break;
+            case null, default:
+                category = null;
+        }
+
+
+        List<Event> result = eventRepository.findByAttributes(minDuration, maxDuration, name, content, category);
 
         return result.stream()
             .map(eventMapper::eventToEventResponseDto)

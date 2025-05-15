@@ -1,20 +1,20 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
-import org.springframework.web.multipart.MultipartFile;
-
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.CascadeType;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -30,7 +30,8 @@ public class Event {
     @Column(nullable = false)
     private String name;
 
-    @ManyToMany(mappedBy = "events")
+
+    @ManyToMany(mappedBy = "events", fetch = FetchType.EAGER)
     private List<Artist> artists;
 
     @Column(nullable = false)

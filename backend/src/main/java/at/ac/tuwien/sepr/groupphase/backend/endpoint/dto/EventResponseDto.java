@@ -12,8 +12,8 @@ public class EventResponseDto {
     /** The title or name of the event. */
     private String title;
 
-    /** The venue where the event takes place. */
-    private String venue;
+    /** The artist of that event. */
+    private String artistName;
 
     /** The name of the stage where the event is performed. */
     private String stageName;
@@ -23,6 +23,7 @@ public class EventResponseDto {
 
     /** The end date of the event, typically in ISO string format. */
     private String endDate;
+
 
     // Getters
 
@@ -49,8 +50,8 @@ public class EventResponseDto {
      *
      * @return event venue
      */
-    public String getVenue() {
-        return venue;
+    public String getArtistName() {
+        return artistName;
     }
 
     /**
@@ -103,10 +104,10 @@ public class EventResponseDto {
     /**
      * Sets the venue of the event.
      *
-     * @param venue event venue
+     * @param artistName event venue
      */
-    public void setVenue(String venue) {
-        this.venue = venue;
+    public void setArtistName(String artistName) {
+        this.artistName = artistName;
     }
 
     /**
