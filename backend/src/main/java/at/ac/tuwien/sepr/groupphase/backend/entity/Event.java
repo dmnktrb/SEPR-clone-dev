@@ -7,6 +7,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+
+import org.springframework.web.multipart.MultipartFile;
+
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
@@ -37,8 +40,15 @@ public class Event {
     @Column(nullable = false)
     private String description;
 
+    /**
+     * An image of the event.
+     */
+    @Column(nullable = true)
+    private byte[] image;
+
     @Column(nullable = false)
     private LocalDate startDate;
+
 
     @Column(nullable = false)
     private LocalDate endDate;
@@ -69,8 +79,17 @@ public class Event {
         this.name = name;
     }
 
+    public void setImage(byte[] image) {
+        this.image = image;
+    }
+
+    public byte[] getImage() {
+        return this.image;
+    }
+
     public List<Artist> getArtists() {
         return artists;
+
     }
 
     public void setArtists(List<Artist> artists) {
