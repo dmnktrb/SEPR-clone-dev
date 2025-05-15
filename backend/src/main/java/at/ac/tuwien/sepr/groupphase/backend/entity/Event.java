@@ -43,7 +43,7 @@ public class Event {
     /**
      * An image of the event.
      */
-    @Column(nullable = false)
+    @Column(nullable = true)
     private byte[] image;
 
     @Column(nullable = false)
