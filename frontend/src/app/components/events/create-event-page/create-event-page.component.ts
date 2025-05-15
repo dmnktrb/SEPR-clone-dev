@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { SearchArtistDto } from 'src/app/dtos/searchArtistDto';
 import { AuthService } from 'src/app/services/auth.service';
@@ -19,8 +19,6 @@ import { VenueMinimalDto } from 'src/app/dtos/venueMinimalDto';
   ],
   templateUrl: './create-event-page.component.html',
   styleUrl: './create-event-page.component.scss',
-  encapsulation: ViewEncapsulation.None, // <- disables scoping
-
 })
 export class CreateEventPageComponent implements OnInit {
   eventForm: FormGroup;
