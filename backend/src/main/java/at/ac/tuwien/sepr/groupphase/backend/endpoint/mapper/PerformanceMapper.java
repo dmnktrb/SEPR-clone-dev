@@ -1,10 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewPerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MinimalEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,11 +18,13 @@ import java.lang.invoke.MethodHandles;
 @Component
 public class PerformanceMapper {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final PerformanceRepository repository;
+    private final PerformanceRepository performanceRepository;
+    private final VenueRepository venueRepository;
 
     @Autowired
-    public PerformanceMapper(PerformanceRepository repository) {
-        this.repository = repository;
+    public PerformanceMapper(PerformanceRepository performanceRepository, VenueRepository venueRepository) {
+        this.performanceRepository = performanceRepository;
+        this.venueRepository = venueRepository;
     }
 
 
@@ -58,5 +63,27 @@ public class PerformanceMapper {
             performance.getVenue().getId(),
             performance.toString()
         );
+    }
+
+    public Performance createNewPerformanceDtoToPerformance(CreateNewPerformanceDto dto) {
+        if (dto == null) {
+            return null;
+        }
+
+        Performance performance = new Performance();
+        performance.setStartDate(dto.startDate());
+        performance.setEndDate(dto.endDate());
+        performance.setEconomicalPrice(dto.economicalPrice());
+        performance.setStandardPrice(dto.standardPrice());
+        performance.setVipPrice(dto.vipPrice());
+        performance.setStandingPrice(dto.standingPrice());
+
+        if (dto.venueId() != null) {
+            Venue venue = venueRepository.findById(dto.venueId())
+                .orElseThrow(() -> new IllegalArgumentException("Venue not found with id: " + dto.venueId()));
+            performance.setVenue(venue);
+        }
+
+        return performance;
     }
 }

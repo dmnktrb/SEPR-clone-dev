@@ -46,6 +46,12 @@ public class Event {
     @Column(nullable = true)
     private byte[] image;
 
+    /**
+     * Media type of the image.
+     */
+    @Column(nullable = true)
+    private String mediaType;
+
     @Column(nullable = false)
     private LocalDate startDate;
 
@@ -85,6 +91,14 @@ public class Event {
 
     public byte[] getImage() {
         return this.image;
+    }
+
+    public String getMediaType() {
+        return mediaType;
+    }
+
+    public void setMediaType(String mediaType) {
+        this.mediaType = mediaType;
     }
 
     public List<Artist> getArtists() {

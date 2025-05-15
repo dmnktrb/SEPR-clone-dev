@@ -1,22 +1,35 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewEventDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MinimalEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.annotation.security.PermitAll;
 
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 
@@ -50,8 +63,6 @@ public class EventEndpoint {
         return ResponseEntity.ok(top10Events);
     }
 
-
-
     /**
      * Retrieves all upcoming events for a specific artist by their ID.
      * Access is restricted to users with the "ROLE_USER" authority.
@@ -74,4 +85,31 @@ public class EventEndpoint {
         return this.eventService.filterForEvents(searchForEventsDto);
     }
 
+    @PermitAll
+    @Operation(summary = "Create new event")
+    @PostMapping(path = "/create", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public MinimalEventInfoDto create(
+        @Valid @RequestPart("eventData") CreateNewEventDto eventData,
+        @RequestPart(value = "image", required = false) MultipartFile imageFile
+    ) throws ValidationException {
+        LOGGER.info("POST " + "/api/v1/events/create" + "/{}", eventData);
+
+        try {
+            CreateNewEventDto eventWithImage = new CreateNewEventDto(
+                eventData.name(),
+                eventData.category(),
+                eventData.description(),
+                eventData.startDate(),
+                eventData.endDate(),
+                eventData.performances(),
+                eventData.stageName(),
+                imageFile != null ? imageFile.getBytes() : null,
+                imageFile != null ? imageFile.getContentType() : null
+            );
+            LOGGER.info(eventWithImage.name() + "============");
+            return eventService.create(eventWithImage);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

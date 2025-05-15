@@ -1,16 +1,24 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewEventDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewPerformanceDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MinimalEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapperImplemenation;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.PerformanceMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,19 +39,20 @@ public class EventServiceImpl implements EventService {
     private final EventRepository eventRepository;
     private final EventMapper eventMapper;
     private final EventMapperImplemenation mapperImplemenation;
+    private final PerformanceMapper performanceMapper;
 
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     @Autowired
-    public EventServiceImpl(EventRepository eventRepository, EventMapperImplemenation eventMapperImpl, EventMapper eventMapper) {
+    public EventServiceImpl(EventRepository eventRepository, EventMapperImplemenation eventMapperImpl, EventMapper eventMapper, PerformanceMapper performanceMapper) {
         this.eventRepository = eventRepository;
         this.eventMapper = eventMapper;
         this.mapperImplemenation = eventMapperImpl;
+        this.performanceMapper = performanceMapper;
     }
 
     /**
-     * <<<<<<< HEAD
      * Converts a full English month name to its corresponding two-digit numerical string.
      *
      * @param month the name of the month (case-insensitive, e.g., "January")
@@ -174,6 +183,35 @@ public class EventServiceImpl implements EventService {
         return result.stream()
             .map(eventMapper::eventToEventResponseDto)
             .toList();
+    }
+
+    /**
+     * Create a new event.
+     *
+     * @param eventDto event dto containing information for creation
+     * @return information regarding the created event
+     * @throws ValidationException if a value is invalid
+     */
+    @Override
+    public MinimalEventInfoDto create(CreateNewEventDto eventDto) throws ValidationException {
+        LOGGER.trace("create({})", eventDto);
+
+        Event event = eventMapper.createNewEventDtoToEvent(eventDto);
+
+        List<Performance> performances = new ArrayList<>();
+        if (eventDto.performances() != null) {
+            for (CreateNewPerformanceDto performanceDto : eventDto.performances()) {
+                Performance performance = performanceMapper.createNewPerformanceDtoToPerformance(performanceDto);
+                performance.setEvent(event);
+                performances.add(performance);
+            }
+        }
+
+        event.setPerformances(performances);
+
+        Event savedEvent = eventRepository.save(event);
+
+        return eventMapper.eventToMinimalEventInfoDto(savedEvent);
     }
 }
 
