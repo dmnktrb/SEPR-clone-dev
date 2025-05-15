@@ -355,30 +355,7 @@ export class SearchbarComponent {
         this.showPerformances = true;
       }
     } else if (this.currentIndex === 3) {
-      this.venues = [
-        {
-          name: "Location Name",
-          street: "Main Street 1",
-          city: "Berlin",
-          country: "Germany",
-          zipCode: "10115",
-        },
-        {
-          name: "Kulturbrauerei",
-          street: "Schönhauser Allee 36",
-          city: "Berlin",
-          country: "Germany",
-          zipCode: "10435",
-        },
-        {
-          name: "Elbphilharmonie",
-          street: "Platz der Deutschen Einheit 1",
-          city: "Hamburg",
-          country: "Germany",
-          zipCode: "20457",
-        },
-      ];
-
+      this.venues = [];
       this.searchbarLocationComponent.search().subscribe({
         next: (venues) => {
           this.venues = venues;
@@ -505,29 +482,7 @@ export class SearchbarComponent {
   onVenueClick(id: number) {
     console.log('Venue clicked with ID:', id);
     this.showPerformances = true;
-    this.performances = [
-      {
-        performanceId: 0,
-        title: "Performance of Rock4 am Ring",
-        date: new Date("2025-06-15T20:30:00"),
-        venue: "Nürburgring",
-        stageName: "Main Stage",
-      },
-      {
-        performanceId: 1,
-        title: "Performance of Rock4 am Ring",
-        date: new Date("2025-06-15T20:30:00"),
-        venue: "Nürburgring",
-        stageName: "Main Stage",
-      },
-      {
-        performanceId: 2,
-        title: "Performance of Rock4 am Ring",
-        date: new Date("2025-06-15T20:30:00"),
-        venue: "Nürburgring",
-        stageName: "Main Stage",
-      },
-    ];
+    this.performances = [];
     this.searchbarLocationComponent.searchByLocation(id).subscribe({
       next: (performances) => {
         this.performances = [];

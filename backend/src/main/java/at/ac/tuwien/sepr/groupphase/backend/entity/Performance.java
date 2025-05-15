@@ -84,6 +84,11 @@ public class Performance {
     @Column(nullable = false)
     private Long standingPrice;
 
+    @Column
+    private Long duration;
+
+
+
     /**
      * Getter for the ID of the performance.
      *
@@ -245,6 +250,14 @@ public class Performance {
         this.standingPrice = standingPrice;
     }
 
+    private void setDuration(long minutes) {
+        this.duration = minutes;
+    }
+
+    private Long getDuration() {
+        return duration;
+    }
+
     @Override
     public String toString() {
         return "Performance{"
@@ -399,7 +412,16 @@ public class Performance {
             performance.setStandardPrice(standardPrice);
             performance.setVipPrice(vipPrice);
             performance.setStandingPrice(standingPrice);
+
+            if (startDate != null && endDate != null) {
+                performance.setDuration(
+                    java.time.Duration.between(startDate, endDate).toMinutes()
+                );
+            }
+
             return performance;
         }
     }
+
+
 }

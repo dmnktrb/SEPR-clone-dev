@@ -4,7 +4,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
  * Data Transfer Object (DTO) for responding with event details based on a given artist ID.
  * This DTO is used to send event data to the frontend or API clients.
  */
-public class EventResponseBasedOnArtistIdDto {
+public class EventResponseDto {
 
     /** The unique identifier of the event. */
     private Long id;
