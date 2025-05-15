@@ -52,12 +52,7 @@ public class Artist {
      * The list of events this artist is participating in.
      * Represents a many-to-many relationship.
      */
-    @ManyToMany
-    @JoinTable(
-        name = "artist_event",
-        joinColumns = @JoinColumn(name = "artist_id"),
-        inverseJoinColumns = @JoinColumn(name = "event_id")
-    )
+    @ManyToMany(mappedBy = "artists")
     private List<Event> events;
 
     // Getters and Setters

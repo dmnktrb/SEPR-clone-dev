@@ -66,6 +66,7 @@ public class EventDataGenerator {
                     throw new RuntimeException("Failed to create Blob from image bytes", e);
                 }
 
+
                 Event event = Event.EventBuilder.anEvent()
                     //.withId(i * (-1) - 1) //start from -1 downwards
                     .withName(TEST_EVENT_NAME + " " + i)
