@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
@@ -25,6 +26,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertIterableEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(SpringExtension.class)
@@ -64,7 +67,7 @@ public class PerformanceServiceUnitTest {
         venueRepository.save(venue);
 
         Event event = Event.EventBuilder.anEvent()
-            .withName("This is a Test Night")
+            .withName(EVENT_NAME)
             .withDescription("An evening of smooth jazz.")
             .withCategory(Category.CONCERT)
             .withStartDate(LocalDate.now().plusDays(10))
@@ -134,5 +137,42 @@ public class PerformanceServiceUnitTest {
         assertAll(
             () -> assertTrue(result.isEmpty())
         );
+    }
+
+    @Test
+    @Transactional
+    public void getAllPerformancesOfAnEvent_withInvalidEventId_throwsNotFoundException() {
+        assertThrows(NotFoundException.class, () -> {
+                performanceService.getAllPerformancesOfEvent(-100L);
+            }
+        );
+    }
+
+    @Test
+    @Transactional
+    public void getAllPerformancesOfAnEvent_withValidEventAndPerformances_givesBackPerformancesOfTheEvent() {
+        Performance performance = Performance.PerformanceBuilder.aPerformance()
+            .withStartDate(LocalDateTime.now().plusDays(10))
+            .withEndDate(LocalDateTime.now().plusDays(20))
+            .withEvent(eventRepository.getEventByName(EVENT_NAME))
+            .withVenue(venueRepository.getVenueByName(VENUE_NAME))
+            .withSaleFigures(1L)
+            .withStandardPrice(1000L)
+            .withEconomicalPrice(900L)
+            .withVipPrice(2000L)
+            .withStandingPrice(800L)
+            .build();
+
+        List<SimplePerformanceDto> result = performanceService.getAllPerformancesOfEvent(eventRepository.getEventByName(EVENT_NAME).getId());
+
+        List<Long> idListResult = result.stream()
+            .map(SimplePerformanceDto::getId)
+            .toList();
+
+        List<Long> idListRepo = performanceRepository.findByEvent(eventRepository.getEventByName(EVENT_NAME)).stream()
+            .map(Performance::getId)
+            .toList();
+
+        assertIterableEquals(idListResult, idListRepo);
     }
 }
