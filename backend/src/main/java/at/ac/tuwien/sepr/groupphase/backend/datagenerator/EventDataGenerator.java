@@ -2,18 +2,14 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Profile;
-import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.PostConstruct;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
@@ -65,7 +61,6 @@ public class EventDataGenerator {
                     .withDescription(TEST_DESCRIPTION + " " + i)
                     .withStartDate(LocalDate.now().plusDays(10))
                     .withEndDate(LocalDate.now().plusDays(10))
-                    .withVenue("Elbphilharmonie")
                     .withStageName("Großer Saal")
                     .build();
                 LOGGER.debug("saving event {}", event);
