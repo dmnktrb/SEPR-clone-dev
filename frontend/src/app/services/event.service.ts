@@ -205,7 +205,6 @@ export class EventService {
     );
   }
 
-
   /**
    * Gets events based on venue ID
    * @param venueId The ID of the venue
@@ -239,10 +238,18 @@ export class EventService {
    *  Gets the top 10 sold events by month
    * @returns An observable containing an array of all events of each category
    */
-  getTop10EventsByMonth(selectedMonth: string): Observable<any[]> {
-    console.log("API call for top 10 events by month " + selectedMonth);
+  getTop10EventsByMonth(
+    selectedMonth: string,
+    selectedCategory: string
+  ): Observable<any[]> {
+    console.log(
+      "API call for top 10 events by month " +
+        selectedMonth +
+        " and category " +
+        selectedCategory
+    );
     return this.httpClient.get<any[]>(
-      `${this.eventBaseUri}/top10/${selectedMonth}`
+      `${this.eventBaseUri}/top10/${selectedCategory}/${selectedMonth}`
     );
   }
 }

@@ -82,7 +82,6 @@
 }
 
 .visualization-area {
-  margin-top: 2rem;
   margin-bottom: 2rem;
   display: flex;
   flex-direction: row;
@@ -150,6 +149,78 @@
   align-self: center;
 
   gap: 24rem;
+  margin-bottom: 4rem;
+}
+.loading-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 15, 15, 0.6);
+  backdrop-filter: blur(5px);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeInBackdrop 0.4s ease-in-out;
+}
+
+.loading-container {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 1.5rem;
+  padding: 2rem 3rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: scaleIn 0.4s ease-in-out;
+  text-align: center;
+}
+
+.rotating-icon {
+  font-size: 2.5rem;
+  animation: rotateIcon 1.5s linear infinite;
+  color: #ffffffcc;
+}
+
+.loading-text {
+  margin-top: 0rem;
+  font-size: 1.1rem;
+  color: #ffffffdd;
+  letter-spacing: 0.5px;
+  font-weight: 400;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.1);
+}
+
+@keyframes rotateIcon {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeInBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (max-width: 1455px) {

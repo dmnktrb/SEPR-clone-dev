@@ -52,6 +52,16 @@
 
 </div>
 
+<div *ngIf="isLoading" class="loading-backdrop">
+  <div class="loading-container">
+    <div class="loading-icon-wrapper">
+      <div class="rotating-icon">🔄</div>
+    </div>
+    <mat-progress-spinner diameter="50" mode="indeterminate" color="accent"></mat-progress-spinner>
+    <div class="loading-text">Please wait, data is loading…</div>
+  </div>
+</div>
+
 
 <div class="visualization-area">
   <app-chart *ngIf="selectedIndexFilterPresentation === 0" [currentData]="currentData"></app-chart>

@@ -22,7 +22,7 @@ const routes: Routes = [
   },
   { path: "newspage/:id", component: DetailedNewsComponent },
   {
-    path: "event",
+    path: "events",
     component: TotalOverviewComponent,
   },
 ];

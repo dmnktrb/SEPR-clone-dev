@@ -399,6 +399,7 @@ public class Performance {
             performance.setStandardPrice(standardPrice);
             performance.setVipPrice(vipPrice);
             performance.setStandingPrice(standingPrice);
+            performance.setSaleFigures(saleFigures);
             return performance;
         }
     }

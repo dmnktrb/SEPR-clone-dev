@@ -19,13 +19,14 @@ import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Component
 @DependsOn({"venueDataGenerator", "eventDataGenerator"})
 public class PerformanceDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_PERFORMANCES = 10;
+    private static final int NUMBER_OF_PERFORMANCES = 200;
 
     private final PerformanceRepository performanceRepository;
     private final VenueRepository venueRepository;
@@ -57,15 +58,18 @@ public class PerformanceDataGenerator {
                 return;
             }
 
+
             for (long i = 0; i < NUMBER_OF_PERFORMANCES; i++) {
+
+                Long randomSaleFigures = ThreadLocalRandom.current().nextLong(50, 10000);
 
                 Performance performance = Performance.PerformanceBuilder.aPerformance()
                     //.withId(i * (-1) - 1) //start from -1 downwards
-                    .withStartDate(LocalDateTime.now().plusDays(i).truncatedTo(ChronoUnit.HOURS))
-                    .withEndDate(LocalDateTime.now().plusDays(i).plusHours(i + 1).truncatedTo(ChronoUnit.HOURS))
+                    .withStartDate(LocalDateTime.now().plusDays(i).plusMonths(i).truncatedTo(ChronoUnit.HOURS))
+                    .withEndDate(LocalDateTime.now().plusDays(i).plusMonths((i + 1)).plusHours(i + 1).truncatedTo(ChronoUnit.HOURS))
                     .withEvent(events.get((int) i % events.size()))
                     .withVenue(venues.get((int) i % venues.size()))
-                    .withSaleFigures(1L)
+                    .withSaleFigures(randomSaleFigures)
                     .withEconomicalPrice(3000L)
                     .withStandardPrice(1000L)
                     .withStandingPrice(100L)

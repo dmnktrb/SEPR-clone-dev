@@ -1,20 +1,21 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
-import org.springframework.web.multipart.MultipartFile;
-
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Column;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
+import jakarta.persistence.Lob;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.CascadeType;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.sql.Blob;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -43,8 +44,9 @@ public class Event {
     /**
      * An image of the event.
      */
+    @Lob
     @Column(nullable = true)
-    private byte[] image;
+    private Blob image;
 
     @Column(nullable = false)
     private LocalDate startDate;
@@ -82,11 +84,11 @@ public class Event {
         this.name = name;
     }
 
-    public void setImage(byte[] image) {
+    public void setImage(Blob image) {
         this.image = image;
     }
 
-    public byte[] getImage() {
+    public Blob getImage() {
         return this.image;
     }
 
@@ -202,6 +204,7 @@ public class Event {
         private List<Artist> artists;
         private Category category;
         private String description;
+        private Blob image;
         private LocalDate startDate;
         private LocalDate endDate;
         private String venue;
@@ -260,6 +263,11 @@ public class Event {
             return this;
         }
 
+        public EventBuilder withImage(Blob image) {
+            this.image = image;
+            return this;
+        }
+
         public EventBuilder withPerformances(List<Performance> performances) {
             this.performances = performances;
             return this;
@@ -275,6 +283,7 @@ public class Event {
             event.setDescription(description);
             event.setStartDate(startDate);
             event.setEndDate(endDate);
+            event.setImage(image);
             event.setVenue(venue);
             event.setStageName(stageName);
             event.setPerformances(performances);
