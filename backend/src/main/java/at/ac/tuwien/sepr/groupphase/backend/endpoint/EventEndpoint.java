@@ -41,8 +41,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping(value = "/api/v1/events")
-@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true")
-
+@CrossOrigin(origins = "http://localhost:4200")
 public class EventEndpoint {
     private final EventService eventService;
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
