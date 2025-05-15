@@ -1,0 +1,22 @@
+<!-- total-overview.component.html -->
+<div class="center">
+
+    <app-event-popular-overview></app-event-popular-overview>
+
+    <div class="scroll-button-container">
+        <button (click)="scrollToSearch()" class="scroll-button">
+            <span>Perfect Your Search</span>
+            <span class="arrow-down">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </span>
+        </button>
+    </div>
+
+</div>
+
+<div id="event-search">
+    <app-event-upcoming-overview></app-event-upcoming-overview>
+</div>

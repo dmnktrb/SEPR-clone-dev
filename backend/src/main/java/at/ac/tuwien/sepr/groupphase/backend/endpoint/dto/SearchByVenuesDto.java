@@ -9,5 +9,20 @@ public record SearchByVenuesDto(
     String street,
     String city,
     String country,
-    String zip
-) {}
+    String zipCode
+) {
+    public boolean isEmpty() {
+        if (name == null) {
+            if (street == null) {
+                if (city == null) {
+                    if (country == null) {
+                        if (zipCode == null) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+}

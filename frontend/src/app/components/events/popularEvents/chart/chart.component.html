@@ -1,0 +1,18 @@
+<div class="chart-wrapper">
+  <div class="chart-filter flex flex-col items-start justify-center">
+    <div class="chart-content-row items-stretch w-full gap-3">
+      <div class="data-visualization flex flex-col">
+        <h1>Top 10 Resold Events</h1>
+        <canvas id="MyChart">{{ currentData }}</canvas>
+      </div>
+      <div class="chart-legend bg-[#0e1a21]  p-4 rounded-lg max-w-xs w-1/3">
+        <ng-container *ngIf="currentData && currentData.titles">
+          <button *ngFor="let event of currentData.titles; let i = index" class="text-white text-left break-words">
+            {{ 'TOP ' + (i + 1) + ": " + event }}
+          </button>
+        </ng-container>
+
+      </div>
+    </div>
+  </div>
+</div>

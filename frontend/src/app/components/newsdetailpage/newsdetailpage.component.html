@@ -1,0 +1,248 @@
+<div class="min-h-screen p-6 font-sans text-white">
+  <div class="mb-8 flex items-center justify-between">
+    <a
+      routerLink="/newspage"
+      class="group flex w-fit cursor-pointer items-center no-underline"
+    >
+      <svg
+        class="mr-2 h-5 w-5 transform transition-transform duration-300 group-hover:-translate-x-1"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M10 19l-7-7m0 0l7-7m-7 7h18"
+        ></path>
+      </svg>
+      <span
+        class="font-medium text-gray-200 transition-colors duration-300 group-hover:text-white"
+        >Back to News</span
+      >
+    </a>
+  </div>
+
+  <div
+    class="mx-auto max-w-6xl overflow-hidden rounded-xl bg-[#161d41]/70 shadow-2xl backdrop-blur-md"
+  >
+    <div class="flex flex-col md:flex-row">
+      <!-- LINKE SPALTE -->
+      <div class="md:w-[45%] bg-[#1d2453]">
+        <div class="relative p-7 backdrop-blur-sm text-center">
+          <h1
+            class="mb-4 bg-gradient-to-r from-blue-200 to-indigo-100 bg-clip-text text-3xl font-bold text-transparent"
+          >
+            {{ newsPage?.title }}
+          </h1>
+
+          <div
+            class="flex justify-center gap-2 items-center text-sm text-gray-300"
+          >
+            <div class="flex items-center bg-blue-900 p-2 rounded">
+              <svg
+                class="mr-2 h-5 w-5 text-indigo-300 transition-colors duration-300 group-hover:text-indigo-200"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                ></path>
+              </svg>
+              <span
+                class="transition-colors duration-300 group-hover:text-white"
+              >
+                {{ newsPage?.publishedAt | date : "dd.MM.yyyy" }}
+              </span>
+            </div>
+
+            <button
+              class="flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-sm font-medium transition-colors duration-300 hover:bg-emerald-700"
+            >
+              <span class="material-symbols-outlined">open_in_new</span>
+              Ticket
+            </button>
+
+            <button
+              class="flex items-center rounded bg-blue-600 p-1 transition-colors duration-300 hover:bg-blue-700"
+            >
+              <span class="material-symbols-outlined">edit</span>
+            </button>
+            <button
+              class="flex items-center rounded bg-red-600 p-1 transition-colors duration-300 hover:bg-red-700"
+            >
+              <span class="material-symbols-outlined">delete</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bild -->
+        <div id="carousel-example" class="relative w-full">
+          <!-- Carousel wrapper -->
+          <div
+            class="relative h-56 overflow-hidden sm:h-64 xl:h-80 2xl:h-96"
+          >
+            <!-- Item 1 -->
+            <div id="carousel-item-1" class="hidden duration-700 ease-in-out">
+              <img
+                src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image.jpg"
+                class="absolute left-1/2 top-1/2 block w-full -translate-x-1/2 -translate-y-1/2"
+                alt="..."
+              />
+            </div>
+            <!-- Item 2 -->
+            <div id="carousel-item-2" class="hidden duration-700 ease-in-out">
+              <img
+                src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-1.jpg"
+                class="absolute left-1/2 top-1/2 block w-full -translate-x-1/2 -translate-y-1/2"
+                alt="..."
+              />
+            </div>
+            <!-- Item 3 -->
+            <div id="carousel-item-3" class="hidden duration-700 ease-in-out">
+              <img
+                src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-2.jpg"
+                class="absolute left-1/2 top-1/2 block w-full -translate-x-1/2 -translate-y-1/2"
+                alt="..."
+              />
+            </div>
+            <!-- Item 4 -->
+            <div id="carousel-item-4" class="hidden duration-700 ease-in-out">
+              <img
+                src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-3.jpg"
+                class="absolute left-1/2 top-1/2 block w-full -translate-x-1/2 -translate-y-1/2"
+                alt="..."
+              />
+            </div>
+          </div>
+
+          <!-- Delete add image -->
+          <div class="absolute top-0 right-0 z-30 flex gap-2 p-2">
+            <button
+              
+              class="flex items-center rounded bg-red-600 p-1 transition-colors duration-300 hover:bg-red-700"
+            >
+              <span class="material-symbols-outlined">delete</span>
+            </button>
+            <label
+              for="imageUpload"
+              class="flex cursor-pointer items-center rounded bg-blue-600 p-1 transition-colors duration-300 hover:bg-blue-700"
+            >
+              <span class="material-symbols-outlined text-white">upload</span>
+              <input
+                type="file"
+                id="imageUpload"
+                accept="image/*"
+                class="hidden"
+              />
+            </label>
+          </div>
+
+          <!-- Slider indicators -->
+          <div
+            class="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 gap-2 rtl:space-x-reverse"
+          >
+            <button
+              id="carousel-indicator-1"
+              type="button"
+              class="h-3 w-3 rounded"
+              aria-current="true"
+              aria-label="Slide 1"
+            ></button>
+            <button
+              id="carousel-indicator-2"
+              type="button"
+              class="h-3 w-3 rounded"
+              aria-current="false"
+              aria-label="Slide 2"
+            ></button>
+            <button
+              id="carousel-indicator-3"
+              type="button"
+              class="h-3 w-3 rounded"
+              aria-current="false"
+              aria-label="Slide 3"
+            ></button>
+            <button
+              id="carousel-indicator-4"
+              type="button"
+              class="h-3 w-3 rounded"
+              aria-current="false"
+              aria-label="Slide 4"
+            ></button>
+          </div>
+          <!-- Slider controls -->
+          <button
+            id="data-carousel-prev"
+            type="button"
+            class="group absolute left-0 top-4/10 z-30 flex cursor-pointer items-center justify-center px-4 focus:outline-none"
+          >
+            <span
+              class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/30 group-hover:bg-white/50 group-focus:outline-none group-focus:ring-4 group-focus:ring-white dark:bg-gray-800/30 dark:group-hover:bg-gray-800/60 dark:group-focus:ring-gray-800/70"
+            >
+              <svg
+                class="h-4 w-4 text-white dark:text-gray-800"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 6 10"
+              >
+                <path
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 1 1 5l4 4"
+                />
+              </svg>
+              <span class="hidden">Previous</span>
+            </span>
+          </button>
+          <button
+            id="data-carousel-next"
+            type="button"
+            class="group absolute right-0 top-4/10 z-30 flex cursor-pointer items-center justify-center px-4 focus:outline-none"
+          >
+            <span
+              class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/30 group-hover:bg-white/50 group-focus:outline-none group-focus:ring-4 group-focus:ring-white dark:bg-gray-800/30 dark:group-hover:bg-gray-800/60 dark:group-focus:ring-gray-800/70"
+            >
+              <svg
+                class="h-4 w-4 text-white dark:text-gray-800"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 6 10"
+              >
+                <path
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="m1 9 4-4-4-4"
+                />
+              </svg>
+              <span class="hidden">Next</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+    
+      <div
+        class="scrollbar-thin scrollbar-thumb-indigo-400 scrollbar-track-indigo-900/20 max-h-[600px] overflow-y-auto p-7 md:w-[55%]"
+      >
+        {{ newsPage?.text }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<link
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+  rel="stylesheet"
+/>
