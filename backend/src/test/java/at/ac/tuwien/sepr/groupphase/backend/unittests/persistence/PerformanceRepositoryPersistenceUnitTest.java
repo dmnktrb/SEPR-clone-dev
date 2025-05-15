@@ -37,7 +37,6 @@ public class PerformanceRepositoryPersistenceUnitTest {
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
     }
 
-<<<<<<< HEAD
     /*@Test
     public void filterWithDataOfExistingPerformanceReturnsMatchingPerformance() {
         List<Performance> res = repository.findPerformancesByFilters(
@@ -52,7 +51,7 @@ public class PerformanceRepositoryPersistenceUnitTest {
             () -> assertThat(res.get(0).getId()).isEqualTo(8L)
         );
     }*/
-=======
+
     // @Test
     // public void filterWithDataOfExistingPerformanceReturnsMatchingPerformance() {
     //    List<Performance> res = repository.findPerformancesByFilters(
@@ -67,7 +66,7 @@ public class PerformanceRepositoryPersistenceUnitTest {
     //      () -> assertThat(res.get(0).getId()).isEqualTo(8L)
     //  );
     // }
->>>>>>> dev
+
 
     @Test
     public void findMinimalSeatPriceReturnsCorrectPrice() {
