@@ -29,7 +29,7 @@ public class Ticket {
     /**
      * The seat number for this ticket.
      */
-    @ManyToOne
+    @OneToOne
     @JoinColumn(name = "seat_id", nullable = false)
     private Seat seat;
     /**

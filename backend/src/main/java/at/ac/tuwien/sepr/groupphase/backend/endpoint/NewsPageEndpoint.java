@@ -16,7 +16,6 @@ import org.springframework.security.access.annotation.Secured;
 import jakarta.validation.Valid;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
-
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -68,15 +67,15 @@ public class NewsPageEndpoint {
     /**
      * Gets all the newspages a user has not read yet.
      *
-     * @param ids all the ids of the newspages the user has already red.
+     * @param readIds all the ids of the newspages the user has already red.
      * @return a list of newspages that the user has not read yet.
      */
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
-    @PostMapping(value = "/unread")
-    public List<SimpleNewsPageDto> findUnread(@RequestBody Long[] ids) {
-        return newsPageMapper.newsPageToSimpleNewsPageDto(newsPageService.findUnread(ids));
+    @GetMapping(value = "/unread")
+    public List<SimpleNewsPageDto>  findUnread(@Valid @RequestBody Long[] readIds) {
+        LOGGER.info("GET /api/v1/newsPages/unread");
+        return newsPageMapper.newsPageToSimpleNewsPageDto(newsPageService.findUnread(readIds));
     }
-
 
 }

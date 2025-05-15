@@ -14,22 +14,12 @@ public class SimpleNewsPageDto {
 
     private String summary;
 
-    private boolean isDraf;
-
     public Long getId() {
         return id;
     }
 
     public void setId(Long id) {
         this.id = id;
-    }
-
-    public boolean getIsDraft() {
-        return isDraf;
-    }
-
-    public void setIsDraft(boolean isDraft) {
-        this.isDraf = isDraft;
     }
 
     public LocalDateTime getPublishedAt() {
@@ -67,13 +57,12 @@ public class SimpleNewsPageDto {
         return Objects.equals(id, that.id)
             && Objects.equals(publishedAt, that.publishedAt)
             && Objects.equals(title, that.title)
-            && Objects.equals(summary, that.summary)
-            && Objects.equals(isDraf, that.isDraf);
+            && Objects.equals(summary, that.summary);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, publishedAt, title, summary, isDraf);
+        return Objects.hash(id, publishedAt, title, summary);
     }
 
     @Override
@@ -83,7 +72,6 @@ public class SimpleNewsPageDto {
             + ", publishedAt=" + publishedAt
             + ", title='" + title + '\''
             + ", summary='" + summary + '\''
-            + ", isDraft=" + isDraf + '\''
             + '}';
     }
 
@@ -93,7 +81,6 @@ public class SimpleNewsPageDto {
         private LocalDateTime publishedAt;
         private String title;
         private String summary;
-        private boolean isDraft;
 
         private SimpleNewsPageDtoBuilder() {
         }
@@ -122,18 +109,12 @@ public class SimpleNewsPageDto {
             return this;
         }
 
-        public SimpleNewsPageDtoBuilder withIsDraft(boolean isDraft) {
-            this.isDraft = isDraft;
-            return this;
-        }
-
         public SimpleNewsPageDto build() {
             SimpleNewsPageDto simpleNewsPageDto = new SimpleNewsPageDto();
             simpleNewsPageDto.setId(id);
             simpleNewsPageDto.setPublishedAt(publishedAt);
             simpleNewsPageDto.setTitle(title);
             simpleNewsPageDto.setSummary(summary);
-            simpleNewsPageDto.setIsDraft(isDraft);
             return simpleNewsPageDto;
         }
     }

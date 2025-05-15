@@ -84,7 +84,7 @@ public class NewsPage {
         private String summary;
         private String text;
 
-        public NewsPageBuilder() {
+        private NewsPageBuilder() {
         }
 
         public static NewsPageBuilder aNewsPage() {

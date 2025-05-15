@@ -3,7 +3,6 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -68,7 +67,7 @@ public class ApplicationUser {
      * The house number of the users place of residence.
      */
     @Column(nullable = true)
-    private String houseNr;
+    private Integer houseNr;
 
     /**
      * The zip code of the users place of residence.
@@ -98,7 +97,7 @@ public class ApplicationUser {
     /**
      * A list of all newsPages that this user has read.
      */
-    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH}, fetch = FetchType.EAGER)
+    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
     @JoinTable(
         name = "user_read_news",
         joinColumns = @JoinColumn(name = "user_id"),
@@ -173,11 +172,11 @@ public class ApplicationUser {
         this.street = street;
     }
 
-    public String getHouseNr() {
+    public Integer getHouseNr() {
         return houseNr;
     }
 
-    public void setHouseNr(String houseNr) {
+    public void setHouseNr(Integer houseNr) {
         this.houseNr = houseNr;
     }
 
@@ -286,7 +285,7 @@ public class ApplicationUser {
         private String password;
         private int loyaltyPoints;
         private String street;
-        private String houseNr;
+        private Integer houseNr;
         private Integer zipCode;
         private String country;
         private int failedLoginAttempts;
@@ -294,10 +293,6 @@ public class ApplicationUser {
         private boolean banned;
         private List<NewsPage> readNews;
         private Order cart;
-
-        public  static Builder anApplicationUser() {
-            return new Builder();
-        }
 
         public Builder withId(Long id) {
             this.id = id;
@@ -334,7 +329,7 @@ public class ApplicationUser {
             return this;
         }
 
-        public Builder withHouseNr(String houseNr) {
+        public Builder withHouseNr(Integer houseNr) {
             this.houseNr = houseNr;
             return this;
         }

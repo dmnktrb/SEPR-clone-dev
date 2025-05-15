@@ -1,20 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchByVenuesDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleVenueDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.VenueService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import jakarta.annotation.security.PermitAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.invoke.MethodHandles;
-import java.util.List;
 
 @RestController
 @RequestMapping(value = "/api/v1/venue")
@@ -26,10 +18,4 @@ public class VenueEndpoint {
         this.venueService = venueService;
     }
 
-    @GetMapping(value = "/search")
-    @Operation(summary = "Get list of Venues hat fit Venue Search Criteria", security = @SecurityRequirement(name = "apiKey"))
-    public List<SimpleVenueDto> filterForVenues(@ModelAttribute SearchByVenuesDto searchByVenuesDto) {
-        LOGGER.info("GET /api/v1/venue/{}", searchByVenuesDto);
-        return venueService.filterForVenues(searchByVenuesDto);
-    }
 }

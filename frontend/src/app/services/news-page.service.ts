@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import {NewsPage} from '../dtos/newsPage';
 import {Observable} from 'rxjs';
 import {Globals} from '../global/globals';
@@ -40,9 +40,4 @@ export class NewsPageService {
     console.log('Create NewsPage with title ' + NewsPage.title);
     return this.httpClient.post<NewsPage>(this.newsPageBaseUri, NewsPage);
   }
-
-  getUnreadNewsPages(ids: number[]): Observable<NewsPage[]> {
-    return this.httpClient.post<NewsPage[]>(`${this.newsPageBaseUri}/unread`, ids);
-  }
-
 }

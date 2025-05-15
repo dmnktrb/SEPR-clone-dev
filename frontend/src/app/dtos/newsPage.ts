@@ -5,5 +5,3 @@ export class NewsPage {
   text: string;
   publishedAt: string;
 }
-
-

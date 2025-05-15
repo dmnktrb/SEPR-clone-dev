@@ -3,9 +3,9 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 
 /**
  * Data Transfer Object for user registration implemented as a record.
@@ -33,12 +33,14 @@ public record UserRegistrationDto(
 
     // Optional address fields
     String street,
+    @Positive(message = "House number must be positive")
+    @Max(value = 9999, message = "House number cannot exceed 9999")
+    Integer houseNr,
 
-    @Pattern(regexp = "^[0-9]{1,5}([a-zA-Z]{0,2})?([/\\- ][0-9a-zA-Z]{1,4})?$",
-        message = "Invalid house number format")
-    String houseNr,
-
-    @Max(value = 99999, message = "Zip code must be at most 99999")
+    @Pattern(
+        regexp = "^\\d{4,5}$", // Covers 4-5 digit ZIPs (e.g., Austria: 4, US: 5)
+        message = "ZIP code must be 4 or 5 digits"
+    )
     Integer zipCode,
 
     @Size(max = 100, message = "Country cannot exceed 100 characters")
@@ -73,7 +75,7 @@ public record UserRegistrationDto(
         private String password;
         private String confirmPassword;
         private String street;
-        private String houseNr;
+        private Integer houseNr;
         private Integer zipCode;
         private String country;
 
@@ -110,7 +112,7 @@ public record UserRegistrationDto(
             return this;
         }
 
-        public UserRegistrationDtoBuilder withHouseNr(String houseNr) {
+        public UserRegistrationDtoBuilder withHouseNr(Integer houseNr) {
             this.houseNr = houseNr;
             return this;
         }

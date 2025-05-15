@@ -19,7 +19,7 @@ import {httpInterceptorProviders} from './interceptors';
         FooterComponent,
         HomeComponent,
         LoginComponent,
-        NewspageComponent
+        NewspageComponent,
     ],
     bootstrap: [AppComponent], imports: [BrowserModule,
         AppRoutingModule,

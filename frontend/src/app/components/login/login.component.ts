@@ -19,7 +19,6 @@ export class LoginComponent implements OnInit {
   // Error flag
   error = false;
   errorMessage = '';
-   showPassword: boolean = false;
 
   constructor(private formBuilder: UntypedFormBuilder, private authService: AuthService, private router: Router) {
     this.loginForm = this.formBuilder.group({

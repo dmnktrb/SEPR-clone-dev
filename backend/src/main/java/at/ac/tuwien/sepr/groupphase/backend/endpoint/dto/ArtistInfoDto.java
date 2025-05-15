@@ -10,6 +10,7 @@ import java.util.List;
  */
 public record ArtistInfoDto(
     @NotNull Long artistId,
+    List<String> imageUrls,
     @NotNull List<@Valid EventInfoDto> events,
     String artistFirstName,
     String artistSecondName,

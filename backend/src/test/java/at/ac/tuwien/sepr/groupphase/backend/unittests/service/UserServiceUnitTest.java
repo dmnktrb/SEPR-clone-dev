@@ -3,11 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
-import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,12 +13,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -43,9 +38,6 @@ public class UserServiceUnitTest {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private NewsPageRepository newsPageRepository;
 
     private final String email = "test@example.com";
     private final String rawPassword = "securePassword123";
@@ -202,7 +194,7 @@ public class UserServiceUnitTest {
             .withPassword(pw)
             .withConfirmPassword(pw)
             .withStreet("Main Street")
-            .withHouseNr("10")
+            .withHouseNr(10)
             .withCountry("Germany")
             .withZipCode(1010)
             .build();
@@ -231,7 +223,7 @@ public class UserServiceUnitTest {
             .withPassword(rawPassword)
             .withConfirmPassword(rawPassword)
             .withStreet("Main Street")
-            .withHouseNr("10")
+            .withHouseNr(10)
             .withCountry("Germany")
             .withZipCode(1010)
             .build();
@@ -253,7 +245,7 @@ public class UserServiceUnitTest {
             .withPassword("Password1")
             .withConfirmPassword("Password12")
             .withStreet("Main Street")
-            .withHouseNr("10")
+            .withHouseNr(10)
             .withCountry("Germany")
             .withZipCode(1010)
             .build();
@@ -261,52 +253,5 @@ public class UserServiceUnitTest {
         assertThrows(ValidationException.class, () -> {
             userService.registration(invalidDto);
         });
-    }
-
-    @Test
-    public void markNewsPageAsRead_withValidData_marksNewsAsRead() {
-        NewsPage news = new NewsPage.NewsPageBuilder()
-            .withPublishedAt(LocalDateTime.of(2025, 5, 10, 14, 30))
-            .withTitle("Example Title")
-            .withSummary("Example Summary")
-            .withText("Example text")
-            .build();
-
-        newsPageRepository.save(news);
-
-        NewsPage toMarkAsRead = newsPageRepository.findNewsPageById(news.getId());
-        userService.markNewsPageAsRead(toMarkAsRead.getId(), email);
-
-        ApplicationUser user = userRepository.findUserByEmail(email);
-        List<NewsPage> readNews = user.getReadNews();
-
-        assertAll(
-            () -> assertFalse(readNews.isEmpty()),
-            () -> assertTrue(readNews.contains(toMarkAsRead))
-        );
-    }
-
-    @Test
-    public void markNewsPageAsRead_withNotValidNewsPage_throwsNotFoundException() {
-        ApplicationUser user = userRepository.findUserByEmail(email);
-
-        assertThrows(NotFoundException.class, () -> {
-            userService.markNewsPageAsRead(-100, user.getEmail());
-        });
-    }
-        @Test
-        public void markNewsPageAsRead_withNotValidUser_throwsUsernameNotFoundException() {
-            NewsPage news = new NewsPage.NewsPageBuilder()
-                .withPublishedAt(LocalDateTime.of(2025, 5, 10, 14, 30))
-                .withTitle("Example Title")
-                .withSummary("Example Summary")
-                .withText("Example text")
-                .build();
-
-            newsPageRepository.save(news);
-
-            assertThrows(UsernameNotFoundException.class, () -> {
-                userService.markNewsPageAsRead(news.getId(),"invalidEmail@email.at");
-            });
     }
 }

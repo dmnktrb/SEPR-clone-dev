@@ -50,7 +50,7 @@ public class SimpleNewsPageService implements NewsPageService {
 
     @Override
     public List<NewsPage> findUnread(Long[] readIds) {
-        LOGGER.info("Find unread newsPages that dont match ids {}", (Object[]) readIds);
+        LOGGER.debug("Find unread newsPages that dont match ids {}", (Object[]) readIds);
         return newsPageRepository.findAllByOrderByPublishedAtDesc().stream()
             .filter(news -> !Arrays.asList(readIds).contains(news.getId()))
             .toList();

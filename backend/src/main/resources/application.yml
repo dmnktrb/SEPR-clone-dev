@@ -21,8 +21,6 @@ spring:
     # is disabled since it breaks the principle of least astonishment and leads to bad performance. To learn more,
     # follow this link: https://bit.ly/2LaX9ku
     open-in-view: false
-    properties:
-      hibernate.dialect: org.hibernate.dialect.H2Dialect
 
 security:
   auth:
@@ -39,7 +37,7 @@ security:
 
 management:
   server:
-    port: 8080
+    port: 8081
   endpoint:
     shutdown:
       enabled: true
