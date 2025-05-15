@@ -7,6 +7,11 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { ChartComponente } from "./chart/chart.component";
 import { ImageComponent } from "./image/image.component";
 import { last } from "lodash";
+import { Location } from "@angular/common";
+import { EventService } from "src/app/services/event.service";
+import { NgForm } from "@angular/forms";
+import { EventUpcomingOverviewComponent } from "../upcomingEvents/event-upcoming-overview.component";
+import { ChangeDetectorRef } from "@angular/core";
 
 @Component({
   selector: "app-event-popular-overview",
@@ -19,11 +24,19 @@ import { last } from "lodash";
     MatFormFieldModule,
     ChartComponente,
     ImageComponent,
+    EventUpcomingOverviewComponent,
   ],
   templateUrl: "./eventPopularOverview.component.html",
   styleUrls: ["./eventPopularOverview.component.css"],
 })
 export class EventPopularOverviewComponent implements OnInit {
+  //Constructor injects Angular's Location service.
+  constructor(
+    private location: Location,
+    private service: EventService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
   //buttons for filtering categories
   buttonsFilterCategoryPerformance = [
     { name: "All", clicked: true },
@@ -39,18 +52,37 @@ export class EventPopularOverviewComponent implements OnInit {
     { name: "Image", clicked: false },
   ];
 
+  choosenMonth: any = "";
+
   //selected index for the category/presentation
   selectedIndexFilterCategoryPerformance = 0;
   selectedIndexFilterPresentation = 0;
 
   //data for the selected category
-  currentData: any;
+  currentData: any = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   //data for all categories
   totalData: any;
 
   //saved as String (January, February, ...)
   lastMonth: any = "";
 
+  validInput: boolean = true;
+
+  validMonths = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+    "All",
+  ];
   // initialization of the component eventOverview
   ngOnInit() {
     this.setMonth();
@@ -59,178 +91,101 @@ export class EventPopularOverviewComponent implements OnInit {
 
   // Method to determine the current month
   setMonth() {
-    const months = [
-      "None",
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December",
-    ];
-
-    this.lastMonth = months[new Date().getMonth()];
+    this.lastMonth = this.validMonths[new Date().getMonth()];
   }
 
   // Method called when the month changes
   onMonthChange(event: any) {
     let selectedMonth = event.target.value;
 
+    if (this.validateInput(selectedMonth)) {
+      this.fetchData(selectedMonth);
+    }
+  }
+
+  // This method validates the input month
+  validateInput(selectedMonth: any): boolean {
+    this.validInput = true;
+
     if (!selectedMonth) {
       selectedMonth = this.lastMonth;
     }
 
-    this.fetchData(selectedMonth);
+    if (!this.validMonths.includes(selectedMonth)) {
+      this.validInput = false;
+    }
+
+    const currentMonth = new Date().getMonth();
+
+    if (this.getMonthInNumbers(selectedMonth) > currentMonth) {
+      this.validInput = false;
+    }
+
+    return this.validInput;
   }
 
+  //this method converts the month from String to number
+  getMonthInNumbers(selectedMonth: string): number {
+    let month = 0;
+
+    switch (selectedMonth) {
+      case "January":
+        month = 1;
+        break;
+      case "February":
+        month = 2;
+        break;
+      case "March":
+        month = 3;
+        break;
+      case "April":
+        month = 4;
+        break;
+      case "May":
+        month = 5;
+        break;
+      case "June":
+        month = 6;
+        break;
+      case "July":
+        month = 7;
+        break;
+      case "August":
+        month = 8;
+        break;
+      case "September":
+        month = 9;
+        break;
+      case "October":
+        month = 10;
+        break;
+      case "November":
+        month = 11;
+        break;
+      case "December":
+        month = 12;
+        break;
+      case "All":
+        month = 0;
+        break;
+    }
+
+    return month;
+  }
   // this method fetches the data for all categories and the selected category
   fetchData(selectedMonth: any) {
-    const data = [
-      {
-        concertNames: [
-          "ad",
-          "Simon",
-          "Jakobn",
-          "Name",
-          "Wtf",
-          "Simon2",
-          "MagNiemanden",
-          "Wtf",
-          "Simon2",
-          "MagNiemanden",
-        ],
-        soldValues: [467, 576, 572, 79, 92, 574, 573, 576, 700, 800],
-        images: [
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=All1",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=All2",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=All3",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=All4",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=All5",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=All6",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=All7",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=All8",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=All9",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=All10",
-        ],
+    this.service.getTop10EventsByMonth(selectedMonth).subscribe(
+      (data) => {
+        this.totalData = data;
+        this.currentData =
+          this.totalData[this.selectedIndexFilterCategoryPerformance];
+        console.log(this.currentData);
+        this.cdr.detectChanges();
       },
-      {
-        concertNames: [
-          "Affe",
-          "Simon",
-          "Jakobn",
-          "Name",
-          "Wtf",
-          "Simon2",
-          "MagNiemanden",
-          "Wtf",
-          "Simon2",
-          "MagNiemanden",
-        ],
-        soldValues: [467, 5, 572, 79, 92, 574, 44, 22, 22, 333],
-        images: [
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=concert1",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=concert2",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=concert3",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=concert4",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=concert5",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=concert6",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=concert7",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=concert8",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=concert9",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=concert10",
-        ],
-      },
-      {
-        concertNames: [
-          "Affe",
-          "Simon",
-          "Jakobn",
-          "Name",
-          "Wtf",
-          "Simon2",
-          "MagNiemanden",
-          "Wtf",
-          "Simon2",
-          "MagNiemanden",
-        ],
-        soldValues: [467, 1, 21, 64, 45, 574, 5, 4, 3, 2],
-        images: [
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Theater1",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Theater2",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Theater3",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Theater4",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Theater5",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Theater6",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Theater7",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Theater8",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Theater9",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Theater10",
-        ],
-      },
-      {
-        concertNames: [
-          "Affe",
-          "Simon",
-          "Jakobn",
-          "Name",
-          "Wtf",
-          "Simon2",
-          "MagNiemanden",
-          "Wtf",
-          "Simon2",
-          "MagNiemanden",
-        ],
-        soldValues: [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000],
-        images: [
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Opera1",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Opera2",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Opera3",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Opera4",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Opera5",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Opera6",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Opera7",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Opera8",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Opera9",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Opera10",
-        ],
-      },
-      {
-        concertNames: [
-          "Affe",
-          "Simon",
-          "Jakobn",
-          "Name",
-          "Wtf",
-          "Simon2",
-          "MagNiemanden",
-          "Wtf",
-          "Simon2",
-          "MagNiemanden",
-        ],
-        soldValues: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
-        images: [
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Festival1",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Festival2",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Festival3",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Festival4",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Festival5",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Festival6",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Festival7",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Festival8",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Festival9",
-          "https://dummyimage.com/1200x600/24506e/2b3be6.png&text=Festival10",
-        ],
-      },
-    ];
-
-    this.totalData = data;
-    this.currentData = data[this.selectedIndexFilterCategoryPerformance];
+      (error) => {
+        console.error("Error fetching data:", error);
+      }
+    );
   }
 
   // this method switches the visualization of the data
@@ -248,5 +203,10 @@ export class EventPopularOverviewComponent implements OnInit {
       button.clicked = i === index;
     });
     this.currentData = this.totalData[index];
+  }
+
+  //Navigates back to the previous page using browser history.
+  goBack(): void {
+    this.location.back();
   }
 }

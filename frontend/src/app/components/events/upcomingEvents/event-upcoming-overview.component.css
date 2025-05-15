@@ -9,14 +9,15 @@
 }
 
 .button {
-  background-color: #302e53;
-  color: white;
-  width: fit-content;
   font-family: var(--main-font);
-  padding: 0.5rem 1.4rem;
+  background-color: #5249d0;
+  border: 0.1rem solid #414153;
+  color: white;
+  padding: 0rem 1rem;
   border-radius: 0.5rem;
   font-size: 1rem;
   transition: background-color 0.2s ease;
+  padding: 0.5rem 1rem;
 }
 
 .button:hover {

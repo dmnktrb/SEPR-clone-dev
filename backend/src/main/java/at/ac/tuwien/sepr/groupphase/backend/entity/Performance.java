@@ -38,6 +38,12 @@ public class Performance {
     @Column(nullable = false)
     private LocalDateTime endDate;
 
+    /**
+     * The amount of tickets that were sold of this performance.
+     */
+    @Column(nullable = true)
+    private Long saleFigures;
+
 
     /**
      * The event that this performance is based on.
@@ -95,6 +101,14 @@ public class Performance {
      */
     public Event getEvent() {
         return event;
+    }
+
+    public Long getSaleFigures() {
+        return this.saleFigures;
+    }
+
+    public void setSaleFigures(Long saleFigures) {
+        this.saleFigures = saleFigures;
     }
 
     /**
@@ -239,6 +253,7 @@ public class Performance {
             + ", endDate=" + endDate
             + ", event=" + (event != null ? event.getId() : null)
             + ", venue=" + (venue != null ? venue.getId() : null)
+            + ", saleFigures=" + saleFigures
             + ", economicalPrice=" + economicalPrice
             + ", standardPrice=" + standardPrice
             + ", vipPrice=" + vipPrice
@@ -282,6 +297,10 @@ public class Performance {
         if (!vipPrice.equals(that.vipPrice)) {
             return false;
         }
+
+        if (!saleFigures.equals(that.saleFigures)) {
+            return false;
+        }
         return standingPrice.equals(that.standingPrice);
     }
 
@@ -289,6 +308,7 @@ public class Performance {
     public int hashCode() {
         int result = id.hashCode();
         result = 31 * result + startDate.hashCode();
+        result = 31 * result + saleFigures.hashCode();
         result = 31 * result + endDate.hashCode();
         result = 31 * result + event.hashCode();
         result = 31 * result + venue.hashCode();
@@ -305,6 +325,7 @@ public class Performance {
         private LocalDateTime endDate;
         private Event event;
         private Venue venue;
+        private Long saleFigures;
         private Long economicalPrice;
         private Long standardPrice;
         private Long vipPrice;
@@ -339,6 +360,11 @@ public class Performance {
 
         public PerformanceBuilder withVenue(Venue venue) {
             this.venue = venue;
+            return this;
+        }
+
+        public PerformanceBuilder withSaleFigures(Long saleFigures) {
+            this.saleFigures = saleFigures;
             return this;
         }
 

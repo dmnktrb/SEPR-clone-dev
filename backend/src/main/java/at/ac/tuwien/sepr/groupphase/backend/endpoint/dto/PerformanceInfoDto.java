@@ -18,4 +18,5 @@ public record PerformanceInfoDto(
     @NotNull Long eventId,
     @NotNull Long venueId,
     @NotBlank String fullText
+
 ) {}
