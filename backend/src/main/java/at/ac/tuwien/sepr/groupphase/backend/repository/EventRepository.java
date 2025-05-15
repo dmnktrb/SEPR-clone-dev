@@ -1,8 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,7 +10,6 @@ import org.springframework.data.repository.query.Param;
 
 import org.springframework.data.jpa.repository.Modifying;
 
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -155,11 +154,15 @@ public interface EventRepository extends JpaRepository<Event, Long> {
                         )
                     )
                 )
+                AND (:category IS NULL OR e.category = :category)
         """)
     List<Event> findByAttributes(
         @Param("minTime") Integer minTime,
         @Param("maxTime") Integer maxTime,
         @Param("name") String name,
-        @Param("description") String description
+        @Param("description") String description,
+        @Param("category") Category category
     );
+
+    Event getEventByName(String name);
 }

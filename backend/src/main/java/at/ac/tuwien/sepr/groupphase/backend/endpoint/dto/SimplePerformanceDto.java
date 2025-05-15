@@ -13,6 +13,8 @@ public class SimplePerformanceDto {
 
     private MinimalEventInfoDto event;
 
+    private String venue;
+
 
     /**
      * Getter for the ID of the performance.
@@ -59,6 +61,14 @@ public class SimplePerformanceDto {
 
     public void setEvent(MinimalEventInfoDto event) {
         this.event = event;
+    }
+
+    public void setVenue(String venue) {
+        this.venue = venue;
+    }
+
+    public String getVenue() {
+        return venue;
     }
 
     @Override

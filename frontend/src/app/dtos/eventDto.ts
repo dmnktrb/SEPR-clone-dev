@@ -12,6 +12,7 @@ export interface EventDto {
 export interface MinimalEventInfoDto  {
   id?: number;
   name: string;
+  stageName: string;
 }
 
 export interface EventInfoDto {
@@ -19,6 +20,6 @@ export interface EventInfoDto {
   title: string;
   beginDate: Date;
   endDate: Date;
-  category: string;
-  firstArtist: Artist;
+  artistName: string;
+  stageName: string;
 }

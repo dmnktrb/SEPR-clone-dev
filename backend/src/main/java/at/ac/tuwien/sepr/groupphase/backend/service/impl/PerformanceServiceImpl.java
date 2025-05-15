@@ -9,7 +9,9 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.PerformanceValidator;
@@ -26,16 +28,20 @@ import java.util.stream.Stream;
 @Service
 public class PerformanceServiceImpl implements PerformanceService {
     private final PerformanceRepository performanceRepository;
+
+
     private final PerformanceValidator validator;
     private final PerformanceMapper performanceMapper;
     private final EventMapper eventMapper;
+    private final EventRepository eventRepository;
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    public PerformanceServiceImpl(PerformanceRepository performanceRepository, PerformanceMapper performanceMapper, EventMapper eventMapper, PerformanceValidator validator) {
+    public PerformanceServiceImpl(PerformanceRepository performanceRepository, PerformanceMapper performanceMapper, EventMapper eventMapper, PerformanceValidator validator, EventRepository eventRepository) {
         this.performanceRepository = performanceRepository;
         this.performanceMapper = performanceMapper;
         this.validator = validator;
         this.eventMapper = eventMapper;
+        this.eventRepository = eventRepository;
     }
 
     @Override
@@ -78,6 +84,20 @@ public class PerformanceServiceImpl implements PerformanceService {
         return performances.stream()
             //performance stream only contains performances that are not sold out, so there is always a lowest price available
             .map(performance -> performanceMapper.entityToInfoDto(performance, performanceRepository.findMinAvailableSeatPrice(performance.getId())));
+    }
+
+    @Override
+    public List<SimplePerformanceDto> getAllPerformancesOfEvent(Long eventId) {
+        Event e = eventRepository.findById(eventId).orElseThrow(() -> new NotFoundException("Event not found"));
+        List<Performance> performanceList = performanceRepository.findByEvent(e);
+        List<SimplePerformanceDto> result = new ArrayList<>();
+        performanceList.forEach(performance -> {
+            Event currEvent = performance.getEvent();
+            MinimalEventInfoDto mappedEvent = eventMapper.eventToMinimalEventInfoDto(currEvent);
+            result.add(performanceMapper.mapPerformanceToSimplePerformanceDto(performance, mappedEvent));
+        });
+
+        return result;
     }
 
 }

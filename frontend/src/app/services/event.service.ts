@@ -3,6 +3,7 @@ import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
 import { map } from "rxjs/operators";
+import { EventInfoDto } from "../dtos/eventDto";
 
 @Injectable({
   providedIn: "root",
@@ -133,7 +134,7 @@ export class EventService {
    * @param searchEventDto The DTO containing the search criteria
    * @returns An observable containing an array of events
    */
-  getEventsByEvent(searchEventDto: any): Observable<any[]> {
+  getEventsByEvent(searchEventDto: any): Observable<EventInfoDto[]> {
     if (searchEventDto.duration != null) {
       const params = {
         name: searchEventDto.title,
@@ -142,7 +143,7 @@ export class EventService {
         duration: searchEventDto.duration,
       };
       console.log("Api call for the events with the following params: ", params);
-      return this.httpClient.get<any[]>(
+      return this.httpClient.get<EventInfoDto[]>(
         `${this.eventBaseUri}/upcoming/search/events`,
         {
           params,
@@ -156,7 +157,7 @@ export class EventService {
         content: searchEventDto.content,
       };
       console.log("Api call for the events with the following params: ", params);
-      return this.httpClient.get<any[]>(
+      return this.httpClient.get<EventInfoDto[]>(
         `${this.eventBaseUri}/upcoming/search/events`,
         {
           params,
