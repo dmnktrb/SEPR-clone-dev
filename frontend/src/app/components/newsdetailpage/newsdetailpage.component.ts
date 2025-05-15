@@ -1,7 +1,7 @@
 import {
   Component,
   OnInit,
-  AfterViewInit,
+  AfterViewInit, ElementRef, ViewChild,
 } from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import { NewsPageService } from 'src/app/services/news-page.service';
@@ -36,9 +36,9 @@ export class FilterPipe implements PipeTransform {
   templateUrl: './newsdetailpage.component.html',
   styleUrls: ['./newsdetailpage.component.scss'],
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, FilterPipe],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule],
 })
-export class DetailedNewsComponent implements OnInit {
+export class DetailedNewsComponent implements OnInit, AfterViewInit {
   newsPage?: NewsPage;
   imageUrls: string[];
   activeSlideIndex = 0;
@@ -67,6 +67,39 @@ export class DetailedNewsComponent implements OnInit {
         },
         error: (err) => console.error('Error loading newspage', err),
       });
+    }
+  }
+
+  @ViewChild('editableContent', { static: false }) editableContent!: ElementRef;
+
+  ngAfterViewInit(): void {
+    this.setEditableFields();
+    if (this.newsPage?.text) {
+      this.editableContent.nativeElement.innerText = this.newsPage.text;
+    }
+  }
+
+  updateText(): void {
+    if (this.editableContent?.nativeElement) {
+      this.newsPage.text = this.editableContent.nativeElement.innerText;
+    }
+  }
+
+  @ViewChild('editableTitle', { static: false }) editableTitle!: ElementRef;
+
+  updateTitle(): void {
+    if (this.editableTitle?.nativeElement) {
+      this.newsPage.title = this.editableTitle.nativeElement.innerText;
+    }
+  }
+
+  setEditableFields(): void {
+    if (this.newsPage?.text && this.editableContent?.nativeElement) {
+      this.editableContent.nativeElement.innerText = this.newsPage.text;
+    }
+
+    if (this.newsPage?.title && this.editableTitle?.nativeElement) {
+      this.editableTitle.nativeElement.innerText = this.newsPage.title;
     }
   }
 
@@ -219,5 +252,4 @@ export class DetailedNewsComponent implements OnInit {
       }
     });
   }
-
 }

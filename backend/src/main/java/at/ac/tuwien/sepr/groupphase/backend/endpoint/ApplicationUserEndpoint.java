@@ -38,6 +38,7 @@ public class ApplicationUserEndpoint {
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Get all read newsPages by a user", security = @SecurityRequirement(name = "apiKey"))
     public ReadNewsByUserDto getAllReadNews(@PathVariable(name = "email") String email) {
+
         return applicationUserMapper.applicationUserToReadNewsByUserDto(applicationUserService.findApplicationUserByEmail(email));
     }
 
@@ -46,6 +47,7 @@ public class ApplicationUserEndpoint {
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "adds a read newsPage to the readNewsPages", security = @SecurityRequirement(name = "apiKey"))
     public void markNewsPageAsRead(@PathVariable(name = "newsPageId") Long newsPageId, @PathVariable(name = "email") String email) {
+
         applicationUserService.markNewsPageAsRead(newsPageId, email);
     }
 }

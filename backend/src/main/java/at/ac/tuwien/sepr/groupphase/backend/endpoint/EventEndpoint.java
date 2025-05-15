@@ -33,7 +33,7 @@ public class EventEndpoint {
         this.eventService = eventService;
     }
 
-    @Secured("ROLE_ADMIN")
+    @Secured("ROLE_USER")
     @GetMapping("/all")
     public ResponseEntity<List<BasicEventInfoDto>> getAllEventsInFuture() {
         LOGGER.info("Get all events from future");

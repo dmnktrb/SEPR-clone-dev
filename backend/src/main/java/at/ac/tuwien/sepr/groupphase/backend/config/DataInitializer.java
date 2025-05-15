@@ -98,6 +98,44 @@ public class DataInitializer {
             eventRepository.save(event4);
         }
 
+        if (artistRepository.count() == 0) {
+            Artist artist1 = Artist.ArtistBuilder.anArtist()
+                .withFirstName("Ludwig")
+                .withLastName("Beethoven")
+                .withArtistName("Ludwig van Beethoven")
+                .withEvents(
+                    eventRepository.findAll()
+                )
+                .build();
+
+            Artist artist2 = Artist.ArtistBuilder.anArtist()
+                .withArtistName("DJ Synthwave")
+                .withEvents(List.of(
+                    eventRepository.findByName("Techno Night")
+                ))
+                .build();
+
+            Artist artist3 = Artist.ArtistBuilder.anArtist()
+                .withFirstName("Nina")
+                .withLastName("Testa")
+                .withArtistName("Nina Testa")
+                .withEvents(List.of(
+                    eventRepository.findByName("Test Night"),
+                    eventRepository.findByName("Smooth Jazz")
+                ))
+                .build();
+
+            Artist artist4 = Artist.ArtistBuilder.anArtist()
+                .withArtistName("The Smooth Operators")
+                .withEvents(List.of(
+                    eventRepository.findByName("Smooth Jazz")
+                ))
+                .build();
+
+            artistRepository.saveAll(List.of(artist1, artist2, artist3, artist4));
+        }
+
+
         if (userRepository.findUserByEmail("user@email.com") == null) {
             ApplicationUser user = new ApplicationUser.Builder()
                 .withFirstName("Regular")

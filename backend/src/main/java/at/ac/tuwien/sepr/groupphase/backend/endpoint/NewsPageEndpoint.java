@@ -6,9 +6,11 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsPageCreationResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleNewsPageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.NewsPageMapper;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
+import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.NewsPageService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.slf4j.Logger;
@@ -23,9 +25,7 @@ import org.springframework.security.access.annotation.Secured;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import org.springframework.web.multipart.MultipartFile;
 
+
 @RestController
 @RequestMapping(value = "/api/v1/newsPages")
 public class NewsPageEndpoint {
@@ -55,6 +56,9 @@ public class NewsPageEndpoint {
         this.newsPageMapper = newsPageMapper;
     }
 
+    /**
+     * Retrieves all news pages as simple DTOs.
+     */
     @Secured("ROLE_USER")
     @GetMapping
     @Operation(summary = "Get list of newsPage without details", security = @SecurityRequirement(name = "apiKey"))
@@ -63,6 +67,9 @@ public class NewsPageEndpoint {
         return newsPageMapper.newsPageToSimpleNewsPageDto(newsPageService.findAll());
     }
 
+    /**
+     * Retrieves all news pages and maps them into response DTOs with image and event references.
+     */
     @Secured("ROLE_USER")
     @GetMapping(path = "/simple")
     @Operation(summary = "Get list of newsPage without details", security = @SecurityRequirement(name = "apiKey"))
@@ -71,46 +78,59 @@ public class NewsPageEndpoint {
         List<SimpleNewsPageDto> newspages = newsPageMapper.newsPageToSimpleNewsPageDto(newsPageService.findAllWithImages());
         List<NewsPageCreationResponseDto> responseDtos = new ArrayList<>();
         for (SimpleNewsPageDto newspage : newspages) {
-            responseDtos.add(mapToResponseDto(newspage));
+            responseDtos.add(this.newsPageMapper.mapToResponseDto(newspage));
         }
         return responseDtos;
     }
 
+    /**
+     * Returns a specific image blob for a news page image.
+     */
     @Secured("ROLE_USER")
     @GetMapping(path = "/image/{id}")
-    public ResponseEntity<byte[]> getImage(@PathVariable("id") Long id) {
-        Image image = this.newsPageService.findOneById(id);
+    public ResponseEntity<byte[]> getImage(@PathVariable("id") Long id) throws ValidationException {
+        Image image = this.newsPageService.findOneImageLinkedToNewsPageByItsId(id);
         return ResponseEntity
             .ok()
             .contentType(MediaType.parseMediaType(image.getFiletype()))
             .body(image.getData());
     }
 
+    /**
+     * Retrieves all events linked to a specific news page.
+     */
     @Secured("ROLE_USER")
     @GetMapping(path = "events/{id}")
-    public BasicEventInfoDto[] getEvets(@PathVariable("id") Long id) {
+    public BasicEventInfoDto[] getEvets(@PathVariable("id") Long id) throws ValidationException {
         LOGGER.info("GET /api/v1/events/{id}");
         return this.newsPageService.getEvents(id);
     }
 
-
+    /**
+     * Gets detailed information about a single news page by ID.
+     */
     @Secured("ROLE_USER")
     @GetMapping(value = "/{id}")
     @Operation(summary = "Get detailed information about a specific newsPage", security = @SecurityRequirement(name = "apiKey"))
-    public DetailedNewsPageDto find(@PathVariable(name = "id") Long id) {
+    public DetailedNewsPageDto find(@PathVariable(name = "id") Long id) throws ValidationException {
         LOGGER.info("GET /api/v1/newsPages/{}", id);
         return newsPageMapper.newsPageToDetailedNewsPageDto(newsPageService.findOne(id));
     }
 
+    /**
+     * Retrieves a specific news page as a creation response DTO.
+     */
     @Secured("ROLE_ADMIN")
     @GetMapping(value = "/{id}/simple")
-    public NewsPageCreationResponseDto findResponseDto(@PathVariable(name = "id") Long id) {
+    public NewsPageCreationResponseDto findResponseDto(@PathVariable(name = "id") Long id) throws ValidationException {
         LOGGER.info("GET /api/v1/newsPages/id/simple");
         DetailedNewsPageDto newsPageDto = newsPageMapper.newsPageToDetailedNewsPageDto(newsPageService.findOneWithImages(id));
-        System.out.println(Arrays.toString(newsPageDto.getEventIds()));
-        return mapToResponseDto(newsPageDto);
+        return this.newsPageMapper.mapToResponseDto(newsPageDto);
     }
 
+    /**
+     * Publishes a new news page using multipart form data.
+     */
     @Secured("ROLE_ADMIN")
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -123,14 +143,19 @@ public class NewsPageEndpoint {
         @RequestParam("isDraft") boolean isDraft,
         @RequestParam("filetype") List<String> filetypes,
         @RequestParam("image") MultipartFile[] image,
-        @RequestParam("eventIds") String eventIdsJson) throws IOException {
+        @RequestParam("eventIds") String eventIdsJson) throws IOException, ValidationException {
+
         LOGGER.info("POST /api/v1/newsPages - id: {}, title: {}, summary: {}, text: {}, isDraft: {}, filetype: {}, eventIdsJson: {}",
             id, title, summary, text, isDraft, filetypes, eventIdsJson);
-        DetailedNewsPageDto newspageDto = mapToDetailedNewsPageDto(id, title, summary, text, isDraft, image, filetypes, eventIdsJson);
+
+        DetailedNewsPageDto newspageDto = this.newsPageMapper.mapToDetailedNewsPageDto(id, title, summary, text, isDraft, image, filetypes, eventIdsJson);
         DetailedNewsPageDto savedNewsPage =  this.newsPageService.publishNewsPage(newspageDto);
-        return mapToResponseDto(savedNewsPage);
+        return this.newsPageMapper.mapToResponseDto(savedNewsPage);
     }
 
+    /**
+     * Updates an existing news page with new data and images.
+     */
     @Secured("ROLE_ADMIN")
     @ResponseStatus(HttpStatus.CREATED)
     @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -143,19 +168,24 @@ public class NewsPageEndpoint {
         @RequestParam(value = "filetype", required = false) List<String> filetypes,
         @RequestParam(value = "NewImages", required = false) MultipartFile[] image,
         @RequestParam("alreadyExistingImages") List<Long> alreadyExistingImages,
-        @RequestParam("eventIds") String eventIdsJson) throws IOException {
+        @RequestParam("eventIds") String eventIdsJson) throws IOException, ValidationException {
+
         LOGGER.info("PUT /api/v1/newsPages - id: {}, title: {}, summary: {}, text: {}, isDraft: {}, filetype: {}, eventIdsJson: {}",
             id, title, summary, text, isDraft, filetypes, eventIdsJson);
-        List<Long> idsOfImagesAlreadyHere = alreadyExistingImages;
+
         if (image == null) {
             image = new MultipartFile[0];
             filetypes = new ArrayList<>();
         }
-        DetailedNewsPageDto newspageDto = mapToDetailedNewsPageDto(id, title, summary, text, isDraft, image, filetypes, eventIdsJson);
-        DetailedNewsPageDto changedNewsPage = this.newsPageService.saveChanges(newspageDto, idsOfImagesAlreadyHere);
-        return mapToResponseDto(changedNewsPage);
+
+        DetailedNewsPageDto newspageDto = this.newsPageMapper.mapToDetailedNewsPageDto(id, title, summary, text, isDraft, image, filetypes, eventIdsJson);
+        DetailedNewsPageDto changedNewsPage = this.newsPageService.saveChanges(newspageDto, alreadyExistingImages);
+        return this.newsPageMapper.mapToResponseDto(changedNewsPage);
     }
 
+    /**
+     * Adds or replaces images for an existing news page.
+     */
     @Secured("ROLE_ADMIN")
     @ResponseStatus(HttpStatus.CREATED)
     @PutMapping(path = "/changeImages", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -163,117 +193,81 @@ public class NewsPageEndpoint {
         @RequestParam("id") Long id,
         @RequestParam(value = "filetypes", required = false) List<String> filetypes,
         @RequestParam(value = "NewImages", required = false) MultipartFile[] image
-    ) throws IOException {
+    ) throws IOException, ValidationException {
         LOGGER.info("PUT /api/v1/newsPages - id: {}, filetypes: {}", id, filetypes);
-        DetailedNewsPageDto newsPageDto = mapToDetailedNewsPageDto(id, "", "", "", true, image, filetypes, null);
+        DetailedNewsPageDto newsPageDto = this.newsPageMapper.mapToDetailedNewsPageDto(id, "TITLE", "SUMMARY", "TEXT", true, image, filetypes, null);
         DetailedNewsPageDto changedNewsPageWithImages = this.newsPageService.changeImages(newsPageDto);
-        return mapToResponseDto(changedNewsPageWithImages);
+        return this.newsPageMapper.mapToResponseDto(changedNewsPageWithImages);
     }
 
+    /**
+     * Publishes a draft news page by setting its published date.
+     */
     @Secured("ROLE_ADMIN")
     @PutMapping(path = "/publish/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void publish(@PathVariable("id") Long id) {
+    public void publish(@PathVariable("id") Long id) throws ValidationException {
         LOGGER.info("PUT publishing /api/v1/newsPages/publish/{}", id);
         this.newsPageService.publishDraft(id);
     }
 
+    /**
+     * Deletes a news page entirely.
+     */
     @Secured("ROLE_ADMIN")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable("id") Long id) {
+    public void delete(@PathVariable("id") Long id) throws ValidationException {
         LOGGER.info("DELETE /api/v1/newsPages/{}", id);
         newsPageService.delete(id);
     }
 
+    /**
+     * Deletes a specific image associated with a news page.
+     */
     @Secured("ROLE_ADMIN")
     @DeleteMapping(path = "/image/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteImage(@PathVariable("id") Long id) {
+    public void deleteImage(@PathVariable("id") Long id) throws ValidationException {
         LOGGER.info("DELETE /api/v1/newsPages/image/{}", id);
         newsPageService.deleteImage(id);
     }
 
-
-    private DetailedNewsPageDto mapToDetailedNewsPageDto(Long id, String title, String summary, String text, boolean isDraft, MultipartFile[] image, List<String> filetypes, String eventIdsJson) throws IOException {
-        DetailedNewsPageDto detailedNewsPageDto = new DetailedNewsPageDto();
-        detailedNewsPageDto.setId(id);
-        detailedNewsPageDto.setTitle(title);
-        detailedNewsPageDto.setSummary(summary);
-        detailedNewsPageDto.setText(text);
-        detailedNewsPageDto.setDraft(isDraft);
-        detailedNewsPageDto.setPublishedAt(null);
-        if (image != null && filetypes != null && filetypes.size() == image.length) {
-            List<Image> images = new ArrayList<>();
-
-            for (int i = 0; i < image.length; i++) {
-                Image newImage = new Image();
-                newImage.setData(image[i].getBytes());
-                newImage.setFiletype(filetypes.get(i));
-                images.add(newImage);
-            }
-            detailedNewsPageDto.setImages(images);
-        }
-        ObjectMapper mapper = new ObjectMapper();
-        if (eventIdsJson != null && !eventIdsJson.isBlank()) {
-            Long[] ids = mapper.readValue(eventIdsJson, Long[].class);
-            detailedNewsPageDto.setEventIds(ids.length == 0 ? new Long[0] : ids);
-        } else {
-            detailedNewsPageDto.setEventIds(new Long[0]);
-        }
-        return detailedNewsPageDto;
-    }
-
-    private NewsPageCreationResponseDto mapToResponseDto(DetailedNewsPageDto dto) {
-        return new NewsPageCreationResponseDto.Builder()
-            .withId(dto.getId())
-            .withTitle(dto.getTitle())
-            .withSummary(dto.getSummary())
-            .withText(dto.getText())
-            .withDraft(dto.isDraft())
-            .withPublishedAt(dto.getPublishedAt())
-            .withImageIds(
-                Optional.ofNullable(dto.getImages())
-                    .orElse(List.of())
-                    .stream()
-                    .map(Image::getId)
-                    .toArray(Long[]::new)
-            )
-            .withEventIds(dto.getEventIds())
-            .build();
-    }
-
-    private NewsPageCreationResponseDto mapToResponseDto(SimpleNewsPageDto dto) {
-        return new NewsPageCreationResponseDto.Builder()
-            .withId(dto.getId())
-            .withTitle(dto.getTitle())
-            .withSummary(dto.getSummary())
-            .withDraft(dto.isDraft())
-            .withPublishedAt(dto.getPublishedAt())
-            .withImageIds(
-                Optional.ofNullable(dto.getImages())
-                    .orElse(List.of())
-                    .stream()
-                    .map(Image::getId)
-                    .toArray(Long[]::new)
-            )
-            .withEventIds(dto.getEventIds())
-            .build();
-    }
-
-
     /**
-     * Gets all the newspages a user has not read yet.
+     * Returns all unread news pages by filtering out the IDs passed in the request body.
      *
-     * @param ids all the ids of the newspages the user has already red.
-     * @return a list of newspages that the user has not read yet.
+     * @param ids IDs of news pages that the user has already read
+     * @return list of NewsPageCreationResponseDto for unread pages
      */
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     @PostMapping(value = "/unread")
-    public List<SimpleNewsPageDto> findUnread(@RequestBody Long[] ids) {
-        return newsPageMapper.newsPageToSimpleNewsPageDto(newsPageService.findUnread(ids));
+    public List<NewsPageCreationResponseDto> findUnread(@RequestBody Long[] ids) {
+        List<NewsPage> list = newsPageService.findUnread(ids);
+        List<NewsPageCreationResponseDto> responseDtos = new ArrayList<>();
+
+        for (NewsPage newsPage : list) {
+            Long[] imageIds = newsPage.getImages() != null
+                ? newsPage.getImages().stream().map(Image::getId).toArray(Long[]::new)
+                : new Long[0];
+
+            Long[] eventIds = newsPage.getEvents() != null
+                ? newsPage.getEvents().stream().map(Event::getId).toArray(Long[]::new)
+                : new Long[0];
+
+            NewsPageCreationResponseDto dto = new NewsPageCreationResponseDto.Builder()
+                .withId(newsPage.getId())
+                .withTitle(newsPage.getTitle())
+                .withSummary(newsPage.getSummary())
+                .withText(newsPage.getText())
+                .withDraft(newsPage.getIsDraft())
+                .withImageIds(imageIds)
+                .withEventIds(eventIds)
+                .withPublishedAt(newsPage.getPublishedAt())
+                .build();
+
+            responseDtos.add(dto);
+        }
+        return responseDtos;
     }
-
-
 }

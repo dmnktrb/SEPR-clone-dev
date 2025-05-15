@@ -1,9 +1,9 @@
-import {Component, OnInit} from '@angular/core';
-import {NewsPage} from "../../../dtos/newsPage";
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {NewsPageService} from "../../../services/news-page.service";
-import {NgForOf, NgIf} from "@angular/common";
-import {forkJoin} from "rxjs";
+import { Component, OnInit } from '@angular/core';
+import { NewsPage } from "../../../dtos/newsPage";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
+import { NewsPageService } from "../../../services/news-page.service";
+import { NgForOf, NgIf } from "@angular/common";
+import { forkJoin } from "rxjs";
 
 @Component({
   selector: 'app-news-page-image-edit',
@@ -21,9 +21,12 @@ export class NewsPageImageEditComponent implements OnInit {
   imageList: { url: string, id?: number, file?: File }[] = [];
   deletedImageIds: number[] = [];
 
-  constructor(private route: ActivatedRoute, private router: Router, private newsPageService: NewsPageService) {
-  }
 
+  constructor(private route: ActivatedRoute, private router: Router, private newsPageService: NewsPageService) {}
+
+  /**
+   * Initializes the component and loads the existing news page and its images.
+   */
   ngOnInit(): void {
     this.pageData = new NewsPage();
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -32,7 +35,7 @@ export class NewsPageImageEditComponent implements OnInit {
         next: (data) => {
           this.pageData = data;
           this.imageList = [];
-          this.pageData.imageIds = [...new Set(this.pageData.imageIds)]
+          this.pageData.imageIds = [...new Set(this.pageData.imageIds)];
           for (const id of this.pageData.imageIds ?? []) {
             this.newsPageService.getImageBlob(id).subscribe({
               next: (blob: Blob) => {
@@ -50,6 +53,11 @@ export class NewsPageImageEditComponent implements OnInit {
     }
   }
 
+  /**
+   * Marks an image for removal from the image list and tracks its ID or file.
+   *
+   * @param index index of the image to remove
+   */
   markImageForRemoval(index: number): void {
     const removed = this.imageList.splice(index, 1)[0];
 
@@ -71,7 +79,11 @@ export class NewsPageImageEditComponent implements OnInit {
     }
   }
 
-
+  /**
+   * Handles file input change event and adds new image files to the news page.
+   *
+   * @param event input event from file picker
+   */
   addNewImageToNewsPage(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (!input.files) return;
@@ -101,9 +113,12 @@ export class NewsPageImageEditComponent implements OnInit {
     input.value = '';
   }
 
-  saveChangedImages() {
-    if(this.deletedImageIds == null) this.deletedImageIds = [];
-    if(this.pageData.images == null) this.pageData.images = [];
+  /**
+   * Saves changes by deleting marked images and uploading new ones if any.
+   */
+  saveChangedImages(): void {
+    if (this.deletedImageIds == null) this.deletedImageIds = [];
+    if (this.pageData.images == null) this.pageData.images = [];
     const hasImagesToDelete = this.deletedImageIds.length > 0;
     const hasImagesToUpload = this.pageData.images.length > 0;
 
@@ -131,7 +146,10 @@ export class NewsPageImageEditComponent implements OnInit {
     }
   }
 
-  private uploadImages() {
+  /**
+   * Uploads new images to the server and redirects afterward.
+   */
+  private uploadImages(): void {
     this.newsPageService.changeImages(
       this.pageData.images,
       this.pageData.filetype,
@@ -142,10 +160,16 @@ export class NewsPageImageEditComponent implements OnInit {
     });
   }
 
-  private navigateToNewsPage() {
+  /**
+   * Navigates back to the news page details view.
+   */
+  private navigateToNewsPage(): void {
     this.router.navigate(['/newspages', this.pageData.id]);
   }
 
+  /**
+   * Cancels changes and navigates back without saving.
+   */
   cancelChanges(): void {
     this.router.navigate(['/newspages', this.pageData.id]);
   }

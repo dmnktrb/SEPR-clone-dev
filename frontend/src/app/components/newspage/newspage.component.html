@@ -41,21 +41,18 @@
       <span>Create News</span>
     </button>
 
-    <button
-      *ngIf="isAdmin()"
-      (click)="changeBetweenDraft()"
-      class="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-400 hover:text-gray-300 bg-[#020D2B] font-semibold cursor-pointer transition">
-      <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
-        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5s8.268 2.943 9.542 7c-1.274 4.057-5.065 7-9.542 7s-8.268-2.943-9.542-7z" />
-      </svg>
-      <span>{{ !showDrafts ? "Change to Drafts" : "Change to Published News" }}</span>
-    </button>
-
     <div
-      *ngIf="isAdmin()"
-      class="px-4 py-2 rounded-lg font-semibold text-gray-400 bg-[#020D2B] whitespace-nowrap">
-      {{ showDrafts ? "Showing Drafts" : "Showing Published News" }}
+      *ngIf="activeTab!=='past'">
+      <button
+        *ngIf="isAdmin()"
+        (click)="changeBetweenDraft()"
+        class="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-400 hover:text-gray-300 bg-[#020D2B] font-semibold cursor-pointer transition">
+        <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5s8.268 2.943 9.542 7c-1.274 4.057-5.065 7-9.542 7s-8.268-2.943-9.542-7z" />
+        </svg>
+        <span>{{ !showDrafts ? "Showing Published News - Change to Drafts (" + numberOfDrafts + ")" : "Showing Drafts - Change to Published News (" + numberOfNewsPages + ")" }}</span>
+      </button>
     </div>
 
   </div>
@@ -90,7 +87,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10m-11 6h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
           <span>
-            {{ isValidDate(news.publishedAt) ? (news.publishedAt | date : 'medium') : 'No publish date set' }}
+            {{ isValidDate(news.publishedAt) ? (news.publishedAt | date : "dd.MM.yyyy") : 'No publish date set' }}
           </span>
         </div>
 
@@ -102,6 +99,7 @@
       </div>
 
       <button (click)="markNewsPageAsRead(news.id)"
+              [routerLink]="['/newspages', news.id]"
               *ngIf="!showDrafts"
               class="block w-full text-center bg-[#5249D0] hover:bg-indigo-600 transition text-white text-sm font-medium rounded py-2">
         Read More

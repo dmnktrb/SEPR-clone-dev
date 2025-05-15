@@ -1,14 +1,13 @@
-import {ChangeDetectorRef, Component, OnInit} from '@angular/core';
-import {FormsModule, UntypedFormBuilder} from "@angular/forms";
-import {NgClass, NgForOf, NgIf} from "@angular/common";
-import {NewsPageService} from "../../../services/news-page.service";
-import {EventService} from "../../../services/event.service";
-import {NgbModal, NgbPaginationConfig} from "@ng-bootstrap/ng-bootstrap";
-import {AuthService} from "../../../services/auth.service";
-import {NewsPage} from "../../../dtos/newsPage";
-import {Events} from "../../../dtos/events";
-import {Router, RouterLink} from "@angular/router";
-import {every} from "rxjs";
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { FormsModule, UntypedFormBuilder } from "@angular/forms";
+import { NgClass, NgForOf, NgIf } from "@angular/common";
+import { NewsPageService } from "../../../services/news-page.service";
+import { EventService } from "../../../services/event.service";
+import { NgbModal, NgbPaginationConfig } from "@ng-bootstrap/ng-bootstrap";
+import { AuthService } from "../../../services/auth.service";
+import { NewsPage } from "../../../dtos/newsPage";
+import { Events } from "../../../dtos/events";
+import { Router, RouterLink } from "@angular/router";
 
 @Component({
   selector: 'app-news-page-form',
@@ -27,20 +26,18 @@ export class NewsPageFormComponent implements OnInit {
   errorMessage = '';
   currentNewsPage: NewsPage;
   submitted = false;
-  allEvents: Events[] = []
+  allEvents: Events[] = [];
   searchTerm: string = '';
   filteredEvents: Events[] = [];
   selectedEvents: Events[] = [];
 
-  constructor(private newsPageService: NewsPageService,
-              private router: Router,
-              private eventService: EventService,
-              private ngbPaginationConfig: NgbPaginationConfig,
-              private formBuilder: UntypedFormBuilder,
-              private cd: ChangeDetectorRef,
-              private authService: AuthService,
-              private modalService: NgbModal) {
-  }
+
+  constructor(
+    private newsPageService: NewsPageService,
+    private router: Router,
+    private eventService: EventService,
+    private authService: AuthService,
+  ) {}
 
   ngOnInit(): void {
     this.currentNewsPage = new NewsPage();
@@ -49,17 +46,20 @@ export class NewsPageFormComponent implements OnInit {
   }
 
   /**
-   * Returns true if the authenticated user is an admin
+   * Checks whether the current user has admin privileges.
+   *
+   * @returns true if user is admin
    */
   isAdmin(): boolean {
     return this.authService.getUserRole() === 'ADMIN';
   }
 
   /**
-   * Starts form validation and builds a NewsPage dto for sending a creation request if the form is valid.
-   * If the procedure was successful, the form will be cleared.
+   * Handles form submission: validates form and triggers creation of the news page.
+   *
+   * @param form the form object to validate
    */
-  addNewsPage(form) {
+  addNewsPage(form): void {
     this.submitted = true;
     if (form.valid) {
       this.currentNewsPage.publishedAt = new Date().toISOString();
@@ -68,30 +68,36 @@ export class NewsPageFormComponent implements OnInit {
     }
   }
 
-  private clearForm() {
+  /**
+   * Clears the current form, resetting the NewsPage object and submission state.
+   */
+  private clearForm(): void {
     this.currentNewsPage = new NewsPage();
     this.submitted = false;
   }
 
   /**
-   * Sends message creation request
+   * Sends the NewsPage creation request to the backend.
    *
-   * @param NewsPage the NewsPage which should be created
+   * @param NewsPage the news page DTO to submit
    */
-  private createNewsPage(NewsPage: NewsPage) {
-    console.log("CREATING NEWSPAGE " + NewsPage)
+  private createNewsPage(NewsPage: NewsPage): void {
     this.newsPageService.createNewsPage(NewsPage).subscribe({
-        next:  () => {
-          this.router.navigate(['/newspage']).then(r => console.log(r));
-        },
-        error: error => {
-          this.defaultServiceErrorHandling(error);
-        }
+      next: () => {
+        this.router.navigate(['/newspage']).then(r => console.log(r));
+      },
+      error: error => {
+        this.defaultServiceErrorHandling(error);
       }
-    );
+    });
   }
 
-  public addNewImageToNewsPage(event: Event) {
+  /**
+   * Adds selected image files to the NewsPage and displays previews with remove buttons.
+   *
+   * @param event the input change event from the file picker
+   */
+  public addNewImageToNewsPage(event: Event): void {
     const input = event.target as HTMLInputElement;
     const previewContainer = document.getElementById('imagePreview');
     if (!input.files || !previewContainer) return;
@@ -150,7 +156,12 @@ export class NewsPageFormComponent implements OnInit {
     });
   }
 
-  private defaultServiceErrorHandling(error: any) {
+  /**
+   * Handles any HTTP or server error by setting error state and message.
+   *
+   * @param error the error response to process
+   */
+  private defaultServiceErrorHandling(error: any): void {
     console.log(error);
     this.error = true;
     if (typeof error.error === 'object') {
@@ -160,6 +171,9 @@ export class NewsPageFormComponent implements OnInit {
     }
   }
 
+  /**
+   * Retrieves all upcoming events to be used in the selection dropdown.
+   */
   getEvents(): void {
     this.allEvents = [];
     this.eventService.getAllEventsInFuture().subscribe({
@@ -180,7 +194,9 @@ export class NewsPageFormComponent implements OnInit {
     });
   }
 
-
+  /**
+   * Filters the event list based on the search term and excludes already selected events.
+   */
   filterEvents(): void {
     const term = this.searchTerm?.toLowerCase() || '';
     this.filteredEvents = this.allEvents
@@ -190,6 +206,11 @@ export class NewsPageFormComponent implements OnInit {
       );
   }
 
+  /**
+   * Adds the selected event to the NewsPage and updates selection lists.
+   *
+   * @param event the event to select
+   */
   selectEvent(event: Events): void {
     this.selectedEvents.push(event);
     this.currentNewsPage.eventIds ??= [];
@@ -198,11 +219,13 @@ export class NewsPageFormComponent implements OnInit {
     this.filteredEvents = [];
   }
 
+  /**
+   * Removes a previously selected event from the NewsPage and UI.
+   *
+   * @param event the event to remove
+   */
   removeEvent(event: Events): void {
     this.selectedEvents = this.selectedEvents.filter(e => e.id !== event.id);
     this.currentNewsPage.eventIds = this.currentNewsPage.eventIds?.filter(id => id !== event.id);
   }
-
-
-  protected readonly console = console;
 }

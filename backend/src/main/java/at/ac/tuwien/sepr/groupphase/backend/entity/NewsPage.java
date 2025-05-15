@@ -42,7 +42,7 @@ public class NewsPage {
     @OneToMany(mappedBy = "newsPage", cascade = {CascadeType.ALL}, orphanRemoval = true)
     private List<Image> images = new ArrayList<>();
 
-    @Column
+    @Column(nullable = false)
     private boolean isDraft;
 
     @ManyToMany
@@ -125,6 +125,7 @@ public class NewsPage {
         private String title;
         private String summary;
         private String text;
+        private boolean draft;
 
         private NewsPageBuilder() {
         }
@@ -140,6 +141,11 @@ public class NewsPage {
 
         public NewsPageBuilder withPublishedAt(LocalDateTime publishedAt) {
             this.publishedAt = publishedAt;
+            return this;
+        }
+
+        public NewsPageBuilder withIsDraft(boolean isDraft) {
+            this.draft = isDraft;
             return this;
         }
 

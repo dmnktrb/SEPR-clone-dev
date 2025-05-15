@@ -41,4 +41,6 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     void deleteTestData();
 
     List<Event> findByArtists_Id(Long artistId);
+
+    Event findByName(String technoNight);
 }

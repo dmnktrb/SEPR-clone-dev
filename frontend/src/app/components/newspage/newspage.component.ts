@@ -1,55 +1,56 @@
-import {Component, OnInit, TemplateRef} from '@angular/core';
-import {NewsPageService} from '../../services/news-page.service';
-import {NewsPage} from '../../dtos/newsPage';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {AuthService} from '../../services/auth.service';
-import {Events} from "../../dtos/events";
-import {EventService} from "../../services/event.service";
-import {Router} from "@angular/router";
-import {ReadNewsByUser} from '../../dtos/applicationUser';
-import {ApplicationuserService} from "../../services/applicationuser.service";
-import {Observable} from "rxjs";
+import { Component, OnInit } from '@angular/core';
+import { NewsPageService } from '../../services/news-page.service';
+import { NewsPage } from '../../dtos/newsPage';
+import { AuthService } from '../../services/auth.service';
+import { Events } from "../../dtos/events";
+import { EventService } from "../../services/event.service";
+import { Router } from "@angular/router";
+import { ReadNewsByUser } from '../../dtos/applicationUser';
+import { ApplicationuserService } from "../../services/applicationuser.service";
+import { Observable } from "rxjs";
 
 @Component({
-    selector: 'app-newspage',
-    templateUrl: './newspage.component.html',
-    styleUrls: ['./newspage.component.scss'],
-    standalone: false
+  selector: 'app-newspage',
+  templateUrl: './newspage.component.html',
+  styleUrls: ['./newspage.component.scss'],
+  standalone: false
 })
 export class NewspageComponent implements OnInit {
 
   error = false;
   errorMessage = '';
-  // After first submission attempt, form validation will start
-  submitted = false;
   showSuccessMessage = false;
-  showDrafts;
+  showDrafts = false;
 
   currentNewsPage: NewsPage;
   allEvents: Events[] = []
 
   private newsPage: NewsPage[];
+  numberOfDrafts: number;
+  numberOfNewsPages: number;
   private readIds: number[];
   activeTab: String = 'news';
 
-
-  constructor(private newsPageService: NewsPageService,
-              private eventService: EventService,
-              private authService: AuthService,
-              private modalService: NgbModal,
-              private applicationUserService: ApplicationuserService,
-              private router: Router) {
-  }
-
+  constructor(
+    private newsPageService: NewsPageService,
+    private eventService: EventService,
+    private authService: AuthService,
+    private applicationUserService: ApplicationuserService,
+    private router: Router
+  ) {}
 
   ngOnInit() {
-    this.showDrafts = true;
-    this.loadNewsPage();
+    this.showDrafts = false;
     this.currentNewsPage = new NewsPage();
+    this.currentNewsPage.isDraft = true;
+    this.loadNewsPage();
     this.getAllEvents();
-    this.currentNewsPage.isDraft = false;
+    this.getNewsPage();
   }
 
+  /**
+   * Retrieves all upcoming events.
+   */
   private getAllEvents(): void {
     this.eventService.getAllEventsInFuture().subscribe({
       next: (events: Events[]) => {
@@ -63,9 +64,9 @@ export class NewspageComponent implements OnInit {
   }
 
   /**
-   * Returns true if the authenticated user is an admin
+   * Checks if the current user is an admin.
    *
-   * @return whether the user is a admin
+   * @return true if user has admin role
    */
   isAdmin(): boolean {
     console.log(this.authService.getUserRole());
@@ -73,24 +74,18 @@ export class NewspageComponent implements OnInit {
   }
 
   /**
-   * Gets all previously Read news by a user
+   * Gets the list of newspages the current user has read.
    *
-   * @return all Read news by a user
+   * @return observable of ReadNewsByUser
    */
   getReadNewsByUser(): Observable<ReadNewsByUser> {
-    console.log("GETTING READ NEWS OF USER")
-    return this.applicationUserService.getReadNewsByEmail(this.authService.getUserEmail())
-  }
-
-  openAddModal(newsPageAddModal: TemplateRef<any>) {
-    this.currentNewsPage = new NewsPage();
-    this.modalService.open(newsPageAddModal, {ariaLabelledBy: 'modal-basic-title'});
+    return this.applicationUserService.getReadNewsByEmail(this.authService.getUserEmail());
   }
 
   /**
-   * Changes active tab
+   * Changes the active tab between 'news' and 'past' and reloads data.
    *
-   * @param newTab the new tab the active tab should be changed to
+   * @param newTab tab to switch to
    */
   changeActiveTab(newTab: String) {
     if ((newTab === 'news' && this.activeTab === 'past') || (newTab === 'past' && this.activeTab === 'news')) {
@@ -100,32 +95,27 @@ export class NewspageComponent implements OnInit {
   }
 
   /**
-   * Starts form validation and builds a NewsPage dto for sending a creation request if the form is valid.
-   * If the procedure was successful, the form will be cleared.
+   * Returns a filtered list of newspages based on draft status.
+   * Also calculates the count of drafts and published news.
+   *
+   * @return filtered list of NewsPages
    */
-  addNewsPage(form) {
-    this.submitted = true;
-    if (form.valid) {
-      this.currentNewsPage.publishedAt = new Date().toISOString();
-      this.createNewsPage(this.currentNewsPage);
-      this.clearForm();
-    }
-  }
-
   getNewsPage(): NewsPage[] {
     if (!this.newsPage) return [];
+    this.numberOfDrafts = this.newsPage.filter(np => !this.isValidDate(np.publishedAt)).length;
+    this.numberOfNewsPages = this.newsPage.length - this.numberOfDrafts;
+
     return this.showDrafts
       ? this.newsPage.filter(np => !this.isValidDate(np.publishedAt))
       : this.newsPage.filter(np => this.isValidDate(np.publishedAt));
   }
 
   /**
-   * Marks a specific newspage as read
+   * Marks the specified newspage as read by the current user.
    *
-   * @param id the id of the newspage that should be marked as read
+   * @param id the ID of the newspage
    */
   public markNewsPageAsRead(id: number) {
-    console.log("MARKING NEWSPAGE AS READ")
     if (!this.isNewsRead(id)) {
       console.log('markNewsPageAsRead called with id:', id);
       this.applicationUserService.markNewsAsRead(id, this.authService.getUserEmail())
@@ -143,91 +133,73 @@ export class NewspageComponent implements OnInit {
   }
 
   /**
-   * Checks if a Newspage is already read by a user
+   * Checks whether a newspage has already been read by the user.
    *
-   * @param id the id of the newspage that is checked
-   * @return true if already read
+   * @param id the ID of the newspage
+   * @return true if read
    */
-  isNewsRead(id : number): boolean {
-    if (this.readIds.includes(id)){
-      return true;
-    } else {
-      return false;
-    }
+  isNewsRead(id: number): boolean {
+    return this.readIds.includes(id);
   }
 
   /**
-   * Error flag will be deactivated, which clears the error NewsPage
+   * Clears any existing error message state.
    */
   vanishError() {
     this.error = false;
   }
 
   /**
-   * Sends message creation request
-   *
-   * @param NewsPage the NewsPage which should be created
+   * Loads newspages based on read/unread status and active tab.
    */
-  private createNewsPage(NewsPage: NewsPage) {
-    this.newsPageService.createNewsPage(NewsPage).subscribe({
-        next: () => {
-          this.loadNewsPage();
-        },
-        error: error => {
-          this.defaultServiceErrorHandling(error);
+  private loadNewsPage() {
+    this.readIds = [];
+    this.getReadNewsByUser().subscribe({
+      next: (user: ReadNewsByUser) => {
+        user.readNews.forEach(readNew => {
+          this.readIds.push(readNew.id);
+        });
+
+        if (this.readIds.length > 0 && this.activeTab === 'news') {
+          this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
+            next: (NewsPage: NewsPage[]) => {
+              this.newsPage = NewsPage;
+            },
+            error: error => {
+              this.defaultServiceErrorHandling(error);
+            }
+          });
+        } else if (this.activeTab === 'past') {
+          this.getReadNewsByUser().subscribe({
+            next: (user: ReadNewsByUser) => {
+              this.newsPage = user.readNews;
+            },
+            error: error => {
+              this.defaultServiceErrorHandling(error);
+            }
+          });
+        } else {
+          this.newsPageService.getNewspageSimple().subscribe({
+            next: (NewsPage: NewsPage[]) => {
+              this.newsPage = NewsPage;
+            },
+            error: error => {
+              this.defaultServiceErrorHandling(error);
+            }
+          });
         }
+      },
+      error: error => {
+        this.defaultServiceErrorHandling(error);
       }
-    );
+    });
   }
 
   /**
-   * Loads the specified page of NewsPage from the backend. Here, only unread news are loaded
+   * Handles errors and sets the error message accordingly.
+   *
+   * @param error the error to handle
    */
-  private loadNewsPage() {
-      this.readIds = [];
-      this.getReadNewsByUser().subscribe({
-        next: (user: ReadNewsByUser) => {
-          user.readNews.forEach(readNew => {
-            this.readIds.push(readNew.id);
-          });
-
-          if (this.readIds.length > 0 && this.activeTab === 'news') {
-            this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
-              next: (NewsPage: NewsPage[]) => {
-                this.newsPage = NewsPage;
-              },
-              error: error => {
-                this.defaultServiceErrorHandling(error);
-              }
-            });
-          } else if (this.activeTab === 'past') {
-            this.getReadNewsByUser().subscribe({
-              next: (user:ReadNewsByUser) => {
-                this.newsPage = user.readNews;
-              },
-              error: error => {
-                this.defaultServiceErrorHandling(error);
-              }
-            });
-          } else {
-            this.newsPageService.getNewspageSimple().subscribe({
-              next: (NewsPage: NewsPage[]) => {
-                this.newsPage = NewsPage;
-              },
-              error: error => {
-                this.defaultServiceErrorHandling(error);
-              }
-            });
-          }
-        },
-        error: error => {
-          this.defaultServiceErrorHandling(error);
-        }
-      });
-
-  }
-
-
   private defaultServiceErrorHandling(error: any) {
     console.log(error);
     this.error = true;
@@ -238,20 +210,29 @@ export class NewspageComponent implements OnInit {
     }
   }
 
-  private clearForm() {
-    this.currentNewsPage = new NewsPage();
-    this.submitted = false;
-  }
-
+  /**
+   * Checks if the given string is a valid date.
+   *
+   * @param date the date string to validate
+   * @return true if valid date
+   */
   isValidDate(date: string): boolean {
     return !isNaN(Date.parse(date));
   }
 
-  changeBetweenDraft(){
+  /**
+   * Toggles the display mode between drafts and published news.
+   */
+  changeBetweenDraft() {
     this.showDrafts = !this.showDrafts;
     this.loadNewsPage();
   }
 
+  /**
+   * Deletes a news draft after confirmation.
+   *
+   * @param id the ID of the draft to delete
+   */
   deleteDraft(id: number): void {
     if (confirm("Are you sure you want to delete this draft?")) {
       this.newsPageService.deleteNewsPage(id).subscribe({
@@ -266,17 +247,25 @@ export class NewspageComponent implements OnInit {
     }
   }
 
+  /**
+   * Publishes a draft newspage and shows a success popup.
+   *
+   * @param id the ID of the newspage to publish
+   */
   publish(id: number) {
     this.newsPageService.publish(id).subscribe({
       next: () => {
         this.showSuccessPopup();
-    },
+      },
       error: (error) => {
         this.defaultServiceErrorHandling(error);
       }
-    })
+    });
   }
 
+  /**
+   * Shows a short popup after successful publish.
+   */
   showSuccessPopup() {
     this.showSuccessMessage = true;
     this.getAllEvents();

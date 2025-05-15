@@ -4,58 +4,119 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 import java.util.List;
 
 public interface NewsPageService {
 
     /**
-     * Find all message entries ordered by published at date (descending).
+     * Retrieves all news pages, ordered by publication date in descending order.
      *
-     * @return ordered list of al message entries
+     * @return a list of all NewsPage entities sorted by publish date
      */
     List<NewsPage> findAll();
 
+    /**
+     * Retrieves a single NewsPage by its ID.
+     *
+     * @param id the ID of the news page
+     * @return the NewsPage entity
+     * @throws ValidationException if the ID is invalid or the NewsPage is not found
+     */
+    NewsPage findOne(Long id) throws ValidationException;
 
     /**
-     * Find a single message entry by id.
+     * Publishes a new NewsPage.
      *
-     * @param id the id of the message entry
-     * @return the message entry
+     * @param newsPage the DTO containing the news page content
+     * @return the saved and published NewsPage as a DTO
+     * @throws ValidationException if the newsPage data is invalid
      */
-    NewsPage findOne(Long id);
+    DetailedNewsPageDto publishNewsPage(DetailedNewsPageDto newsPage) throws ValidationException;
 
     /**
-     * Publish a single newsPage entry.
+     * Retrieves all NewsPages along with their images.
      *
-     * @param newsPage to publish.
-     * @return published newsPage entry.
+     * @return a list of NewsPage entities including image relationships
      */
-    DetailedNewsPageDto publishNewsPage(DetailedNewsPageDto newsPage);
-
     List<NewsPage> findAllWithImages();
 
-    NewsPage findOneWithImages(Long id);
-
-    Image findOneById(Long id);
-
-    DetailedNewsPageDto saveChanges(DetailedNewsPageDto newsPageDto, List<Long> saveOldImages);
-
-    void delete(Long id);
-
-    void publishDraft(Long id);
-
-    void deleteImage(Long id);
-
-    BasicEventInfoDto[] getEvents(Long id);
-
-    DetailedNewsPageDto changeImages(DetailedNewsPageDto newsPageDto);
+    /**
+     * Retrieves a single NewsPage with its associated images.
+     *
+     * @param id the ID of the NewsPage
+     * @return the NewsPage entity including its images
+     * @throws ValidationException if the ID is invalid or not found
+     */
+    NewsPage findOneWithImages(Long id) throws ValidationException;
 
     /**
-     * Gets all the newspages a user has not read yet.
+     * Retrieves a single image by its ID.
      *
-     * @param readIds all the ids of the newspages the user has already red.
-     * @return a list of newspages that the user has not read yet.
+     * @param id the ID of the image
+     * @return the Image entity
+     * @throws ValidationException if the ID is invalid or the image is not found
+     */
+    Image findOneImageLinkedToNewsPageByItsId(Long id) throws ValidationException;
+
+    /**
+     * Saves changes made to an existing NewsPage, replacing or retaining images.
+     *
+     * @param newsPageDto the updated NewsPage DTO
+     * @param saveOldImages a list of image IDs to retain
+     * @return the updated NewsPage DTO
+     * @throws ValidationException if validation fails or update is not possible
+     */
+    DetailedNewsPageDto saveChanges(DetailedNewsPageDto newsPageDto, List<Long> saveOldImages) throws ValidationException;
+
+    /**
+     * Deletes a NewsPage by its ID.
+     *
+     * @param id the ID of the NewsPage to delete
+     * @throws ValidationException if the ID is invalid or not found
+     */
+    void delete(Long id) throws ValidationException;
+
+    /**
+     * Publishes an existing draft NewsPage by setting its published date.
+     *
+     * @param id the ID of the draft NewsPage
+     * @throws ValidationException if the NewsPage is not found or is not a draft
+     */
+    void publishDraft(Long id) throws ValidationException;
+
+    /**
+     * Deletes a specific image by its ID.
+     *
+     * @param id the ID of the image to delete
+     * @throws ValidationException if the image is not found
+     */
+    void deleteImage(Long id) throws ValidationException;
+
+    /**
+     * Retrieves all events linked to a given NewsPage.
+     *
+     * @param id the ID of the NewsPage
+     * @return an array of BasicEventInfoDto for the associated events
+     * @throws ValidationException if the NewsPage is not found
+     */
+    BasicEventInfoDto[] getEvents(Long id) throws ValidationException;
+
+    /**
+     * Adds or replaces images for a NewsPage without modifying text or metadata.
+     *
+     * @param newsPageDto the DTO containing new images and NewsPage ID
+     * @return the updated NewsPage DTO with new image references
+     * @throws ValidationException if the update fails or the NewsPage is not found
+     */
+    DetailedNewsPageDto changeImages(DetailedNewsPageDto newsPageDto) throws ValidationException;
+
+    /**
+     * Finds all NewsPages that the user has not read yet, based on provided read IDs.
+     *
+     * @param readIds an array of IDs representing already read NewsPages
+     * @return a list of unread NewsPages
      */
     List<NewsPage> findUnread(Long[] readIds);
 }

@@ -132,6 +132,8 @@ export class SearchbarComponent {
    */
   onSearchGeneral() {
     this.initialClick = true;
+    this.showEvents = false;
+    this.showPerformances = false;
 
     if (this.currentIndex === 0) {
       if (
@@ -301,14 +303,6 @@ export class SearchbarComponent {
       };
 
       this.artistsService.getMatchingArtists(artistFilter).subscribe({
-        next: (artists) => {
-          this.artists = artists;
-        },
-        error: (err) => {
-          console.error("Artist search failed", err);
-        },
-      });
-      this.searchbarArtistComponent.search().subscribe({
         next: (artists) => {
           this.artists = artists;
         },

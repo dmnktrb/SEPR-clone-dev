@@ -7,6 +7,6 @@ import java.util.List;
 
 public record ReadNewsByUserDto(
     @NotNull long id,
-    @NotNull List<NewsPage> readNews
+    @NotNull List<NewsPageCreationResponseDto> readNews
 ) {
 }
