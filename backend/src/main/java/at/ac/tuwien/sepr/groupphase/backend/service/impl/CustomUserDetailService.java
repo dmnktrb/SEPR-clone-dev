@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UpdateUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
@@ -26,6 +27,7 @@ import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class CustomUserDetailService implements ApplicationUserService {
@@ -123,7 +125,6 @@ public class CustomUserDetailService implements ApplicationUserService {
         if (!existsUserWithMail) {
             ApplicationUser newUser = userMapper.userRegistrationDtoToApplicationUser(userRegistrationDto);
             newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
-
             userRepository.save(newUser);
             return login(userMapper.userRegistrationDtoToUserLoginDto(userRegistrationDto));
         }
@@ -131,18 +132,20 @@ public class CustomUserDetailService implements ApplicationUserService {
     }
 
     @Override
-    public String updateProfile(UserRegistrationDto userRegistrationDto) throws ValidationException {
-        LOGGER.trace("updating profile({})", userRegistrationDto);
+    public String updateProfile(UpdateUserDto userUpdateDto) throws ValidationException {
+        LOGGER.trace("updating profile({})", userUpdateDto);
+        boolean existsUserWithMail = true;
 
-        registrationValidator.validateForRegistration(userRegistrationDto);
+        if(!Objects.equals(userUpdateDto.newInfo().email(), "kdjf")){
+            existsUserWithMail = userRepository.existsByEmailIgnoreCase(userUpdateDto.newInfo().email());
+        }
+        userRepository.updateUserData(userUpdateDto);
 
-        boolean existsUserWithMail = userRepository.existsByEmailIgnoreCase(userRegistrationDto.email());
         if (!existsUserWithMail) {
-            ApplicationUser newUser = userMapper.userRegistrationDtoToApplicationUser(userRegistrationDto);
-            newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
+            ApplicationUser updatedUser = userMapper.userUpdateDtoToApplicationUser(userUpdateDto);
+            userRepository.save(updatedUser);
 
-            userRepository.save(newUser);
-            return login(userMapper.userRegistrationDtoToUserLoginDto(userRegistrationDto));
+            return login(userMapper.userUpdateDtoToUserLoginDto(userUpdateDto));
         }
         throw new AuthenticationServiceException("Email is already used, choose another one");
     }

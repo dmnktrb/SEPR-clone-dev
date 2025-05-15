@@ -33,10 +33,10 @@ public class RegistrationValidator {
      */
 
     /*
-    public RegistrationValidator(RestTemplate restTemplate) {
-        List<String> countries = fetchCountriesFromApi(restTemplate);
-        this.validCountries = new HashSet<>(countries);
-    }
+     public RegistrationValidator(RestTemplate restTemplate) {
+         List<String> countries = fetchCountriesFromApi(restTemplate);
+         this.validCountries = new HashSet<>(countries);
+     }
     */
 
     private static final Set<String> VALID_COUNTRIES =
@@ -46,12 +46,13 @@ public class RegistrationValidator {
 
 
 
-    /**
+    /*
      * Fetches a list of country names from the REST API https://restcountries.com/v3.1/all.
      *
      * @param restTemplate the RestTemplate used to perform the HTTP request
      * @return a list of country names (in English), or an empty list if an error occurs
      */
+    /*
    /*
     private List<String> fetchCountriesFromApi(RestTemplate restTemplate) {
         try {

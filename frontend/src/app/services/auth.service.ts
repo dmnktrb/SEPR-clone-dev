@@ -6,6 +6,7 @@ import { tap } from 'rxjs/operators';
 import { jwtDecode } from 'jwt-decode';
 import { Globals } from '../global/globals';
 import { RegisterUserDto } from '../dtos/RegisterUserDto';
+import { UserUpdateDto } from '../dtos/userUpdateDto';
 
 @Injectable({
   providedIn: 'root'
@@ -114,6 +115,14 @@ export class AuthService {
       .pipe(
         tap((authResponse: string) => this.setToken(authResponse))
       );
+  }
+
+  /**
+   * Retrieves the user profile
+   * @returns the user profile
+   */
+  getUserProfile(email: string): Observable<UserUpdateDto> {
+    return this.httpClient.get<UserUpdateDto>(`${this.regBaseUri}/user/${email}`);
   }
 
 }
