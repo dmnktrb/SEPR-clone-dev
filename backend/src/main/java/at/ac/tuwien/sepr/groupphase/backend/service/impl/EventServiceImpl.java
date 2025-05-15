@@ -1,18 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventInfoDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10AllCategoriesDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10SingleDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapperImplemenation;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseBasedOnArtistIdDto;
-
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapper;
+
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
@@ -24,8 +19,6 @@ import org.springframework.stereotype.Service;
 import java.lang.invoke.MethodHandles;
 
 import java.util.ArrayList;
-import java.util.List;
-
 import java.util.List;
 
 /**
@@ -40,19 +33,17 @@ public class EventServiceImpl implements EventService {
     private final EventMapperImplemenation mapperImplemenation;
 
 
-    private final EventMapper eventMapper;
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     @Autowired
-    public EventServiceImpl(EventRepository eventRepository, EventMapper eventMapper, EventMapperImplemenation mapperImplemenation) {
-    public EventServiceImpl(EventRepository eventRepository, EventMapper eventMapper) {
+    public EventServiceImpl(EventRepository eventRepository, EventMapperImplemenation eventMapperImpl, EventMapper eventMapper) {
         this.eventRepository = eventRepository;
         this.eventMapper = eventMapper;
-        this.mapperImplemenation = mapperImplemenation;
+        this.mapperImplemenation = eventMapperImpl;
     }
 
     /**
-<<<<<<< HEAD
+     * <<<<<<< HEAD
      * Converts a full English month name to its corresponding two-digit numerical string.
      *
      * @param month the name of the month (case-insensitive, e.g., "January")
@@ -64,30 +55,41 @@ public class EventServiceImpl implements EventService {
         }
 
         switch (month.toUpperCase()) {
-            case "JANUARY": return "01";
-            case "FEBRUARY": return "02";
-            case "MARCH": return "03";
-            case "APRIL": return "04";
-            case "MAY": return "05";
-            case "JUNE": return "06";
-            case "JULY": return "07";
-            case "AUGUST": return "08";
-            case "SEPTEMBER": return "09";
-            case "OCTOBER": return "10";
-            case "NOVEMBER": return "11";
-            case "DECEMBER": return "12";
-            default: return month;
+            case "JANUARY":
+                return "01";
+            case "FEBRUARY":
+                return "02";
+            case "MARCH":
+                return "03";
+            case "APRIL":
+                return "04";
+            case "MAY":
+                return "05";
+            case "JUNE":
+                return "06";
+            case "JULY":
+                return "07";
+            case "AUGUST":
+                return "08";
+            case "SEPTEMBER":
+                return "09";
+            case "OCTOBER":
+                return "10";
+            case "NOVEMBER":
+                return "11";
+            case "DECEMBER":
+                return "12";
+            default:
+                return month;
         }
-        this.eventMapper = eventMapper;
     }
 
 
     /**
      * Retrieves top 10 events across different categories for a given month.
-
+     *
      * @param month the month for which to retrieve top events.
-     * @return a list of {@link EventTop10Dto} objects, including:
-     *         all events, concerts, theater, opera, and festivals
+     * @return a list of {@link EventTop10Dto} objects, including all events, concerts, theater, opera, and festivals
      */
     public List<EventTop10Dto> getTop10EventsByMonth(String month) {
         String normalizedMonth = normalizeMonth(month);
@@ -174,3 +176,4 @@ public class EventServiceImpl implements EventService {
             .toList();
     }
 }
+

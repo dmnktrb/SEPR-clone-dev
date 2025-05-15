@@ -87,6 +87,8 @@ public class Performance {
     @Column
     private Long duration;
 
+
+
     /**
      * Getter for the ID of the performance.
      *
