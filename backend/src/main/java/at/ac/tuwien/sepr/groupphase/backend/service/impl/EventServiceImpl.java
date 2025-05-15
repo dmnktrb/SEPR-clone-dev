@@ -2,20 +2,16 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
-<<<<<<< HEAD
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseBasedOnArtistIdDto;
+
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSalesProjection;
-=======
->>>>>>> dev
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapperImplemenation;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 
-<<<<<<< HEAD
-=======
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
 
->>>>>>> dev
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
