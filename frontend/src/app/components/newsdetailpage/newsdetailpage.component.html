@@ -31,9 +31,9 @@
     class="text-white text-center">
       EDIT NEWSPAGE
     </h1>
-    <div class="flex flex-col md:flex-row pb-2 mx-2">
+    <div class="flex flex-col md:flex-row pb-2 mx-4">
       <!-- LINKE SPALTE -->
-      <div class="md:w-[45%] bg-[#1d2453]">
+      <div class="md:w-[45%] bg-[#1d2453] mt-2">
         <div class="relative p-7 backdrop-blur-sm text-center">
           <ng-container *ngIf="isValidDate(newsPage.publishedAt); else editTitle">
             <h1>
@@ -128,7 +128,7 @@
           <div class="flex flex-wrap gap-2 justify-center">
             <a
               *ngFor="let event of linkedEvents"
-              [routerLink]="['/event/upcoming']"
+              [routerLink]="['/event']"
               class="mb-1 flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-sm font-medium text-white transition-colors duration-300 hover:bg-emerald-700"
             >
               <span class="material-symbols-outlined">open_in_new</span>

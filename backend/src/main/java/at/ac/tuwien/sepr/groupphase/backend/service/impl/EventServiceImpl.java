@@ -10,7 +10,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseBasedOnArtistIdDto;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;

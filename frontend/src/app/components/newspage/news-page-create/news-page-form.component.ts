@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { FormsModule, UntypedFormBuilder } from "@angular/forms";
+import {FormsModule, NgForm, UntypedFormBuilder} from "@angular/forms";
 import { NgClass, NgForOf, NgIf } from "@angular/common";
 import { NewsPageService } from "../../../services/news-page.service";
 import { EventService } from "../../../services/event.service";
@@ -44,6 +44,20 @@ export class NewsPageFormComponent implements OnInit {
     this.submitted = false;
     this.getEvents();
   }
+
+  /**
+   * Validates the newspage has the correct form
+   *
+   * @param form the form of the newspage
+   */
+  onSubmit(form: NgForm): void {
+    this.submitted = true;
+    if (form.invalid) {
+      return;
+    }
+    this.addNewsPage(form);
+  }
+
 
   /**
    * Checks whether the current user has admin privileges.

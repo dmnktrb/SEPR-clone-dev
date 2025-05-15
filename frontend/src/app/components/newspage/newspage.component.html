@@ -1,32 +1,36 @@
-
-<div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
-  <strong>Error! </strong> {{ errorMessage }}
-  <button type="button" (click)="vanishError()" class="close" data-dismiss="alert" aria-label="Close">
-    <span aria-hidden="true">&times;</span>
+<div class="min-h-screen flex flex-col">
+<!-- Error Alert -->
+<div *ngIf="error" class="bg-red-600 text-white px-4 py-3 rounded relative" role="alert">
+  <strong class="font-bold">Error! </strong> {{ errorMessage }}
+  <button type="button" (click)="vanishError()" class="absolute top-2 right-2 text-white hover:text-gray-200">
+    &times;
   </button>
 </div>
 
+<!-- Container -->
+<div class="mt-0 mb-2 container">
 
-<div class="mt-0 mb-2 container" >
-
-  <div class="flex space-x-2 p-2 mb-2 bg-[#020D2B] rounded-xl">
+  <!-- Tab Buttons -->
+  <div class="flex flex-wrap gap-2 p-2 bg-[#020D2B] rounded-xl mx-4 pt-15">
     <button
       (click)="changeActiveTab('news')"
-      [ngClass]="activeTab === 'news' ? 'bg-[#5249D0] text-white' : 'text-gray-400'"
-      class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      [ngClass]="activeTab === 'news' ? 'bg-indigo-700 text-white' : 'text-gray-400'"
+      class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
       </svg>
       <span>News</span>
     </button>
 
     <button
       (click)="changeActiveTab('past')"
-      [ngClass]="activeTab === 'past' ? 'bg-[#5249D0] text-white' : 'text-gray-400'"
-      class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3" />
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 11-6.219 15.781" />
+      [ngClass]="activeTab === 'past' ? 'bg-indigo-700 text-white' : 'text-gray-400'"
+      class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3a9 9 0 11-6.219 15.781" />
       </svg>
       <span>Past News</span>
     </button>
@@ -34,77 +38,79 @@
     <button
       *ngIf="isAdmin()"
       [routerLink]="['/newspage/create']"
-      class="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-400 hover:text-gray-300 bg-[#020D2B] font-semibold cursor-pointer transition">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      class="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-indigo-600 font-semibold transition"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
       </svg>
       <span>Create News</span>
     </button>
 
-    <div
-      *ngIf="activeTab!=='past'">
-      <button
-        *ngIf="isAdmin()"
-        (click)="changeBetweenDraft()"
-        class="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-400 hover:text-gray-300 bg-[#020D2B] font-semibold cursor-pointer transition">
-        <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5s8.268 2.943 9.542 7c-1.274 4.057-5.065 7-9.542 7s-8.268-2.943-9.542-7z" />
-        </svg>
-        <span>{{ !showDrafts ? "Showing Published News - Change to Drafts (" + numberOfDrafts + ")" : "Showing Drafts - Change to Published News (" + numberOfNewsPages + ")" }}</span>
-      </button>
-    </div>
-
+    <button
+      *ngIf="isAdmin() && activeTab !== 'past'"
+      (click)="changeBetweenDraft()"
+      class="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-indigo-600 font-semibold transition"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5s8.268 2.943 9.542 7c-1.274 4.057-5.065 7-9.542 7s-8.268-2.943-9.542-7z" />
+      </svg>
+      <span>
+        {{ !showDrafts ? "Showing Published News - Change to Drafts (" + numberOfDrafts + ")" : "Showing Drafts - Change to Published News (" + numberOfNewsPages + ")" }}
+      </span>
+    </button>
   </div>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 px-2">
-    <div *ngFor="let news of getNewsPage()" class="relative bg-[#625CBB2B] text-white rounded-xl shadow p-4 flex flex-col justify-between h-65 border-[#302E53]">
-      <div>
-        <div *ngIf="showSuccessMessage" class="fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded shadow-lg z-50 transition-opacity duration-300">
-          Published successfully!
-        </div>
-        <div class="absolute top-2 right-2 flex space-x-2 z-10">
-          <button *ngIf="showDrafts"
-                  (click)="deleteDraft(news.id)"
-                  class="w-8 h-8 mx-1 bg-red-600 hover:bg-red-700 text-white rounded flex items-center justify-center text-xs font-medium z-10">
-            <span class="material-symbols-outlined text-base leading-none">delete</span>
-          </button>
-          <button *ngIf="showDrafts"
-                  type="button"
-                  [routerLink]="['/newspages', news.id]"
-                  class="w-8 h-8 mx-1 bg-amber-600 hover:bg-amber-700 text-white rounded flex items-center justify-center text-xs font-medium z-10">
-            <span class="material-symbols-outlined text-base leading-none">preview</span>
-          </button>
-          <button *ngIf="showDrafts"
-                  type="button"
-                  (click)="publish(news.id)"
-                  class="w-8 h-8 mx-1 bg-green-800 hover:bg-green-700 text-white rounded flex items-center justify-center text-xs font-medium z-10">
-            <span class="material-symbols-outlined text-base leading-none">save</span>
-          </button>
-        </div>
-        <div class="flex items-center space-x-2 text-sm text-gray-400">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10m-11 6h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2z" />
-          </svg>
-          <span>
-            {{ isValidDate(news.publishedAt) ? (news.publishedAt | date : "dd.MM.yyyy") : 'No publish date set' }}
-          </span>
-        </div>
+  <!-- News Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 px-2 mx-4">
+    <div *ngFor="let news of getNewsPage()" class="relative bg-indigo-900/30 text-white rounded-xl shadow p-4 flex flex-col justify-between h-65 border border-indigo-800">
 
-        <h3 class="text-lg font-semibold mt-1 summary-truncate">{{ news.title }}</h3>
-
-        <p class="text-sm text-gray-300 mt-1 summary-truncate">
-          {{ news.summary }}
-        </p>
+      <!-- Success Message -->
+      <div *ngIf="showSuccessMessage" class="fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded shadow z-50">
+        Published successfully!
       </div>
 
-      <button (click)="markNewsPageAsRead(news.id)"
-              [routerLink]="['/newspages', news.id]"
-              *ngIf="!showDrafts"
-              class="block w-full text-center bg-[#5249D0] hover:bg-indigo-600 transition text-white text-sm font-medium rounded py-2">
+      <!-- Card Buttons -->
+      <div class="absolute top-2 right-2 flex gap-2 z-10">
+        <ng-container *ngIf="showDrafts">
+          <button (click)="deleteDraft(news.id)" class="w-8 h-8 bg-red-600 hover:bg-red-700 text-white rounded flex items-center justify-center">
+            🗑
+          </button>
+          <button [routerLink]="['/newspages', news.id]" class="w-8 h-8 bg-yellow-600 hover:bg-yellow-700 text-white rounded flex items-center justify-center">
+            👁️
+          </button>
+          <button (click)="publish(news.id)" class="w-8 h-8 bg-green-600 hover:bg-green-700 text-white rounded flex items-center justify-center">
+            💾
+          </button>
+        </ng-container>
+      </div>
+
+      <!-- Meta -->
+      <div class="flex items-center text-sm text-gray-400 mb-2">
+        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10m-11 6h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        {{ isValidDate(news.publishedAt) ? (news.publishedAt | date : "dd.MM.yyyy") : 'No publish date set' }}
+      </div>
+
+      <!-- Content -->
+      <h3 class="text-lg font-semibold truncate">{{ news.title }}</h3>
+      <p class="text-sm text-gray-300 line-clamp-3">{{ news.summary }}</p>
+
+      <!-- Read More -->
+      <button
+        *ngIf="!showDrafts"
+        (click)="markNewsPageAsRead(news.id)"
+        [routerLink]="['/newspages', news.id]"
+        class="mt-4 w-full text-center bg-indigo-700 hover:bg-indigo-800 transition text-white text-sm font-medium rounded py-2"
+      >
         Read More
       </button>
+      <div
+        *ngIf="showDrafts"
+        class="mt-4 w-full text-center transition rounded py-2">
+      </div>
     </div>
   </div>
 </div>
-
+</div>

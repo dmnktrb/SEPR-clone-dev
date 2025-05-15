@@ -306,6 +306,7 @@ export class SearchbarComponent {
       this.artistsService.getMatchingArtists(artistFilter).subscribe({
         next: (artists) => {
           this.artists = artists;
+          this.artists = [...new Set(artists)];
         },
         error: (err) => {
           console.error("Artist search failed", err);

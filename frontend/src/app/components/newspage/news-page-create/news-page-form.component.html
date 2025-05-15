@@ -3,7 +3,7 @@
 
   <h2 class="text-xl font-semibold text-white">Newspage</h2>
 
-  <form (ngSubmit)="addNewsPage(messageForm)" #messageForm="ngForm" class="space-y-6">
+  <form (ngSubmit)="onSubmit(messageForm)" #messageForm="ngForm" class="space-y-6">
 
     <!-- Title -->
     <div>
@@ -61,7 +61,7 @@
                id="inputImage"
                (change)="addNewImageToNewsPage($event)"
                class="bg-[#302e53] mt-1 block w-full text-sm text-gray-500
-              file:mr-4 ml-4 file:py-2 file:px-4 pl-4
+              file: file:py-2 file:px-4 pl-4
               file:rounded-md file:border-0
               file:text-sm file:font-semibold
               file:bg-blue-50 file:text-blue-700
@@ -121,11 +121,9 @@
     <!-- Action buttons -->
     <div class="flex justify-between items-center flex-wrap gap-2">
 
-      <button type="button"
-              (click)="addNewsPage(messageForm)"
+      <button type="submit"
               *ngIf="!currentNewsPage.id"
               id="add-msg"
-              [routerLink]="['/newspage']"
               class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition text-sm font-medium">
         Add NewsPage
       </button>

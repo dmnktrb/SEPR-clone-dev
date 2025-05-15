@@ -56,7 +56,6 @@ public class DataInitializer {
                 .withDescription("An evening of classical music at the Musikverein.")
                 .withStartDate(LocalDate.now().plusDays(50))
                 .withEndDate(LocalDate.now().plusDays(70))
-                .withVenue("Musikverein Wien")
                 .withStageName("Goldener Saal")
                 .build();
 
@@ -66,7 +65,6 @@ public class DataInitializer {
                 .withDescription("A night of electronic beats and dance.")
                 .withStartDate(LocalDate.now().plusDays(50))
                 .withEndDate(LocalDate.now().plusDays(70))
-                .withVenue("Grelle Forelle")
                 .withStageName("Main Floor")
                 .build();
 
@@ -76,7 +74,6 @@ public class DataInitializer {
                 .withDescription("This is only a test.")
                 .withStartDate(LocalDate.now().plusDays(60))
                 .withEndDate(LocalDate.now().plusDays(70))
-                .withVenue("Musikverein Wien")
                 .withStageName("Goldener Saal")
                 .build();
 
@@ -86,7 +83,6 @@ public class DataInitializer {
                 .withDescription("Smooth Operator - We have received a penalty for that.")
                 .withStartDate(LocalDate.now().plusDays(50))
                 .withEndDate(LocalDate.now().plusDays(70))
-                .withVenue("Grelle Forelle")
                 .withStageName("Main Floor")
                 .build();
 
