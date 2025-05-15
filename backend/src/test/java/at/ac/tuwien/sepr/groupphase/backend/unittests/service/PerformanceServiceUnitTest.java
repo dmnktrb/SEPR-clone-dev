@@ -82,6 +82,7 @@ public class PerformanceServiceUnitTest {
             .withEndDate(LocalDateTime.MAX)
             .withEvent(event)
             .withVenue(venue)
+            .withSaleFigures(1L)
             .withStandardPrice(1000L)
             .withEconomicalPrice(900L)
             .withVipPrice(2000L)

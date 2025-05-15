@@ -28,19 +28,27 @@ export class ChartComponente implements OnInit, OnChanges {
 
   // Updates the chart when input data changes
   ngOnChanges(changes: SimpleChanges) {
-    if (changes["currentData"] && this.chart) {
-      this.updateChart();
+    if (changes["currentData"] && changes["currentData"].currentValue) {
+      if (this.chart) {
+        this.updateChart();
+      } else {
+        this.createChart();
+      }
     }
   }
 
   // Replaces dataset values and refreshes the chart
   updateChart() {
-    this.chart.data.datasets[0].data = this.currentData.soldValues;
+    this.chart.data.datasets[0].data = this.currentData.saleFigures;
     this.chart.update();
   }
 
   // Configures and creates a new bar chart using Chart.js
   createChart() {
+    if (!this.currentData || !this.currentData.saleFigures) {
+      return; // Prevent chart creation if data is not valid
+    }
+
     this.chart = new Chart("MyChart", {
       type: "bar",
       data: {
@@ -58,15 +66,15 @@ export class ChartComponente implements OnInit, OnChanges {
         ],
         datasets: [
           {
-            label: "TicketLine Performance Data",
-            data: this.currentData.soldValues,
+            label: "TicketLine Performance",
+            data: this.currentData.saleFigures,
             backgroundColor: "#5249d0",
             borderRadius: 10,
           },
         ],
       },
       options: {
-        aspectRatio: 2.4,
+        aspectRatio: 2.2,
         maintainAspectRatio: true,
         scales: {
           x: {
