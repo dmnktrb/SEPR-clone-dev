@@ -10,7 +10,6 @@ import { forkJoin } from "rxjs";
   imports: [
     NgForOf,
     NgIf,
-    RouterLink
   ],
   templateUrl: './news-page-image-edit.component.html',
   styleUrl: './news-page-image-edit.component.css'

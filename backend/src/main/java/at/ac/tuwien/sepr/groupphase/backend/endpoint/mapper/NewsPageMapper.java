@@ -104,6 +104,49 @@ public interface NewsPageMapper {
     }
 
     /**
+     * Converts a SimpleNewsPageDto to a NewsPageCreationResponseDto.
+     */
+    default NewsPageCreationResponseDto mapToResponseDto(SimpleNewsPageDto dto) {
+        return new NewsPageCreationResponseDto.Builder()
+            .withId(dto.getId())
+            .withTitle(dto.getTitle())
+            .withSummary(dto.getSummary())
+            .withDraft(dto.isDraft())
+            .withPublishedAt(dto.getPublishedAt())
+            .withImageIds(
+                Optional.ofNullable(dto.getImages())
+                    .orElse(List.of())
+                    .stream()
+                    .map(Image::getId)
+                    .toArray(Long[]::new)
+            )
+            .withEventIds(dto.getEventIds())
+            .build();
+    }
+
+    /**
+     * Converts a DetailedNewsPageDto to a NewsPageCreationResponseDto.
+     */
+    default NewsPageCreationResponseDto mapToResponseDto(DetailedNewsPageDto dto) {
+        return new NewsPageCreationResponseDto.Builder()
+            .withId(dto.getId())
+            .withTitle(dto.getTitle())
+            .withSummary(dto.getSummary())
+            .withText(dto.getText())
+            .withDraft(dto.isDraft())
+            .withPublishedAt(dto.getPublishedAt())
+            .withImageIds(
+                Optional.ofNullable(dto.getImages())
+                    .orElse(List.of())
+                    .stream()
+                    .map(Image::getId)
+                    .toArray(Long[]::new)
+            )
+            .withEventIds(dto.getEventIds())
+            .build();
+    }
+
+    /**
      * Maps multipart input into a DetailedNewsPageDto (used for POST/PUT endpoints).
      */
     default DetailedNewsPageDto mapToDetailedNewsPageDto(
@@ -145,48 +188,5 @@ public interface NewsPageMapper {
         }
 
         return detailedNewsPageDto;
-    }
-
-    /**
-     * Converts a DetailedNewsPageDto to a NewsPageCreationResponseDto.
-     */
-    default NewsPageCreationResponseDto mapToResponseDto(DetailedNewsPageDto dto) {
-        return new NewsPageCreationResponseDto.Builder()
-            .withId(dto.getId())
-            .withTitle(dto.getTitle())
-            .withSummary(dto.getSummary())
-            .withText(dto.getText())
-            .withDraft(dto.isDraft())
-            .withPublishedAt(dto.getPublishedAt())
-            .withImageIds(
-                Optional.ofNullable(dto.getImages())
-                    .orElse(List.of())
-                    .stream()
-                    .map(Image::getId)
-                    .toArray(Long[]::new)
-            )
-            .withEventIds(dto.getEventIds())
-            .build();
-    }
-
-    /**
-     * Converts a SimpleNewsPageDto to a NewsPageCreationResponseDto.
-     */
-    default NewsPageCreationResponseDto mapToResponseDto(SimpleNewsPageDto dto) {
-        return new NewsPageCreationResponseDto.Builder()
-            .withId(dto.getId())
-            .withTitle(dto.getTitle())
-            .withSummary(dto.getSummary())
-            .withDraft(dto.isDraft())
-            .withPublishedAt(dto.getPublishedAt())
-            .withImageIds(
-                Optional.ofNullable(dto.getImages())
-                    .orElse(List.of())
-                    .stream()
-                    .map(Image::getId)
-                    .toArray(Long[]::new)
-            )
-            .withEventIds(dto.getEventIds())
-            .build();
     }
 }
