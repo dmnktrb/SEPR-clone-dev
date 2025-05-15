@@ -134,20 +134,35 @@ export class EventService {
    * @returns An observable containing an array of events
    */
   getEventsByEvent(searchEventDto: any): Observable<any[]> {
-    const params = {
-      title: searchEventDto.title,
-      duration: searchEventDto.duration,
-      type: searchEventDto.type,
-      content: searchEventDto.content,
-    };
+    if (searchEventDto.duration != null) {
+      const params = {
+        name: searchEventDto.title,
+        type: searchEventDto.type,
+        content: searchEventDto.content,
+        duration: searchEventDto.duration,
+      };
+      console.log("Api call for the events with the following params: ", params);
+      return this.httpClient.get<any[]>(
+        `${this.eventBaseUri}/upcoming/search/events`,
+        {
+          params,
+        }
+      );
 
-    console.log("Api call for the events with the following params: ", params);
-    return this.httpClient.get<any[]>(
-      `${this.eventBaseUri}/upcoming/search/events`,
-      {
-        params,
-      }
-    );
+    } else {
+      const params = {
+        name: searchEventDto.title,
+        type: searchEventDto.type,
+        content: searchEventDto.content,
+      };
+      console.log("Api call for the events with the following params: ", params);
+      return this.httpClient.get<any[]>(
+        `${this.eventBaseUri}/upcoming/search/events`,
+        {
+          params,
+        }
+      );
+    }
   }
 
   /**

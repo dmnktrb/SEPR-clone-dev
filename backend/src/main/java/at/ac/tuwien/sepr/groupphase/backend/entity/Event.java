@@ -54,9 +54,6 @@ public class Event {
     private LocalDate endDate;
 
     @Column(nullable = false)
-    private String venue;
-
-    @Column(nullable = false)
     private String stageName;
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.MERGE, orphanRemoval = true)
@@ -131,14 +128,6 @@ public class Event {
         this.endDate = endDate;
     }
 
-    public String getVenue() {
-        return venue;
-    }
-
-    public void setVenue(String venue) {
-        this.venue = venue;
-    }
-
     public String getStageName() {
         return stageName;
     }
@@ -170,14 +159,13 @@ public class Event {
             && Objects.equals(description, event.description)
             && Objects.equals(startDate, event.startDate)
             && Objects.equals(endDate, event.endDate)
-            && Objects.equals(venue, event.venue)
             && Objects.equals(stageName, event.stageName)
             && Objects.equals(performances, event.performances);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, artists, category, description, startDate, endDate, venue, stageName, performances);
+        return Objects.hash(id, name, artists, category, description, startDate, endDate, stageName, performances);
     }
 
     @Override
@@ -189,7 +177,6 @@ public class Event {
             + ", description='" + description + '\''
             + ", startDate=" + startDate
             + ", endDate=" + endDate
-            + ", venue='" + venue + '\''
             + ", stageName='" + stageName + '\''
             + ", artists=" + artists
             + ", performances=" + performances
@@ -204,7 +191,6 @@ public class Event {
         private String description;
         private LocalDate startDate;
         private LocalDate endDate;
-        private String venue;
         private String stageName;
         private List<Performance> performances;
         private boolean draft;
@@ -250,10 +236,6 @@ public class Event {
             return this;
         }
 
-        public EventBuilder withVenue(String venue) {
-            this.venue = venue;
-            return this;
-        }
 
         public EventBuilder withStageName(String stageName) {
             this.stageName = stageName;
@@ -275,7 +257,6 @@ public class Event {
             event.setDescription(description);
             event.setStartDate(startDate);
             event.setEndDate(endDate);
-            event.setVenue(venue);
             event.setStageName(stageName);
             event.setPerformances(performances);
             return event;

@@ -1,14 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventInfoDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10AllCategoriesDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10SingleDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapperImplemenation;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseBasedOnArtistIdDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
@@ -23,12 +21,11 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
 
-import java.util.List;
-
 /**
  * Service implementation for handling event-related operations.
  * Specifically, this class contains logic to retrieve events associated with a given artist.
  */
+
 @Service
 public class EventServiceImpl implements EventService {
     private final EventRepository eventRepository;
@@ -39,14 +36,14 @@ public class EventServiceImpl implements EventService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     @Autowired
-    public EventServiceImpl(EventRepository eventRepository, EventMapper eventMapper, EventMapperImplemenation mapperImplemenation) {
+    public EventServiceImpl(EventRepository eventRepository, EventMapperImplemenation eventMapperImpl, EventMapper eventMapper) {
         this.eventRepository = eventRepository;
         this.eventMapper = eventMapper;
-        this.mapperImplemenation = mapperImplemenation;
+        this.mapperImplemenation = eventMapperImpl;
     }
 
     /**
-<<<<<<< HEAD
+     * <<<<<<< HEAD
      * Converts a full English month name to its corresponding two-digit numerical string.
      *
      * @param month the name of the month (case-insensitive, e.g., "January")
@@ -58,29 +55,41 @@ public class EventServiceImpl implements EventService {
         }
 
         switch (month.toUpperCase()) {
-            case "JANUARY": return "01";
-            case "FEBRUARY": return "02";
-            case "MARCH": return "03";
-            case "APRIL": return "04";
-            case "MAY": return "05";
-            case "JUNE": return "06";
-            case "JULY": return "07";
-            case "AUGUST": return "08";
-            case "SEPTEMBER": return "09";
-            case "OCTOBER": return "10";
-            case "NOVEMBER": return "11";
-            case "DECEMBER": return "12";
-            default: return month;
+            case "JANUARY":
+                return "01";
+            case "FEBRUARY":
+                return "02";
+            case "MARCH":
+                return "03";
+            case "APRIL":
+                return "04";
+            case "MAY":
+                return "05";
+            case "JUNE":
+                return "06";
+            case "JULY":
+                return "07";
+            case "AUGUST":
+                return "08";
+            case "SEPTEMBER":
+                return "09";
+            case "OCTOBER":
+                return "10";
+            case "NOVEMBER":
+                return "11";
+            case "DECEMBER":
+                return "12";
+            default:
+                return month;
         }
     }
 
 
     /**
      * Retrieves top 10 events across different categories for a given month.
-
+     *
      * @param month the month for which to retrieve top events.
-     * @return a list of {@link EventTop10Dto} objects, including:
-     *         all events, concerts, theater, opera, and festivals
+     * @return a list of {@link EventTop10Dto} objects, including all events, concerts, theater, opera, and festivals
      */
     public List<EventTop10Dto> getTop10EventsByMonth(String month) {
         String normalizedMonth = normalizeMonth(month);
@@ -119,14 +128,13 @@ public class EventServiceImpl implements EventService {
      * @return list of event response DTOs related to the given artist
      */
     @Override
-    public List<EventResponseBasedOnArtistIdDto> getEventsOfOneArtist(Long id) {
+    public List<EventResponseDto> getEventsOfOneArtist(Long id) {
         LOGGER.info("Getting events of one artist with id {}", id);
         List<Event> matchingEvents = this.eventRepository.findByArtists_Id(id);
         return matchingEvents.stream().map(event -> {
-            EventResponseBasedOnArtistIdDto dto = new EventResponseBasedOnArtistIdDto();
+            EventResponseDto dto = new EventResponseDto();
             dto.setId(event.getId());
             dto.setTitle(event.getName());
-            dto.setVenue(event.getVenue());
             dto.setStageName(event.getStageName());
             dto.setBeginDate(event.getStartDate().toString());
             dto.setEndDate(event.getEndDate().toString());
@@ -134,4 +142,38 @@ public class EventServiceImpl implements EventService {
         }).toList();
     }
 
+    @Override
+    public List<EventResponseDto> filterForEvents(SearchForEventsDto searchForEventsDto) {
+        String name;
+        if (searchForEventsDto.name() != null) {
+            name = searchForEventsDto.name();
+        } else {
+            name = null;
+        }
+
+        String content;
+        if (searchForEventsDto.content() != null) {
+            content = searchForEventsDto.content();
+        } else {
+            content = null;
+        }
+
+        Integer minDuration;
+        Integer maxDuration;
+        if (searchForEventsDto.duration() != null) {
+            minDuration = searchForEventsDto.duration() - 30;
+            maxDuration = searchForEventsDto.duration() + 30;
+        } else {
+            minDuration = null;
+            maxDuration = null;
+        }
+        LOGGER.info("Search parameters: name: " + name + ", content: " + content + ", minDuration: " + minDuration + ", maxDuration: " + maxDuration);
+
+        List<Event> result = eventRepository.findByAttributes(minDuration, maxDuration, name, content);
+
+        return result.stream()
+            .map(eventMapper::eventToEventResponseDto)
+            .toList();
+    }
 }
+
