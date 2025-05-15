@@ -240,9 +240,20 @@
               </div>
             </div>
           </div>
+          <div class="mt-6 flex justify-end">
+      <button
+        class="flex items-center gap-2 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+        [disabled]="!form.valid"
+        type="submit"
+      >
+        <span *ngIf="form.valid" class="material-symbols-outlined">login</span>
+        <span *ngIf="!form.valid" class="material-symbols-outlined">lock</span>
+
+        <span class="button-text">Save Changes</span>
+      </button>
+    </div>
         </form>
       </div>
-      <button class="bg-blue-600 rounded p-1">Save Changes</button>
     </section>
     <section id="myRewards" class="w-full flex flex-col gap-2">
       Loyalty Points

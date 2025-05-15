@@ -131,6 +131,25 @@ public class CustomUserDetailService implements ApplicationUserService {
     }
 
     @Override
+    public String updateProfile(UserRegistrationDto userRegistrationDto) throws ValidationException {
+        LOGGER.trace("updating profile({})", userRegistrationDto);
+
+        registrationValidator.validateForRegistration(userRegistrationDto);
+
+        boolean existsUserWithMail = userRepository.existsByEmailIgnoreCase(userRegistrationDto.email());
+        if (!existsUserWithMail) {
+            ApplicationUser newUser = userMapper.userRegistrationDtoToApplicationUser(userRegistrationDto);
+            newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
+
+            userRepository.save(newUser);
+            return login(userMapper.userRegistrationDtoToUserLoginDto(userRegistrationDto));
+        }
+        throw new AuthenticationServiceException("Email is already used, choose another one");
+    }
+
+
+
+    @Override
     public void markNewsPageAsRead(long newsPageId, String email) {
         NewsPage read = newsPageRepository.findNewsPageById(newsPageId);
         if (read != null) {

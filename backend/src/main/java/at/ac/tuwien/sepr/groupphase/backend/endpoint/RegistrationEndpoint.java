@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -60,4 +61,32 @@ public class RegistrationEndpoint {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         }
     }
+
+
+    @PermitAll
+    @PutMapping
+    @Operation(
+        summary = "Update a user profile",
+        description = "Updates a user profile and returns a JWT token if successful."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "User successfully registered",
+            content = @Content(schema = @Schema(implementation = String.class))),
+        @ApiResponse(responseCode = "409", description = "Email already in use",
+            content = @Content(schema = @Schema(implementation = String.class))),
+        @ApiResponse(responseCode = "422", description = "Validation Errors, e.g password does not match confirmation password field",
+            content = @Content(schema = @Schema(implementation = String.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid input data, e.g not a valid email",
+            content = @Content(schema = @Schema(implementation = String.class)))
+    })
+    public ResponseEntity<String> updateRegistration(
+        @Valid @RequestBody UserRegistrationDto userRegistrationDto) throws ValidationException {
+        LOGGER.info("UserRegistrationDTO: {}", userRegistrationDto);
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED).body(userService.updateProfile(userRegistrationDto));
+        } catch (AuthenticationServiceException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
+    }
+
 }

@@ -72,8 +72,8 @@ export class ProfileComponent implements OnInit {
   public onSubmit(form: NgForm): void {
     console.log('Form valid?', form.valid, this.user);
 
-    if (form.valid && this.user.password === this.user.confirmPassword) {
-      this.service.registerUser(this.user).subscribe({
+    if (form.valid) {
+      this.service.updateUserProfile(this.user).subscribe({
         next: () => {
           console.log(`User "${this.user.firstName}" saved successfully`);
           this.router.navigate(['/newspage']);
