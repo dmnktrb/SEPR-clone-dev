@@ -52,8 +52,9 @@ public class EventServiceUnitTest {
 
     @BeforeEach
     public void setup() {
-        eventRepository.deleteAll();
         performanceRepository.deleteAll();
+        artistRepository.deleteAll();
+        eventRepository.deleteAll();
         venueRepository.deleteAll();
 
 
