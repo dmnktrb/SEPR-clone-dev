@@ -27,10 +27,22 @@ public class Performance {
     private Long id;
 
     /**
+     * The date and time of the performance.
+     */
+    @Column(nullable = false)
+    private LocalDateTime startDate;
+
+    /**
      * The date and time  when the performance end.
      * */
     @Column(nullable = false)
-    private LocalDateTime date;
+    private LocalDateTime endDate;
+
+    /**
+     * The amount of tickets that were sold of this performance.
+     */
+    @Column(nullable = false)
+    private Long saleFigures;
 
 
     /**
@@ -39,12 +51,6 @@ public class Performance {
     @ManyToOne(optional = false, cascade = CascadeType.ALL)
     @JoinColumn(name = "event_id")
     private Event event;
-
-    /**
-     * The amount of tickets that were sold of this performance.
-     */
-    @Column(nullable = false)
-    private Long saleFigures;
 
     /**
      * The venue used for this performance.
@@ -97,16 +103,13 @@ public class Performance {
         return event;
     }
 
-
-    /**
-     * Getter for the sales Figures of a performance.
-     *
-     * @return  the number of sales
-     */
     public Long getSaleFigures() {
-        return saleFigures;
+        return this.saleFigures;
     }
 
+    public void setSaleFigures(Long saleFigures) {
+        this.saleFigures = saleFigures;
+    }
 
     /**
      * Getter for the venue of the performance.
@@ -117,25 +120,14 @@ public class Performance {
         return venue;
     }
 
-
-
     /**
      * Setter for the ID of the performance.
      *
-     * @param id the new id of this performance.
+     * @param id the new id of this performance
      */
     public void setId(Long id) {
         this.id = id;
     }
-
-    public void setDate(LocalDateTime date) {
-        this.date = date;
-    }
-
-    public LocalDateTime getDate() {
-        return this.date;
-    }
-
 
     /**
      * Setter for the event of the performance.
@@ -146,17 +138,23 @@ public class Performance {
         this.event = event;
     }
 
-
     /**
-     * Setter for the sales Figures of a performance.
+     * Setter for the start date of the performance.
      *
-     * @param salesFigures for the performance
+     * @param startDate the new start date of this performance
      */
-    public void setSaleFigures(Long salesFigures) {
-        this.saleFigures = salesFigures;
+    public void setStartDate(LocalDateTime startDate) {
+        this.startDate = startDate;
     }
 
-
+    /**
+     * Setter for the end date of the performance.
+     *
+     * @param endDate the end start date of this performance
+     */
+    public void setEndDate(LocalDateTime endDate) {
+        this.endDate = endDate;
+    }
 
     /**
      * Setter for the venue of the performance.
@@ -230,6 +228,13 @@ public class Performance {
         return standingPrice;
     }
 
+    public LocalDateTime getStartDate() {
+        return startDate;
+    }
+
+    public LocalDateTime getEndDate() {
+        return endDate;
+    }
 
     /**
      * Setter for standing price.
@@ -244,7 +249,8 @@ public class Performance {
     public String toString() {
         return "Performance{"
             + "id=" + id
-            + ", date=" + date
+            + ", startDate=" + startDate
+            + ", endDate=" + endDate
             + ", event=" + (event != null ? event.getId() : null)
             + ", venue=" + (venue != null ? venue.getId() : null)
             + ", economicalPrice=" + economicalPrice
@@ -268,10 +274,13 @@ public class Performance {
         if (!id.equals(that.id)) {
             return false;
         }
-        if (!date.equals(that.date)) {
+        if (!startDate.equals(that.startDate)) {
             return false;
         }
 
+        if (!endDate.equals(that.endDate)) {
+            return false;
+        }
         if (!event.equals(that.event)) {
             return false;
         }
@@ -293,7 +302,8 @@ public class Performance {
     @Override
     public int hashCode() {
         int result = id.hashCode();
-        result = 31 * result + date.hashCode();
+        result = 31 * result + startDate.hashCode();
+        result = 31 * result + endDate.hashCode();
         result = 31 * result + event.hashCode();
         result = 31 * result + venue.hashCode();
         result = 31 * result + economicalPrice.hashCode();
@@ -305,7 +315,8 @@ public class Performance {
 
     public static final class PerformanceBuilder {
         private Long id;
-        private LocalDateTime date;
+        private LocalDateTime startDate;
+        private LocalDateTime endDate;
         private Event event;
         private Venue venue;
         private Long economicalPrice;
@@ -325,11 +336,15 @@ public class Performance {
             return this;
         }
 
-        public PerformanceBuilder withDate(LocalDateTime date) {
-            this.date = date;
+        public PerformanceBuilder withStartDate(LocalDateTime startDate) {
+            this.startDate = startDate;
             return this;
         }
 
+        public PerformanceBuilder withEndDate(LocalDateTime endDate) {
+            this.endDate = endDate;
+            return this;
+        }
 
         public PerformanceBuilder withEvent(Event event) {
             this.event = event;
@@ -364,7 +379,8 @@ public class Performance {
         public Performance build() {
             Performance performance = new Performance();
             performance.setId(id);
-            performance.setDate(date);
+            performance.setStartDate(startDate);
+            performance.setEndDate(endDate);
             performance.setEvent(event);
             performance.setVenue(venue);
             performance.setEconomicalPrice(economicalPrice);

@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,20 +8,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.Modifying;
 
-import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-
-import java.util.List;
-
-public interface EventRepository extends JpaRepository<ApplicationUser, Long> {
+public interface EventRepository extends JpaRepository<Event, Long> {
 
     @Query(value = """
                 SELECT
@@ -120,7 +112,7 @@ public interface EventRepository extends JpaRepository<ApplicationUser, Long> {
 
 
 
-    @Query("SELECT COALESCE(SUM(p.saleFigures), 0) FROM Performance p WHERE p.event.id = :eventId AND TO_CHAR(p.date, 'MM') = :month")
+    @Query("SELECT COALESCE(SUM(p.saleFigures), 0) FROM Performance p WHERE p.event.id = :eventId AND TO_CHAR(p.startDate, 'MM') = :month")
     Long getTotalSaleFigures(@Param("eventId") Long eventId, @Param("month") String month);
 
     /**
@@ -129,6 +121,7 @@ public interface EventRepository extends JpaRepository<ApplicationUser, Long> {
      * @return List of all events ordered by event name
      */
     List<Event> findAllByOrderByNameAsc();
+
 
     /**
      * Query all test events.

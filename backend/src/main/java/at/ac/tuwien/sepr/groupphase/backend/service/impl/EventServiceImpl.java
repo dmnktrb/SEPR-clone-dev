@@ -53,7 +53,9 @@ public class EventServiceImpl implements EventService {
      * @return a two-digit month string (e.g., "01") or the original input if not matched
      */
     public static String normalizeMonth(String month) {
-        if (month == null) return null;
+        if (month == null) {
+            return null;
+        }
 
         switch (month.toUpperCase()) {
             case "JANUARY": return "01";
