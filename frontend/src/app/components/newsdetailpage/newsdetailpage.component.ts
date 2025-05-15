@@ -3,59 +3,163 @@ import {
   OnInit,
   AfterViewInit,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import { NewsPageService } from 'src/app/services/news-page.service';
 import { NewsPage } from 'src/app/dtos/newsPage';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-
 import { Carousel } from 'flowbite';
 import type { CarouselItem, CarouselOptions, CarouselInterface } from 'flowbite';
 import type { InstanceOptions } from 'flowbite';
+import {FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {AuthService} from "../../services/auth.service";
+import {Events} from "../../dtos/events";
+
+import { Pipe, PipeTransform } from '@angular/core';
+import {EventService} from "../../services/event.service";
+
+@Pipe({
+  name: 'filter',
+  standalone: true
+})
+export class FilterPipe implements PipeTransform {
+  transform<T>(items: T[], search: string, key: keyof T): T[] {
+    if (!items || !search) return items;
+    const lowerSearch = search.toLowerCase();
+    return items.filter(item => (item[key] as string).toLowerCase().includes(lowerSearch));
+  }
+}
+
 
 @Component({
   selector: 'app-newsdetailpage',
   templateUrl: './newsdetailpage.component.html',
   styleUrls: ['./newsdetailpage.component.scss'],
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, FilterPipe],
 })
-export class DetailedNewsComponent implements OnInit, AfterViewInit {
+export class DetailedNewsComponent implements OnInit {
   newsPage?: NewsPage;
+  imageUrls: string[];
+  activeSlideIndex = 0;
+  linkedEvents: Events[] = [];
+  allEvents: Events[] = [];
+  eventSearch = '';
+  selectedEventIds = new Set<number>();
 
   constructor(
     private route: ActivatedRoute,
-    private newsPageService: NewsPageService
+    private newsPageService: NewsPageService,
+    private eventService: EventService,
+    private authService: AuthService,
+    private router: Router
   ) { }
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (id) {
-      this.newsPageService.getNewsPageById(id).subscribe({
-        next: (data) => (this.newsPage = data),
+      this.newsPageService.getNewsPageByIdSimple(id).subscribe({
+        next: (data) => {
+          this.newsPage = data;
+          this.loadAllEvents();
+          this.loadImagesAndInitCarousel();
+          this.loadLinkedEvents();
+        },
         error: (err) => console.error('Error loading newspage', err),
       });
     }
   }
 
-  ngAfterViewInit(): void { 
-    const carouselElement = document.getElementById('carousel-example');
+  mergedEvents(): Events[] {
+    const searchResults = this.eventSearch
+      ? this.allEvents.filter(e =>
+        e.title.toLowerCase().includes(this.eventSearch.toLowerCase())
+      )
+      : [];
 
+    const selected = this.allEvents.filter(e => this.selectedEventIds.has(e.id));
+    const map = new Map<number, Events>();
+    [...searchResults, ...selected].forEach(e => map.set(e.id, e));
+    return Array.from(map.values());
+  }
+
+
+  loadLinkedEvents(): void {
+    if (this.newsPage?.id) {
+      this.newsPageService.getLinkedEvents(this.newsPage.id).subscribe({
+        next: (events) => {
+          this.linkedEvents = events;
+          this.selectedEventIds = new Set(events.map(e => e.id)); // initialize set
+        },
+        error: (err) => console.error('Error loading linked events', err),
+      });
+    }
+  }
+
+  loadAllEvents(): void {
+    this.eventService.getAllEventsInFuture().subscribe({
+      next: (events) => this.allEvents = events,
+      error: (err) => console.error('Error loading all events', err),
+    });
+  }
+
+  toggleEvent(event: Events): void {
+    if (!this.newsPage) return;
+
+    if (this.selectedEventIds.has(event.id)) {
+      this.selectedEventIds.delete(event.id);
+    } else {
+      this.selectedEventIds.add(event.id);
+    }
+
+    this.newsPage.eventIds = Array.from(this.selectedEventIds);
+  }
+
+  isValidDate(date: string): boolean {
+    return !isNaN(Date.parse(date));
+  }
+
+  isAdmin(): boolean {
+    console.log(this.authService.getUserRole());
+    return this.authService.getUserRole() === 'ADMIN';
+  }
+
+  loadImagesAndInitCarousel(): void {
+    this.imageUrls = [];
+
+    let loadedCount = 0;
+    const noDuplicates = new Set(this.newsPage?.imageIds ?? []);
+    const imageIds = Array.from(noDuplicates);
+
+    imageIds.forEach((id, index) => {
+      this.newsPageService.getImageBlob(id).subscribe(blob => {
+        const objectUrl = URL.createObjectURL(blob);
+        this.imageUrls.push(objectUrl);
+        loadedCount++;
+
+        if (loadedCount === imageIds.length) {
+          setTimeout(() => this.initCarousel(), 0);
+        }
+      });
+    });
+  }
+
+  initCarousel(): void {
+    const carouselElement = document.getElementById('carousel-example');
     if (!carouselElement) return;
 
-    const items: CarouselItem[] = [0, 1, 2, 3].map((i) => ({
+    const items: CarouselItem[] = this.imageUrls.map((_, i) => ({
       position: i,
       el: document.getElementById(`carousel-item-${i + 1}`),
     }));
 
     const options: CarouselOptions = {
-      defaultPosition: 1,
+      defaultPosition: 0,
       interval: 3000,
       indicators: {
         activeClasses: 'bg-white dark:bg-gray-800',
-        inactiveClasses:
-          'bg-white/50 dark:bg-gray-800/50 hover:bg-white dark:hover:bg-gray-800',
-        items: [0, 1, 2, 3].map((i) => ({
+        inactiveClasses: 'bg-white/50 dark:bg-gray-800/50 hover:bg-white dark:hover:bg-gray-800',
+        items: this.imageUrls.map((_, i) => ({
           position: i,
           el: document.getElementById(`carousel-indicator-${i + 1}`),
         })),
@@ -85,4 +189,35 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     $prevButton?.addEventListener('click', () => carousel.prev());
     $nextButton?.addEventListener('click', () => carousel.next());
   }
+
+  deleteDraft(id: number): void {
+    if (confirm("Are you sure you want to delete this draft?")) {
+      this.newsPageService.deleteNewsPage(id).subscribe({
+        next: () => {
+          this.router.navigate(['/newspage']);
+        },
+        error: (error) => {
+          console.error('Failed to delete draft:', error);
+          alert('An error occurred while deleting the draft.');
+        }
+      });
+    }
+  }
+
+  publishWithChanges() {
+    let page = this.newsPage;
+    page.isDraft = false;
+    page.publishedAt = new Date().toISOString();
+
+    this.newsPageService.saveChanges(page).subscribe({
+      next: (updatedPage) => {
+        this.router.navigate(['/newspage']);
+      },
+      error: (error) => {
+        console.error("Error saving changes", error);
+        alert("Failed to save changes. Please check console.");
+      }
+    });
+  }
+
 }

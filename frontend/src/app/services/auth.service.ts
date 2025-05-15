@@ -52,9 +52,9 @@ export class AuthService {
    */
   getUserRole() {
     if (this.getToken() != null) {
-      console.log(this.getToken())
+      // console.log(this.getToken())
       const decoded: any = jwtDecode(this.getToken());
-      console.log(decoded);
+      // console.log(decoded);
       const authInfo: string[] = decoded.rol;
       if (authInfo.includes('ROLE_ADMIN')) {
         return 'ADMIN';

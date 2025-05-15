@@ -23,7 +23,7 @@ public class Venue {
      * A unique ID to identify the venue.
      */
     @Id
-    //@GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(nullable = false)
     private Long id;
 

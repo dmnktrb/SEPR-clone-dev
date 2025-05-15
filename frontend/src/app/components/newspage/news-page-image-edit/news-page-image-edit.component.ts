@@ -1,8 +1,9 @@
 import {Component, OnInit} from '@angular/core';
 import {NewsPage} from "../../../dtos/newsPage";
-import {Router, RouterLink} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {NewsPageService} from "../../../services/news-page.service";
 import {NgForOf, NgIf} from "@angular/common";
+import {forkJoin} from "rxjs";
 
 @Component({
   selector: 'app-news-page-image-edit',
@@ -17,29 +18,34 @@ import {NgForOf, NgIf} from "@angular/common";
 export class NewsPageImageEditComponent implements OnInit {
 
   pageData: NewsPage;
-  originalPageData: NewsPage;
   imageList: { url: string, id?: number, file?: File }[] = [];
   deletedImageIds: number[] = [];
 
-  constructor(private router: Router, private newsPageService: NewsPageService) {
+  constructor(private route: ActivatedRoute, private router: Router, private newsPageService: NewsPageService) {
   }
 
   ngOnInit(): void {
-    this.pageData = this.deepCopy(this.newsPageService.previewData);
-    this.originalPageData = this.deepCopy(this.newsPageService.previewData);
-
-    this.imageList = [];
-    this.pageData.imageIds = [...new Set(this.pageData.imageIds)]
-
-    for (const id of this.pageData.imageIds ?? []) {
-      this.newsPageService.getImageBlob(id).subscribe({
-        next: (blob: Blob) => {
-          const imageUrl = URL.createObjectURL(blob);
-          this.imageList.push({ url: imageUrl, id: id });
+    this.pageData = new NewsPage();
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    if (id) {
+      this.newsPageService.getNewsPageByIdSimple(id).subscribe({
+        next: (data) => {
+          this.pageData = data;
+          this.imageList = [];
+          this.pageData.imageIds = [...new Set(this.pageData.imageIds)]
+          for (const id of this.pageData.imageIds ?? []) {
+            this.newsPageService.getImageBlob(id).subscribe({
+              next: (blob: Blob) => {
+                const imageUrl = URL.createObjectURL(blob);
+                this.imageList.push({ url: imageUrl, id: id });
+              },
+              error: (err) => {
+                console.error(`Could not load image ID ${id}`, err);
+              }
+            });
+          }
         },
-        error: (err) => {
-          console.error(`Could not load image ID ${id}`, err);
-        }
+        error: (err) => console.error('Error loading newspage', err),
       });
     }
   }
@@ -92,41 +98,56 @@ export class NewsPageImageEditComponent implements OnInit {
 
       reader.readAsDataURL(file);
     }
-
     input.value = '';
   }
 
-  saveChagnedImages() {
-    for (const oldImageId of this.deletedImageIds) {
-      this.newsPageService.removeImage(oldImageId).subscribe({
-        next: () => console.log(`Image ${oldImageId} removed`),
-        error: (err) => console.error(`Failed to remove image ${oldImageId}`, err)
+  saveChangedImages() {
+    if(this.deletedImageIds == null) this.deletedImageIds = [];
+    if(this.pageData.images == null) this.pageData.images = [];
+    const hasImagesToDelete = this.deletedImageIds.length > 0;
+    const hasImagesToUpload = this.pageData.images.length > 0;
+
+    if (hasImagesToDelete) {
+      const deleteCalls = this.deletedImageIds.map(id =>
+        this.newsPageService.removeImage(id)
+      );
+
+      forkJoin(deleteCalls).subscribe({
+        next: () => {
+          console.log('All images deleted');
+
+          if (hasImagesToUpload) {
+            this.uploadImages();
+          } else {
+            this.navigateToNewsPage();
+          }
+        },
+        error: (err) => console.error('Image deletion failed:', err)
       });
+    } else if (hasImagesToUpload) {
+      this.uploadImages();
+    } else {
+      this.navigateToNewsPage();
     }
+  }
 
-    this.newsPageService.previewData = {
-      id: this.pageData.id,
-      title: this.pageData.title,
-      text: this.pageData.text,
-      imageIds: this.pageData.imageIds,
-      eventIds: this.pageData.eventIds,
-      summary: this.pageData.summary,
-      isDraft: this.pageData.isDraft,
-      publishedAt: this.pageData.publishedAt,
-      images: this.pageData.images,
-      imageUrls: [],
-      filetype: this.pageData.filetype
-    };
+  private uploadImages() {
+    this.newsPageService.changeImages(
+      this.pageData.images,
+      this.pageData.filetype,
+      this.pageData.id
+    ).subscribe({
+      next: () => this.navigateToNewsPage(),
+      error: (err) => console.error('Image upload failed:', err)
+    });
+  }
 
-    this.router.navigate(['/news/preview']);
+  private navigateToNewsPage() {
+    this.router.navigate(['/newspages', this.pageData.id]);
   }
 
   cancelChanges(): void {
-    this.newsPageService.previewData = this.deepCopy(this.originalPageData);
-    this.router.navigate(['/news/preview']);
+    this.router.navigate(['/newspages', this.pageData.id]);
   }
 
-  private deepCopy(obj: any): any {
-    return structuredClone(obj); // for Angular 15+ / modern browser support
-  }
 }

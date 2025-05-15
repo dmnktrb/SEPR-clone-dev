@@ -56,6 +56,7 @@ export class NewsPageService {
    * @param NewsPage to persist
    */
   createNewsPage(NewsPage: NewsPage): Observable<any> {
+    console.log("START CREATION " + NewsPage)
     const formData = new FormData();
     formData.append('id', '0');
     formData.append('title', NewsPage.title);
@@ -74,6 +75,7 @@ export class NewsPageService {
     }
     const eventIds = NewsPage.eventIds ?? [];
     formData.append('eventIds', JSON.stringify(eventIds));
+    console.log("FINISHED FORMDATA " + formData)
     return this.httpClient.post(this.newsPageBaseUri, formData);
   }
 
@@ -100,7 +102,20 @@ export class NewsPageService {
     }
     const eventIds = NewsPage.eventIds ?? [];
     formData.append('eventIds', JSON.stringify(eventIds.length > 0 ? eventIds : []));
+    console.log(formData)
     return this.httpClient.put(this.newsPageBaseUri, formData);
+  }
+
+  changeImages(newsImages: File[], filetypes: Map<number, string>, newsPageId: number){
+    const formData = new FormData();
+    formData.append('id', String(newsPageId));
+    if (newsImages && newsImages.length > 0) {
+      newsImages.forEach((file, index) => {
+        formData.append('NewImages', file);
+        formData.append('filetypes', filetypes.get(index) ?? 'image/png');
+      });
+    }
+    return this.httpClient.put(`${this.newsPageBaseUri}/changeImages`,formData);
   }
 
   deleteNewsPage(id: number): Observable<void> {
@@ -116,9 +131,9 @@ export class NewsPageService {
   }
 
   getUnreadNewsPages(ids: number[]): Observable<NewsPage[]> {
+    console.log("GETTING UNREAD NEWS")
     return this.httpClient.post<NewsPage[]>(`${this.newsPageBaseUri}/unread`, ids);
   }
-
 
   getLinkedEvents(id: number): Observable<Events[]> {
     return this.httpClient.get<Events[]>(`${this.newsPageBaseUri}/events/${id}`);

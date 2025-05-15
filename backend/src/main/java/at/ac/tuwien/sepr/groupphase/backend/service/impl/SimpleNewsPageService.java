@@ -66,19 +66,20 @@ public class SimpleNewsPageService implements NewsPageService {
             .orElseThrow(() -> new NotFoundException("Could not find message with id " + id));
     }
 
-
-
     @Override
     @Transactional
     public DetailedNewsPageDto publishNewsPage(DetailedNewsPageDto newsPage) {
         LOGGER.debug("Publish new newsPage {}", newsPage);
+        System.out.println("PUBLISHING NEWSPAGE");
         if (newsPage.isDraft()) {
+            System.out.println("ADDING YEAR IF DRAFT");
             newsPage.setPublishedAt(LocalDateTime.MAX.minusYears(1));
         } else {
+            System.out.println("ADDING DATE IF NO DRAFT");
             newsPage.setPublishedAt(LocalDateTime.now());
         }
         NewsPage saved = newsPageRepository.save(mapForSaving(newsPage));
-        System.out.println(saved.getEvents());
+        System.out.println(saved);
         LOGGER.info("NewsPage saved with id {} and title '{}'", saved.getId(), saved.getTitle());
         return mapForSavingInverse(saved);
     }
@@ -176,6 +177,25 @@ public class SimpleNewsPageService implements NewsPageService {
             })
             .toArray(BasicEventInfoDto[]::new);
     }
+
+    @Override
+    @Transactional
+    public DetailedNewsPageDto changeImages(DetailedNewsPageDto newsPageDto) {
+        Long newsPageId = newsPageDto.getId();
+
+        NewsPage newsPage = newsPageRepository.findById(newsPageId)
+            .orElseThrow(() -> new NotFoundException("NewsPage with ID " + newsPageId + " not found"));
+
+        List<Image> uploadedImages = newsPageDto.getImages().stream()
+            .map(img -> {
+                img.setNewsPage(newsPage);
+                return imageRepository.save(img);
+            })
+            .toList();
+
+        return mapForSavingInverse(this.newsPageRepository.findNewsPageById(newsPageId));
+    }
+
 
 
     private NewsPage mapForSaving(DetailedNewsPageDto newsPageDto) {

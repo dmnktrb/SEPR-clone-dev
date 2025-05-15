@@ -89,10 +89,12 @@ export class ApplicationuserService {
   }
 
   getReadNewsByEmail(email: string): Observable<ReadNewsByUser> {
+    console.log("GETTING READ NEWS BY USER")
     return this.httpClient.get<ReadNewsByUser>(`${this.userBaseUri}/readNews/${email}`);
   }
 
   markNewsAsRead(newsPageId: number, email: string): Observable<void>{
+    console.log("MARKING NEWS AS READ IN SERVICE")
     return this.httpClient.put<void>(`${this.userBaseUri}/readNews/${email}/${newsPageId}`, {});
   }
 }

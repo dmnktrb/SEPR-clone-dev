@@ -79,6 +79,7 @@ export class NewsPageFormComponent implements OnInit {
    * @param NewsPage the NewsPage which should be created
    */
   private createNewsPage(NewsPage: NewsPage) {
+    console.log("CREATING NEWSPAGE " + NewsPage)
     this.newsPageService.createNewsPage(NewsPage).subscribe({
         next:  () => {
           this.router.navigate(['/newspage']).then(r => console.log(r));

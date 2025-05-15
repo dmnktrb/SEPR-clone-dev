@@ -28,7 +28,16 @@ import java.util.List;
 import java.util.Optional;
 
 
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import org.springframework.web.multipart.MultipartFile;
 
@@ -117,7 +126,6 @@ public class NewsPageEndpoint {
         @RequestParam("eventIds") String eventIdsJson) throws IOException {
         LOGGER.info("POST /api/v1/newsPages - id: {}, title: {}, summary: {}, text: {}, isDraft: {}, filetype: {}, eventIdsJson: {}",
             id, title, summary, text, isDraft, filetypes, eventIdsJson);
-        System.out.println(eventIdsJson);
         DetailedNewsPageDto newspageDto = mapToDetailedNewsPageDto(id, title, summary, text, isDraft, image, filetypes, eventIdsJson);
         DetailedNewsPageDto savedNewsPage =  this.newsPageService.publishNewsPage(newspageDto);
         return mapToResponseDto(savedNewsPage);
@@ -149,9 +157,23 @@ public class NewsPageEndpoint {
     }
 
     @Secured("ROLE_ADMIN")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PutMapping(path = "/changeImages", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public NewsPageCreationResponseDto changeImages(
+        @RequestParam("id") Long id,
+        @RequestParam(value = "filetypes", required = false) List<String> filetypes,
+        @RequestParam(value = "NewImages", required = false) MultipartFile[] image
+    ) throws IOException {
+        LOGGER.info("PUT /api/v1/newsPages - id: {}, filetypes: {}", id, filetypes);
+        DetailedNewsPageDto newsPageDto = mapToDetailedNewsPageDto(id, "", "", "", true, image, filetypes, null);
+        DetailedNewsPageDto changedNewsPageWithImages = this.newsPageService.changeImages(newsPageDto);
+        return mapToResponseDto(changedNewsPageWithImages);
+    }
+
+    @Secured("ROLE_ADMIN")
     @PutMapping(path = "/publish/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void update(@PathVariable("id") Long id) {
+    public void publish(@PathVariable("id") Long id) {
         LOGGER.info("PUT publishing /api/v1/newsPages/publish/{}", id);
         this.newsPageService.publishDraft(id);
     }

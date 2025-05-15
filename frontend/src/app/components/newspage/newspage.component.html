@@ -9,63 +9,6 @@
 
 <div class="mt-0 mb-2 container" >
 
-  <div class="row p-2 mb-4">
-
-    <ng-template #messageAddModal let-modal>
-      <div class="modal-header">
-        <h5 class="modal-title">Newspage</h5>
-        <button type="button" class="close" (click)="modal.dismiss('X')" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <form (ngSubmit)="addNewsPage(messageForm)" #messageForm="ngForm">
-
-          <div class="form-group">
-            <label for="inputTitle">Title</label>
-            <input type="text" name="title" class="form-control" id="inputTitle" required
-                   aria-describedby="titleHelp" placeholder="Enter title" [(ngModel)]="currentNewsPage.title" [readOnly]="currentNewsPage.id">
-            <div *ngIf="submitted && messageForm.controls.title.errors" class="error">
-              <small class="form-text text-warning" *ngIf="messageForm.controls.title.errors.required">Your title
-                is
-                required!
-              </small>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="inputSummary">Summary</label>
-            <textarea rows="3" name="summary" class="form-control" id="inputSummary" required
-                      aria-describedby="summaryHelp" placeholder="Enter summary" [(ngModel)]="currentNewsPage.summary" [readOnly]="currentNewsPage.id"></textarea>
-            <div *ngIf="submitted && messageForm.controls.summary.errors" class="error">
-              <small class="form-text text-warning" *ngIf="messageForm.controls.summary.errors.required">Your
-                summary is
-                required!
-              </small>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="inputText">Text</label>
-            <textarea rows="6" name="text" class="form-control" id="inputText" required
-                      aria-describedby="textHelp" placeholder="Enter text" [(ngModel)]="currentNewsPage.text" [readOnly]="currentNewsPage.id"></textarea>
-            <div *ngIf="submitted && messageForm.controls.text.errors" class="error">
-              <small class="form-text text-warning" *ngIf="messageForm.controls.text.errors.required">Your text is
-                required!
-              </small>
-            </div>
-          </div>
-
-          <button type="button" (click)="addNewsPage(messageForm)" id="add-msg" class="btn btn-success float-right" *ngIf="!currentNewsPage.id">Add newsPage</button>
-
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="close-modal-btn" (click)="modal.dismiss('close')">Close</button>
-      </div>
-    </ng-template>
-  </div>
-
   <div class="flex space-x-2 p-2 mb-2 bg-[#020D2B] rounded-xl">
     <button
       (click)="changeActiveTab('news')"
@@ -90,40 +33,65 @@
 
     <button
       *ngIf="isAdmin()"
-      (click)="openAddModal(messageAddModal)"
+      [routerLink]="['/newspage/create']"
       class="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-400 hover:text-gray-300 bg-[#020D2B] font-semibold cursor-pointer transition">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
       </svg>
       <span>Create News</span>
     </button>
+
+    <button
+      *ngIf="isAdmin()"
+      (click)="changeBetweenDraft()"
+      class="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-400 hover:text-gray-300 bg-[#020D2B] font-semibold cursor-pointer transition">
+      <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5s8.268 2.943 9.542 7c-1.274 4.057-5.065 7-9.542 7s-8.268-2.943-9.542-7z" />
+      </svg>
+      <span>{{ !showDrafts ? "Change to Drafts" : "Change to Published News" }}</span>
+    </button>
+
+    <div
+      *ngIf="isAdmin()"
+      class="px-4 py-2 rounded-lg font-semibold text-gray-400 bg-[#020D2B] whitespace-nowrap">
+      {{ showDrafts ? "Showing Drafts" : "Showing Published News" }}
+    </div>
+
   </div>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 px-2">
-    <div *ngFor="let news of getNewsPage()" class="bg-[#625CBB2B] text-white rounded-xl shadow p-4 flex flex-col justify-between h-65 border-[#302E53]">
+    <div *ngFor="let news of getNewsPage()" class="relative bg-[#625CBB2B] text-white rounded-xl shadow p-4 flex flex-col justify-between h-65 border-[#302E53]">
       <div>
-        <button *ngIf="showDrafts"
-                (click)="deleteDraft(newsPage.id)"
-                class="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white rounded w-6 h-6 text-xs font-bold flex items-center justify-center z-10">
-          ✕
-        </button>
-        <button *ngIf="showDrafts"
-                type="button"
-                (click)="publish(newsPage.id)"
-                class="absolute top-2 right-10 bg-green-700 hover:bg-green-950 text-white rounded w-6 h-6 text-xs font-bold flex items-center justify-center z-10">
-          ✓
-        </button>
-        <button *ngIf="showDrafts"
-                type="button"
-                (click)="showPreview(newsPage.id)"
-                class="absolute top-2 right-18 bg-amber-500 hover:bg-amber-600 text-white rounded w-6 h-6 text-xs font-bold flex items-center justify-center z-10">
-          📖
-        </button>
+        <div *ngIf="showSuccessMessage" class="fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded shadow-lg z-50 transition-opacity duration-300">
+          Published successfully!
+        </div>
+        <div class="absolute top-2 right-2 flex space-x-2 z-10">
+          <button *ngIf="showDrafts"
+                  (click)="deleteDraft(news.id)"
+                  class="w-8 h-8 mx-1 bg-red-600 hover:bg-red-700 text-white rounded flex items-center justify-center text-xs font-medium z-10">
+            <span class="material-symbols-outlined text-base leading-none">delete</span>
+          </button>
+          <button *ngIf="showDrafts"
+                  type="button"
+                  [routerLink]="['/newspages', news.id]"
+                  class="w-8 h-8 mx-1 bg-amber-600 hover:bg-amber-700 text-white rounded flex items-center justify-center text-xs font-medium z-10">
+            <span class="material-symbols-outlined text-base leading-none">preview</span>
+          </button>
+          <button *ngIf="showDrafts"
+                  type="button"
+                  (click)="publish(news.id)"
+                  class="w-8 h-8 mx-1 bg-green-800 hover:bg-green-700 text-white rounded flex items-center justify-center text-xs font-medium z-10">
+            <span class="material-symbols-outlined text-base leading-none">save</span>
+          </button>
+        </div>
         <div class="flex items-center space-x-2 text-sm text-gray-400">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10m-11 6h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
-          <span>{{ news.publishedAt | date }}</span>
+          <span>
+            {{ isValidDate(news.publishedAt) ? (news.publishedAt | date : 'medium') : 'No publish date set' }}
+          </span>
         </div>
 
         <h3 class="text-lg font-semibold mt-1 summary-truncate">{{ news.title }}</h3>
@@ -134,11 +102,11 @@
       </div>
 
       <button (click)="markNewsPageAsRead(news.id)"
+              *ngIf="!showDrafts"
               class="block w-full text-center bg-[#5249D0] hover:bg-indigo-600 transition text-white text-sm font-medium rounded py-2">
         Read More
       </button>
     </div>
   </div>
-
 </div>
 

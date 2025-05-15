@@ -49,6 +49,8 @@ public interface NewsPageService {
 
     BasicEventInfoDto[] getEvents(Long id);
 
+    DetailedNewsPageDto changeImages(DetailedNewsPageDto newsPageDto);
+
     /**
      * Gets all the newspages a user has not read yet.
      *

@@ -1,17 +1,12 @@
-import {ChangeDetectorRef, Component, OnInit, TemplateRef, ViewChild, ViewChildren} from '@angular/core';
+import {Component, OnInit, TemplateRef} from '@angular/core';
 import {NewsPageService} from '../../services/news-page.service';
 import {NewsPage} from '../../dtos/newsPage';
-import {NgbModal, NgbPaginationConfig} from '@ng-bootstrap/ng-bootstrap';
-import {UntypedFormBuilder, NgForm} from '@angular/forms';
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {AuthService} from '../../services/auth.service';
 import {Events} from "../../dtos/events";
 import {EventService} from "../../services/event.service";
-import {forEach} from "lodash";
-import {convertElementSourceSpanToLoc} from "@angular-eslint/template-parser/dist/convert-source-span-to-loc";
-import {NavigationEnd, Router} from "@angular/router";
-import {filter} from "rxjs";
-import {NewsPagePreviewComponent} from "./news-page-preview/news-page-preview.component";
-import {ApplicationUser, ReadNewsByUser} from '../../dtos/applicationUser';
+import {Router} from "@angular/router";
+import {ReadNewsByUser} from '../../dtos/applicationUser';
 import {ApplicationuserService} from "../../services/applicationuser.service";
 import {Observable} from "rxjs";
 
@@ -27,7 +22,8 @@ export class NewspageComponent implements OnInit {
   errorMessage = '';
   // After first submission attempt, form validation will start
   submitted = false;
-  showDrafts = false;
+  showSuccessMessage = false;
+  showDrafts;
 
   currentNewsPage: NewsPage;
   allEvents: Events[] = []
@@ -39,9 +35,6 @@ export class NewspageComponent implements OnInit {
 
   constructor(private newsPageService: NewsPageService,
               private eventService: EventService,
-              private ngbPaginationConfig: NgbPaginationConfig,
-              private formBuilder: UntypedFormBuilder,
-              private cd: ChangeDetectorRef,
               private authService: AuthService,
               private modalService: NgbModal,
               private applicationUserService: ApplicationuserService,
@@ -50,7 +43,7 @@ export class NewspageComponent implements OnInit {
 
 
   ngOnInit() {
-    this.showDrafts = false;
+    this.showDrafts = true;
     this.loadNewsPage();
     this.currentNewsPage = new NewsPage();
     this.getAllEvents();
@@ -85,38 +78,13 @@ export class NewspageComponent implements OnInit {
    * @return all Read news by a user
    */
   getReadNewsByUser(): Observable<ReadNewsByUser> {
+    console.log("GETTING READ NEWS OF USER")
     return this.applicationUserService.getReadNewsByEmail(this.authService.getUserEmail())
   }
 
   openAddModal(newsPageAddModal: TemplateRef<any>) {
     this.currentNewsPage = new NewsPage();
     this.modalService.open(newsPageAddModal, {ariaLabelledBy: 'modal-basic-title'});
-  }
-
-  openExistingNewsPageModal(id: number) {
-    this.newsPageService.getNewsPageByIdSimple(id).subscribe({
-      next: res => {
-        this.currentNewsPage = res;
-        this.currentNewsPage.imageUrls = [];
-        this.currentNewsPage.eventIds = res.eventIds;
-        this.newsPageService.previewData = {
-          id: res.id,
-          title: res.title,
-          text: res.text,
-          imageIds: res.imageIds,
-          eventIds: res.eventIds,
-          summary: res.summary,
-          isDraft: res.isDraft,
-          publishedAt: res.publishedAt,
-          imageUrls: this.currentNewsPage.imageUrls,
-          images: this.currentNewsPage.images,
-        };
-        this.router.navigate(['/news/preview']);
-      },
-      error: err => {
-        this.defaultServiceErrorHandling(err);
-      }
-    });
   }
 
   /**
@@ -137,8 +105,6 @@ export class NewspageComponent implements OnInit {
    */
   addNewsPage(form) {
     this.submitted = true;
-
-
     if (form.valid) {
       this.currentNewsPage.publishedAt = new Date().toISOString();
       this.createNewsPage(this.currentNewsPage);
@@ -159,6 +125,7 @@ export class NewspageComponent implements OnInit {
    * @param id the id of the newspage that should be marked as read
    */
   public markNewsPageAsRead(id: number) {
+    console.log("MARKING NEWSPAGE AS READ")
     if (!this.isNewsRead(id)) {
       console.log('markNewsPageAsRead called with id:', id);
       this.applicationUserService.markNewsAsRead(id, this.authService.getUserEmail())
@@ -213,17 +180,6 @@ export class NewspageComponent implements OnInit {
     );
   }
 
-  private saveChangesToNewsPage(NewsPage: NewsPage){
-    this.newsPageService.saveChanges(NewsPage).subscribe({
-      next: (response) =>{
-        this.loadNewsPage();
-      },
-      error: err =>
-        this.defaultServiceErrorHandling(err)
-    }
-    );
-  }
-
   /**
    * Loads the specified page of NewsPage from the backend. Here, only unread news are loaded
    */
@@ -254,7 +210,7 @@ export class NewspageComponent implements OnInit {
               }
             });
           } else {
-            this.newsPageService.getNewspage().subscribe({
+            this.newsPageService.getNewspageSimple().subscribe({
               next: (NewsPage: NewsPage[]) => {
                 this.newsPage = NewsPage;
               },
@@ -293,6 +249,7 @@ export class NewspageComponent implements OnInit {
 
   changeBetweenDraft(){
     this.showDrafts = !this.showDrafts;
+    this.loadNewsPage();
   }
 
   deleteDraft(id: number): void {
@@ -312,8 +269,7 @@ export class NewspageComponent implements OnInit {
   publish(id: number) {
     this.newsPageService.publish(id).subscribe({
       next: () => {
-        this.getAllEvents();
-        this.loadNewsPage();
+        this.showSuccessPopup();
     },
       error: (error) => {
         this.defaultServiceErrorHandling(error);
@@ -321,28 +277,13 @@ export class NewspageComponent implements OnInit {
     })
   }
 
-  public showPreview(id: number) {
-    this.newsPageService.getNewsPageByIdSimple(id).subscribe({
-      next: (page) => {
-        this.newsPageService.previewData = {
-          id: page.id,
-          title: page.title,
-          text: page.text,
-          imageIds: page.imageIds,
-          eventIds: page.eventIds,
-          summary: page.summary,
-          isDraft: page.isDraft,
-          publishedAt: page.publishedAt
-        };
-        this.router.navigate(['/news/preview']);
-      },
-      error: (err) => {
-        console.error('Error loading NewsPage:', err);
-      }
-    });
+  showSuccessPopup() {
+    this.showSuccessMessage = true;
+    this.getAllEvents();
+    setTimeout(() => {
+      this.showSuccessMessage = false;
+      this.loadNewsPage();
+    }, 500);
   }
-
-
-
 
 }
