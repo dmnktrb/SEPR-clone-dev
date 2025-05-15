@@ -41,7 +41,7 @@ public class Performance {
     /**
      * The amount of tickets that were sold of this performance.
      */
-    @Column(nullable = false)
+    @Column(nullable = true)
     private Long saleFigures;
 
 
