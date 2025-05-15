@@ -76,7 +76,7 @@ export class AuthService {
   }
 
   /**
-   * Returns true if the user is an admin 
+   * Returns true if the user is an admin
    */
   isAdmin() {
     return this.getUserRole() == "ADMIN";
