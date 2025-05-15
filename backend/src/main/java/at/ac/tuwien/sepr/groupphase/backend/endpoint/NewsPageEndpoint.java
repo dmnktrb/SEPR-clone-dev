@@ -120,7 +120,7 @@ public class NewsPageEndpoint {
     /**
      * Retrieves a specific news page as a creation response DTO.
      */
-    @Secured("ROLE_ADMIN")
+    @Secured("ROLE_USER")
     @GetMapping(value = "/{id}/simple")
     public NewsPageCreationResponseDto findResponseDto(@PathVariable(name = "id") Long id) throws ValidationException {
         LOGGER.info("GET /api/v1/newsPages/id/simple");
