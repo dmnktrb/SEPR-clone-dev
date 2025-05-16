@@ -1,0 +1,223 @@
+.ticket-container {
+  padding-top: 2rem;
+  width: 100%;
+}
+
+.tab-navigation {
+  display: flex;
+  margin-bottom: 24px;
+  background-color: #1a1e2e;
+  border-radius: 8px;
+  padding: 4px;
+  width: fit-content;
+}
+
+.tab-button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  color: #b4b7c5;
+  cursor: pointer;
+}
+
+.tab-button.active {
+  background-color: #6d28d9;
+  color: white;
+}
+
+.ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.ticket-card {
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
+  background-color: #302e53;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.ticket-card.paid {
+  border: 1px solid #10b981;
+}
+
+.ticket-card.reserved {
+  border: 1px solid #f59e0b;
+}
+
+.event-header {
+  padding: 0.7rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.1rem;
+}
+
+.event-title {
+  font-size: 1rem;
+  font-weight: bold;
+  margin-bottom: 0.1rem;
+}
+
+.ticket-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 1rem;
+  gap: 0.5rem;
+  overflow-y: auto;
+  font-size: 0.8rem;
+  height: 7.7rem;
+  margin-bottom: 1rem;
+}
+.ticket-number {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ticket-item {
+  background-color: #3e3c6d;
+  border: 1px solid #2f2d57;
+  border-radius: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem;
+}
+
+.ticket {
+  display: flex;
+  flex-direction: row;
+
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.equal {
+  width: 6rem;
+}
+
+.performance-date {
+  font-size: 0.8rem;
+  font-weight: thinner;
+  color: #fcfbf751;
+  margin: 0rem;
+}
+
+.ticket-icon {
+  color: #fcfbf7;
+}
+
+.price {
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.card-footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0rem 1rem 0.7rem 1rem;
+  gap: 1rem;
+}
+
+.status-ind {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.total-section {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 0.05rem solid white;
+  width: 100%;
+}
+
+.total-label {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.total-price {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.status-dot.paid {
+  background-color: #10b981;
+}
+
+.status-dot.cancelled {
+  background-color: #b91010;
+}
+
+.status-dot.reserved {
+  background-color: #f59e0b;
+}
+
+.action-button {
+  background-color: #6d28d9;
+  color: white;
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+}
+
+.ticket-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.ticket-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ticket-list::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.ticket-list::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.4);
+}

@@ -1,17 +1,15 @@
-import {Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {Globals} from '../global/globals';
+import { Injectable } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { Observable } from "rxjs";
+import { Globals } from "../global/globals";
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root",
 })
 export class TicketService {
+  private ticketBaseUri: string = this.globals.backendUri + "/tickets";
 
-  private ticketBaseUri: string = this.globals.backendUri + '/tickets';
-
-  constructor(private httpClient: HttpClient, private globals: Globals) {
-  }
+  constructor(private httpClient: HttpClient, private globals: Globals) {}
 
   /**
    * Gets ticket by ID
@@ -45,7 +43,9 @@ export class TicketService {
    * @param id of the ticket
    */
   getSeatCategory(id: number): Observable<string> {
-    return this.httpClient.get<string>(`${this.ticketBaseUri}/${id}/seatCategory`);
+    return this.httpClient.get<string>(
+      `${this.ticketBaseUri}/${id}/seatCategory`
+    );
   }
 
   /**
@@ -69,7 +69,17 @@ export class TicketService {
    * @param id of the ticket
    */
   getPaymentStatus(id: number): Observable<string> {
-    return this.httpClient.get<string>(`${this.ticketBaseUri}/${id}/paymentStatus`);
+    return this.httpClient.get<string>(
+      `${this.ticketBaseUri}/${id}/paymentStatus`
+    );
+  }
+
+  getTicketsByNameAndCategory(searchMyTicketsDto: any): Observable<any[]> {
+    console.log("API call for the tickets with the DTO:", searchMyTicketsDto);
+
+    return this.httpClient.post<any[]>(
+      `${this.ticketBaseUri}/search/myTickets`,
+      searchMyTicketsDto
+    );
   }
 }
-
