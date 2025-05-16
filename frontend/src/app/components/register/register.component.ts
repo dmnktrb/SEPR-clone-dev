@@ -38,6 +38,9 @@ export class RegisterComponent implements OnInit {
   constructor(private service: AuthService, private router: Router,private http: HttpClient) {}
 
   ngOnInit() {
+    if (this.service.isLoggedIn()) {
+      this.router.navigate(['/']);
+    }
     this.getCountries();
   }
 

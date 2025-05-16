@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -48,10 +49,19 @@ public interface ApplicationUserService extends UserDetailsService {
      *
      * @param userRegistrationDto data of user to register
      * @return the JWT, if successful
-     * @throws ValidationException if there exists a ValidationException (e.g password does not match confirm pw)
+     * @throws ValidationException if there exists a ValidationException (e.g. password does not match confirm pw)
      * @throws AuthenticationServiceException if there already exists a user with that email
      */
     String registration(UserRegistrationDto userRegistrationDto) throws ValidationException, AuthenticationServiceException;
+
+    /**
+     * Updates a user profile.
+     *
+     * @return the JWT, if successful
+     * @throws ValidationException if there exists a ValidationException (e.g. password does not match confirm pw)
+     * @throws AuthenticationServiceException if there already exists a user with that email
+     */
+    String updateUserData(UserUpdateDto userUpdateDto) throws ValidationException, AuthenticationServiceException;
 
     /**
      * marks a newspage with a specified id as read.

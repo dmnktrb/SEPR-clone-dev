@@ -1,12 +1,12 @@
-import {Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {Observable, tap} from 'rxjs';
-import {Globals} from '../global/globals';
-import {ApplicationUser, ReadNewsByUser} from "../dtos/applicationUser";
-import {NewsPage} from "../dtos/newsPage";
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+import { Globals } from '../global/globals';
+import { ApplicationUser, ReadNewsByUser } from "../dtos/applicationUser";
+import { NewsPage } from "../dtos/newsPage";
 import { RegisterUserDto } from '../dtos/RegisterUserDto';
-import {AuthRequest} from '../dtos/auth-request';
-import {jwtDecode} from 'jwt-decode';
+import { AuthRequest } from '../dtos/auth-request';
+import { jwtDecode } from 'jwt-decode';
 
 @Injectable({
   providedIn: 'root'
@@ -84,6 +84,7 @@ export class ApplicationuserService {
     return this.httpClient.delete<void>(`${this.userBaseUri}/${id}`);
   }
 
+
   getUserByEmail(email: string): Observable<ApplicationUser> {
     return this.httpClient.get<ApplicationUser>(`${this.userBaseUri}/${email}`);
   }
@@ -92,7 +93,7 @@ export class ApplicationuserService {
     return this.httpClient.get<ReadNewsByUser>(`${this.userBaseUri}/readNews/${email}`);
   }
 
-  markNewsAsRead(newsPageId: number, email: string): Observable<void>{
+  markNewsAsRead(newsPageId: number, email: string): Observable<void> {
     return this.httpClient.put<void>(`${this.userBaseUri}/readNews/${email}/${newsPageId}`, {});
   }
 }

@@ -13,6 +13,8 @@ import { CreateEventPageComponent } from './components/events/create-event-page/
 import { AdminGuard } from './guards/admin.guard';
 import {RegisterComponent} from "./components/register/register.component";
 import { DetailedNewsComponent } from "./components/newsdetailpage/newsdetailpage.component";
+import { ProfileComponent } from "./components/profile/profile.component";
+import { EventUpcomingOverviewComponent } from "./components/events/upcomingEvents/event-upcoming-overview.component";
 
 const routes: Routes = [
   { path: "", component: HomeComponent },
@@ -31,6 +33,15 @@ const routes: Routes = [
   {
     path: "events",
     component: TotalOverviewComponent,
+  },
+  {
+    path: "event/upcoming",
+    component: EventUpcomingOverviewComponent,
+  },
+  {
+    path: "profile",
+    canActivate: mapToCanActivate([AuthGuard]),
+    component: ProfileComponent,
   },
   {
     path: "event/create",

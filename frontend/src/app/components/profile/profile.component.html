@@ -1,0 +1,345 @@
+<div class="flex min-h-screen">
+  <!-- Sidebar (links) -->
+  <div
+    class="hidden md:block sidebar bg-blue-900 text-white w-max h-max rounded-2xl sticky top-20 p-6 text-white"
+  >
+    <div class="text-xl mb-4">Personal Section</div>
+    <ul id="menu" class="space-y-2 text-white">
+  <li>
+    <a
+      href="#myProfile"
+      [class.bg-blue-400]="activeSection === 'myProfile'"
+      [class.rounded]="activeSection === 'myProfile'"
+      [class.p-1]="activeSection === 'myProfile'"
+      class="menu-item p-2 hover:bg-blue-400 hover:p-1 hover:rounded-lg text-white"
+      >My Profile</a
+    >
+  </li>
+  <li>
+    <a
+      href="#myRewards"
+      [class.bg-blue-400]="activeSection === 'myRewards'"
+      [class.rounded]="activeSection === 'myRewards'"
+      [class.p-1]="activeSection === 'myRewards'"
+      class="menu-item p-2 hover:bg-blue-400 hover:p-1 hover:rounded-lg text-white"
+      >My Rewards</a
+    >
+  </li>
+  <li>
+    <a
+      href="#myTickets"
+      [class.bg-blue-400]="activeSection === 'myTickets'"
+      [class.rounded]="activeSection === 'myTickets'"
+      [class.p-1]="activeSection === 'myTickets'"
+      class="menu-item p-2 hover:bg-blue-400 hover:p-1 hover:rounded-lg text-white"
+      >My Tickets</a
+    >
+  </li>
+  <li>
+    <a
+      href="#changePassword"
+      [class.bg-blue-400]="activeSection === 'changePassword'"
+      [class.rounded]="activeSection === 'changePassword'"
+      [class.p-1]="activeSection === 'changePassword'"
+      class="menu-item p-2 hover:bg-blue-400 hover:p-1 hover:rounded-lg text-white"
+      >Change Password</a
+    >
+  </li>
+  <li>
+    <a
+      href="#deleteAccount"
+      [class.bg-blue-400]="activeSection === 'deleteAccount'"
+      [class.rounded]="activeSection === 'deleteAccount'"
+      [class.p-1]="activeSection === 'deleteAccount'"
+      class="menu-item p-2 hover:bg-blue-400 hover:p-1 hover:rounded-lg text-white"
+      >Delete Account</a
+    >
+  </li>
+</ul>
+
+  </div>
+  <div class="flex-1 flex items-center justify-center p-6 flex-col gap-20">
+    <section id="myProfile" class="md:w-1/2 flex flex-col gap-2">
+      Personal Data
+      <div class="md:w-full mx-auto p-8 bg-blue-900 rounded-2xl shadow-lg">
+        <form
+          #form="ngForm"
+          (ngSubmit)="onSubmit(form)"
+          class="placeholder-opacity-50"
+        >
+          <div class="grid gap-6 mb-6 md:grid-cols-2">
+            <div>
+              <label
+                for="first_name"
+                class="block mb-2 text-sm font-medium text-white"
+                >First name *</label
+              >
+              <input
+                type="text"
+                id="first_name"
+                name="firstName"
+                [(ngModel)]="user.firstName"
+                pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+                #firstNameRef="ngModel"
+                [ngClass]="{
+                  'border-red-700':
+                    firstNameRef.invalid && firstNameRef.touched,
+                  'text-red-500': firstNameRef.invalid && firstNameRef.touched,
+                  'border-gray-300':
+                    !firstNameRef.invalid || !firstNameRef.touched,
+                  'text-black': !firstNameRef.invalid && firstNameRef.touched
+                }"
+                required
+                class="border-2 bg-white text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                placeholder="John"
+              />
+              <div
+                *ngIf="firstNameRef.invalid && firstNameRef.value.trim() !== ''"
+                class="text-red-500 text-sm mt-1 absolute"
+              >
+                only letters and spaces allowed
+              </div>
+            </div>
+
+            <div>
+              <label
+                for="last_name"
+                class="block mb-2 text-sm font-medium text-white"
+                >Last name *</label
+              >
+              <input
+                type="text"
+                id="last_name"
+                name="lastName"
+                [(ngModel)]="user.lastName"
+                pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+                #lastNameRef="ngModel"
+                [ngClass]="{
+                  'border-red-700': lastNameRef.invalid && lastNameRef.touched,
+                  'text-red-500': lastNameRef.invalid && lastNameRef.touched,
+                  'border-gray-300':
+                    !lastNameRef.invalid || !lastNameRef.touched,
+                  'text-black': !lastNameRef.invalid && lastNameRef.touched
+                }"
+                required
+                class="border-2 bg-white text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                placeholder="Doe"
+              />
+              <div
+                *ngIf="lastNameRef.invalid && lastNameRef.value.trim() !== ''"
+                class="text-red-500 text-sm mt-1 absolute"
+              >
+                only letters and spaces allowed
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-6">
+            <label for="email" class="block mb-2 text-sm font-medium text-white"
+              >Email address *</label
+            >
+            <input
+              type="email"
+              id="email"
+              name="email"
+              [(ngModel)]="user.email"
+              required
+              pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+              #email="ngModel"
+              (blur)="email.control.markAsTouched()"
+              [ngClass]="{
+                'border-red-700': email.invalid && email.touched,
+                'text-red-500': email.invalid && email.touched,
+                'border-gray-300': !email.invalid || !email.touched,
+                'text-black': !email.invalid && email.touched
+              }"
+              class="bg-white border-2 border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+              placeholder="john.doe@company.com"
+            />
+
+            <div
+              *ngIf="
+                email.invalid && email.touched && email.value.trim() !== ''
+              "
+              class="text-red-500 absolute text-sm mt-2"
+            >
+              Please enter a valid email address.
+            </div>
+          </div>
+
+          <div class="grid gap-6 mb-6 md:grid-cols-2">
+            <div>
+              <label
+                for="street"
+                class="block mb-2 text-sm font-medium text-white"
+                >Street</label
+              >
+              <input
+                type="text"
+                id="street"
+                name="street"
+                [(ngModel)]="user.street"
+                class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                placeholder="Musterstreet"
+              />
+            </div>
+            <div>
+              <label
+                for="houseNr"
+                class="block mb-2 text-sm font-medium text-white"
+                >House Nr</label
+              >
+              <input
+                type="text"
+                id="houseNr"
+                name="houseNr"
+                [(ngModel)]="user.houseNr"
+                class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                placeholder="14"
+              />
+            </div>
+          </div>
+          <div class="grid gap-6 mb-6 md:grid-cols-2">
+            <div>
+              <label
+                for="zipCode"
+                class="block mb-2 text-sm font-medium text-white"
+                >zipCode</label
+              >
+              <input
+                type="text"
+                id="zipCode"
+                name="zipCode"
+                [(ngModel)]="user.zipCode"
+                class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                placeholder="3340"
+              />
+            </div>
+            <div class="mb-6 relative">
+              <label
+                for="country"
+                class="block mb-2 text-sm font-medium text-white"
+                >Country</label
+              >
+              <input
+                type="text"
+                id="country"
+                name="country"
+                [(ngModel)]="user.country"
+                (input)="searchCountry($event)"
+                (focus)="isDropdownVisible = true"
+                (blur)="validateCountry()"
+                [ngClass]="{ 'border-red-500': !isCountryValid }"
+                class="bg-white border text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                placeholder="Select country"
+                autocomplete="new-country"
+              />
+
+              <ul
+                *ngIf="isDropdownVisible"
+                class="absolute z-10 bg-white text-gray-900 px-0 rounded-lg shadow-md max-h-48 overflow-y-auto w-full mt-1"
+              >
+                <li
+                  *ngFor="let country of filteredCountries"
+                  (click)="selectCountry(country)"
+                  class="p-2 hover:bg-gray-200 cursor-pointer"
+                >
+                  {{ country }}
+                </li>
+              </ul>
+
+              <div
+                *ngIf="!isCountryValid"
+                class="text-red-500 text-sm absolute mt-1 left-0"
+              >
+                Invalid country name
+              </div>
+            </div>
+          </div>
+          <div class="mt-6 flex justify-end">
+            <button
+              class="flex items-center gap-2 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              [disabled]="!form.valid"
+              type="submit"
+            >
+              <span *ngIf="form.valid" class="material-symbols-outlined"
+                >login</span
+              >
+              <span *ngIf="!form.valid" class="material-symbols-outlined"
+                >lock</span
+              >
+
+              <span class="button-text">Save Changes</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+    <section id="myRewards" class="w-full max-w-2xl mx-auto md:w-1/2 flex flex-col gap-2">
+
+      Loyalty Points
+      <div
+        class="flex flex-col justify-center gap-10 p-8 bg-blue-900 rounded-2xl min-h-[50vh] shadow-lg items-center"
+      >
+        <div>Your current Score</div>
+        <div class="text-purple-500 font-bold text-3xl">2.250</div>
+      </div>
+      <button class="bg-blue-600 rounded p-1">Redeem Rewards</button>
+    </section>
+    <section id="changePassword" class="md:w-1/2 flex flex-col gap-2">
+      Change Password
+      <div
+        class="flex flex-col p-8 bg-blue-900  min-h-[50vh] rounded-2xl  justify-center shadow-lg items-center"
+      >
+        <div class="text-center px-10">
+          Enter your Email address below and we will send you a link to reset
+          your password
+        </div>
+        <label
+          for="email"
+          class="block mb-2 text-sm font-medium text-white"
+        ></label>
+        <input
+          type="email"
+          id="changeemail"
+          name="changeemail"
+          pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+          class="bg-white border-2 border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+          placeholder="john.doe@company.com"
+        />
+
+        <div
+          *ngIf="email.invalid && email.touched && email.value.trim() !== ''"
+          class="text-red-500 absolute text-sm mt-2"
+        >
+          Please enter a valid email address.
+        </div>
+      </div>
+      <button class="bg-blue-600 rounded p-1">Change Password</button>
+    </section>
+    <section id="deleteAccount" class="md:w-1/2 flex flex-col gap-2">
+      Delete Account
+      <div
+        class="flex flex-col p-8 bg-blue-900 rounded-2xl shadow-lg items-center"
+      >
+        <div
+          class="border-1 w-full p-1 border-red-500  min-h-[50vh] justify-center flex flex-col items-center gap-2"
+        >
+          <div class="text-red-500 font-bold text-3xl">Danger Zone</div>
+          <div class="text-center px-10">
+            You can permanently delete your account from here. If you are sure
+            about this and you choose to move ahead, all the data connected to
+            this account will be deleted permanently. You will not be able to
+            retrieve it in the future.
+          </div>
+        </div>
+      </div>
+      <button class="bg-red-600 rounded p-1">Delete Account</button>
+    </section>
+  </div>
+</div>
+
+<link
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+  rel="stylesheet"
+/>
