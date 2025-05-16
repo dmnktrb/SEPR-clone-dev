@@ -1,36 +1,38 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewEventDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 import io.swagger.v3.oas.annotations.Operation;
-
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.annotation.security.PermitAll;
 
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.annotation.Secured;
 
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.GetMapping;
 
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 
@@ -73,11 +75,9 @@ public class EventEndpoint {
         return ResponseEntity.ok(top10Events);
     }
 
-
-
     /**
-     * Retrieves all upcoming events for a specific artist by their ID.
-     * Access is restricted to users with the "ROLE_USER" authority.
+     * Retrieves all upcoming events for a specific artist by their ID. Access is restricted to users with the
+     * "ROLE_USER" authority.
      *
      * @param artistId the ID of the artist to search events for
      * @return a list of events associated with the given artist
@@ -97,4 +97,43 @@ public class EventEndpoint {
         return this.eventService.filterForEvents(searchForEventsDto);
     }
 
+    @Secured("ROLE_ADMIN")
+    @Operation(summary = "Create new event")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "Event created successfully", content = @Content()),
+        @ApiResponse(responseCode = "400", description = "Invalid input data (e.g., missing name or malformed JSON)",
+            content = @Content(mediaType = "application/problem+json")),
+        @ApiResponse(responseCode = "422", description = "Validation error (e.g., startDate after endDate)",
+            content = @Content(mediaType = "application/problem+json")),
+        @ApiResponse(responseCode = "500", description = "Internal server error",
+            content = @Content(mediaType = "application/problem+json"))
+    })
+    @PostMapping
+    public ResponseEntity<Void> create(
+        @Valid @RequestPart("eventData") CreateNewEventDto eventData,
+        @RequestPart(value = "imageFile", required = false) MultipartFile imageFile
+    ) throws ValidationException {
+        LOGGER.info("POST /api/v1/events/create/{}", eventData);
+
+        try {
+            CreateNewEventDto eventWithImage = new CreateNewEventDto(
+                eventData.name(),
+                eventData.category(),
+                eventData.description(),
+                eventData.startDate(),
+                eventData.endDate(),
+                eventData.performances(),
+                eventData.stageName(),
+                imageFile != null ? imageFile.getBytes() : null,
+                imageFile != null ? imageFile.getContentType() : null
+            );
+            LOGGER.info("{}==========", eventWithImage.name());
+            eventService.create(eventWithImage);
+            return ResponseEntity.noContent().build();
+
+        } catch (IOException e) {
+            LOGGER.error("Error processing image file", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 }

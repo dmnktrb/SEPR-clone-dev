@@ -2,19 +2,25 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewEventDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewPerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSalesProjection;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapperImplemenation;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.PerformanceMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.slf4j.Logger;
@@ -39,15 +45,19 @@ public class EventServiceImpl implements EventService {
     private final EventRepository eventRepository;
     private final EventMapper eventMapper;
     private final EventMapperImplemenation mapperImplemenation;
+    private final PerformanceMapper performanceMapper;
+    private final PerformanceRepository performanceRepo;
 
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     @Autowired
-    public EventServiceImpl(EventRepository eventRepository, EventMapperImplemenation eventMapperImpl, EventMapper eventMapper) {
+    public EventServiceImpl(EventRepository eventRepository, EventMapperImplemenation eventMapperImpl, EventMapper eventMapper, PerformanceMapper performanceMapper, PerformanceRepository performanceRepo) {
         this.eventRepository = eventRepository;
         this.eventMapper = eventMapper;
         this.mapperImplemenation = eventMapperImpl;
+        this.performanceMapper = performanceMapper;
+        this.performanceRepo = performanceRepo;
     }
 
     /**
@@ -194,6 +204,36 @@ public class EventServiceImpl implements EventService {
         return result.stream()
             .map(eventMapper::eventToEventResponseDto)
             .toList();
+    }
+
+    /**
+     * Create a new event.
+     *
+     * @param eventDto event dto containing information for creation
+     * @throws ValidationException if a value is invalid
+     */
+    @Override
+    public void create(CreateNewEventDto eventDto) throws ValidationException {
+        LOGGER.trace("create({})", eventDto);
+        LOGGER.info("eventDto {}", eventDto);
+        Event event = eventMapper.createNewEventDtoToEvent(eventDto);
+
+        // First save the event to get an ID
+        Event savedEvent = eventRepository.save(event);
+
+        // Create and save performances
+        if (eventDto.performances() != null) {
+            List<Performance> performances = new ArrayList<>();
+            for (CreateNewPerformanceDto performanceDto : eventDto.performances()) {
+                Performance performance = performanceMapper.createNewPerformanceDtoToPerformance(performanceDto);
+                performance.setEvent(savedEvent);  // Set the saved event
+                performances.add(performance);
+            }
+            savedEvent.setPerformances(performances);
+        }
+
+        // Save again with performances
+        Event finalSavedEvent = eventRepository.save(savedEvent);
     }
 }
 

@@ -13,34 +13,14 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Lob;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.CascadeType;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.sql.Blob;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToMany;
 
-import jakarta.persistence.Table;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Column;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.OneToMany;
+
 
 import java.time.LocalDate;
 import java.util.List;
@@ -59,7 +39,7 @@ public class Event {
     private String name;
 
 
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
     @JoinTable(
         name = "artist_event",
         joinColumns = @JoinColumn(name = "event_id"),
@@ -82,6 +62,12 @@ public class Event {
     @Column(nullable = true)
     private Blob image;
 
+    /**
+     * Media type of the image.
+     */
+    @Column(nullable = true)
+    private String mediaType;
+
     @Column(nullable = false)
     private LocalDate startDate;
 
@@ -92,7 +78,7 @@ public class Event {
     @Column(nullable = false)
     private String stageName;
 
-    @OneToMany(mappedBy = "event", cascade = CascadeType.MERGE, orphanRemoval = true)
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Performance> performances;
 
     public Event() {}
@@ -121,6 +107,14 @@ public class Event {
 
     public Blob getImage() {
         return this.image;
+    }
+
+    public String getMediaType() {
+        return mediaType;
+    }
+
+    public void setMediaType(String mediaType) {
+        this.mediaType = mediaType;
     }
 
     public List<Artist> getArtists() {
