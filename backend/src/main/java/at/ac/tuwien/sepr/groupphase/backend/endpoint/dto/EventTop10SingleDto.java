@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import java.sql.Blob;
+
 /**
  * DTO representing a single event for the top sold chart.
  */

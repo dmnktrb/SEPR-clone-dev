@@ -1,12 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewEventDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewPerformanceDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MinimalEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
+
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSalesProjection;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapperImplemenation;
 
@@ -19,13 +22,15 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
-import jakarta.validation.Valid;
+import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
+import java.time.LocalDate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -103,32 +108,26 @@ public class EventServiceImpl implements EventService {
      * @param month the month for which to retrieve top events.
      * @return a list of {@link EventTop10Dto} objects, including all events, concerts, theater, opera, and festivals
      */
-    public List<EventTop10Dto> getTop10EventsByMonth(String month) {
+    public EventTop10Dto getTop10EventsByMonth(String month, String category) {
         String normalizedMonth = normalizeMonth(month);
 
-        List<EventTop10Dto> finalList = new ArrayList<>();
+        List<EventSalesProjection> events = eventRepository
+            .findTop10ByMonthAndOptionalCategory(normalizedMonth, category);
 
-        List<Event> allEvents = eventRepository.findTop10ByMonthOrderBySalesDesc(normalizedMonth);
-        EventTop10Dto allEventsMapped = mapperImplemenation.eventEntityToEventTop10Dto(allEvents, normalizedMonth);
-        finalList.add(allEventsMapped);
+        return mapperImplemenation.eventEntityToEventTop10Dto(events, normalizedMonth);
+    }
 
-        List<Event> concertEvents = eventRepository.findTop10ByMonthAndCategoryConcertOrderBySalesDesc(normalizedMonth);
-        EventTop10Dto concertEventsMapped = mapperImplemenation.eventEntityToEventTop10Dto(concertEvents, normalizedMonth);
-        finalList.add(concertEventsMapped);
 
-        List<Event> theaterEvents = eventRepository.findTop10ByMonthAndCategoryTheaterOrderBySalesDesc(normalizedMonth);
-        EventTop10Dto theaterEventsMapped = mapperImplemenation.eventEntityToEventTop10Dto(theaterEvents, normalizedMonth);
-        finalList.add(theaterEventsMapped);
-
-        List<Event> operaEvents = eventRepository.findTop10ByMonthAndCategoryOperaOrderBySalesDesc(normalizedMonth);
-        EventTop10Dto operaEventsMapped = mapperImplemenation.eventEntityToEventTop10Dto(operaEvents, normalizedMonth);
-        finalList.add(operaEventsMapped);
-
-        List<Event> festivalEvents = eventRepository.findTop10ByMonthAndCategoryFestivalOrderBySalesDesc(normalizedMonth);
-        EventTop10Dto festivalEventsMapped = mapperImplemenation.eventEntityToEventTop10Dto(festivalEvents, normalizedMonth);
-        finalList.add(festivalEventsMapped);
-
-        return finalList;
+    @Transactional
+    public List<BasicEventInfoDto> getAllFutureEvents() {
+        LOGGER.info("Getting all future events");
+        return eventRepository.findByStartDateGreaterThan(LocalDate.now()).stream()
+            .map(event -> new BasicEventInfoDto(
+                event.getName(),
+                event.getDescription(),
+                event.getId()
+            ))
+            .toList();
     }
 
 
@@ -181,7 +180,26 @@ public class EventServiceImpl implements EventService {
         }
         LOGGER.info("Search parameters: name: " + name + ", content: " + content + ", minDuration: " + minDuration + ", maxDuration: " + maxDuration);
 
-        List<Event> result = eventRepository.findByAttributes(minDuration, maxDuration, name, content);
+        Category category;
+        switch (searchForEventsDto.type()) {
+            case "Concert":
+                category = Category.CONCERT;
+                break;
+            case "Theater":
+                category = Category.THEATER;
+                break;
+            case "Opera":
+                category = Category.OPERA;
+                break;
+            case "Festival":
+                category = Category.FESTIVAL;
+                break;
+            case null, default:
+                category = null;
+        }
+
+
+        List<Event> result = eventRepository.findByAttributes(minDuration, maxDuration, name, content, category);
 
         return result.stream()
             .map(eventMapper::eventToEventResponseDto)

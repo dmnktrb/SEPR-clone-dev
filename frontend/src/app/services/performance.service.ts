@@ -32,5 +32,19 @@ export class PerformanceService {
       }
     );
   }
+
+  getPerformancesOfEvent(id: number): Observable<SimplePerformanceDto[]> {
+    const params = {
+      eventId : id,
+    };
+    console.log("API call for Performance with the following params: ", params);
+    console.log(this.performanceBaseUri)
+    return this.httpClient.get<SimplePerformanceDto[]>(
+      `${this.performanceBaseUri}/search/events`,
+      {
+        params,
+      }
+    );
+  }
 }
 

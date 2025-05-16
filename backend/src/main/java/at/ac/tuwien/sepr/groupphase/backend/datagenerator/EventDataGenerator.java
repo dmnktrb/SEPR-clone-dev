@@ -9,10 +9,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.sql.rowset.serial.SerialBlob;
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
+import java.sql.Blob;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
@@ -22,7 +26,7 @@ import java.util.List;
 public class EventDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_EVENTS_TO_GENERATE = 10;
+    private static final int NUMBER_OF_EVENTS_TO_GENERATE = 32;
     private static final String TEST_EVENT_NAME = "Test Event";
     private static final String TEST_ARTIST = "Test Artist";
     private static final String TEST_DESCRIPTION = "This is a test event description";
@@ -53,12 +57,25 @@ public class EventDataGenerator {
                     artists.get((int) (i + 1) % artists.size())
                 );
 
+                String imageFileName = "event" + (i + 1) + ".png";
+                byte[] imageBytes = loadImageBytesFromClasspath(imageFileName);
+                Blob imageBlob;
+                try {
+                    imageBlob = new SerialBlob(imageBytes);
+                } catch (SQLException e) {
+                    throw new RuntimeException("Failed to create Blob from image bytes", e);
+                }
+
+
                 Event event = Event.EventBuilder.anEvent()
                     //.withId(i * (-1) - 1) //start from -1 downwards
                     .withName(TEST_EVENT_NAME + " " + i)
                     .withArtists(eventArtists)
                     .withCategory(Category.values()[(int) i % Category.values().length])
                     .withDescription(TEST_DESCRIPTION + " " + i)
+                    .withStartDate(LocalDate.now().plusDays(10).plusMonths(i))
+                    .withEndDate(LocalDate.now().plusDays(10).plusMonths((i + 1)))
+                    .withImage(imageBlob)
                     .withStartDate(LocalDate.now().plusDays(10))
                     .withEndDate(LocalDate.now().plusDays(10))
                     .withStageName("Großer Saal")
@@ -66,6 +83,17 @@ public class EventDataGenerator {
                 LOGGER.debug("saving event {}", event);
                 eventRepository.save(event);
             }
+        }
+    }
+
+    private byte[] loadImageBytesFromClasspath(String filename) {
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream("eventImages/" + filename)) {
+            if (is == null) {
+                throw new IllegalArgumentException("Image not found: " + filename);
+            }
+            return is.readAllBytes();
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to read image: " + filename, e);
         }
     }
 }

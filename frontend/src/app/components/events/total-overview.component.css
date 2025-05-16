@@ -1,4 +1,3 @@
-/* total-overview.component.css */
 .scroll-button-container {
   display: flex;
   justify-content: center;
@@ -45,14 +44,15 @@
 .center {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  height: 86vh;
+  height: 100vh;
   overflow: hidden;
+  margin-top: 3rem;
 }
 
 #event-search {
-  scroll-margin-top: 1rem;
+  scroll-margin-top: 5rem;
   height: 100vh;
   width: 100%;
 }

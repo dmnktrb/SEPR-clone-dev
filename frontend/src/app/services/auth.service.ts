@@ -1,11 +1,12 @@
-import {Injectable} from '@angular/core';
-import {AuthRequest} from '../dtos/auth-request';
-import {Observable} from 'rxjs';
+import { Injectable } from '@angular/core';
+import { AuthRequest } from '../dtos/auth-request';
+import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import {tap} from 'rxjs/operators';
-import {jwtDecode} from 'jwt-decode';
-import {Globals} from '../global/globals';
+import { tap } from 'rxjs/operators';
+import { jwtDecode } from 'jwt-decode';
+import { Globals } from '../global/globals';
 import { RegisterUserDto } from '../dtos/RegisterUserDto';
+import { UserUpdateDto } from '../dtos/userUpdateDto';
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +25,7 @@ export class AuthService {
    * @param authRequest User data
    */
   loginUser(authRequest: AuthRequest): Observable<string> {
-    return this.httpClient.post(this.authBaseUri, authRequest, {responseType: 'text'})
+    return this.httpClient.post(this.authBaseUri, authRequest, { responseType: 'text' })
       .pipe(
         tap((authResponse: string) => this.setToken(authResponse))
       );
@@ -75,6 +76,13 @@ export class AuthService {
     return 'UNDEFINED';
   }
 
+  /**
+   * Returns true if the user is an admin
+   */
+  isAdmin() {
+    return this.getUserRole() == "ADMIN";
+  }
+
   private setToken(authResponse: string) {
     localStorage.setItem('authToken', authResponse);
   }
@@ -97,10 +105,29 @@ export class AuthService {
    * @param user the user to register
    */
   registerUser(user: RegisterUserDto): Observable<string> {
-    return this.httpClient.post(this.regBaseUri, user, {responseType: 'text'})
+    return this.httpClient.post(this.regBaseUri, user, { responseType: 'text' })
       .pipe(
         tap((authResponse: string) => this.setToken(authResponse))
       );
-    }
+  }
+
+  /**
+   * Updates a user profile to the system
+   * @param user the user that updates the profile
+   */
+  updateUserProfile(user: RegisterUserDto): Observable<string> {
+    return this.httpClient.put(this.regBaseUri, user, { responseType: 'text' })
+      .pipe(
+        tap((authResponse: string) => this.setToken(authResponse))
+      );
+  }
+
+  /**
+   * Retrieves the user profile
+   * @returns the user profile
+   */
+  getUserProfile(email: string): Observable<UserUpdateDto> {
+    return this.httpClient.get<UserUpdateDto>(`${this.globals.backendUri}/user/${email}`);
+  }
 
 }

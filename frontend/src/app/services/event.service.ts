@@ -1,8 +1,10 @@
+import {Events} from "../dtos/events";
 import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
 import { map } from "rxjs/operators";
+import { EventInfoDto } from "../dtos/eventDto";
 
 @Injectable({
   providedIn: "root",
@@ -11,6 +13,10 @@ export class EventService {
   private eventBaseUri: string = this.globals.backendUri + "/events";
 
   constructor(private httpClient: HttpClient, private globals: Globals) {}
+
+  getAllEventsInFuture():Observable<Events[]>{
+    return this.httpClient.get<Events[]>(`${this.eventBaseUri}/all`);
+  }
 
   /**
    * Gets full event by id
@@ -133,7 +139,7 @@ export class EventService {
    * @param searchEventDto The DTO containing the search criteria
    * @returns An observable containing an array of events
    */
-  getEventsByEvent(searchEventDto: any): Observable<any[]> {
+  getEventsByEvent(searchEventDto: any): Observable<EventInfoDto[]> {
     if (searchEventDto.duration != null) {
       const params = {
         name: searchEventDto.title,
@@ -142,7 +148,7 @@ export class EventService {
         duration: searchEventDto.duration,
       };
       console.log("Api call for the events with the following params: ", params);
-      return this.httpClient.get<any[]>(
+      return this.httpClient.get<EventInfoDto[]>(
         `${this.eventBaseUri}/upcoming/search/events`,
         {
           params,
@@ -156,7 +162,7 @@ export class EventService {
         content: searchEventDto.content,
       };
       console.log("Api call for the events with the following params: ", params);
-      return this.httpClient.get<any[]>(
+      return this.httpClient.get<EventInfoDto[]>(
         `${this.eventBaseUri}/upcoming/search/events`,
         {
           params,
@@ -220,7 +226,6 @@ export class EventService {
     );
   }
 
-
   /**
    * Gets events based on venue ID
    * @param venueId The ID of the venue
@@ -254,10 +259,18 @@ export class EventService {
    *  Gets the top 10 sold events by month
    * @returns An observable containing an array of all events of each category
    */
-  getTop10EventsByMonth(selectedMonth: string): Observable<any[]> {
-    console.log("API call for top 10 events by month " + selectedMonth);
+  getTop10EventsByMonth(
+    selectedMonth: string,
+    selectedCategory: string
+  ): Observable<any[]> {
+    console.log(
+      "API call for top 10 events by month " +
+        selectedMonth +
+        " and category " +
+        selectedCategory
+    );
     return this.httpClient.get<any[]>(
-      `${this.eventBaseUri}/top10/${selectedMonth}`
+      `${this.eventBaseUri}/top10/${selectedCategory}/${selectedMonth}`
     );
   }
 }

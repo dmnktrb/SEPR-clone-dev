@@ -4,9 +4,8 @@ import {
   type OnChanges,
   type SimpleChanges,
   type OnInit,
-  type OnDestroy,
 } from "@angular/core";
-import { CommonModule } from "@angular/common"; // Add CommonModule import
+import { CommonModule } from "@angular/common";
 import { Chart } from "chart.js/auto";
 
 @Component({
@@ -17,18 +16,51 @@ import { Chart } from "chart.js/auto";
   standalone: true,
 })
 export class ChartComponente implements OnInit, OnChanges {
+  // Input property to receive data from a parent component
   @Input() currentData: any;
 
+  // Holds the Chart.js instance
   chart: any;
 
-  // Initializes the chart when the component is created
+  /**
+   * Lifecycle hook that runs once after the component is initialized.
+   * Creates the chart for the first time.
+   */
   ngOnInit() {
     this.createChart();
   }
 
-  // Updates the chart when input data changes
+  /**
+   * Lifecycle hook that runs when the input properties change.
+   * It normalizes incoming data and updates or creates the chart.
+   */
   ngOnChanges(changes: SimpleChanges) {
-    if (changes["currentData"] && changes["currentData"].currentValue) {
+    if (changes["currentData"]) {
+      let data = changes["currentData"].currentValue || {};
+
+      // Normalize saleFigures to exactly 10 values
+      if (!data.saleFigures || data.saleFigures.length === 0) {
+        data.saleFigures = Array(10).fill(0);
+      } else if (data.saleFigures.length < 10) {
+        data.saleFigures = [
+          ...data.saleFigures,
+          ...Array(10 - data.saleFigures.length).fill(0),
+        ];
+      }
+
+      // Normalize titles to exactly 10 values
+      if (!data.titles || data.titles.length === 0) {
+        data.titles = Array(10).fill("No data available");
+      } else if (data.titles.length < 10) {
+        data.titles = [
+          ...data.titles,
+          ...Array(10 - data.titles.length).fill("No data available"),
+        ];
+      }
+
+      this.currentData = data;
+
+      // If chart exists, update it; otherwise, create a new one
       if (this.chart) {
         this.updateChart();
       } else {
@@ -37,16 +69,26 @@ export class ChartComponente implements OnInit, OnChanges {
     }
   }
 
-  // Replaces dataset values and refreshes the chart
+  /**
+   * Updates the existing chart's dataset with new data.
+   * Useful when only the data changes, not the structure.
+   */
   updateChart() {
     this.chart.data.datasets[0].data = this.currentData.saleFigures;
     this.chart.update();
   }
 
-  // Configures and creates a new bar chart using Chart.js
+  /**
+   * Initializes and creates a new bar chart using Chart.js.
+   * If a chart already exists, it is destroyed first.
+   */
   createChart() {
+    if (this.chart) {
+      this.chart.destroy();
+    }
+
     if (!this.currentData || !this.currentData.saleFigures) {
-      return; // Prevent chart creation if data is not valid
+      return; // Should not occur due to earlier fallback
     }
 
     this.chart = new Chart("MyChart", {
@@ -108,4 +150,6 @@ export class ChartComponente implements OnInit, OnChanges {
       },
     });
   }
+
+  top10Indices = Array.from({ length: 10 }, (_, i) => i);
 }

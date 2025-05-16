@@ -1,43 +1,40 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewEventDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MinimalEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.annotation.security.PermitAll;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
-
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestPart;
+
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
-
 
 /**
  * REST controller for handling event-related API endpoints.
@@ -46,6 +43,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping(value = "/api/v1/events")
+@CrossOrigin(origins = "http://localhost:4200")
 public class EventEndpoint {
     private final EventService eventService;
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -54,17 +52,26 @@ public class EventEndpoint {
         this.eventService = eventService;
     }
 
+    @Secured("ROLE_USER")
+    @GetMapping("/all")
+    public ResponseEntity<List<BasicEventInfoDto>> getAllEventsInFuture() {
+        LOGGER.info("Get all events from future");
+        List<BasicEventInfoDto> events = eventService.getAllFutureEvents();
+        return ResponseEntity.ok(events);
+    }
+
+
     /**
      * Retrieves the top 10 most popular events for a given month.
      *
      * @param month the month for which to retrieve the top 10 events.
      * @return a {@link ResponseEntity} containing a list of {@link EventTop10Dto} objects and an HTTP status 200 (OK).
      */
-    @PermitAll
-    @GetMapping("/top10/{month}")
-    public ResponseEntity<List<EventTop10Dto>> getTop10EventsByMonth(@PathVariable("month") String month) {
-        LOGGER.info("GET /api/v1/events/top10/{}", month);
-        List<EventTop10Dto> top10Events = eventService.getTop10EventsByMonth(month);
+    @Secured("ROLE_USER")
+    @GetMapping("/top10/{category}/{month}")
+    public ResponseEntity<EventTop10Dto> getTop10EventsByMonth(@PathVariable("month") String month, @PathVariable("category") String category) {
+        LOGGER.info("GET /api/v1/events/top10/{}/{}", category, month);
+        EventTop10Dto top10Events = eventService.getTop10EventsByMonth(month, category);
         return ResponseEntity.ok(top10Events);
     }
 
@@ -75,7 +82,7 @@ public class EventEndpoint {
      * @param artistId the ID of the artist to search events for
      * @return a list of events associated with the given artist
      */
-    @Secured("ROLE_USER")
+    @PermitAll
     @GetMapping(path = "/upcoming/search/events/artist/{artistId}")
     public List<EventResponseDto> getEvents(@PathVariable("artistId") Long artistId) {
         LOGGER.info("Getting events for artist {}", artistId);
