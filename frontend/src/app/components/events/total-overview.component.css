@@ -1,0 +1,101 @@
+.scroll-button-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 3rem;
+  margin-bottom: 2rem;
+}
+
+.scroll-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: none;
+  color: #a5b4fc;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.scroll-button:hover {
+  color: #c7d2fe;
+}
+
+.arrow-down {
+  margin-top: 0.5rem;
+  animation: bounce 1.5s infinite;
+}
+
+@keyframes bounce {
+  0%,
+  20%,
+  50%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+  margin-top: 3rem;
+}
+
+#event-search {
+  scroll-margin-top: 5rem;
+  height: 100vh;
+  width: 100%;
+}
+
+@media (max-width: 500px) {
+  .center {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+  }
+  #event-search {
+    height: 100vh;
+    width: 100%;
+  }
+
+  .scroll-button-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 0rem;
+    margin-bottom: 0rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 375px) {
+  .center {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    overflow: auto;
+  }
+  #event-search {
+    height: 100vh;
+    width: 100%;
+  }
+
+  .scroll-button-container {
+    display: flex;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+}

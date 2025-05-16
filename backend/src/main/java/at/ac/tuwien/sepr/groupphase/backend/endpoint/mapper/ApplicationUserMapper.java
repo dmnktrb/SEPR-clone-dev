@@ -1,10 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReadNewsByUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -41,7 +43,5 @@ public interface ApplicationUserMapper {
     @Mapping(target = "zipCode", source = "zipCode")
     @Mapping(target = "country", source = "country")
     UserUpdateDto applicationUserToUserUpdateDto(ApplicationUser applicationUser);
-
-
 
 }

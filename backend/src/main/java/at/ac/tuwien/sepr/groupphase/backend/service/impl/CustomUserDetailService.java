@@ -73,6 +73,7 @@ public class CustomUserDetailService implements ApplicationUserService {
         LOGGER.info("Find application user by email {}", email);
         ApplicationUser applicationUser = userRepository.findUserByEmail(email);
         if (applicationUser != null) {
+
             return applicationUser;
         }
         throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
