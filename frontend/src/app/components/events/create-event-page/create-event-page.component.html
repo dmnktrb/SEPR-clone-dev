@@ -308,7 +308,7 @@
                       class="w-full py-2 px-3 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600 text-sm"
                       (change)="performanceForm.get('tickets')?.updateValueAndValidity()"
                     >
-                      <option *ngFor="let option of ['Premium Seat', 'Standard Seat', 'Economy Seat', 'Standing Area']" 
+                      <option *ngFor="let option of ['VIP Seat', 'Standard Seat', 'Economy Seat', 'Standing Area']" 
                               [value]="option"
                               [disabled]="isTicketTypeDisabled(option, i)">
                         {{ option }}
