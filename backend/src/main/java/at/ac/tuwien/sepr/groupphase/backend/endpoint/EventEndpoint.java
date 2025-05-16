@@ -90,7 +90,7 @@ public class EventEndpoint {
         return this.eventService.filterForEvents(searchForEventsDto);
     }
 
-    @PermitAll
+    @Secured("ROLE_ADMIN")
     @Operation(summary = "Create new event")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "204", description = "Event created successfully", content = @Content()),
