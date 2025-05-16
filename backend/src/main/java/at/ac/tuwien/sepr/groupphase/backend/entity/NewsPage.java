@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import java.sql.Blob;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -18,6 +19,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
+
+import javax.imageio.stream.ImageInputStream;
 
 @Entity
 @Table(name = "newspage")
@@ -125,7 +128,8 @@ public class NewsPage {
         private String title;
         private String summary;
         private String text;
-        private boolean draft;
+        private boolean isDraft;
+        private List<Image> images;
 
         public NewsPageBuilder() {
         }
@@ -145,7 +149,7 @@ public class NewsPage {
         }
 
         public NewsPageBuilder withIsDraft(boolean isDraft) {
-            this.draft = isDraft;
+            this.isDraft = isDraft;
             return this;
         }
 
@@ -164,6 +168,11 @@ public class NewsPage {
             return this;
         }
 
+        public NewsPageBuilder withImages(List<Image> images) {
+            this.images = images;
+            return this;
+        }
+
         public NewsPage build() {
             NewsPage newsPage = new NewsPage();
             newsPage.setId(id);
@@ -171,6 +180,8 @@ public class NewsPage {
             newsPage.setTitle(title);
             newsPage.setSummary(summary);
             newsPage.setText(text);
+            newsPage.setIsDraft(isDraft);
+            newsPage.setImages(images);
             return newsPage;
         }
     }
