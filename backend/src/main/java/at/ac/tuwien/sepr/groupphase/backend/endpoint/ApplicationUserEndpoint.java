@@ -1,11 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReadNewsByUserDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -14,7 +13,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.annotation.security.PermitAll;
-import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +20,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -75,22 +75,24 @@ public class ApplicationUserEndpoint {
     }
 
 
-    @PermitAll
-    @GetMapping(value = "/{email}")
+    @Secured("ROLE_USER")
+    @GetMapping(value = "/userData")
     @Operation(summary = "Get the registered Info by a user", security = @SecurityRequirement(name = "apiKey"))
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "User profile successfully loaded",
             content = @Content(schema = @Schema(implementation = String.class))),
         @ApiResponse(responseCode = "401", description = "Unauthorized access")
     })
-    public UserUpdateDto getDataFromUser(@PathVariable(name = "email") String email) {
-        return applicationUserMapper.applicationUserToUserUpdateDto(
-            applicationUserService.findApplicationUserByEmail(email)
+    public UserDataDto getDataFromUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return applicationUserMapper.applicationUserToUserDataDto(
+            applicationUserService.findApplicationUserByEmail(auth.getName())
         );
     }
 
-    @PermitAll
-    @PutMapping(value = "/{email}")
+
+    @Secured("ROLE_USER")
+    @PutMapping(value = "/updateData")
     @Operation(
         summary = "Update a user profile",
         description = "Updates a user profile and returns a JWT token if successful."
@@ -100,17 +102,15 @@ public class ApplicationUserEndpoint {
             content = @Content(schema = @Schema(implementation = String.class))),
         @ApiResponse(responseCode = "409", description = "Email already in use",
             content = @Content(schema = @Schema(implementation = String.class))),
-        @ApiResponse(responseCode = "422", description = "Validation Errors, e.g password does not match confirmation password field",
-            content = @Content(schema = @Schema(implementation = String.class))),
         @ApiResponse(responseCode = "400", description = "Invalid input data, e.g not a valid email",
             content = @Content(schema = @Schema(implementation = String.class)))
     })
-    public void updateUserData(@PathVariable(name = "email") String email,
-                                                 @RequestBody UserUpdateDto userUpdateDto
-    ) {
+    public void updateUserData(@RequestBody UserUpdateDto userUpdateDto) {
         LOGGER.info("User Registration: {}");
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
         try {
-            applicationUserService.updateUserData(email, userUpdateDto);
+            applicationUserService.updateUserData(auth.getName(), userUpdateDto);
         } catch (AuthenticationServiceException e) {
             ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         }

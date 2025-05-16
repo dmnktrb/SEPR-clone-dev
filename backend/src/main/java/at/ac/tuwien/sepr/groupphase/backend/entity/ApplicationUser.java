@@ -58,6 +58,13 @@ public class ApplicationUser {
      */
     private int loyaltyPoints;
 
+
+    /**
+     * The city a user lives in represented as a string.
+     */
+    @Column(nullable = true, length = 100)
+    private String city;
+
     /**
      * The street a user lives in represented as a string.
      */
@@ -165,6 +172,14 @@ public class ApplicationUser {
         this.loyaltyPoints = loyaltyPoints;
     }
 
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
     public String getStreet() {
         return street;
     }
@@ -246,6 +261,7 @@ public class ApplicationUser {
             + ", email='" + email + '\''
             + ", password='" + "[PROTECTED]" + '\''
             + ", loyaltyPoints=" + loyaltyPoints
+            + ", city='" + city + '\''
             + ", street='" + street + '\''
             + ", houseNr=" + houseNr
             + ", zipCode=" + zipCode
@@ -285,6 +301,7 @@ public class ApplicationUser {
         private String email;
         private String password;
         private int loyaltyPoints;
+        private String city;
         private String street;
         private String houseNr;
         private Integer zipCode;
@@ -326,6 +343,11 @@ public class ApplicationUser {
 
         public Builder withLoyaltyPoints(int loyaltyPoints) {
             this.loyaltyPoints = loyaltyPoints;
+            return this;
+        }
+
+        public Builder withCity(String city) {
+            this.city = city;
             return this;
         }
 
@@ -383,6 +405,7 @@ public class ApplicationUser {
             user.email = this.email;
             user.password = this.password;
             user.loyaltyPoints = this.loyaltyPoints;
+            user.city = this.city;
             user.street = this.street;
             user.houseNr = this.houseNr;
             user.zipCode = this.zipCode;
