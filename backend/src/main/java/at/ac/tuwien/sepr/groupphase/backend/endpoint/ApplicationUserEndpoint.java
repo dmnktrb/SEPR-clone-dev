@@ -67,7 +67,7 @@ public class ApplicationUserEndpoint {
             content = @Content(schema = @Schema(implementation = String.class))),
         @ApiResponse(responseCode = "401", description = "Unauthorized access")
     })
-    public UserUpdateDto getDataFromUser(@PathVariable(name = "email") String email){
+    public UserUpdateDto getDataFromUser(@PathVariable(name = "email") String email) {
         return applicationUserMapper.applicationUserToUserUpdateDto(
             applicationUserService.findApplicationUserByEmail(email)
         );

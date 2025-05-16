@@ -38,7 +38,7 @@ public record UserUpdateDto(
 ) {
     @Override
     public String toString() {
-        return "UserRegistrationDto["
+        return "UserUpdateDto["
             + "firstName='" + firstName + '\''
             + ", lastName='" + lastName + '\''
             + ", email='" + email + '\''
@@ -47,69 +47,5 @@ public record UserUpdateDto(
             + ", zipCode=" + zipCode
             + ", country='" + country + '\''
             + ']';
-    }
-
-    public static UserUpdateDtoBuilder builder() {
-        return new UserUpdateDtoBuilder();
-    }
-
-    public static final class UserUpdateDtoBuilder {
-        private String firstName;
-        private String lastName;
-        private String email;
-        private String street;
-        private String houseNr;
-        private Integer zipCode;
-        private String country;
-
-        private UserUpdateDtoBuilder() {
-        }
-
-        public UserUpdateDtoBuilder withFirstName(String firstName) {
-            this.firstName = firstName;
-            return this;
-        }
-
-        public UserUpdateDtoBuilder withLastName(String lastName) {
-            this.lastName = lastName;
-            return this;
-        }
-
-        public UserUpdateDtoBuilder withEmail(String email) {
-            this.email = email;
-            return this;
-        }
-
-        public UserUpdateDtoBuilder withStreet(String street) {
-            this.street = street;
-            return this;
-        }
-
-        public UserUpdateDtoBuilder withHouseNr(String houseNr) {
-            this.houseNr = houseNr;
-            return this;
-        }
-
-        public UserUpdateDtoBuilder withZipCode(Integer zipCode) {
-            this.zipCode = zipCode;
-            return this;
-        }
-
-        public UserUpdateDtoBuilder withCountry(String country) {
-            this.country = country;
-            return this;
-        }
-
-        public UserUpdateDto build() {
-            return new UserUpdateDto(
-                firstName,
-                lastName,
-                email,
-                street,
-                houseNr,
-                zipCode,
-                country
-            );
-        }
     }
 }

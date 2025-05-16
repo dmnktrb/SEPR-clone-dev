@@ -1,8 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UpdateUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
@@ -131,23 +131,19 @@ public class CustomUserDetailService implements ApplicationUserService {
         throw new AuthenticationServiceException("Email is already used, choose another one");
     }
 
-    @Override
-    public String updateProfile(UpdateUserDto userUpdateDto) throws ValidationException {
+    /**
+     * testing.
+     *
+     * @param userUpdateDto test
+     * @return test
+     * @throws ValidationException test
+     */
+    public String updateUserData(UserUpdateDto userUpdateDto) throws ValidationException {
         LOGGER.trace("updating profile({})", userUpdateDto);
         boolean existsUserWithMail = true;
 
-        if(!Objects.equals(userUpdateDto.newInfo().email(), "kdjf")){
-            existsUserWithMail = userRepository.existsByEmailIgnoreCase(userUpdateDto.newInfo().email());
-        }
-        userRepository.updateUserData(userUpdateDto);
 
-        if (!existsUserWithMail) {
-            ApplicationUser updatedUser = userMapper.userUpdateDtoToApplicationUser(userUpdateDto);
-            userRepository.save(updatedUser);
-
-            return login(userMapper.userUpdateDtoToUserLoginDto(userUpdateDto));
-        }
-        throw new AuthenticationServiceException("Email is already used, choose another one");
+        return "";
     }
 
 

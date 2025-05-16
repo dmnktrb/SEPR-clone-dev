@@ -31,6 +31,7 @@ const routes: Routes = [
   },
   {
     path: "profile",
+    canActivate: mapToCanActivate([AuthGuard]),
     component: ProfileComponent,
   },
 ];

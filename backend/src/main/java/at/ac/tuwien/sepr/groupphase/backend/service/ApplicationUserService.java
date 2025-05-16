@@ -1,6 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UpdateUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
@@ -58,7 +57,6 @@ public interface ApplicationUserService extends UserDetailsService {
     /**
      * Updates a user profile.
      *
-     * @param userRegistrationDto data of user to update profile
      * @return the JWT, if successful
      * @throws ValidationException if there exists a ValidationException (e.g. password does not match confirm pw)
      * @throws AuthenticationServiceException if there already exists a user with that email

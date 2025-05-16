@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReadNewsByUserDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UpdateUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
@@ -23,22 +22,11 @@ public interface ApplicationUserMapper {
     @Mapping(target = "cart", ignore = true)
     ApplicationUser userRegistrationDtoToApplicationUser(UserRegistrationDto userRegistrationDto);
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "loyaltyPoints", constant = "0")
-    @Mapping(target = "failedLoginAttempts", constant = "0")
-    @Mapping(target = "admin", constant = "false")
-    @Mapping(target = "banned", constant = "false")
-    @Mapping(target = "readNews", ignore = true)
-    @Mapping(target = "cart", ignore = true)
-    ApplicationUser userUpdateDtoToApplicationUser(UpdateUserDto userRegistrationDto);
 
     @Mapping(target = "email", source = "email")
     @Mapping(target = "password", source = "password")
     UserLoginDto userRegistrationDtoToUserLoginDto(UserRegistrationDto userRegistrationDto);
 
-    @Mapping(target = "email", source = "email")
-    @Mapping(target = "password", source = "password")
-    UserLoginDto userUpdateDtoToUserLoginDto(UpdateUserDto userRegistrationDto);
 
     @Mapping(target = "id", source = "id")
     @Mapping(target = "readNews", source = "readNews")

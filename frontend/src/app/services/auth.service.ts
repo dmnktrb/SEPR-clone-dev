@@ -122,7 +122,7 @@ export class AuthService {
    * @returns the user profile
    */
   getUserProfile(email: string): Observable<UserUpdateDto> {
-    return this.httpClient.get<UserUpdateDto>(`${this.regBaseUri}/user/${email}`);
+    return this.httpClient.get<UserUpdateDto>(`${this.globals.backendUri}/user/${email}`);
   }
 
 }
