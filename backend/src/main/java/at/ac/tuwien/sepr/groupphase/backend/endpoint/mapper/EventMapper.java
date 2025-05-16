@@ -14,6 +14,9 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
+import javax.sql.rowset.serial.SerialBlob;
+import java.sql.Blob;
+import java.sql.SQLException;
 import java.util.List;
 
 
@@ -40,6 +43,17 @@ public interface EventMapper {
     @Mapping(target = "mediaType", source = "dto.mediaType")
     @Mapping(target = "performances", ignore = true)
     Event createNewEventDtoToEvent(CreateNewEventDto dto);
+
+    default Blob map(byte[] imageBytes) {
+        if (imageBytes == null) {
+            return null;
+        }
+        try {
+            return new SerialBlob(imageBytes);
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to convert byte[] to Blob", e);
+        }
+    }
 
     @Mapping(source = "name", target = "title")
     @Mapping(source = "startDate", target = "beginDate", qualifiedByName = "toStringDate")
