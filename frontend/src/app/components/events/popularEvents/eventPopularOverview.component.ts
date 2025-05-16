@@ -12,6 +12,7 @@ import { EventService } from "src/app/services/event.service";
 import { NgForm } from "@angular/forms";
 import { EventUpcomingOverviewComponent } from "../upcomingEvents/event-upcoming-overview.component";
 import { ChangeDetectorRef } from "@angular/core";
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 
 @Component({
   selector: "app-event-popular-overview",
@@ -25,19 +26,21 @@ import { ChangeDetectorRef } from "@angular/core";
     ChartComponente,
     ImageComponent,
     EventUpcomingOverviewComponent,
+    MatProgressSpinnerModule,
   ],
   templateUrl: "./eventPopularOverview.component.html",
   styleUrls: ["./eventPopularOverview.component.css"],
 })
 export class EventPopularOverviewComponent implements OnInit {
-  //Constructor injects Angular's Location service.
+  // Constructor injects services: Location for navigation,
+  // EventService for API calls, and ChangeDetectorRef for manual change detection
   constructor(
     private location: Location,
     private service: EventService,
     private cdr: ChangeDetectorRef
   ) {}
 
-  //buttons for filtering categories
+  // Category filter buttons (e.g., All, Concert, Theater, etc.)
   buttonsFilterCategoryPerformance = [
     { name: "All", clicked: true },
     { name: "Concert", clicked: false },
@@ -46,28 +49,32 @@ export class EventPopularOverviewComponent implements OnInit {
     { name: "Festival", clicked: false },
   ];
 
-  //buttons for filtering presentation
+  // Presentation style filter buttons (Chart or Image view)
   buttonsFilterPresentation = [
     { name: "Chart", clicked: true },
     { name: "Image", clicked: false },
   ];
 
+  // Flag to show/hide loading spinner
+  isLoading: boolean = false;
+
+  // Currently selected month (e.g., "January")
   choosenMonth: any = "";
 
-  //selected index for the category/presentation
+  // Index of selected category and presentation type
   selectedIndexFilterCategoryPerformance = 0;
   selectedIndexFilterPresentation = 0;
 
-  //data for the selected category
-  currentData: any = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-  //data for all categories
-  totalData: any;
+  // Data for the chart/image (from API)
+  currentData: any = null;
 
-  //saved as String (January, February, ...)
+  // Stores the last known valid month
   lastMonth: any = "";
 
+  // Input validation state
   validInput: boolean = true;
 
+  // Valid month names
   validMonths = [
     "January",
     "February",
@@ -81,29 +88,30 @@ export class EventPopularOverviewComponent implements OnInit {
     "October",
     "November",
     "December",
-    "All",
   ];
-  // initialization of the component eventOverview
+
+  // Lifecycle method runs once after component is initialized
   ngOnInit() {
-    this.setMonth();
-    this.fetchData(this.lastMonth);
+    this.setMonth(); // Set the current month
+    this.choosenMonth = this.lastMonth; // Save it as chosen month
+    this.fetchData(this.lastMonth); // Fetch initial data
   }
 
-  // Method to determine the current month
+  // Sets the current month based on the system date
   setMonth() {
     this.lastMonth = this.validMonths[new Date().getMonth()];
   }
 
-  // Method called when the month changes
+  // Triggered when the user selects a new month from input
   onMonthChange(event: any) {
     let selectedMonth = event.target.value;
-
     if (this.validateInput(selectedMonth)) {
-      this.fetchData(selectedMonth);
+      this.choosenMonth = selectedMonth;
+      this.fetchData(selectedMonth); // Refetch data for new month
     }
   }
 
-  // This method validates the input month
+  // Validates whether the selected month is one of the predefined valid months
   validateInput(selectedMonth: any): boolean {
     this.validInput = true;
 
@@ -115,16 +123,10 @@ export class EventPopularOverviewComponent implements OnInit {
       this.validInput = false;
     }
 
-    const currentMonth = new Date().getMonth();
-
-    if (this.getMonthInNumbers(selectedMonth) > currentMonth) {
-      this.validInput = false;
-    }
-
     return this.validInput;
   }
 
-  //this method converts the month from String to number
+  // Converts a month name string (e.g. "March") to its corresponding number (e.g. 3)
   getMonthInNumbers(selectedMonth: string): number {
     let month = 0;
 
@@ -172,23 +174,33 @@ export class EventPopularOverviewComponent implements OnInit {
 
     return month;
   }
-  // this method fetches the data for all categories and the selected category
+
+  // Fetches event data for the selected month and category
   fetchData(selectedMonth: any) {
-    this.service.getTop10EventsByMonth(selectedMonth).subscribe(
-      (data) => {
-        this.totalData = data;
-        this.currentData =
-          this.totalData[this.selectedIndexFilterCategoryPerformance];
-        console.log(this.currentData);
-        this.cdr.detectChanges();
-      },
-      (error) => {
-        console.error("Error fetching data:", error);
-      }
-    );
+    this.isLoading = true;
+
+    this.service
+      .getTop10EventsByMonth(
+        selectedMonth,
+        this.buttonsFilterCategoryPerformance[
+          this.selectedIndexFilterCategoryPerformance
+        ].name
+      )
+      .subscribe(
+        (data) => {
+          this.currentData = data;
+          this.isLoading = false;
+
+          // Detect and apply changes manually (necessary if async updates)
+          this.cdr.detectChanges();
+        },
+        (error) => {
+          console.error("Error fetching data:", error);
+        }
+      );
   }
 
-  // this method switches the visualization of the data
+  // Switches visualization type (e.g. from chart to image view)
   switchVisualization(number: number) {
     this.selectedIndexFilterPresentation = number;
     this.buttonsFilterPresentation.forEach((button, i) => {
@@ -196,16 +208,16 @@ export class EventPopularOverviewComponent implements OnInit {
     });
   }
 
-  // this method switches the category of the data
+  // Switches event category (e.g. from Concert to Theater) and fetches data
   toggleButton(index: number) {
     this.selectedIndexFilterCategoryPerformance = index;
     this.buttonsFilterCategoryPerformance.forEach((button, i) => {
       button.clicked = i === index;
     });
-    this.currentData = this.totalData[index];
+    this.fetchData(this.choosenMonth);
   }
 
-  //Navigates back to the previous page using browser history.
+  // Navigates back to the previous page in browser history
   goBack(): void {
     this.location.back();
   }

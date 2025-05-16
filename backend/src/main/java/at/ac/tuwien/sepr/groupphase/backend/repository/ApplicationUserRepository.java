@@ -10,4 +10,5 @@ public interface ApplicationUserRepository extends JpaRepository<ApplicationUser
     ApplicationUser findUserByEmail(String email);
 
     boolean existsByEmailIgnoreCase(String email);
+
 }

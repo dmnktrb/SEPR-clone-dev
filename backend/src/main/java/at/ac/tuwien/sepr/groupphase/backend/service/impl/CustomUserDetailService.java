@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
@@ -26,6 +27,7 @@ import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class CustomUserDetailService implements ApplicationUserService {
@@ -71,6 +73,7 @@ public class CustomUserDetailService implements ApplicationUserService {
         LOGGER.info("Find application user by email {}", email);
         ApplicationUser applicationUser = userRepository.findUserByEmail(email);
         if (applicationUser != null) {
+
             return applicationUser;
         }
         throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
@@ -123,12 +126,28 @@ public class CustomUserDetailService implements ApplicationUserService {
         if (!existsUserWithMail) {
             ApplicationUser newUser = userMapper.userRegistrationDtoToApplicationUser(userRegistrationDto);
             newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
-
             userRepository.save(newUser);
             return login(userMapper.userRegistrationDtoToUserLoginDto(userRegistrationDto));
         }
         throw new AuthenticationServiceException("Email is already used, choose another one");
     }
+
+    /**
+     * testing.
+     *
+     * @param userUpdateDto test
+     * @return test
+     * @throws ValidationException test
+     */
+    public String updateUserData(UserUpdateDto userUpdateDto) throws ValidationException {
+        LOGGER.trace("updating profile({})", userUpdateDto);
+        boolean existsUserWithMail = true;
+
+
+        return "";
+    }
+
+
 
     @Override
     public void markNewsPageAsRead(long newsPageId, String email) {

@@ -14,12 +14,12 @@
         class="hidden md:block h-full rounded bg-blue-700 px-4 py-2 text-center text-sm font-medium text-white hover:bg-blue-800">
         Sign in
       </button>
-      <div *ngIf="isAdmin()" class="hidden md:block text-white text-sm font-medium">
+      <div *ngIf="isAdmin()" class="hidden lg:block text-white text-sm font-medium">
         Welcome, admin!
       </div>
 
       <button *ngIf="authService.isLoggedIn()" id="dropdownUserButton" data-dropdown-toggle="dropdownUserMenu"
-        type="button"
+        type="button" <<<<<<< HEAD
         class="rounded bg-blue-700 px-4 py-2 text-center text-sm font-medium text-white hover:bg-blue-800 hover:rounded-lg inline-flex items-center">
         <span class="material-symbols-outlined">person</span>
       </button>
@@ -27,74 +27,86 @@
       <div id="dropdownUserMenu" class="z-10 hidden w-44 divide-y divide-gray-100 rounded-lg bg-[#131733] shadow-sm">
         <ul class="py-2 text-sm text-gray-700 px-2 m-0" aria-labelledby="dropdownUserButton">
           <li>
-            <button type="button" routerLink="/newspage"
-              class="w-full block text-center text-white py-2 hover:bg-[#21234a] hover:rounded-lg">
-              Profile
+            <button type="button"
+              routerLink="/newspage"=======class="rounded bg-blue-700 px-3 py-2 text-center text-sm font-medium text-white hover:bg-blue-800 hover:rounded-lg inline-flex items-center">
+              <span class="material-symbols-outlined">person</span>
             </button>
-          </li>
-          <li *ngIf="!isAdmin()">
-            <button type="button" routerLink="/tickets"
-              class="w-full block text-center text-white py-2 hover:bg-blue-700 hover:rounded-lg">
-              Tickets
-            </button>
-          </li>
-          <li *ngIf="!isAdmin()">
-            <button type="button" routerLink="/rewards"
-              class="w-full block text-center text-white py-2 hover:bg-blue-700 hover:rounded-lg">
-              Rewards
-            </button>
-          </li>
-        </ul>
 
-        <div class="text-center text-white py-2 text-sm text-gray-900">
-          <div>Signed in:</div>
-          <div class="truncate font-medium">John Doe</div>
-        </div>
+            <div id="dropdownUserMenu" class="z-10 hidden w-44 divide-y divide-gray-100 rounded bg-[#131733] shadow-sm">
+              <ul class="py-2 text-sm text-gray-700 px-2 m-0" aria-labelledby="dropdownUserButton">
+                <li>
+                  <button type="button" routerLink="/profile">>>>>>> dev
+                    class="w-full block text-center text-white py-2 hover:bg-[#21234a] hover:rounded-lg">
+                    Profile
+                  </button>
+                </li>
+                <li *ngIf="!isAdmin()">
+                  <button type="button" routerLink="/tickets"
+                    class="w-full block text-center text-white py-2 hover:bg-blue-700 hover:rounded-lg">
+                    Tickets
+                  </button>
+                </li>
+                <li *ngIf="!isAdmin()">
+                  <button type="button" routerLink="/rewards"
+                    class="w-full block text-center text-white py-2 hover:bg-blue-700 hover:rounded-lg">
+                    Rewards
+                  </button>
+                </li>
+              </ul>
 
-        <div class="p-0">
-          <button type="button" (click)="logout(); router.navigate(['/login'])"
-            class="bg-red-800 flex items-center rounded-b-lg justify-center gap-2 px-4 py-2 text-center text-white w-full hover:bg-red-600 hover:rounded-b-lg">
-            <span class="material-symbols-outlined">logout</span>
-            Sign out
-          </button>
-        </div>
-      </div>
+              <div class="text-center text-white py-2 text-sm text-gray-900">
+                <div>Signed in:</div>
+                <div class="truncate font-medium">{{ getUserName() }}</div>
+              </div>
 
-      <!-- Button zum Öffnen des Drawers -->
-      <button *ngIf="!isAdmin()" type="button"
-        class="ml-3 rounded bg-blue-700 px-3 py-2 text-center text-sm font-medium text-white hover:bg-blue-800"
-        (click)="openDrawer()">
-        <span class="material-symbols-outlined">shopping_cart</span>
-      </button>
-
-      <!-- Drawer-Komponente -->
-      <div id="drawer-js-example"
-        class="fixed top-0 right-0 z-40 h-screen p-4 bg-[#020D2B] overflow-y-auto transition-transform flex flex-col translate-x-full w-99"
-        tabindex="-1" aria-labelledby="drawer-right-label">
-        <!-- Header mit Schließen-Button -->
-        <div class="flex flex-row justify-between w-full border-b border-gray-200 bg-[#020D2B] py-2 text-white">
-          <div class="text-lg font-semibold">Your Cart</div>
-          <button (click)="closeDrawer()" class="text-white hover:text-red-500 font-bold text-xl">×</button>
-        </div>
-
-        <!-- Inhalt bei leerem Warenkorb -->
-        <div class="flex flex-grow flex-col items-center justify-center text-white">
-          <div>
-            <span class="material-symbols-outlined" style="font-size: 100px">shopping_cart</span>
-          </div>
-          <div class="flex flex-col items-center justify-center gap-2">
-            <div class="text-xl">The Cart is empty</div>
-            <div class="flex flex-col items-center justify-center text-center">
-              <div>Add some merchandise items to get started</div>
+              <div class="p-0">
+                <button type="button" (click)="logout(); router.navigate(['/login'])" <<<<<<< HEAD
+                  class="bg-red-800 flex items-center rounded-b-lg justify-center gap-2 px-4 py-2 text-center text-white w-full hover:bg-red-600 hover:rounded-b-lg">
+                  =======
+                  class="bg-red-800 flex items-center rounded justify-center gap-2 px-4 py-2 text-center text-white
+                  w-full hover:bg-red-600 hover:rounded-b-lg">
+                  >>>>>>> dev
+                  <span class="material-symbols-outlined">logout</span>
+                  Sign out
+                </button>
+              </div>
             </div>
-            <button class="bg-blue-700 w-max p-2 rounded hover:bg-blue-800">
-              Continue Shopping
-            </button>
-          </div>
-        </div>
-      </div>
 
-      <!--
+            <!-- Button zum Öffnen des Drawers -->
+            <button *ngIf="!isAdmin()" type="button"
+              class="ml-3 rounded bg-blue-700 px-3 py-2 text-center text-sm font-medium text-white hover:bg-blue-800"
+              (click)="openDrawer()">
+              <span class="material-symbols-outlined">shopping_cart</span>
+            </button>
+
+            <!-- Drawer-Komponente -->
+            <div id="drawer-js-example"
+              class="fixed top-0 right-0 z-40 h-screen p-4 bg-[#020D2B] overflow-y-auto transition-transform flex flex-col translate-x-full w-99"
+              tabindex="-1" aria-labelledby="drawer-right-label">
+              <!-- Header mit Schließen-Button -->
+              <div class="flex flex-row justify-between w-full border-b border-gray-200 bg-[#020D2B] py-2 text-white">
+                <div class="text-lg font-semibold">Your Cart</div>
+                <button (click)="closeDrawer()" class="text-white hover:text-red-500 font-bold text-xl">×</button>
+              </div>
+
+              <!-- Inhalt bei leerem Warenkorb -->
+              <div class="flex flex-grow flex-col items-center justify-center text-white">
+                <div>
+                  <span class="material-symbols-outlined" style="font-size: 100px">shopping_cart</span>
+                </div>
+                <div class="flex flex-col items-center justify-center gap-2">
+                  <div class="text-xl">The Cart is empty</div>
+                  <div class="flex flex-col items-center justify-center text-center">
+                    <div>Add some merchandise items to get started</div>
+                  </div>
+                  <button class="bg-blue-700 w-max p-2 rounded hover:bg-blue-800">
+                    Continue Shopping
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!--
         <div class="flex flex-col gap-2 mt-4">
           <div class="flex flex-row justify-between">
             <div>Item 1</div>
@@ -110,37 +122,38 @@
           </div>
         </div>
       </div>-->
-      <!-- Button zum Öffnen des Drawers -->
+            <!-- Button zum Öffnen des Drawers -->
 
-      <button data-collapse-toggle="navbar-sticky" type="button"
-        class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-blue-700"
-        aria-controls="navbar-sticky" aria-expanded="false">
-        <span class="sr-only">Open main menu</span>
-        <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M1 1h15M1 7h15M1 13h15" />
-        </svg>
-      </button>
+            <button data-collapse-toggle="navbar-sticky" type="button"
+              class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-blue-700"
+              aria-controls="navbar-sticky" aria-expanded="false">
+              <span class="sr-only">Open main menu</span>
+              <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
+                viewBox="0 0 17 14">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M1 1h15M1 7h15M1 13h15" />
+              </svg>
+            </button>
+      </div>
+      <div *ngIf="!isLoginPage()" class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1"
+        id="navbar-sticky">
+        <ul
+          class="flex flex-col py-0 m-0 md:flex-row md:space-x-8 font-medium md:p-0 md:mt-0 md:border-0 md:bg-transparent">
+          <li>
+            <a routerLink="/newspage" class="block px-3 text-white md:text-blue-700 md:p-0">News</a>
+          </li>
+          <li>
+            <a routerLink="/event" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Events</a>
+          </li>
+          <li>
+            <a routerLink="/merchandise" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Merchandise</a>
+          </li>
+          <li>
+            <a routerLink="/login" class="md:hidden block px-3 text-white md:hover:text-blue-700 md:p-0">Sign in</a>
+          </li>
+        </ul>
+      </div>
     </div>
-    <div *ngIf="!isLoginPage()" class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1"
-      id="navbar-sticky">
-      <ul
-        class="flex flex-col py-0 m-0 md:flex-row md:space-x-8 font-medium md:p-0 md:mt-0 md:border-0 md:bg-transparent">
-        <li>
-          <a routerLink="/newspage" class="block px-3 text-white md:text-blue-700 md:p-0">News</a>
-        </li>
-        <li>
-          <a routerLink="/event" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Events</a>
-        </li>
-        <li>
-          <a routerLink="/merchandise" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Merchandise</a>
-        </li>
-        <li>
-          <a routerLink="/login" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Sign in</a>
-        </li>
-      </ul>
-    </div>
-  </div>
 </nav>
 
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />

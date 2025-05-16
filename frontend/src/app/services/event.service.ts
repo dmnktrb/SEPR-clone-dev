@@ -1,8 +1,10 @@
+import {Events} from "../dtos/events";
 import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
 import { map } from "rxjs/operators";
+import { EventInfoDto } from "../dtos/eventDto";
 
 @Injectable({
   providedIn: "root",
@@ -11,6 +13,10 @@ export class EventService {
   private eventBaseUri: string = this.globals.backendUri + "/events";
 
   constructor(private httpClient: HttpClient, private globals: Globals) {}
+
+  getAllEventsInFuture():Observable<Events[]>{
+    return this.httpClient.get<Events[]>(`${this.eventBaseUri}/all`);
+  }
 
   /**
    * Gets full event by id
@@ -133,21 +139,36 @@ export class EventService {
    * @param searchEventDto The DTO containing the search criteria
    * @returns An observable containing an array of events
    */
-  getEventsByEvent(searchEventDto: any): Observable<any[]> {
-    const params = {
-      title: searchEventDto.title,
-      duration: searchEventDto.duration,
-      type: searchEventDto.type,
-      content: searchEventDto.content,
-    };
+  getEventsByEvent(searchEventDto: any): Observable<EventInfoDto[]> {
+    if (searchEventDto.duration != null) {
+      const params = {
+        name: searchEventDto.title,
+        type: searchEventDto.type,
+        content: searchEventDto.content,
+        duration: searchEventDto.duration,
+      };
+      console.log("Api call for the events with the following params: ", params);
+      return this.httpClient.get<EventInfoDto[]>(
+        `${this.eventBaseUri}/upcoming/search/events`,
+        {
+          params,
+        }
+      );
 
-    console.log("Api call for the events with the following params: ", params);
-    return this.httpClient.get<any[]>(
-      `${this.eventBaseUri}/upcoming/search/events`,
-      {
-        params,
-      }
-    );
+    } else {
+      const params = {
+        name: searchEventDto.title,
+        type: searchEventDto.type,
+        content: searchEventDto.content,
+      };
+      console.log("Api call for the events with the following params: ", params);
+      return this.httpClient.get<EventInfoDto[]>(
+        `${this.eventBaseUri}/upcoming/search/events`,
+        {
+          params,
+        }
+      );
+    }
   }
 
   /**
@@ -238,10 +259,107 @@ export class EventService {
    *  Gets the top 10 sold events by month
    * @returns An observable containing an array of all events of each category
    */
-  getTop10EventsByMonth(selectedMonth: string): Observable<any[]> {
-    console.log("API call for top 10 events by month " + selectedMonth);
+  getTop10EventsByMonth(
+    selectedMonth: string,
+    selectedCategory: string
+  ): Observable<any[]> {
+    console.log(
+      "API call for top 10 events by month " +
+        selectedMonth +
+        " and category " +
+        selectedCategory
+    );
     return this.httpClient.get<any[]>(
-      `${this.eventBaseUri}/top10/${selectedMonth}`
+      `${this.eventBaseUri}/top10/${selectedCategory}/${selectedMonth}`
     );
   }
+
+
+  /**
+ * Creates a new event with optional image upload
+ * @param eventData The event data from the component
+ * @param imageFile Optional image file for the event
+ * @returns An observable containing the created event data
+ */
+createEvent(eventData: any, imageFile?: File): Observable<any> {
+  // Create a FormData object to handle file upload and JSON data together
+  const formData = new FormData();
+  
+  // Map the component's event data to the expected backend format
+  const formattedEventData = {
+    name: eventData.title,
+    category: eventData.category.toUpperCase(), // Convert to uppercase for enum format
+    description: eventData.details,
+    // Determine overall event dates based on earliest and latest performance dates
+    startDate: this.getEarliestDate(eventData.performances),
+    endDate: this.getLatestDate(eventData.performances),
+    stageName: "Main Stage",
+    performances: eventData.performances.map((perf: any) => {
+      // Find ticket prices by type
+      const economicalTicket = perf.tickets.find((t: any) => t.name === 'Economy Seat');
+      const standardTicket = perf.tickets.find((t: any) => t.name === 'Standard Seat');
+      const vipTicket = perf.tickets.find((t: any) => t.name === 'VIP Seat');
+      const standingTicket = perf.tickets.find((t: any) => t.name === 'Standing Area');
+      
+      // Extract venue ID from the venue object or field
+      // Assuming perf.venue might be a string or an object with an id
+      const venueId = typeof perf.venue === 'object' ? perf.venue.id : parseInt(perf.venue, 10);
+      
+      return {
+        startDate: perf.startDateTime, // Assuming this is already in ISO format
+        endDate: perf.endDateTime,
+        venueId: venueId,
+        economicalPrice: economicalTicket ? economicalTicket.price * 100 : 0, // Convert to cents
+        standardPrice: standardTicket ? standardTicket.price * 100 : 0,
+        vipPrice: vipTicket ? vipTicket.price * 100 : 0,
+        standingPrice: standingTicket ? standingTicket.price * 100 : 0
+      };
+    }),
+    // Add artist later here
+    //artists: eventData.artists ? eventData.artists.map((artist: any) => artist.id) : []
+  };
+  
+  // Convert to JSON string and append to FormData
+  formData.append('eventData', new Blob([JSON.stringify(formattedEventData)], {
+    type: 'application/json'
+  }));
+  
+  // If image file exists, append it to formData
+  if (imageFile) {
+    formData.append('image', imageFile, imageFile.name);
+  }
+    
+  // Make the POST request with the FormData
+  return this.httpClient.post<any>(this.eventBaseUri, formData);
+}
+
+/**
+ * Helper function to get the earliest date from performances
+ */
+private getEarliestDate(performances: any[]): string {
+  if (!performances || performances.length === 0) {
+    return new Date().toISOString().split('T')[0];
+  }
+  
+  const dates = performances.map(p => new Date(p.startDateTime));
+  const earliestDate = new Date(Math.min(...dates.map(d => d.getTime())));
+  
+  // Format as YYYY-MM-DD
+  return earliestDate.toISOString().split('T')[0];
+}
+
+/**
+ * Helper function to get the latest date from performances
+ */
+private getLatestDate(performances: any[]): string {
+  if (!performances || performances.length === 0) {
+    return new Date().toISOString().split('T')[0];
+  }
+  
+  const dates = performances.map(p => new Date(p.endDateTime));
+  const latestDate = new Date(Math.max(...dates.map(d => d.getTime())));
+  
+  // Format as YYYY-MM-DD
+  return latestDate.toISOString().split('T')[0];
+}
 }

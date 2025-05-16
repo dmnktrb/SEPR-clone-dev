@@ -4,13 +4,13 @@
     <div class="input-wrapper">
       <h1 class="label-title">Venue Name</h1>
       <input type="text" [(ngModel)]="searchVenueDto.name" (focus)="onFocus('name')"
-             class="input input-field" placeholder="Kalturbrauerei" />
+             class="input input-field" placeholder="e.g. Kulturbrauerei" />
     </div>
 
     <div class="input-wrapper">
       <h1 class="label-title">Street</h1>
       <input type="text" [(ngModel)]="searchVenueDto.street" (focus)="onFocus('street')"
-             class="input input-field" placeholder="Favouritenstraße 1" />
+             class="input input-field" placeholder="e.g. Favouritenstraße 1" />
     </div>
   </div>
 
@@ -33,13 +33,13 @@
     <div class="input-wrapper">
       <h1 class="label-title">Zip Code</h1>
       <input type="text" [(ngModel)]="searchVenueDto.zipCode" (focus)="onFocus('zipCode')"
-             class="input input-field" placeholder="1040" />
+             class="input input-field" placeholder="e.g. 1040" />
     </div>
   </div>
 
   <div class="input-wrapper">
     <h1 class="label-title">City</h1>
     <input type="text" [(ngModel)]="searchVenueDto.city" (focus)="onFocus('city')"
-           class="input input-field" placeholder="Vienna" />
+           class="input input-field" placeholder="e.g. Vienna" />
   </div>
 </div>

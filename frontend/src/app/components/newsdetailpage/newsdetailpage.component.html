@@ -24,23 +24,42 @@
     </a>
   </div>
 
+  <div *ngIf="error" class="bg-red-600 text-white px-4 py-3 mt-10 rounded relative" role="alert">
+    <strong class="font-bold">Error! </strong> {{ errorMessage }}
+    <button type="button" (click)="vanishError()" class="absolute top-2 right-2 text-white hover:text-gray-200">
+      &times;
+    </button>
+  </div>
+
   <div
-    class="mx-auto max-w-6xl overflow-hidden rounded-xl bg-[#161d41]/70 shadow-2xl backdrop-blur-md"
+    class="mx-auto max-w-6xl overflow-hidden rounded-xl bg-[#161d41]/70 shadow-2xl backdrop-blur-md pb-2"
   >
-    <div class="flex flex-col md:flex-row">
+    <h1 *ngIf="!isValidDate(newsPage.publishedAt)"
+    class="text-white text-center">
+      EDIT NEWSPAGE
+    </h1>
+    <div class="flex flex-col md:flex-row pb-2 mx-4">
       <!-- LINKE SPALTE -->
-      <div class="md:w-[45%] bg-[#1d2453]">
+      <div class="md:w-[45%] bg-[#1d2453] mt-2">
         <div class="relative p-7 backdrop-blur-sm text-center">
-          <h1
-            class="mb-4 bg-gradient-to-r from-blue-200 to-indigo-100 bg-clip-text text-3xl font-bold text-transparent"
-          >
-            {{ newsPage?.title }}
-          </h1>
+          <ng-container *ngIf="isValidDate(newsPage.publishedAt); else editTitle">
+            <h1 class="text-3xl font-bold text-white break-words whitespace-pre-wrap">
+              {{ newsPage.title }}
+            </h1>
+          </ng-container>
+          <ng-template #editTitle>
+            <div
+              contenteditable="true"
+              #editableTitle
+              (input)="updateTitle()"
+              class="text-3xl font-bold text-white text-center bg-transparent focus:outline-none w-full break-words whitespace-pre-wrap"
+            ></div>
+          </ng-template>
 
           <div
             class="flex justify-center gap-2 items-center text-sm text-gray-300"
           >
-            <div class="flex items-center bg-blue-900 p-2 rounded">
+            <div class="flex items-center bg-blue-900 p-2 rounded mt-2">
               <svg
                 class="mr-2 h-5 w-5 text-indigo-300 transition-colors duration-300 group-hover:text-indigo-200"
                 fill="none"
@@ -57,90 +76,101 @@
               <span
                 class="transition-colors duration-300 group-hover:text-white"
               >
-                {{ newsPage?.publishedAt | date : "dd.MM.yyyy" }}
+                {{ isValidDate(newsPage.publishedAt) ? (newsPage.publishedAt | date : "dd.MM.yyyy") : 'No publish date set' }}
               </span>
             </div>
 
-            <button
-              class="flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-sm font-medium transition-colors duration-300 hover:bg-emerald-700"
-            >
-              <span class="material-symbols-outlined">open_in_new</span>
-              Ticket
-            </button>
+            <div class="absolute top-2 right-2 flex space-x-2 z-10" *ngIf="isAdmin()">
+              <button
+                *ngIf="!isValidDate(newsPage.publishedAt)"
+                (click)="publishWithChanges()"
+                class="flex items-center justify-center mx-1 w-8 h-8 rounded bg-green-600 p-1 transition-colors duration-300 hover:bg-green-700 text-white"
+              >
+                <span class="material-symbols-outlined text-base leading-none">save</span>
+              </button>
+              <button
+                *ngIf="!isValidDate(newsPage.publishedAt)"
+                (click)="deleteDraft(newsPage.id)"
+                class="flex items-center justify-center mx-1 w-8 h-8 rounded bg-red-600 p-1 transition-colors duration-300 hover:bg-red-700 text-white"
+              >
+                <span class="material-symbols-outlined text-base leading-none">delete</span>
+              </button>
+              <button
+                *ngIf="isAdmin() && newsPage.imageIds.length <= 0 && !isValidDate(newsPage.publishedAt)"
+                [routerLink]="['/newspage/ImageEdit', newsPage.id]"
+                class="text-white px-3 rounded transition text-sm font-medium bg-violet-700 hover:bg-violet-900">
+                Add images
+              </button>
+            </div>
+          </div>
+        </div>
 
+        <div *ngIf="isAdmin() && !isValidDate(newsPage.publishedAt)" class="px-4 mx-2 text-left">
+          <input
+            type="text"
+            [(ngModel)]="eventSearch"
+            placeholder="Search events..."
+            class="w-full rounded px-3 py-1 mb-2 text-sm text-black"
+          />
+
+          <div class="flex flex-wrap gap-2 justify-center">
             <button
-              class="flex items-center rounded bg-blue-600 p-1 transition-colors duration-300 hover:bg-blue-700"
+              *ngFor="let event of mergedEvents()"
+              (click)="toggleEvent(event)"
+              [class.bg-green-600]="selectedEventIds.has(event.id)"
+              [class.bg-gray-600]="!selectedEventIds.has(event.id)"
+              class="flex items-center gap-1 rounded px-2 py-1 text-sm font-medium text-white transition-colors duration-300 hover:bg-green-700"
             >
-              <span class="material-symbols-outlined">edit</span>
-            </button>
-            <button
-              class="flex items-center rounded bg-red-600 p-1 transition-colors duration-300 hover:bg-red-700"
-            >
-              <span class="material-symbols-outlined">delete</span>
+            <span class="material-symbols-outlined">
+              {{ selectedEventIds.has(event.id) ? 'check' : 'add' }}
+            </span>
+              {{ event.title }}
             </button>
           </div>
         </div>
 
+
+        <div *ngIf="linkedEvents.length > 0 && isValidDate(newsPage.publishedAt)" class="px-4 text-left mb-5">
+          <div class="flex flex-wrap gap-2 justify-center">
+            <a
+              *ngFor="let event of linkedEvents"
+              [routerLink]="['/events']"
+              class="mb-1 flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-sm font-medium text-white transition-colors duration-300 hover:bg-emerald-700"
+            >
+              <span class="material-symbols-outlined">open_in_new</span>
+              {{ event.title }}
+            </a>
+          </div>
+        </div>
+
         <!-- Bild -->
-        <div id="carousel-example" class="relative w-full">
+        <div *ngIf="newsPage.imageIds.length > 0" id="carousel-example" class="relative w-full mt-2">
           <!-- Carousel wrapper -->
           <div
             class="relative h-56 overflow-hidden sm:h-64 xl:h-80 2xl:h-96"
           >
-            <!-- Item 1 -->
-            <div id="carousel-item-1" class="hidden duration-700 ease-in-out">
+            <div
+              *ngFor="let url of imageUrls; let i = index"
+              [attr.id]="'carousel-item-' + (i + 1)"
+              class="hidden duration-700 ease-in-out"
+            >
               <img
-                src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image.jpg"
+                [src]="url"
                 class="absolute left-1/2 top-1/2 block w-full -translate-x-1/2 -translate-y-1/2"
-                alt="..."
               />
             </div>
-            <!-- Item 2 -->
-            <div id="carousel-item-2" class="hidden duration-700 ease-in-out">
-              <img
-                src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-1.jpg"
-                class="absolute left-1/2 top-1/2 block w-full -translate-x-1/2 -translate-y-1/2"
-                alt="..."
-              />
-            </div>
-            <!-- Item 3 -->
-            <div id="carousel-item-3" class="hidden duration-700 ease-in-out">
-              <img
-                src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-2.jpg"
-                class="absolute left-1/2 top-1/2 block w-full -translate-x-1/2 -translate-y-1/2"
-                alt="..."
-              />
-            </div>
-            <!-- Item 4 -->
-            <div id="carousel-item-4" class="hidden duration-700 ease-in-out">
-              <img
-                src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-3.jpg"
-                class="absolute left-1/2 top-1/2 block w-full -translate-x-1/2 -translate-y-1/2"
-                alt="..."
-              />
-            </div>
+
           </div>
 
-          <!-- Delete add image -->
-          <div class="absolute top-0 right-0 z-30 flex gap-2 p-2">
+          <div
+            *ngIf="!isValidDate(newsPage.publishedAt)"
+            class="absolute top-0 right-0 z-30 flex gap-2 p-2">
             <button
-              
-              class="flex items-center rounded bg-red-600 p-1 transition-colors duration-300 hover:bg-red-700"
-            >
-              <span class="material-symbols-outlined">delete</span>
+              *ngIf="!isValidDate(newsPage.publishedAt)"
+              [routerLink]="['/newspage/ImageEdit', newsPage.id]"
+              class="text-white px-3 rounded transition text-sm font-medium bg-violet-700 hover:bg-violet-900">
+              Edit images
             </button>
-            <label
-              for="imageUpload"
-              class="flex cursor-pointer items-center rounded bg-blue-600 p-1 transition-colors duration-300 hover:bg-blue-700"
-            >
-              <span class="material-symbols-outlined text-white">upload</span>
-              <input
-                type="file"
-                id="imageUpload"
-                accept="image/*"
-                class="hidden"
-              />
-            </label>
           </div>
 
           <!-- Slider indicators -->
@@ -148,34 +178,15 @@
             class="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 gap-2 rtl:space-x-reverse"
           >
             <button
-              id="carousel-indicator-1"
+              *ngFor="let url of imageUrls; let i = index"
+              [attr.id]="'carousel-indicator-' + (i + 1)"
               type="button"
-              class="h-3 w-3 rounded"
-              aria-current="true"
-              aria-label="Slide 1"
-            ></button>
-            <button
-              id="carousel-indicator-2"
-              type="button"
-              class="h-3 w-3 rounded"
-              aria-current="false"
-              aria-label="Slide 2"
-            ></button>
-            <button
-              id="carousel-indicator-3"
-              type="button"
-              class="h-3 w-3 rounded"
-              aria-current="false"
-              aria-label="Slide 3"
-            ></button>
-            <button
-              id="carousel-indicator-4"
-              type="button"
-              class="h-3 w-3 rounded"
-              aria-current="false"
-              aria-label="Slide 4"
+              class="h-3 w-3 rounded-full"
+              [attr.aria-current]="i === activeSlideIndex"
+              [attr.aria-label]="'Slide ' + (i + 1)"
             ></button>
           </div>
+
           <!-- Slider controls -->
           <button
             id="data-carousel-prev"
@@ -232,12 +243,26 @@
         </div>
       </div>
 
-    
+
       <div
-        class="scrollbar-thin scrollbar-thumb-indigo-400 scrollbar-track-indigo-900/20 max-h-[600px] overflow-y-auto p-7 md:w-[55%]"
+        class="scrollbar-thin scrollbar-thumb-indigo-400 scrollbar-track-indigo-900/20 max-h-[600px] overflow-y-auto p-7 md:w-[55%] break-words whitespace-pre-wrap"
       >
-        {{ newsPage?.text }}
+        <div
+          *ngIf="!isValidDate(newsPage.publishedAt); else readOnlyText"
+          contenteditable="true"
+          #editableContent
+          (input)="updateText()"
+          class="w-full focus:outline-none"
+        >
+        </div>
+
+        <ng-template #readOnlyText>
+          <div>
+            {{ newsPage?.text }}
+          </div>
+        </ng-template>
       </div>
+
     </div>
   </div>
 </div>

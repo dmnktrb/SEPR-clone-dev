@@ -1,3 +1,4 @@
+import { ImageComponent } from "./../image.component";
 import {
   Component,
   OnInit,
@@ -6,67 +7,81 @@ import {
   OnChanges,
   SimpleChanges,
 } from "@angular/core";
+import { NgIf } from "@angular/common";
 
 @Component({
   selector: "app-carousel",
+  imports: [NgIf],
   templateUrl: "./carousel.component.html",
   styleUrls: ["./carousel.component.css"],
 })
 export class CarouselComponent implements OnInit, OnDestroy, OnChanges {
-  // Input property to receive data from a parent component
+  // Input property: receives image data (likely Base64-encoded) from parent component
   @Input() currentData: any;
 
-  // Array to hold the image URLs
+  // Array to store image URLs formatted for display
   images: string[] = [];
 
-  // Index of the currently displayed image
+  // Tracks the index of the currently displayed image
   currentIndex = 0;
 
-  // Stores the ID of the interval timer
+  // Stores the interval timer ID used for automatic cycling
   intervalId: any;
 
-  // Lifecycle hook: called once after component initialization
+  // Lifecycle hook: runs once when component is initialized
   ngOnInit() {
-    if (this.currentData?.images) {
-      this.images = this.currentData.images;
+    if (this.currentData?.imageUrls) {
+      // Convert base64 strings to data URLs for use in <img> tags
+      this.images = this.currentData.imageUrls.map(
+        (base64Str: string) => `data:image/png;base64,${base64Str}`
+      );
       this.startCarousel();
     }
   }
 
-  // Lifecycle hook: called whenever an input-bound property changes
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes["currentData"] && changes["currentData"].currentValue?.images) {
-      this.images = changes["currentData"].currentValue.images;
-      this.currentIndex = 0;
+  // Lifecycle hook: triggered when @Input data changes
+  async ngOnChanges(changes: SimpleChanges) {
+    const imagesArr = changes["currentData"]?.currentValue?.imageUrls;
+
+    if (imagesArr && imagesArr.length > 0) {
+      // Update image array with new data
+      this.images = imagesArr.map(
+        (base64Str: string) => `data:image/png;base64,${base64Str}`
+      );
+      this.currentIndex = 0; // Reset index to show first image
       this.resetCarousel();
+    } else {
+      this.images = []; // If no images, clear the array
     }
   }
 
-  // Starts the carousel auto-rotation with a 4-second interval
+  // Starts the automatic image carousel with a 5-second interval
   startCarousel() {
     this.intervalId = setInterval(() => {
       this.nextImage();
-    }, 4000);
+    }, 5000);
   }
 
-  // Clears the existing interval and starts a new one
+  // Stops the current carousel timer and starts a new one
   resetCarousel() {
     clearInterval(this.intervalId);
     this.startCarousel();
   }
 
-  // Moves to the previous image, with wrap-around behavior
+  // Moves one step backward in the image array, wrapping to the last image if at the beginning
   prevImage() {
     this.currentIndex =
       (this.currentIndex - 1 + this.images.length) % this.images.length;
+    this.resetCarousel();
   }
 
-  // Moves to the next image, looping back to the first after the last
+  // Moves one step forward in the image array, wrapping to the first image if at the end
   nextImage() {
     this.currentIndex = (this.currentIndex + 1) % this.images.length;
+    this.resetCarousel();
   }
 
-  // Lifecycle hook: called right before the component is destroyed
+  // Lifecycle hook: cleans up the interval timer to prevent memory leaks
   ngOnDestroy() {
     clearInterval(this.intervalId);
   }

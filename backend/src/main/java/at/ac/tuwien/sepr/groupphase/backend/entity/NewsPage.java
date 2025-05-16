@@ -1,16 +1,29 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import java.sql.Blob;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.Objects;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Column;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+
+import javax.imageio.stream.ImageInputStream;
 
 @Entity
+@Table(name = "newspage")
 public class NewsPage {
 
     @Id
@@ -29,14 +42,46 @@ public class NewsPage {
     @Column(nullable = false, length = 10000)
     private String text;
 
-    @Column(nullable = true, length = 255)
-    private String fileType;
+    @OneToMany(mappedBy = "newsPage", cascade = {CascadeType.ALL}, orphanRemoval = true)
+    private List<Image> images = new ArrayList<>();
 
-    @Lob
-    @Column(nullable = true)
-    private byte[] data;
+    @Column(nullable = false)
+    private boolean isDraft;
+
+    @ManyToMany
+    @JoinTable(
+        name = "newspage_event",
+        joinColumns = @JoinColumn(name = "newspage_id"),
+        inverseJoinColumns = @JoinColumn(name = "event_id")
+    )
+    private Set<Event> events = new HashSet<>();
 
     // Getter und Setter
+
+    public Set<Event> getEvents() {
+        return events;
+    }
+
+    public void setEvents(Set<Event> events) {
+        this.events = events;
+    }
+
+    public List<Image> getImages() {
+        return images;
+    }
+
+    public void setImages(List<Image> images) {
+        this.images = images;
+    }
+
+    public boolean getIsDraft() {
+        return isDraft;
+    }
+
+    public void setIsDraft(boolean isDraft) {
+        this.isDraft = isDraft;
+    }
+
     public Long getId() {
         return id;
     }
@@ -83,6 +128,8 @@ public class NewsPage {
         private String title;
         private String summary;
         private String text;
+        private boolean isDraft;
+        private List<Image> images;
 
         public NewsPageBuilder() {
         }
@@ -101,6 +148,11 @@ public class NewsPage {
             return this;
         }
 
+        public NewsPageBuilder withIsDraft(boolean isDraft) {
+            this.isDraft = isDraft;
+            return this;
+        }
+
         public NewsPageBuilder withTitle(String title) {
             this.title = title;
             return this;
@@ -116,6 +168,11 @@ public class NewsPage {
             return this;
         }
 
+        public NewsPageBuilder withImages(List<Image> images) {
+            this.images = images;
+            return this;
+        }
+
         public NewsPage build() {
             NewsPage newsPage = new NewsPage();
             newsPage.setId(id);
@@ -123,6 +180,8 @@ public class NewsPage {
             newsPage.setTitle(title);
             newsPage.setSummary(summary);
             newsPage.setText(text);
+            newsPage.setIsDraft(isDraft);
+            newsPage.setImages(images);
             return newsPage;
         }
     }

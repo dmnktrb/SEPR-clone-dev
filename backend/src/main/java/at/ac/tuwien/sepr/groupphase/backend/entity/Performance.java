@@ -8,9 +8,16 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 /**
  * Represents a performance of an event.
@@ -48,15 +55,15 @@ public class Performance {
     /**
      * The event that this performance is based on.
      */
-    @ManyToOne(optional = false, cascade = CascadeType.ALL)
+    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
     @JoinColumn(name = "event_id")
     private Event event;
 
     /**
      * The venue used for this performance.
      */
-    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
-    @JoinColumn(name = "venue_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "venue_id", nullable = false)
     private Venue venue;
 
 
@@ -83,6 +90,11 @@ public class Performance {
      */
     @Column(nullable = false)
     private Long standingPrice;
+
+    @Column
+    private Long duration;
+
+
 
     /**
      * Getter for the ID of the performance.
@@ -245,6 +257,14 @@ public class Performance {
         this.standingPrice = standingPrice;
     }
 
+    private void setDuration(long minutes) {
+        this.duration = minutes;
+    }
+
+    private Long getDuration() {
+        return duration;
+    }
+
     @Override
     public String toString() {
         return "Performance{"
@@ -323,6 +343,7 @@ public class Performance {
         private Long id;
         private LocalDateTime startDate;
         private LocalDateTime endDate;
+        private LocalDateTime date;
         private Event event;
         private Venue venue;
         private Long saleFigures;
@@ -399,7 +420,16 @@ public class Performance {
             performance.setStandardPrice(standardPrice);
             performance.setVipPrice(vipPrice);
             performance.setStandingPrice(standingPrice);
+            performance.setSaleFigures(saleFigures);
+            if (startDate != null && endDate != null) {
+                performance.setDuration(
+                    java.time.Duration.between(startDate, endDate).toMinutes()
+                );
+            }
+
             return performance;
         }
     }
+
+
 }

@@ -1,20 +1,27 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
-import org.springframework.web.multipart.MultipartFile;
-
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Column;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
+import jakarta.persistence.Lob;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.CascadeType;
+
+import java.sql.Blob;
+
+import jakarta.persistence.FetchType;
+
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.JoinColumn;
+
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -25,13 +32,21 @@ public class Event {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(nullable = false)
     private Long id;
 
     @Column(nullable = false)
     private String name;
 
-    @ManyToMany(mappedBy = "events")
+
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
+    @JoinTable(
+        name = "artist_event",
+        joinColumns = @JoinColumn(name = "event_id"),
+        inverseJoinColumns = @JoinColumn(name = "artist_id")
+    )
     private List<Artist> artists;
+
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
@@ -43,8 +58,15 @@ public class Event {
     /**
      * An image of the event.
      */
+    @Lob
     @Column(nullable = true)
-    private byte[] image;
+    private Blob image;
+
+    /**
+     * Media type of the image.
+     */
+    @Column(nullable = true)
+    private String mediaType;
 
     @Column(nullable = false)
     private LocalDate startDate;
@@ -54,12 +76,9 @@ public class Event {
     private LocalDate endDate;
 
     @Column(nullable = false)
-    private String venue;
-
-    @Column(nullable = false)
     private String stageName;
 
-    @OneToMany(mappedBy = "event", cascade = CascadeType.MERGE, orphanRemoval = true)
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Performance> performances;
 
     public Event() {}
@@ -82,12 +101,20 @@ public class Event {
         this.name = name;
     }
 
-    public void setImage(byte[] image) {
+    public void setImage(Blob image) {
         this.image = image;
     }
 
-    public byte[] getImage() {
+    public Blob getImage() {
         return this.image;
+    }
+
+    public String getMediaType() {
+        return mediaType;
+    }
+
+    public void setMediaType(String mediaType) {
+        this.mediaType = mediaType;
     }
 
     public List<Artist> getArtists() {
@@ -131,14 +158,6 @@ public class Event {
         this.endDate = endDate;
     }
 
-    public String getVenue() {
-        return venue;
-    }
-
-    public void setVenue(String venue) {
-        this.venue = venue;
-    }
-
     public String getStageName() {
         return stageName;
     }
@@ -170,14 +189,13 @@ public class Event {
             && Objects.equals(description, event.description)
             && Objects.equals(startDate, event.startDate)
             && Objects.equals(endDate, event.endDate)
-            && Objects.equals(venue, event.venue)
             && Objects.equals(stageName, event.stageName)
             && Objects.equals(performances, event.performances);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, artists, category, description, startDate, endDate, venue, stageName, performances);
+        return Objects.hash(id, name, artists, category, description, startDate, endDate, stageName, performances);
     }
 
     @Override
@@ -189,7 +207,6 @@ public class Event {
             + ", description='" + description + '\''
             + ", startDate=" + startDate
             + ", endDate=" + endDate
-            + ", venue='" + venue + '\''
             + ", stageName='" + stageName + '\''
             + ", artists=" + artists
             + ", performances=" + performances
@@ -202,12 +219,11 @@ public class Event {
         private List<Artist> artists;
         private Category category;
         private String description;
+        private Blob image;
         private LocalDate startDate;
         private LocalDate endDate;
-        private String venue;
         private String stageName;
         private List<Performance> performances;
-        private boolean draft;
 
         private EventBuilder() {}
 
@@ -250,13 +266,13 @@ public class Event {
             return this;
         }
 
-        public EventBuilder withVenue(String venue) {
-            this.venue = venue;
+        public EventBuilder withStageName(String stageName) {
+            this.stageName = stageName;
             return this;
         }
 
-        public EventBuilder withStageName(String stageName) {
-            this.stageName = stageName;
+        public EventBuilder withImage(Blob image) {
+            this.image = image;
             return this;
         }
 
@@ -275,7 +291,7 @@ public class Event {
             event.setDescription(description);
             event.setStartDate(startDate);
             event.setEndDate(endDate);
-            event.setVenue(venue);
+            event.setImage(image);
             event.setStageName(stageName);
             event.setPerformances(performances);
             return event;

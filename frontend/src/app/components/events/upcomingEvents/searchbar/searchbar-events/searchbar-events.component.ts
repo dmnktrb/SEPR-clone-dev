@@ -14,10 +14,10 @@ import { EventService } from "src/app/services/event.service";
 export class SearchbarEventsComponent {
   // The search input data object, initialized with default values
   searchEventDto: searchEventDto = {
-    title: "The Hamilton",
-    duration: 360,
+    title: "",
+    duration: 320,
     type: "Concert",
-    content: "about the hamilton",
+    content: "",
   };
 
   // Tracks whether the "type" input field is currently focused

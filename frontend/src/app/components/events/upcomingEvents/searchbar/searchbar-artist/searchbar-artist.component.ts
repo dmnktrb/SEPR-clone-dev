@@ -58,7 +58,6 @@ export class SearchbarArtistComponent {
       },
       queryParamsHandling: "merge",
     });
-
     return this.service.getEventsByArtist(id);
   }
 

@@ -22,10 +22,20 @@ import type { InstanceOptions } from 'flowbite';
 })
 export class HeaderComponent implements OnInit, AfterViewInit {
   private drawer?: DrawerInterface;
+  private name: string;
 
-  constructor(public authService: AuthService, public router: Router) {}
+  constructor(public authService: AuthService, public router: Router) { }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+
+
+  }
+
+
+  getUserName(): string {
+    return this.authService.getUserEmail();
+  }
+
 
   ngAfterViewInit(): void {
     // Collapse-Setup
@@ -46,6 +56,7 @@ export class HeaderComponent implements OnInit, AfterViewInit {
 
       new Collapse($targetElCollapse, $triggerElCollapse, collapseOptions, instanceOptions);
     }
+
 
     // Dropdown-Setup
     const $targetElDropdown = document.getElementById('dropdownMenu');
@@ -98,6 +109,8 @@ export class HeaderComponent implements OnInit, AfterViewInit {
   openDrawer() {
     this.drawer?.show();
   }
+
+
 
   closeDrawer() {
     this.drawer?.hide();
