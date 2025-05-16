@@ -96,10 +96,53 @@ export class SearchbarComponent {
             price: 45.0,
             seatCategory: "ECONOMICAL",
           },
+          {
+            id: 201,
+            seatColNumber: 3,
+            seatRowNumber: 7,
+            price: 45.0,
+            seatCategory: "ECONOMICAL",
+          },
+          {
+            id: 202,
+            seatColNumber: 4,
+            seatRowNumber: 7,
+            price: 45.0,
+            seatCategory: "ECONOMICAL",
+          },
+          {
+            id: 201,
+            seatColNumber: 3,
+            seatRowNumber: 7,
+            price: 45.0,
+            seatCategory: "ECONOMICAL",
+          },
+          {
+            id: 202,
+            seatColNumber: 4,
+            seatRowNumber: 7,
+            price: 45.0,
+            seatCategory: "ECONOMICAL",
+          },
+          {
+            id: 201,
+            seatColNumber: 3,
+            seatRowNumber: 7,
+            price: 45.0,
+            seatCategory: "ECONOMICAL",
+          },
+          {
+            id: 202,
+            seatColNumber: 4,
+            seatRowNumber: 7,
+            price: 45.0,
+            seatCategory: "ECONOMICAL",
+          },
         ],
         totalPriceOrder: 90.0,
         eventName: "Rock Festival 2025",
         paymentStatusEnum: "PAID",
+        performanceDate: new Date("2023-10-15T20:00:00"),
       },
       {
         order: [
@@ -114,6 +157,7 @@ export class SearchbarComponent {
         totalPriceOrder: 30.0,
         eventName: "Poetry Slam Night",
         paymentStatusEnum: "RESERVED",
+        performanceDate: new Date("2023-10-15T20:00:00"),
       },
       {
         order: [
@@ -142,6 +186,7 @@ export class SearchbarComponent {
         totalPriceOrder: 226.5,
         eventName: "Broadway Musical Tour",
         paymentStatusEnum: "PAID",
+        performanceDate: new Date("2023-10-15T20:00:00"),
       },
       {
         order: [
@@ -163,6 +208,7 @@ export class SearchbarComponent {
         totalPriceOrder: 120.0,
         eventName: "Jazz Nights Live",
         paymentStatusEnum: "PAID",
+        performanceDate: new Date("2023-10-15T20:00:00"),
       },
       {
         order: [
@@ -177,6 +223,7 @@ export class SearchbarComponent {
         totalPriceOrder: 40.0,
         eventName: "Comedy Club Special",
         paymentStatusEnum: "CANCELLED",
+        performanceDate: new Date("2023-10-15T20:00:00"),
       },
       {
         order: [
@@ -198,6 +245,7 @@ export class SearchbarComponent {
         totalPriceOrder: 110.0,
         eventName: "Electronic Beats Night",
         paymentStatusEnum: "PAID",
+        performanceDate: new Date("2023-10-15T20:00:00"),
       },
       {
         order: [
@@ -212,6 +260,7 @@ export class SearchbarComponent {
         totalPriceOrder: 100.0,
         eventName: "New Year’s Gala Concert",
         paymentStatusEnum: "PAID",
+        performanceDate: new Date("2023-10-15T20:00:00"),
       },
       {
         order: [
@@ -233,6 +282,7 @@ export class SearchbarComponent {
         totalPriceOrder: 70.0,
         eventName: "Indie Film Screening",
         paymentStatusEnum: "RESERVED",
+        performanceDate: new Date("2023-10-15T20:00:00"),
       },
       {
         order: [
@@ -247,6 +297,7 @@ export class SearchbarComponent {
         totalPriceOrder: 65.0,
         eventName: "Symphony Orchestra Live",
         paymentStatusEnum: "PAID",
+        performanceDate: new Date("2023-10-15T20:00:00"),
       },
       {
         order: [
@@ -261,6 +312,7 @@ export class SearchbarComponent {
         totalPriceOrder: 80.0,
         eventName: "Tech Conference Keynote",
         paymentStatusEnum: "RESERVED",
+        performanceDate: new Date("2023-10-15T20:00:00"),
       },
     ];
   }

@@ -2,20 +2,33 @@
 
     <div class="ticket-grid">
 
-        <div class="ticket-card reserved">
+        <div *ngFor="let ticketcontainer of myTicketsContainer" class="ticket-card">
             <div class="event-header">
-                <h2 class="event-title">Hamilton: The Musical in Vienna</h2>
-                <p class="invoice-number">Invoice #INV-2025-01</p>
+                <h2 class="event-title">{{ticketcontainer.eventName}}</h2>
+                <h1 class="performance-date">
+                    {{ ticketcontainer.performanceDate | date:'dd MMM HH:mm' }}
+                </h1>
             </div>
 
             <div class="ticket-list">
-                <div class="ticket-item">
-                    <div class="seat-info">VIP Row 1, Seat 12</div>
-                    <div class="price">€ 330</div>
-                </div>
-                <div class="ticket-item">
-                    <div class="seat-info">VIP Row 1, Seat 13</div>
-                    <div class="price">€ 330</div>
+                <div *ngFor="let ticket of ticketcontainer.order; index as i" class="ticket-item">
+                    <div class="ticket equal">
+
+                        <div class="ticket-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-1.99.9-1.99 2v4c1.1 0 1.99.9 1.99 2s-.89 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-2-1.46c-1.19.69-2 1.99-2 3.46s.81 2.77 2 3.46V18H4v-2.54c1.19-.69 2-1.99 2-3.46 0-1.48-.8-2.77-1.99-3.46L4 6h16v2.54z" />
+                            </svg>
+                        </div>
+                        <div> {{i + 1}}.</div>
+                        <div class="seat-category">
+                            {{ ticket.seatCategory.charAt(0).toUpperCase() + ticket.seatCategory.slice(1).toLowerCase()
+                            }}
+                        </div>
+
+                    </div>
+                    <div class="seat-info equal">Row {{ ticket.seatRowNumber }}, Seat {{ ticket.seatColNumber }}</div>
+                    <div class="price">€ {{ ticket.price }}</div>
                 </div>
             </div>
 
@@ -23,122 +36,28 @@
             <div class="card-footer">
                 <div class="total-section">
                     <span class="total-label">Total</span>
-                    <span class="total-price">€ 660.00</span>
+                    <span class="total-price">€ {{ticketcontainer.totalPriceOrder}}</span>
                 </div>
 
-                <div class="status-indicator">
-                    <div class="status-dot reserved"></div>
-                    <span class="status-text">Reserved</span>
+                <div class="status-ind">
+                    <div class="status-indicator">
+                        <span class="status-text">
+                            {{ ticketcontainer.paymentStatusEnum.charAt(0).toUpperCase() +
+                            ticketcontainer.paymentStatusEnum.slice(1).toLowerCase() }}
+                        </span>
+                        <div class="status-dot" [ngClass]="{
+                            'paid': ticketcontainer.paymentStatusEnum === 'PAID',
+                            'cancelled': ticketcontainer.paymentStatusEnum === 'CANCELLED',
+                            'reserved': ticketcontainer.paymentStatusEnum === 'RESERVED'
+                        }"></div>
+
+                    </div>
+
+                    <button class="action-button">Action</button>
                 </div>
 
-                <button class="action-button">Action</button>
             </div>
         </div>
 
-
-        <div class="ticket-card reserved">
-
-            <div class="event-header">
-                <h2 class="event-title">Mozart: Unplugged</h2>
-                <p class="invoice-number">Invoice #INV-2025-02</p>
-            </div>
-
-            <div class="ticket-list">
-                <div class="ticket-item">
-                    <div class="seat-info">VIP Row 2, Seat 8</div>
-                    <div class="price">€ 330</div>
-                </div>
-                <div class="ticket-item">
-                    <div class="seat-info">VIP Row 3, Seat 9</div>
-                    <div class="price">€ 330</div>
-                </div>
-            </div>
-
-
-            <div class="card-footer">
-                <div class="total-section">
-                    <span class="total-label">Total</span>
-                    <span class="total-price">€ 660.00</span>
-                </div>
-
-                <div class="status-indicator">
-                    <div class="status-dot reserved"></div>
-                    <span class="status-text">Reserved</span>
-                </div>
-
-                <button class="action-button">Action</button>
-            </div>
-        </div>
-
-        <div class="ticket-card paid">
-
-            <div class="event-header">
-                <h2 class="event-title">Empress Rising</h2>
-                <p class="invoice-number">Invoice #INV-2025-03</p>
-            </div>
-
-
-            <div class="ticket-list">
-                <div class="ticket-item">
-                    <div class="seat-info">VIP Row 5, Seat 5</div>
-                    <div class="price">€ 330</div>
-                </div>
-                <div class="ticket-item">
-                    <div class="seat-info">VIP Row 5, Seat 6</div>
-                    <div class="price">€ 330</div>
-                </div>
-                <div class="ticket-item">
-                    <div class="seat-info">Standard Row 4, Seat 11</div>
-                    <div class="price">€ 220</div>
-                </div>
-            </div>
-
-            <div class="card-footer">
-                <div class="total-section">
-                    <span class="total-label">Total</span>
-                    <span class="total-price">€ 880.00</span>
-                </div>
-
-                <div class="status-indicator">
-                    <div class="status-dot paid"></div>
-                    <span class="status-text">Paid</span>
-                </div>
-
-                <button class="action-button">Action</button>
-            </div>
-        </div>
-
-        <div class="ticket-card reserved">
-            <div class="event-header">
-                <h2 class="event-title">The Whispering Prater</h2>
-                <p class="invoice-number">Invoice #INV-2025-04</p>
-            </div>
-
-            <div class="ticket-list">
-                <div class="ticket-item">
-                    <div class="seat-info">Standard Row 3, Seat 7</div>
-                    <div class="price">€ 220</div>
-                </div>
-                <div class="ticket-item">
-                    <div class="seat-info">Standard Row 3, Seat 8</div>
-                    <div class="price">€ 230</div>
-                </div>
-            </div>
-
-
-            <div class="card-footer">
-                <div class="total-section">
-                    <span class="total-label">Total</span>
-                    <span class="total-price">€ 450.00</span>
-                </div>
-
-                <div class="status-indicator">
-                    <div class="status-dot reserved"></div>
-                    <span class="status-text">Reserved</span>
-                </div>
-
-                <button class="action-button">Action</button>
-            </div>
-        </div>
     </div>
 </div>

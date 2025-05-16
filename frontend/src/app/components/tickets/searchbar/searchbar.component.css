@@ -110,12 +110,13 @@
   justify-content: center;
   align-items: flex-start;
   gap: 0.8rem;
-  width: 60%;
+  width: 62%;
 }
 
 .category-filter {
   display: flex;
-  justify-content: center;
+  flex-direction: row;
+  justify-content: flex-start;
   align-items: center;
   gap: 1rem;
 }
@@ -135,39 +136,10 @@
   align-items: center;
 }
 
-@media screen and (max-width: 533px) {
-  .button {
-    font-size: 0.8rem;
-  }
-
-  .small-icon {
-    font-size: 1rem;
-  }
-
-  .input-primary {
-    font-size: 0.95rem;
-  }
-
-  .attentionIconContainer {
-    display: none;
-  }
-}
-
-@media screen and (max-width: 684px) {
-  .category-filter {
-    gap: 0.8rem;
-  }
-}
-
-@media screen and (max-width: 672px) {
-  .category-filter {
-    gap: 0.6rem;
-  }
-}
-
-@media screen and (max-width: 662px) {
+@media screen and (max-width: 858px) {
   .category-filter {
     gap: 0.4rem;
+    flex-wrap: wrap;
   }
 }
 
@@ -179,5 +151,51 @@
 
   .category-filter button {
     flex: 0 0 48%;
+  }
+}
+
+@media screen and (max-width: 525px) {
+  .button-filter {
+    font-size: 0.7rem;
+    padding: 0.4rem;
+    min-width: 4rem;
+  }
+}
+
+@media (min-width: 320px) and (max-width: 635px) {
+  .attentionIconContainer {
+    display: none;
+  }
+
+  .button {
+    font-size: 0.8rem;
+  }
+
+  .small-icon {
+    font-size: 1rem;
+  }
+
+  .input-primary {
+    font-size: 0.8rem;
+  }
+
+  .button-filter {
+    width: 14.5rem;
+  }
+}
+
+@media screen and (max-width: 350px) {
+  .input-primary {
+    font-size: 0.7rem;
+  }
+
+  .button {
+    font-size: 0.65rem;
+  }
+}
+
+@media screen and (max-width: 390px) {
+  .button-filter {
+    width: 11.5rem;
   }
 }

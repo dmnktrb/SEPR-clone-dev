@@ -6,4 +6,5 @@ export interface myTicketDto {
   totalPriceOrder: number;
   eventName: string;
   paymentStatusEnum: string;
+  performanceDate: Date;
 }
