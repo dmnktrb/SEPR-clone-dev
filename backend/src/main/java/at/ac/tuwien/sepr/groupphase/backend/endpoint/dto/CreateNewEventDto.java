@@ -15,10 +15,16 @@ import java.util.List;
 public record CreateNewEventDto(
     @NotNull(message = "name is required")
     String name,
+    @NotNull(message = "category is required")
     Category category,
+    @NotNull(message = "description is required")
     String description,
+
+    @NotNull(message = "startDate is required")
     LocalDate startDate,
+    @NotNull (message = "endDate is required")
     LocalDate endDate,
+    @Valid
     @NotNull(message = "performance is required")
     List<CreateNewPerformanceDto> performances,
     String stageName,
