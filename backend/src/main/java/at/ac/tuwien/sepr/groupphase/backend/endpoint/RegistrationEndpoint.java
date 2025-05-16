@@ -66,35 +66,4 @@ public class RegistrationEndpoint {
         }
     }
 
-
-    @PermitAll
-    @PutMapping
-    @Operation(
-        summary = "Update a user profile",
-        description = "Updates a user profile and returns a JWT token if successful."
-    )
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "201", description = "User profile successfully updated",
-            content = @Content(schema = @Schema(implementation = String.class))),
-        @ApiResponse(responseCode = "409", description = "Email already in use",
-            content = @Content(schema = @Schema(implementation = String.class))),
-        @ApiResponse(responseCode = "422", description = "Validation Errors, e.g password does not match confirmation password field",
-            content = @Content(schema = @Schema(implementation = String.class))),
-        @ApiResponse(responseCode = "400", description = "Invalid input data, e.g not a valid email",
-            content = @Content(schema = @Schema(implementation = String.class)))
-    })
-    public ResponseEntity<String> updateUserData(
-        @Valid @RequestBody UserUpdateDto userUpdateDto) throws ValidationException {
-        LOGGER.info("UserRegistrationDTO: {}", userUpdateDto);
-        try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(userService.updateUserData(userUpdateDto));
-        } catch (AuthenticationServiceException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-        }
-    }
-
-
-
-
-
 }
