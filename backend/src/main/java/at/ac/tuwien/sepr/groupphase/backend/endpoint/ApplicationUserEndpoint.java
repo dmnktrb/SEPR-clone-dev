@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -18,7 +19,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -84,6 +87,33 @@ public class ApplicationUserEndpoint {
         return applicationUserMapper.applicationUserToUserUpdateDto(
             applicationUserService.findApplicationUserByEmail(email)
         );
+    }
+
+    @PermitAll
+    @PutMapping(value = "/{email}")
+    @Operation(
+        summary = "Update a user profile",
+        description = "Updates a user profile and returns a JWT token if successful."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "User profile successfully updated",
+            content = @Content(schema = @Schema(implementation = String.class))),
+        @ApiResponse(responseCode = "409", description = "Email already in use",
+            content = @Content(schema = @Schema(implementation = String.class))),
+        @ApiResponse(responseCode = "422", description = "Validation Errors, e.g password does not match confirmation password field",
+            content = @Content(schema = @Schema(implementation = String.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid input data, e.g not a valid email",
+            content = @Content(schema = @Schema(implementation = String.class)))
+    })
+    public void updateUserData(@PathVariable(name = "email") String email,
+                                                 @RequestBody UserUpdateDto userUpdateDto
+    ) {
+        LOGGER.info("User Registration: {}");
+        try {
+            applicationUserService.updateUserData(email, userUpdateDto);
+        } catch (AuthenticationServiceException e) {
+            ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
     }
 
 

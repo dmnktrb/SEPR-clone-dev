@@ -112,15 +112,18 @@ export class AuthService {
   }
 
   /**
-   * Updates a user profile to the system
-   * @param user the user that updates the profile
+   * Update a user profile to the system.
+   *
+   * @param email the email of the user
+   * @param userUpdateDto the data of the user
    */
-  updateUserProfile(user: RegisterUserDto): Observable<string> {
-    return this.httpClient.put(this.regBaseUri, user, { responseType: 'text' })
-      .pipe(
-        tap((authResponse: string) => this.setToken(authResponse))
-      );
+  updateUserProfile(email: string, userUpdateDto: UserUpdateDto): Observable<void> {
+    return this.httpClient.put<void>(`${this.globals.backendUri}/user/${email}`, userUpdateDto);
   }
+
+
+
+
 
   /**
    * Retrieves the user profile

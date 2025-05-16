@@ -132,21 +132,43 @@ public class CustomUserDetailService implements ApplicationUserService {
         throw new AuthenticationServiceException("Email is already used, choose another one");
     }
 
-    /**
-     * testing.
-     *
-     * @param userUpdateDto test
-     * @return test
-     * @throws ValidationException test
-     */
-    public String updateUserData(UserUpdateDto userUpdateDto) throws ValidationException {
+    public void updateUserData(String email, UserUpdateDto userUpdateDto) {
         LOGGER.trace("updating profile({})", userUpdateDto);
-        boolean existsUserWithMail = true;
+        ApplicationUser user = userRepository.findUserByEmail(email);
 
+        if (user == null) {
+            throw new NotFoundException("User with email " + email + " not found");
+        }
 
-        return "";
+        boolean existsUserWithMail = !email.equals(userUpdateDto.email()) && userRepository.existsByEmailIgnoreCase(userUpdateDto.email());
+
+        if (!existsUserWithMail) {
+            if (userUpdateDto.firstName() != null) {
+                user.setFirstName(userUpdateDto.firstName());
+            }
+            if (userUpdateDto.lastName() != null) {
+                user.setLastName(userUpdateDto.lastName());
+            }
+            if (userUpdateDto.email() != null) {
+                user.setEmail(userUpdateDto.email());
+            }
+            if (userUpdateDto.street() != null) {
+                user.setStreet(userUpdateDto.street());
+            }
+            if (userUpdateDto.houseNr() != null) {
+                user.setHouseNr(userUpdateDto.houseNr());
+            }
+            if (userUpdateDto.zipCode() != null) {
+                user.setZipCode(userUpdateDto.zipCode());
+            }
+            if (userUpdateDto.country() != null) {
+                user.setCountry(userUpdateDto.country());
+            }
+
+            userRepository.save(user);
+        }
+        throw new AuthenticationServiceException("Email is already used, choose another one");
     }
-
 
 
     @Override

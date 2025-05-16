@@ -41,10 +41,12 @@ export class ProfileComponent implements OnInit {
   isCountryValid: boolean = true;
 
 
-  // NEU: Aktive Sektion tracken für Scroll-Highlight
   activeSection: string = 'myProfile';
 
-  // IDs der Sektionen, die getrackt werden sollen
+  isSubmitting = false;
+  submitSuccess: boolean | null = null;
+  messageTimeout?: any;
+
   sectionIds = ['myProfile', 'myRewards', 'myTickets', 'changePassword', 'deleteAccount'];
 
   constructor(private service: AuthService, private router: Router, private http: HttpClient) { }
@@ -110,21 +112,44 @@ export class ProfileComponent implements OnInit {
 
   public onSubmit(form: NgForm): void {
     console.log('Form valid?', form.valid, this.user);
+    this.submitSuccess = null;
 
     if (form.valid) {
-      this.service.updateUserProfile(this.user).subscribe({
+      this.isSubmitting = true;
+      
+      this.service.updateUserProfile(this.service.getUserEmail(), this.user).subscribe({
         next: () => {
-          console.log(`User "${this.user.firstName}" saved successfully`);
-          this.router.navigate(['/newspage']);
+          setTimeout(() => {
+          this.isSubmitting = false;
+          this.showResult(true);
+          console.log(`User ${this.service.getUserEmail()} updated successfully`);
+        }, 1500);
         },
         error: err => {
-          console.error('Error saving user', err);
-          console.log('Could not save user.');
+          setTimeout(() => {
+            
+          this.isSubmitting = false;
+          this.showResult(false);
+          console.error('Error updating user:', err);
+        }, 1500);
         }
       });
     } else {
-      console.log('Passwords do not match');
+      console.log('Something went wrong');
+      this.isSubmitting = false;
     }
+  }
+
+  private showResult(success: boolean) {
+    this.submitSuccess = success;
+
+    if (this.messageTimeout) {
+      clearTimeout(this.messageTimeout);
+    }
+
+    this.messageTimeout = setTimeout(() => {
+      this.submitSuccess = null;
+    }, 3000);
   }
 
   get hasMinLength(): boolean {
