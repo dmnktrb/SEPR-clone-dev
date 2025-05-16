@@ -62,6 +62,12 @@ public class Event {
     @Column(nullable = true)
     private Blob image;
 
+    /**
+     * Media type of the image.
+     */
+    @Column(nullable = true)
+    private String mediaType;
+
     @Column(nullable = false)
     private LocalDate startDate;
 
@@ -72,7 +78,7 @@ public class Event {
     @Column(nullable = false)
     private String stageName;
 
-    @OneToMany(mappedBy = "event", cascade = CascadeType.MERGE, orphanRemoval = true)
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Performance> performances;
 
     public Event() {}
@@ -101,6 +107,14 @@ public class Event {
 
     public Blob getImage() {
         return this.image;
+    }
+
+    public String getMediaType() {
+        return mediaType;
+    }
+
+    public void setMediaType(String mediaType) {
+        this.mediaType = mediaType;
     }
 
     public List<Artist> getArtists() {
