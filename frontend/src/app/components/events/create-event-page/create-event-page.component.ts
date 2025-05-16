@@ -9,6 +9,8 @@ import { VenueService } from 'src/app/services/venue.service';
 import { SearchVenueDto } from 'src/app/dtos/searchVenueDto';
 import { PerformanceCreateDto } from 'src/app/dtos/performanceCreateDto';
 import { VenueMinimalDto } from 'src/app/dtos/venueMinimalDto';
+import { EventService } from 'src/app/services/event.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-create-event-page',
@@ -25,7 +27,7 @@ export class CreateEventPageComponent implements OnInit {
   showPerformanceModal = false;
   currentPerformanceIndex: number | null = null;
   performanceForm: FormGroup;
-  categories = ['Theater', 'Music', 'Sports', 'Conference', 'Exhibition'];
+  categories = ['Theater', 'Concert', 'Festival', 'Opera'];
   hallPlans = ['Theater template', 'Concert hall template', 'Stadium template'];
   selectedFile: File | null = null;
   fileName = 'No file chosen';
@@ -37,14 +39,13 @@ export class CreateEventPageComponent implements OnInit {
 
   venueSearchResults: VenueMinimalDto[] = [];
   isLoadingVenues = false;
+  selectedVenue: VenueMinimalDto | null = null;
 
-
-  constructor(private fb: FormBuilder, private authService: AuthService, private venueService: VenueService) {
+  constructor(private fb: FormBuilder, private authService: AuthService, private venueService: VenueService, private eventService: EventService,  private router: Router) {
     this.eventForm = this.fb.group({
       title: ['', Validators.required],
       details: ['', Validators.required],
       category: ['Theater'],
-      author: ['admin'],
       performances: this.fb.array([])
     });
 
@@ -55,7 +56,7 @@ export class CreateEventPageComponent implements OnInit {
       venue: ['', Validators.required],
       hallPlan: ['', Validators.required],
       tickets: this.fb.array([
-        this.createTicketType('Premium Seat', 120),
+        this.createTicketType('VIP Seat', 120),
         this.createTicketType('Standard Seat', 80),
         this.createTicketType('Economy Seat', 50),
         this.createTicketType('Standing Area', 30)
@@ -104,6 +105,8 @@ export class CreateEventPageComponent implements OnInit {
   }
 
   selectVenue(venue: VenueMinimalDto): void {
+    this.selectedVenue = venue;
+
     this.performanceForm.patchValue({
       venue: venue.name
     });
@@ -124,7 +127,7 @@ export class CreateEventPageComponent implements OnInit {
   addTicketType(): void {
     const existingTypes = this.ticketsArray.controls.map(control => control.get('name')?.value);
     const availableTypes = [
-      'Premium Seat', 
+      'VIP Seat', 
       'Standard Seat', 
       'Economy Seat', 
       'Standing Area'
@@ -178,7 +181,7 @@ export class CreateEventPageComponent implements OnInit {
         this.ticketsArray.removeAt(0);
       }
       
-      this.ticketsArray.push(this.createTicketType('Premium Seat', 120));
+      this.ticketsArray.push(this.createTicketType('VIP Seat', 120));
       this.ticketsArray.push(this.createTicketType('Standard Seat', 80));
       this.ticketsArray.push(this.createTicketType('Economy Seat', 50));
       this.ticketsArray.push(this.createTicketType('Standing Area', 30));
@@ -206,9 +209,10 @@ export class CreateEventPageComponent implements OnInit {
         startDateTime: formValue.startDateTime,
         endDateTime: formValue.endDateTime,
         hallPlan: formValue.hallPlan,
-        venue: formValue.venue,
+        venue: this.selectedVenue,
         tickets: formValue.tickets
       };
+      
       
       if (this.currentPerformanceIndex !== null) {
         // Update existing performance
@@ -217,7 +221,8 @@ export class CreateEventPageComponent implements OnInit {
         // Add new performance
         this.performances.push(performance);
       }
-      
+
+      this.selectedVenue = null; // Reset the selected venue
       this.closePerformanceModal();
     } else {
       // Mark all form controls as touched to show validation errors
@@ -231,21 +236,52 @@ export class CreateEventPageComponent implements OnInit {
 
   publishEvent(): void {
     if (this.eventForm.valid && this.performances.length > 0) {
-      const eventData = {
-        ...this.eventForm.value,
-        artists: this.selectedArtists,
-        performances: this.performances,
-        image: this.selectedFile
-      };
-      
-      console.log('Event data:', eventData);
-      // Additional logic for form submission
-    } else {
-      // Mark all form controls as touched to show validation errors
       if (this.selectedArtists.length === 0) {
         alert('Please add at least one artist');
+        return;
       }
+      
+      const eventData = {
+        title: this.eventForm.value.title,
+        details: this.eventForm.value.details,
+        category: this.eventForm.value.category,
+        performances: this.performances.map(performance => {      
+          // Add the venueId to the performance object
+          return {
+            ...performance,
+            venueId: performance.venue.id,
+          };
+        }),
+        artists: this.selectedArtists
+      };
+      
+      // Show loading indicator (optional)
+      // this.isSubmitting = true;
+      
+      this.eventService.createEvent(eventData, this.selectedFile || undefined)
+        .subscribe({
+          next: (response) => {
+            console.log('Event created successfully:', response);
+            // Show success message
+            this.backToEvents();
+            // Hide loading indicator if you added one
+            // this.isSubmitting = false;
+          },
+          error: (error) => {
+            console.error('Error creating event:', error);
+            // Show error message to user
+            alert('Error creating event. Please try again later.');
+            // Hide loading indicator if you added one
+            // this.isSubmitting = false;
+          }
+        });
+    } else {
+      // Mark all form controls as touched to show validation errors
       this.markFormGroupTouched(this.eventForm);
+      
+      if (this.performances.length === 0) {
+        alert('Please add at least one performance');
+      }
     }
   }
 
@@ -268,6 +304,7 @@ export class CreateEventPageComponent implements OnInit {
   backToEvents(): void {
     // Navigation logic to go back to events page
     console.log('Navigating back to events');
+    this.router.navigate(['/event/upcoming']);
   }
 
   formatDateTime(dateTimeString: string): string {
@@ -360,6 +397,6 @@ export class CreateEventPageComponent implements OnInit {
     return `${artist.firstname} ${artist.lastname}`.trim();
   }
   getVenueDisplay(performance: PerformanceCreateDto): string {
-    return performance.venue || 'No venue';
+    return performance.venue.name || 'No venue';
   }
 }
