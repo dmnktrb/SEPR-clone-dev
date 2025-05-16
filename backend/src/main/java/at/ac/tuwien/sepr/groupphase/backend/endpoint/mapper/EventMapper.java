@@ -40,6 +40,7 @@ public interface EventMapper {
     @Mapping(target = "stageName", source = "dto.stageName")
     @Mapping(target = "image", source = "dto.image")
     @Mapping(target = "mediaType", source = "dto.mediaType")
+    @Mapping(target = "performances", ignore = true) // <-- this tells MapStruct to ignore setting this field
     Event createNewEventDtoToEvent(CreateNewEventDto dto);
 
     @Mapping(source = "name", target = "title")

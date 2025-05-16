@@ -31,8 +31,7 @@ public interface EventService {
      * Create a new event.
      *
      * @param event event dto containing information for creation
-     * @return information regarding the created event
      * @throws ValidationException if a value is invalid
      */
-    MinimalEventInfoDto create(CreateNewEventDto event) throws ValidationException;
+    void create(CreateNewEventDto event) throws ValidationException;
 }

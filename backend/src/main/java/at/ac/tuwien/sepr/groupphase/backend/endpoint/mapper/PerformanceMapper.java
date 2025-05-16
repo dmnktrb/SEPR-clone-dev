@@ -78,10 +78,13 @@ public class PerformanceMapper {
         performance.setVipPrice(dto.vipPrice());
         performance.setStandingPrice(dto.standingPrice());
 
+        // Make sure venue is set
         if (dto.venueId() != null) {
             Venue venue = venueRepository.findById(dto.venueId())
                 .orElseThrow(() -> new IllegalArgumentException("Venue not found with id: " + dto.venueId()));
             performance.setVenue(venue);
+        } else {
+            throw new IllegalArgumentException("Venue ID is required");
         }
 
         return performance;

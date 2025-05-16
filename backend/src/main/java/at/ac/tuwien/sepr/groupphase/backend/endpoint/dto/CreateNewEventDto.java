@@ -17,10 +17,7 @@ public record CreateNewEventDto(
     String name,
     Category category,
     String description,
-
-    @NotNull(message = "startDate is required")
     LocalDate startDate,
-    @NotNull (message = "endDate is required")
     LocalDate endDate,
     @NotNull(message = "performance is required")
     List<CreateNewPerformanceDto> performances,

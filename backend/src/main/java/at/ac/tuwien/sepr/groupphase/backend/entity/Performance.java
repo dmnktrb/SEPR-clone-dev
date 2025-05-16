@@ -55,8 +55,8 @@ public class Performance {
     /**
      * The venue used for this performance.
      */
-    @ManyToOne(optional = false, cascade = CascadeType.MERGE)
-    @JoinColumn(name = "venue_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "venue_id", nullable = false)
     private Venue venue;
 
 
