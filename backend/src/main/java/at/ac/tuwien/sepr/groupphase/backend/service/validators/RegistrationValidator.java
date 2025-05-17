@@ -1,10 +1,14 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.validators;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestTemplate;
 
 
 import java.lang.invoke.MethodHandles;
@@ -20,31 +24,9 @@ import java.util.stream.Collectors;
 public class RegistrationValidator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    //private final Set<String> VALID_COUNTRIES = new HashSet<>();
+    private static final String COUNTRY_API_URL = "https://restcountries.com/v3.1/all";
 
-    /*
-    Missing Bean for API
-
-    @Bean
-    public RestTemplate restTemplate() {
-        return new RestTemplate();
-    }
-
-     */
-
-    /*
-     public RegistrationValidator(RestTemplate restTemplate) {
-         List<String> countries = fetchCountriesFromApi(restTemplate);
-         this.validCountries = new HashSet<>(countries);
-     }
-    */
-
-    private static final Set<String> VALID_COUNTRIES =
-        Arrays.stream(Locale.getISOCountries())
-            .map(code -> new Locale("", code).getDisplayCountry(Locale.ENGLISH)) // Get full country name
-            .collect(Collectors.toSet());
-
-
+    private Set<String> validCountries = null;
 
     /*
      * Fetches a list of country names from the REST API https://restcountries.com/v3.1/all.
@@ -52,30 +34,34 @@ public class RegistrationValidator {
      * @param restTemplate the RestTemplate used to perform the HTTP request
      * @return a list of country names (in English), or an empty list if an error occurs
      */
-    /*
-   /*
-    private List<String> fetchCountriesFromApi(RestTemplate restTemplate) {
+    private void loadValidCountries() {
+        if (validCountries != null) {
+            return;
+        }
+
         try {
-            String url = "https://restcountries.com/v3.1/all";
-            ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+            RestTemplate restTemplate = new RestTemplate();
+            String response = restTemplate.getForObject(COUNTRY_API_URL, String.class);
 
             ObjectMapper objectMapper = new ObjectMapper();
-            JsonNode root = objectMapper.readTree(response.getBody());
+            JsonNode root = objectMapper.readTree(response);
 
-            List<String> countryNames = new ArrayList<>();
+            Set<String> countrySet = new HashSet<>();
             for (JsonNode country : root) {
-                String commonName = country.path("name").path("common").asText(null);
-                if (commonName != null) {
-                    countryNames.add(commonName);
+                String name = country.path("name").path("common").asText(null);
+                if (name != null && !name.isBlank()) {
+                    countrySet.add(name);
                 }
             }
-            return countryNames;
+
+            validCountries = countrySet;
+            LOGGER.info("Loaded {} countries from API", validCountries.size());
+
         } catch (Exception e) {
-            LOGGER.error("Error fetching countries: {}", e.getMessage());
-            return List.of(); // Fallback: leer
+            LOGGER.error("Failed to load countries from API: {}", e.getMessage());
+            validCountries = Set.of(); // fallback to empty list
         }
     }
-    */
 
 
     /**
@@ -87,6 +73,7 @@ public class RegistrationValidator {
     public void validateForRegistration(UserRegistrationDto data) throws ValidationException {
 
         LOGGER.trace("validateForRegistration({})", data);
+        loadValidCountries();
         List<String> validationErrors = new ArrayList<>();
 
         if (!data.password().equals(data.confirmPassword())) {
@@ -95,7 +82,31 @@ public class RegistrationValidator {
 
         // Country validation (if provided)
         if (data.country() != null && !data.country().isBlank()) {
-            if (!VALID_COUNTRIES.contains(data.country())) {
+            if (!validCountries.contains(data.country())) {
+                validationErrors.add("Invalid country: " + data.country());
+            }
+        }
+
+        if (!validationErrors.isEmpty()) {
+            throw new ValidationException("Validation of user for registration failed", validationErrors);
+        }
+    }
+
+    /**
+     * Validates an owner before updating profile, ensuring all fields meet constraints.
+     *
+     * @param data the owner that need to be validated
+     * @throws ValidationException if a field does not meet its contraint
+     */
+    public void validateForUpdatingProfile(UserUpdateDto data) throws ValidationException {
+
+        LOGGER.trace("validateForUpdateProfile({})", data);
+        loadValidCountries();
+        List<String> validationErrors = new ArrayList<>();
+
+        // Country validation (if provided)
+        if (data.country() != null && !data.country().isBlank()) {
+            if (!validCountries.contains(data.country())) {
                 validationErrors.add("Invalid country: " + data.country());
             }
         }

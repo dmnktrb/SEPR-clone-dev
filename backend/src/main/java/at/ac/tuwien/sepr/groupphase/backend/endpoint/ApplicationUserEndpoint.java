@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -102,12 +103,14 @@ public class ApplicationUserEndpoint {
             content = @Content(schema = @Schema(implementation = String.class))),
         @ApiResponse(responseCode = "409", description = "Email already in use",
             content = @Content(schema = @Schema(implementation = String.class))),
+        @ApiResponse(responseCode = "422", description = "Validation Errors, e.g country is wrong",
+            content = @Content(schema = @Schema(implementation = String.class))),
         @ApiResponse(responseCode = "400", description = "Invalid input data, e.g not a valid email",
             content = @Content(schema = @Schema(implementation = String.class)))
     })
-    public void updateUserData(@RequestBody UserUpdateDto userUpdateDto) {
-        LOGGER.info("User Registration: {}");
+    public void updateUserData(@RequestBody UserUpdateDto userUpdateDto) throws ValidationException {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        LOGGER.info("User updates profile: {}", auth.getName());
 
         try {
             applicationUserService.updateUserData(auth.getName(), userUpdateDto);
