@@ -15,6 +15,8 @@ public class SimplePerformanceDto {
 
     private String venue;
 
+    private String floorplanName;
+
 
     /**
      * Getter for the ID of the performance.
@@ -44,7 +46,13 @@ public class SimplePerformanceDto {
         this.id = id;
     }
 
+    public void setFloorplanName(String floorplanName) {
+        this.floorplanName = floorplanName;
+    }
 
+    public String getFloorplanName() {
+        return floorplanName;
+    }
 
     /**
      * Setter for the date of the performance.

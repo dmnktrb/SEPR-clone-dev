@@ -11,8 +11,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
@@ -52,18 +50,19 @@ public class Order {
     @Enumerated(EnumType.STRING)
     private OrderType orderType;
 
-    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
-    @JoinTable(
-        name = "merchProducts_of_order",
-        joinColumns = @JoinColumn(name = "order_id"),
-        inverseJoinColumns = @JoinColumn(name = "merchProduct_id")
-    )
-    private List<MerchProduct> merchProducts;
+
+    // @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
+    // @JoinTable( name = "merchProducts_of_order",
+    // joinColumns = @JoinColumn(name = "order_id"),
+    // inverseJoinColumns = @JoinColumn(name = "merchProduct_id")
+    // )
+    // private List<MerchProduct> merchProducts;
 
     /**
      * The default constructor for an order.
      */
-    public Order() {}
+    public Order() {
+    }
 
     /**
      * A getter for the order's ID.
@@ -137,23 +136,6 @@ public class Order {
         this.orderType = orderType;
     }
 
-    /**
-     * A setter for this orders merchProducts.
-     *
-     * @param merchProducts the new list of merch products that are in this order
-     */
-    public void setMerchProducts(List<MerchProduct> merchProducts) {
-        this.merchProducts = merchProducts;
-    }
-
-    /**
-     * A getter for this Orders included merch products.
-     *
-     * @return the merch products that were bought in this order
-     */
-    public List<MerchProduct> getMerchProducts() {
-        return merchProducts;
-    }
 
     @Override
     public String toString() {
@@ -162,7 +144,6 @@ public class Order {
             + ", price=" + price
             + ", user=" + user
             + ", orderType=" + orderType
-            + ", merchProducts=" + merchProducts
             + '}';
     }
 
@@ -190,7 +171,7 @@ public class Order {
             return false;
         }
 
-        return merchProducts.equals(order.merchProducts);
+        return true;
     }
 
     @Override
@@ -199,7 +180,6 @@ public class Order {
         result = 31 * result + Float.hashCode(price);
         result = 31 * result + user.hashCode();
         result = 31 * result + orderType.hashCode();
-        result = 31 * result + merchProducts.hashCode();
         return result;
     }
 
@@ -248,7 +228,7 @@ public class Order {
             order.setPrice(price);
             order.setUser(user);
             order.setOrderType(orderType);
-            order.setMerchProducts(merchProduct);
+            //order.setMerchProducts(merchProduct);
             return order;
         }
     }

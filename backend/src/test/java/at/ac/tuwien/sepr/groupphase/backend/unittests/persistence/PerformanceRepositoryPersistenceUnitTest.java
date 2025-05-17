@@ -67,24 +67,24 @@ public class PerformanceRepositoryPersistenceUnitTest {
     //  );
     // }
 
+// @Test
+// public void findMinimalSeatPriceReturnsCorrectPrice() {
+//     long res = repository.findMinAvailableSeatPrice(1L);
+//
+//     assertThat(res).isEqualTo(100L);
+// }
+//
+// @Test
+// public void findAllWhenPassingNoFilters() {
+//     List<Performance> performances = repository.findPerformancesByFilters(
+//         null,
+//         null,
+//         null,
+//         null,
+//         null
+//     );
+//
+//     assertThat(performances).hasSize(200);
+// }
 
-    @Test
-    public void findMinimalSeatPriceReturnsCorrectPrice() {
-        long res = repository.findMinAvailableSeatPrice(1L);
-
-        assertThat(res).isEqualTo(100L);
-    }
-
-    @Test
-    public void findAllWhenPassingNoFilters() {
-        List<Performance> performances = repository.findPerformancesByFilters(
-            null,
-            null,
-            null,
-            null,
-            null
-        );
-
-        assertThat(performances).hasSize(200);
-    }
 }

@@ -2,16 +2,15 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 
 import java.util.List;
 import java.util.Objects;
@@ -30,12 +29,6 @@ public class Seat {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /**
-     * Version for optimistic locking.
-     */
-    @Version
-    private Long version;
-
     @Column(nullable = false)
     private SeatCategory seatCategory;
 
@@ -52,17 +45,13 @@ public class Seat {
     private int rowNr;
 
     /**
-     * Venue the seat belongs to.
-     */
-    @ManyToOne
-    @JoinColumn(name = "venue_id", nullable = false)
-    private Venue venue;
-
-    /**
      * The ticket for this seat.
      */
     @OneToMany(mappedBy = "seat")
     private List<Ticket> tickets;
+
+    @ManyToOne(optional = false, cascade = CascadeType.ALL)
+    private Floorplan floorplan;
 
     /**
      * Default constructor.
@@ -124,24 +113,6 @@ public class Seat {
     }
 
     /**
-     * Get version.
-     *
-     * @return version
-     */
-    public Long getVersion() {
-        return version;
-    }
-
-    /**
-     * Set version.
-     *
-     * @param version version
-     */
-    public void setVersion(Long version) {
-        this.version = version;
-    }
-
-    /**
      * Get seat number of seat.
      *
      * @return seat
@@ -178,21 +149,21 @@ public class Seat {
     }
 
     /**
-     * Getter for venue.
+     * Getter for floorplan the seat is located at.
      *
-     * @return venue where the seats are located
+     * @return floorplan
      */
-    public Venue getVenue() {
-        return venue;
+    public Floorplan getFloorplan() {
+        return floorplan;
     }
 
     /**
-     * Setter for the venue.
+     * Setter for the floorplan the seats belongs to.
      *
-     * @param venue where the seats are located
+     * @param floorplan the seat belongs to
      */
-    public void setVenue(Venue venue) {
-        this.venue = venue;
+    public void setFloorplan(Floorplan floorplan) {
+        this.floorplan = floorplan;
     }
 
     @Override
@@ -202,6 +173,7 @@ public class Seat {
             + ", seatCategory=" + seatCategory
             + ", colNr=" + colNr
             + ", rowNr=" + rowNr
+            + ", floorplan=" + floorplan
             + '}';
     }
 
@@ -229,7 +201,11 @@ public class Seat {
         if (!Objects.equals(seatCategory, seat.seatCategory)) {
             return false;
         }
-        return Objects.equals(venue, seat.venue);
+        if (!Objects.equals(floorplan, seat.floorplan)) {
+            return false;
+        }
+
+        return true;
     }
 
     @Override
@@ -240,7 +216,6 @@ public class Seat {
         int result = seatCategory != null ? seatCategory.hashCode() : 0;
         result = 31 * result + colNr;
         result = 31 * result + rowNr;
-        result = 31 * result + (venue != null ? venue.getId().hashCode() : 0);
         return result;
     }
 
@@ -250,7 +225,7 @@ public class Seat {
         private int colNr;
         private List<Ticket> tickets;
         private int rowNr;
-        private Venue venue;
+        private Floorplan floorplan;
 
         private SeatBuilder() {}
 
@@ -283,8 +258,8 @@ public class Seat {
             return this;
         }
 
-        public SeatBuilder withVenue(Venue venue) {
-            this.venue = venue;
+        public SeatBuilder withFloorplan(Floorplan floorplan) {
+            this.floorplan = floorplan;
             return this;
         }
 
@@ -295,7 +270,7 @@ public class Seat {
             seat.setColNr(colNr);
             seat.setTickets(tickets);
             seat.setRowNr(rowNr);
-            seat.setVenue(venue);
+            seat.setFloorplan(floorplan);
             return seat;
         }
     }

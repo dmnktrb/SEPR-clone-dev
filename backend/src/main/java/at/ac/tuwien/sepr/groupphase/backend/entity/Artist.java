@@ -7,8 +7,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
 
 
 import java.util.List;
@@ -53,7 +51,7 @@ public class Artist {
      * Represents a many-to-many relationship.
      */
     @ManyToMany(mappedBy = "artists")
-    private List<Event> events;
+    private List<Performance> performances;
 
     // Getters and Setters
 
@@ -134,17 +132,17 @@ public class Artist {
      *
      * @return list of events
      */
-    public List<Event> getEvents() {
-        return events;
+    public List<Performance> getPerformances() {
+        return performances;
     }
 
     /**
      * Sets the list of events the artist is associated with.
      *
-     * @param events the list of events to assign
+     * @param performances the list of events to assign
      */
-    public void setEvents(List<Event> events) {
-        this.events = events;
+    public void setPerformances(List<Performance> performances) {
+        this.performances = performances;
     }
 
     // Builder implementation
@@ -153,7 +151,7 @@ public class Artist {
         private String firstName;
         private String lastName;
         private String artistName;
-        private List<Event> events;
+        private List<Performance> performances;
 
         public static ArtistBuilder anArtist() {
             return new ArtistBuilder();
@@ -183,8 +181,8 @@ public class Artist {
             return this;
         }
 
-        public ArtistBuilder withEvents(List<Event> events) {
-            this.events = events;
+        public ArtistBuilder withPerformances(List<Performance> performances) {
+            this.performances = performances;
             return this;
         }
 
@@ -194,7 +192,7 @@ public class Artist {
             artist.setFirstName(firstName);
             artist.setLastName(lastName);
             artist.setArtistName(artistName);
-            artist.setEvents(events);
+            artist.setPerformances(performances);
 
             return artist;
         }

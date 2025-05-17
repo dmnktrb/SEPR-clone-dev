@@ -11,6 +11,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.List;
 
 @Component
 
@@ -35,6 +37,7 @@ public class VenueDataGenerator {
 
     @Transactional
     public void generateVenues() {
+        List<Venue> venuesToSave = new ArrayList<>();
 
         if (venueRepository.findAllTestVenues().size() > 0) {
             LOGGER.debug("venues already generated");
@@ -51,8 +54,9 @@ public class VenueDataGenerator {
                     .build();
 
                 LOGGER.debug("saving venue {}", venue);
-                venueRepository.save(venue);
+                venuesToSave.add(venue);
             }
+            venueRepository.saveAll(venuesToSave);
         }
     }
 }
