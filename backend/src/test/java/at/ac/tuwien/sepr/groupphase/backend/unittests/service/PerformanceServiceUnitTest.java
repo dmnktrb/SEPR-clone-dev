@@ -73,7 +73,6 @@ public class PerformanceServiceUnitTest {
             .withStartDate(LocalDate.now().plusDays(10))
             .withEndDate(LocalDate.now().plusDays(10))
             .withStageName("Großer Saal")
-            .withArtists(null)
             .withPerformances(List.of())
             .build();
 
@@ -88,6 +87,7 @@ public class PerformanceServiceUnitTest {
             .withStandardPrice(1000L)
             .withEconomicalPrice(900L)
             .withVipPrice(2000L)
+            .withArtists(null)
             .withStandingPrice(800L)
             .build();
 

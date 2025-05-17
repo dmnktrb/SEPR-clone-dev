@@ -2,12 +2,12 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -52,17 +52,13 @@ public class Seat {
     private int rowNr;
 
     /**
-     * Venue the seat belongs to.
-     */
-    @ManyToOne
-    @JoinColumn(name = "venue_id", nullable = false)
-    private Venue venue;
-
-    /**
      * The ticket for this seat.
      */
     @OneToMany(mappedBy = "seat")
     private List<Ticket> tickets;
+
+    @ManyToOne(optional = false, cascade = CascadeType.ALL)
+    private Floorplan floorplan;
 
     /**
      * Default constructor.
@@ -177,24 +173,6 @@ public class Seat {
         this.tickets = tickets;
     }
 
-    /**
-     * Getter for venue.
-     *
-     * @return venue where the seats are located
-     */
-    public Venue getVenue() {
-        return venue;
-    }
-
-    /**
-     * Setter for the venue.
-     *
-     * @param venue where the seats are located
-     */
-    public void setVenue(Venue venue) {
-        this.venue = venue;
-    }
-
     @Override
     public String toString() {
         return "Seat{"
@@ -229,7 +207,7 @@ public class Seat {
         if (!Objects.equals(seatCategory, seat.seatCategory)) {
             return false;
         }
-        return Objects.equals(venue, seat.venue);
+        return true;
     }
 
     @Override
@@ -240,7 +218,6 @@ public class Seat {
         int result = seatCategory != null ? seatCategory.hashCode() : 0;
         result = 31 * result + colNr;
         result = 31 * result + rowNr;
-        result = 31 * result + (venue != null ? venue.getId().hashCode() : 0);
         return result;
     }
 
@@ -250,7 +227,6 @@ public class Seat {
         private int colNr;
         private List<Ticket> tickets;
         private int rowNr;
-        private Venue venue;
 
         private SeatBuilder() {}
 
@@ -283,11 +259,6 @@ public class Seat {
             return this;
         }
 
-        public SeatBuilder withVenue(Venue venue) {
-            this.venue = venue;
-            return this;
-        }
-
         public Seat build() {
             Seat seat = new Seat();
             seat.setId(id);
@@ -295,7 +266,6 @@ public class Seat {
             seat.setColNr(colNr);
             seat.setTickets(tickets);
             seat.setRowNr(rowNr);
-            seat.setVenue(venue);
             return seat;
         }
     }

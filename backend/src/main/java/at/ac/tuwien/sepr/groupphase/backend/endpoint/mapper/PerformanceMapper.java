@@ -38,6 +38,7 @@ public class PerformanceMapper {
         dto.setDate(performance.getStartDate());
         dto.setEvent(minimalEventInfoDto);
         dto.setVenue(performance.getVenue().getName());
+        dto.setFloorplanName(performance.getFloorplan().getName());
 
         return dto;
     }

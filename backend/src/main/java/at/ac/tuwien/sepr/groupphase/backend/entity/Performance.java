@@ -3,20 +3,18 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -41,7 +39,7 @@ public class Performance {
 
     /**
      * The date and time  when the performance end.
-     * */
+     */
     @Column(nullable = false)
     private LocalDateTime endDate;
 
@@ -65,6 +63,11 @@ public class Performance {
     @ManyToOne(optional = false)
     @JoinColumn(name = "venue_id", nullable = false)
     private Venue venue;
+
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "floorplan_id", nullable = false)
+    private Floorplan floorplan;
 
 
     /**
@@ -94,6 +97,13 @@ public class Performance {
     @Column
     private Long duration;
 
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
+    @JoinTable(
+        name = "artist_event",
+        joinColumns = @JoinColumn(name = "event_id"),
+        inverseJoinColumns = @JoinColumn(name = "artist_id")
+    )
+    private List<Artist> artists;
 
 
     /**
@@ -232,9 +242,27 @@ public class Performance {
     }
 
     /**
-     * Getter for stnading price.
+     * Sets the artists of this performance.
      *
-     * @return stnading price
+     * @param artists the list of artist to be set
+     */
+    public void setArtists(List<Artist> artists) {
+        this.artists = artists;
+    }
+
+    /**
+     * gets the artists that perform at this event.
+     *
+     * @return a list of artists that perform at this event
+     */
+    public List<Artist> getArtists() {
+        return artists;
+    }
+
+    /**
+     * Getter for standing price.
+     *
+     * @return standing price
      */
     public Long getStandingPrice() {
         return standingPrice;
@@ -257,12 +285,20 @@ public class Performance {
         this.standingPrice = standingPrice;
     }
 
-    private void setDuration(long minutes) {
+    public void setDuration(long minutes) {
         this.duration = minutes;
     }
 
-    private Long getDuration() {
+    public Long getDuration() {
         return duration;
+    }
+
+    public Floorplan getFloorplan() {
+        return this.floorplan;
+    }
+
+    public void setFloorplan(Floorplan floorplan) {
+        this.floorplan = floorplan;
     }
 
     @Override
@@ -321,6 +357,12 @@ public class Performance {
         if (!saleFigures.equals(that.saleFigures)) {
             return false;
         }
+        if (!duration.equals(that.duration)) {
+            return false;
+        }
+        if (!artists.equals(that.artists)) {
+            return false;
+        }
         return standingPrice.equals(that.standingPrice);
     }
 
@@ -343,7 +385,6 @@ public class Performance {
         private Long id;
         private LocalDateTime startDate;
         private LocalDateTime endDate;
-        private LocalDateTime date;
         private Event event;
         private Venue venue;
         private Long saleFigures;
@@ -351,6 +392,8 @@ public class Performance {
         private Long standardPrice;
         private Long vipPrice;
         private Long standingPrice;
+        private List<Artist> artists;
+        private Floorplan floorplan;
 
         private PerformanceBuilder() {
         }
@@ -409,6 +452,16 @@ public class Performance {
             return this;
         }
 
+        public PerformanceBuilder withArtists(List<Artist> artists) {
+            this.artists = artists;
+            return this;
+        }
+
+        public PerformanceBuilder withFloorplan(Floorplan floorplan) {
+            this.floorplan = floorplan;
+            return this;
+        }
+
         public Performance build() {
             Performance performance = new Performance();
             performance.setId(id);
@@ -421,6 +474,8 @@ public class Performance {
             performance.setVipPrice(vipPrice);
             performance.setStandingPrice(standingPrice);
             performance.setSaleFigures(saleFigures);
+            performance.setArtists(artists);
+            performance.setFloorplan(floorplan);
             if (startDate != null && endDate != null) {
                 performance.setDuration(
                     java.time.Duration.between(startDate, endDate).toMinutes()

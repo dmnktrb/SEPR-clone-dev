@@ -76,7 +76,6 @@ public class EventServiceUnitTest {
         );
 
         Event event = Event.EventBuilder.anEvent()
-            .withArtists(List.of(artist))
             .withCategory(CONCERT)
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
@@ -92,6 +91,7 @@ public class EventServiceUnitTest {
             .withEndDate(LocalDateTime.now().plusHours(2))
             .withEvent(event)
             .withVenue(venue)
+            .withArtists(List.of(artist))
             .withSaleFigures(1L)
             .withEconomicalPrice(3000L)
             .withStandardPrice(1000L)
@@ -156,7 +156,6 @@ public class EventServiceUnitTest {
         );
 
         Event event1 = Event.EventBuilder.anEvent()
-            .withArtists(List.of(artist1))
             .withCategory(CONCERT)
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
@@ -172,6 +171,7 @@ public class EventServiceUnitTest {
             .withEndDate(LocalDateTime.now().plusMonths(1))
             .withEvent(event1)
             .withVenue(venue1)
+            .withArtists(List.of(artist1))
             .withSaleFigures(1L)
             .withEconomicalPrice(3000L)
             .withStandardPrice(1000L)

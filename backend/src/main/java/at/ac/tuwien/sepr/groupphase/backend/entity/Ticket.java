@@ -12,8 +12,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+
+import java.util.Objects;
 
 /**
  * Represents a ticket for a specific performance.
@@ -32,19 +33,13 @@ public class Ticket {
     @ManyToOne
     @JoinColumn(name = "seat_id", nullable = false)
     private Seat seat;
+
     /**
      * The user who owns this ticket.
      */
     @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id", nullable = false)
     private ApplicationUser user;
-
-    /**
-     * The category of the seat for this ticket.
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private SeatCategory seatCategory;
 
     /**
      * The performance to which this ticket belongs.
@@ -100,15 +95,6 @@ public class Ticket {
      */
     public ApplicationUser getUser() {
         return user;
-    }
-
-    /**
-     * Returns the category of the seat.
-     *
-     * @return the seat category
-     */
-    public SeatCategory getSeatCategory() {
-        return seatCategory;
     }
 
     /**
@@ -202,15 +188,6 @@ public class Ticket {
     }
 
     /**
-     * Sets the seat category of this ticket.
-     *
-     * @param seatCategory the new seat category
-     */
-    public void setSeatCategory(SeatCategory seatCategory) {
-        this.seatCategory = seatCategory;
-    }
-
-    /**
      * Sets the performance to which this ticket belongs.
      *
      * @param performance the performance entity
@@ -225,7 +202,6 @@ public class Ticket {
             + "id=" + id
             + ", seat=" + seat
             + ", user=" + (user != null ? user.getId() : null)
-            + ", seatCategory=" + seatCategory
             + ", performance=" + (performance != null ? performance.getId() : null)
             + ", price=" + price
             + ", paymentStatus=" + paymentStatus
@@ -253,9 +229,6 @@ public class Ticket {
         if (!user.equals(ticket.user)) {
             return false;
         }
-        if (seatCategory != ticket.seatCategory) {
-            return false;
-        }
         if (!performance.equals(ticket.performance)) {
             return false;
         }
@@ -265,7 +238,7 @@ public class Ticket {
         if (paymentStatus != ticket.paymentStatus) {
             return false;
         }
-        return order != null ? order.equals(ticket.order) : ticket.order == null;
+        return Objects.equals(order, ticket.order);
     }
 
     @Override
@@ -273,7 +246,6 @@ public class Ticket {
         int result = id.hashCode();
         result = 31 * result + seat.hashCode();
         result = 31 * result + user.hashCode();
-        result = 31 * result + seatCategory.hashCode();
         result = 31 * result + performance.hashCode();
         result = 31 * result + price.hashCode();
         result = 31 * result + paymentStatus.hashCode();
@@ -341,7 +313,6 @@ public class Ticket {
             ticket.id = this.id;
             ticket.seat = this.seat;
             ticket.user = this.user;
-            ticket.seatCategory = this.seatCategory;
             ticket.performance = this.performance;
             ticket.price = this.price;
             ticket.paymentStatus = this.paymentStatus;

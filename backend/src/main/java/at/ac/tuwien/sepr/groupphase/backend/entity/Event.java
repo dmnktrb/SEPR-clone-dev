@@ -7,7 +7,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Column;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Lob;
@@ -15,13 +14,6 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.CascadeType;
 
 import java.sql.Blob;
-
-import jakarta.persistence.FetchType;
-
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.JoinColumn;
-
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -37,16 +29,6 @@ public class Event {
 
     @Column(nullable = false)
     private String name;
-
-
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
-    @JoinTable(
-        name = "artist_event",
-        joinColumns = @JoinColumn(name = "event_id"),
-        inverseJoinColumns = @JoinColumn(name = "artist_id")
-    )
-    private List<Artist> artists;
-
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
@@ -117,15 +99,6 @@ public class Event {
         this.mediaType = mediaType;
     }
 
-    public List<Artist> getArtists() {
-        return artists;
-
-    }
-
-    public void setArtists(List<Artist> artists) {
-        this.artists = artists;
-    }
-
     public Category getCategory() {
         return category;
     }
@@ -184,7 +157,6 @@ public class Event {
         }
         return Objects.equals(id, event.id)
             && Objects.equals(name, event.name)
-            && Objects.equals(artists, event.artists)
             && category == event.category
             && Objects.equals(description, event.description)
             && Objects.equals(startDate, event.startDate)
@@ -195,7 +167,7 @@ public class Event {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, artists, category, description, startDate, endDate, stageName, performances);
+        return Objects.hash(id, name, category, description, startDate, endDate, stageName, performances);
     }
 
     @Override
@@ -208,7 +180,6 @@ public class Event {
             + ", startDate=" + startDate
             + ", endDate=" + endDate
             + ", stageName='" + stageName + '\''
-            + ", artists=" + artists
             + ", performances=" + performances
             + '}';
     }
@@ -216,7 +187,6 @@ public class Event {
     public static final class EventBuilder {
         private Long id;
         private String name;
-        private List<Artist> artists;
         private Category category;
         private String description;
         private Blob image;
@@ -238,11 +208,6 @@ public class Event {
 
         public EventBuilder withName(String name) {
             this.name = name;
-            return this;
-        }
-
-        public EventBuilder withArtists(List<Artist> artists) {
-            this.artists = artists;
             return this;
         }
 
@@ -286,7 +251,6 @@ public class Event {
             Event event = new Event();
             event.setId(id);
             event.setName(name);
-            event.setArtists(artists);
             event.setCategory(category);
             event.setDescription(description);
             event.setStartDate(startDate);
