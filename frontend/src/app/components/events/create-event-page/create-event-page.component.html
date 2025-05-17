@@ -187,178 +187,177 @@
   
     <!-- Performance Modal -->
     <div 
-      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
-      *ngIf="showPerformanceModal"
-    >
-      <div class="bg-layer-2 rounded-lg p-6 w-full max-w-2xl mx-4">
-        <div class="flex justify-between items-center mb-6">
-          <h3 class="text-xl font-medium">
-            {{ currentPerformanceIndex !== null ? 'Edit' : 'Add' }} Performance
-          </h3>
-          <button 
-            type="button"
-            class="text-slate-400 hover:text-white"
-            (click)="closePerformanceModal()"
-          >
+    class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto"
+    *ngIf="showPerformanceModal"
+  >
+    <div class="bg-layer-2 rounded-lg p-6 w-full max-w-2xl mx-4 my-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-medium">
+          {{ currentPerformanceIndex !== null ? 'Edit' : 'Add' }} Performance
+        </h3>
+        <button 
+          type="button"
+          class="text-slate-400 hover:text-white"
+          (click)="closePerformanceModal()"
+        >
           <i class="material-icons-outlined">close</i>
-
-          </button>
+        </button>
+      </div>
+  
+      <form [formGroup]="performanceForm">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <!-- Date -->
+          <div>
+            <label for="startDateTime" class="block mb-2 text-sm font-medium">Start Date & Time</label>
+            <input 
+              type="datetime-local" 
+              id="startDateTime" 
+              formControlName="startDateTime"
+              class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
+              [ngClass]="{'border-red-500': performanceForm.get('startDateTime')?.touched && performanceForm.get('startDateTime')?.invalid}"
+            >
+          </div>
+  
+          <!-- End DateTime -->
+          <div>
+            <label for="endDateTime" class="block mb-2 text-sm font-medium">End Date & Time</label>
+            <input 
+              type="datetime-local" 
+              id="endDateTime" 
+              formControlName="endDateTime"
+              class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
+              [ngClass]="{'border-red-500': performanceForm.get('endDateTime')?.touched && performanceForm.get('endDateTime')?.invalid}"
+            >
+          </div>
+        </div>
+        <div *ngIf="performanceForm.errors?.dateTimeRangeInvalid" class="text-red-500 text-sm mb-4">
+          End date/time must be after start date/time.
         </div>
   
-        <form [formGroup]="performanceForm">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-            <!-- Date -->
-            <div>
-              <label for="startDateTime" class="block mb-2 text-sm font-medium">Start Date & Time</label>
-              <input 
-                type="datetime-local" 
-                id="startDateTime" 
-                formControlName="startDateTime"
-                class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
-                [ngClass]="{'border-red-500': performanceForm.get('startDateTime')?.touched && performanceForm.get('startDateTime')?.invalid}"
-              >
-            </div>
-    
-            <!-- End DateTime -->
-            <div>
-              <label for="endDateTime" class="block mb-2 text-sm font-medium">End Date & Time</label>
-              <input 
-                type="datetime-local" 
-                id="endDateTime" 
-                formControlName="endDateTime"
-                class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
-                [ngClass]="{'border-red-500': performanceForm.get('endDateTime')?.touched && performanceForm.get('endDateTime')?.invalid}"
-              >
-            </div>
-          </div>
-          <div *ngIf="performanceForm.errors?.dateTimeRangeInvalid" class="text-red-500 text-sm mb-4">
-            End date/time must be after start date/time.
-          </div>
-
-              <!-- Venue Search -->
-              <div class="mb-6 relative">
-                <label for="venue" class="block mb-2 text-sm font-medium">Venue</label>
-                <div class="relative">
-                  <input 
-                    type="text" 
-                    id="venue" 
-                    formControlName="venue"
-                    class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
-                    placeholder="Search for venue..."
-                    [ngClass]="{'border-red-500': performanceForm.get('venue')?.touched && performanceForm.get('venue')?.invalid}"
-                  >
-                  <div *ngIf="isLoadingVenues" class="absolute right-3 top-1/2 transform -translate-y-1/2">
-                    <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  </div>
-                </div>
-                
-                <!-- Venue search results -->
-                <div *ngIf="venueSearchResults.length > 0" class="absolute z-10 mt-1 w-full bg-layer-3 rounded-md shadow-lg max-h-60 overflow-auto">
-                  <div 
-                    *ngFor="let venue of venueSearchResults" 
-                    class="px-4 py-2 hover:bg-indigo-600 cursor-pointer text-white"
-                    (click)="selectVenue(venue)"
-                  >
-                    {{ venue.name }}
-                  </div>
-                </div>
-                <div *ngIf="performanceForm.get('venue')?.touched && performanceForm.get('venue')?.invalid" class="text-red-500 text-sm mt-1">
-                  Please select a venue
-                </div>
-              </div>
-  
-          <!-- Hall Plan -->
-          <div class="mb-6">
-            <label for="hallPlan" class="block mb-2 text-sm font-medium">Hall Plan</label>
-            <select 
-              id="hallPlan"
-              formControlName="hallPlan"
+        <!-- Venue Search -->
+        <div class="mb-6 relative">
+          <label for="venue" class="block mb-2 text-sm font-medium">Venue</label>
+          <div class="relative">
+            <input 
+              type="text" 
+              id="venue" 
+              formControlName="venue"
               class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
-              [ngClass]="{'border-red-500': performanceForm.get('hallPlan')?.touched && performanceForm.get('hallPlan')?.invalid}"
+              placeholder="Search for venue..."
+              [ngClass]="{'border-red-500': performanceForm.get('venue')?.touched && performanceForm.get('venue')?.invalid}"
             >
-              <option value="">Select a hall plan</option>
-              <option *ngFor="let plan of hallPlans" [value]="plan">{{ plan }}</option>
-            </select>
+            <div *ngIf="isLoadingVenues" class="absolute right-3 top-1/2 transform -translate-y-1/2">
+              <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+            </div>
+          </div>
+          
+          <!-- Venue search results -->
+          <div *ngIf="venueSearchResults.length > 0" class="absolute z-10 mt-1 w-full bg-layer-3 rounded-md shadow-lg max-h-60 overflow-auto">
+            <div 
+              *ngFor="let venue of venueSearchResults" 
+              class="px-4 py-2 hover:bg-indigo-600 cursor-pointer text-white"
+              (click)="selectVenue(venue)"
+            >
+              {{ venue.name }}
+            </div>
+          </div>
+          <div *ngIf="performanceForm.get('venue')?.touched && performanceForm.get('venue')?.invalid" class="text-red-500 text-sm mt-1">
+            Please select a venue
+          </div>
+        </div>
+  
+        <!-- Hall Plan -->
+        <div class="mb-6">
+          <label for="hallPlan" class="block mb-2 text-sm font-medium">Hall Plan</label>
+          <select 
+            id="hallPlan"
+            formControlName="hallPlan"
+            class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
+            [ngClass]="{'border-red-500': performanceForm.get('hallPlan')?.touched && performanceForm.get('hallPlan')?.invalid}"
+          >
+            <option value="">Select a hall plan</option>
+            <option *ngFor="let plan of hallPlans" [value]="plan">{{ plan }}</option>
+          </select>
+        </div>
+  
+        <!-- Ticket Prices -->
+        <div class="mb-6">
+          <div class="flex justify-between items-center mb-4">
+            <h4 class="text-md font-medium">Ticket Prices</h4>
+            <button 
+              type="button" 
+              class="text-indigo-500 hover:text-indigo-400 text-sm"
+              (click)="addTicketType()"
+              [disabled]="ticketsArray.length >= 4"
+            >
+              Add Ticket Type
+            </button>
           </div>
   
-          <!-- Ticket Prices -->
-          <div class="mb-6">
-            <div class="flex justify-between items-center mb-4">
-              <h4 class="text-md font-medium">Ticket Prices</h4>
-              <button 
-                type="button" 
-                class="text-indigo-500 hover:text-indigo-400 text-sm"
-                (click)="addTicketType()"
-                [disabled]="ticketsArray.length >= 4"
-              >
-              Add Ticket Type
-              </button>
-            </div>
-
-            <div *ngIf="performanceForm.get('tickets')?.errors?.duplicateTicketCategory" class="text-red-500 text-sm mb-2">
-              Each ticket category can only be added once per performance.
-            </div>
-
-            <div formArrayName="tickets">
-              <div class="mb-2" *ngFor="let ticket of ticketsArray.controls; let i = index" [formGroupName]="i">
-                <div class="flex items-center">
-                  <div class="flex-grow mr-2">
-                    <select 
-                      formControlName="name"
-                      class="w-full py-2 px-3 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600 text-sm"
-                      (change)="performanceForm.get('tickets')?.updateValueAndValidity()"
-                    >
-                      <option *ngFor="let option of ['VIP Seat', 'Standard Seat', 'Economy Seat', 'Standing Area']" 
-                              [value]="option"
-                              [disabled]="isTicketTypeDisabled(option, i)">
-                        {{ option }}
-                      </option>
-                    </select>
-                  </div>
-                  <div class="w-28 mr-2 relative">
-                    <input 
-                      type="number" 
-                      formControlName="price"
-                      class="w-full py-2 px-3 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600 pr-8 text-sm"
-                    >
-                    <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400">€</span>
-                  </div>
-                  <button 
-                    type="button" 
-                    class="p-2 text-slate-400 hover:text-red-500"
-                    (click)="removeTicketType(i)"
-                    [disabled]="ticketsArray.length <= 1"
-                    [ngClass]="{'opacity-50 cursor-not-allowed': ticketsArray.length <= 1}"
+          <div *ngIf="performanceForm.get('tickets')?.errors?.duplicateTicketCategory" class="text-red-500 text-sm mb-2">
+            Each ticket category can only be added once per performance.
+          </div>
+  
+          <div formArrayName="tickets">
+            <div class="mb-2" *ngFor="let ticket of ticketsArray.controls; let i = index" [formGroupName]="i">
+              <div class="flex items-center">
+                <div class="flex-grow mr-2">
+                  <select 
+                    formControlName="name"
+                    class="w-full py-2 px-3 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600 text-sm"
+                    (change)="performanceForm.get('tickets')?.updateValueAndValidity()"
                   >
-                   <i class="material-icons-outlined">delete</i>
-
-                  </button>
+                    <option *ngFor="let option of ['VIP Seat', 'Standard Seat', 'Economy Seat', 'Standing Area']" 
+                            [value]="option"
+                            [disabled]="isTicketTypeDisabled(option, i)">
+                      {{ option }}
+                    </option>
+                  </select>
                 </div>
+                <div class="w-28 mr-2 relative">
+                  <input 
+                    type="number" 
+                    formControlName="price"
+                    class="w-full py-2 px-3 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600 pr-8 text-sm"
+                  >
+                  <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400">€</span>
+                </div>
+                <button 
+                  type="button" 
+                  class="p-2 text-slate-400 hover:text-red-500"
+                  (click)="removeTicketType(i)"
+                  [disabled]="ticketsArray.length <= 1"
+                  [ngClass]="{'opacity-50 cursor-not-allowed': ticketsArray.length <= 1}"
+                >
+                  <i class="material-icons-outlined">delete</i>
+                </button>
               </div>
             </div>
           </div>
+        </div>
   
-          <div class="flex justify-end space-x-3">
-            <button 
-              type="button" 
-              class="py-2 px-4 border-none text-white rounded hover:bg-layer-3"
-              (click)="closePerformanceModal()"
-            >
-              Cancel
-            </button>
-            <button 
-              type="button" 
-              class="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded ms-2"
-              (click)="savePerformance()"
-              [disabled]="performanceForm.invalid"
-              [ngClass]="{'opacity-50 cursor-not-allowed': performanceForm.invalid}"
-            >
-              Save Performance
-            </button>
-          </div>
-        </form>
-      </div>
+        <div class="flex justify-end space-x-3">
+          <button 
+            type="button" 
+            class="py-2 px-4 border-none text-white rounded hover:bg-layer-3"
+            (click)="closePerformanceModal()"
+          >
+            Cancel
+          </button>
+          <button 
+            type="button" 
+            class="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded ms-2"
+            (click)="savePerformance()"
+            [disabled]="performanceForm.invalid"
+            [ngClass]="{'opacity-50 cursor-not-allowed': performanceForm.invalid}"
+          >
+            Save Performance
+          </button>
+        </div>
+      </form>
     </div>
+  </div>
+  
   </div>
 
   <ng-template #noAccess>

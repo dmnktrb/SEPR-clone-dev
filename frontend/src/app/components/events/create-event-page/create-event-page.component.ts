@@ -304,7 +304,7 @@ export class CreateEventPageComponent implements OnInit {
   backToEvents(): void {
     // Navigation logic to go back to events page
     console.log('Navigating back to events');
-    this.router.navigate(['/event/upcoming']);
+    this.router.navigate(['/events']);
   }
 
   formatDateTime(dateTimeString: string): string {
