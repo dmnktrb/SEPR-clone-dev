@@ -176,7 +176,7 @@
               type="submit" 
               class="bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-6 rounded font-medium"
               [disabled]="eventForm.invalid || performances.length === 0 || selectedArtists.length === 0"
-              [ngClass]="{'opacity-50 cursor-not-allowed': eventForm.invalid || performances.length === 0}"
+              [ngClass]="{'opacity-50 cursor-not-allowed': eventForm.invalid || performances.length === 0 || selectedArtists.length === 0}"
             >
               Publish Event
             </button>

@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { initFlowbite } from 'flowbite';
 import { ModalService } from '../app/services/modal.service';
 
+
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',

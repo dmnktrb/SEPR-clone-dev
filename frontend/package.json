@@ -11,7 +11,7 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/animations": "^19.2.10",
+    "@angular/animations": "^19.2.11",
     "@angular/cdk": "^19.2.15",
     "@angular/common": "19.2.5",
     "@angular/compiler": "19.2.5",
@@ -36,6 +36,7 @@
     "jquery": "3.7.1",
     "jwt-decode": "4.0.0",
     "lodash": "4.17.21",
+    "ngx-toastr": "^19.0.0",
     "postcss": "^8.5.3",
     "primeicons": "^7.0.0",
     "primeng": "^19.1.2",
