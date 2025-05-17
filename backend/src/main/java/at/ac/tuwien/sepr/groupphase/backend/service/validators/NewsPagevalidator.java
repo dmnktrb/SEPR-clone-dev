@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.validators;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,6 +43,18 @@ public class NewsPagevalidator {
             validationErrors.add("Text is too long! Max length is 10000");
         }
 
+        if (detailedNewsPageDto.getImages() != null) {
+            for (Image image : detailedNewsPageDto.getImages()) {
+                String filetype = image.getFiletype();
+                if (!"image/png".equalsIgnoreCase(filetype)
+                    && !"image/jpeg".equalsIgnoreCase(filetype)
+                    && !"image/jpg".equalsIgnoreCase(filetype)
+                    && !"image/gif".equalsIgnoreCase(filetype)) {
+                    validationErrors.add("Filetype is invalid " + filetype);
+                }
+            }
+        }
+
         if (detailedNewsPageDto.getId() < 0 || detailedNewsPageDto.getId() == null) {
             validationErrors.add("Valid ID is required! Check Id generation in the backend!");
         }
@@ -80,6 +93,18 @@ public class NewsPagevalidator {
 
         if (detailedNewsPageDto.getId() < 0 || detailedNewsPageDto.getId() == null) {
             validationErrors.add("Valid ID is required! Check Id generation in the backend!");
+        }
+
+        if (detailedNewsPageDto.getImages() != null) {
+            for (Image image : detailedNewsPageDto.getImages()) {
+                String filetype = image.getFiletype();
+                if (!"image/png".equalsIgnoreCase(filetype)
+                    && !"image/jpeg".equalsIgnoreCase(filetype)
+                    && !"image/jpg".equalsIgnoreCase(filetype)
+                    && !"image/gif".equalsIgnoreCase(filetype)) {
+                    validationErrors.add("Filetype is invalid " + filetype);
+                }
+            }
         }
 
         if (!validationErrors.isEmpty()) {
