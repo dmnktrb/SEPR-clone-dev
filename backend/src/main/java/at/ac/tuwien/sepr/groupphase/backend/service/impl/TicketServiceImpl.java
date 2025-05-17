@@ -40,7 +40,9 @@ public class TicketServiceImpl implements TicketService {
 
 
         if ("ALL".equalsIgnoreCase(searchForEventsDto.category().trim())) {
+            System.out.println("I want to have all");
             orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmail(searchForEventsDto.email());
+            System.out.println(orderIdsOfUser);
         } else if (searchForEventsDto.input().isEmpty()) {
             System.out.println("empty");
             orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailAndTicketStatus(

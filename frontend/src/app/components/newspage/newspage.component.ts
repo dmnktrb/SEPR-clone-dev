@@ -1,35 +1,34 @@
-import { Component, OnInit } from '@angular/core';
-import { NewsPageService } from '../../services/news-page.service';
-import { NewsPage } from '../../dtos/newsPage';
-import { AuthService } from '../../services/auth.service';
+import { Component, OnInit } from "@angular/core";
+import { NewsPageService } from "../../services/news-page.service";
+import { NewsPage } from "../../dtos/newsPage";
+import { AuthService } from "../../services/auth.service";
 import { Events } from "../../dtos/events";
 import { EventService } from "../../services/event.service";
 import { Router } from "@angular/router";
-import { ReadNewsByUser } from '../../dtos/applicationUser';
+import { ReadNewsByUser } from "../../dtos/applicationUser";
 import { ApplicationuserService } from "../../services/applicationuser.service";
 import { Observable } from "rxjs";
 
 @Component({
-  selector: 'app-newspage',
-  templateUrl: './newspage.component.html',
-  styleUrls: ['./newspage.component.scss'],
-  standalone: false
+  selector: "app-newspage",
+  templateUrl: "./newspage.component.html",
+  styleUrls: ["./newspage.component.scss"],
+  standalone: false,
 })
 export class NewspageComponent implements OnInit {
-
   error = false;
-  errorMessage = '';
+  errorMessage = "";
   showSuccessMessage = false;
   showDrafts = false;
 
   currentNewsPage: NewsPage;
-  allEvents: Events[] = []
+  allEvents: Events[] = [];
 
   private newsPage: NewsPage[];
   numberOfDrafts: number;
   numberOfNewsPages: number;
   private readIds: number[];
-  activeTab: String = 'news';
+  activeTab: String = "news";
 
   constructor(
     private newsPageService: NewsPageService,
@@ -59,7 +58,7 @@ export class NewspageComponent implements OnInit {
       },
       error: (error) => {
         this.defaultServiceErrorHandling(error);
-      }
+      },
     });
   }
 
@@ -70,7 +69,7 @@ export class NewspageComponent implements OnInit {
    */
   isAdmin(): boolean {
     console.log(this.authService.getUserRole());
-    return this.authService.getUserRole() === 'ADMIN';
+    return this.authService.getUserRole() === "ADMIN";
   }
 
   /**
@@ -79,7 +78,9 @@ export class NewspageComponent implements OnInit {
    * @return observable of ReadNewsByUser
    */
   getReadNewsByUser(): Observable<ReadNewsByUser> {
-    return this.applicationUserService.getReadNewsByEmail(this.authService.getUserEmail());
+    return this.applicationUserService.getReadNewsByEmail(
+      this.authService.getUserEmail()
+    );
   }
 
   /**
@@ -88,9 +89,12 @@ export class NewspageComponent implements OnInit {
    * @param newTab tab to switch to
    */
   changeActiveTab(newTab: String) {
-    if ((newTab === 'news' && this.activeTab !== 'news') || (newTab === 'past' && this.activeTab !== 'past')) {
+    if (
+      (newTab === "news" && this.activeTab !== "news") ||
+      (newTab === "past" && this.activeTab !== "past")
+    ) {
       this.activeTab = newTab;
-      this.loadNewsPage()
+      this.loadNewsPage();
     }
   }
 
@@ -102,12 +106,14 @@ export class NewspageComponent implements OnInit {
    */
   getNewsPage(): NewsPage[] {
     if (!this.newsPage) return [];
-    this.numberOfDrafts = this.newsPage.filter(np => !this.isValidDate(np.publishedAt)).length;
+    this.numberOfDrafts = this.newsPage.filter(
+      (np) => !this.isValidDate(np.publishedAt)
+    ).length;
     this.numberOfNewsPages = this.newsPage.length - this.numberOfDrafts;
 
     return this.showDrafts
-      ? this.newsPage.filter(np => !this.isValidDate(np.publishedAt))
-      : this.newsPage.filter(np => this.isValidDate(np.publishedAt));
+      ? this.newsPage.filter((np) => !this.isValidDate(np.publishedAt))
+      : this.newsPage.filter((np) => this.isValidDate(np.publishedAt));
   }
 
   /**
@@ -117,16 +123,17 @@ export class NewspageComponent implements OnInit {
    */
   public markNewsPageAsRead(id: number) {
     if (!this.isNewsRead(id)) {
-      console.log('markNewsPageAsRead called with id:', id);
-      this.applicationUserService.markNewsAsRead(id, this.authService.getUserEmail())
+      console.log("markNewsPageAsRead called with id:", id);
+      this.applicationUserService
+        .markNewsAsRead(id, this.authService.getUserEmail())
         .subscribe(
           () => {
-            console.log('News marked as read successfully');
+            console.log("News marked as read successfully");
             this.loadNewsPage();
-            this.router.navigate(['/newspages', id]);
+            this.router.navigate(["/newspages", id]);
           },
-          error => {
-            console.error('Error marking news as read:', error);
+          (error) => {
+            console.error("Error marking news as read:", error);
           }
         );
     }
@@ -156,42 +163,42 @@ export class NewspageComponent implements OnInit {
     this.readIds = [];
     this.getReadNewsByUser().subscribe({
       next: (user: ReadNewsByUser) => {
-        user.readNews.forEach(readNew => {
+        user.readNews.forEach((readNew) => {
           this.readIds.push(readNew.id);
         });
 
-        if (this.readIds.length > 0 && this.activeTab === 'news') {
+        if (this.readIds.length > 0 && this.activeTab === "news") {
           this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
             next: (NewsPage: NewsPage[]) => {
               this.newsPage = NewsPage;
             },
-            error: error => {
+            error: (error) => {
               this.defaultServiceErrorHandling(error);
-            }
+            },
           });
-        } else if (this.activeTab === 'past') {
+        } else if (this.activeTab === "past") {
           this.getReadNewsByUser().subscribe({
             next: (user: ReadNewsByUser) => {
               this.newsPage = user.readNews;
             },
-            error: error => {
+            error: (error) => {
               this.defaultServiceErrorHandling(error);
-            }
+            },
           });
         } else {
           this.newsPageService.getNewspageSimple().subscribe({
             next: (NewsPage: NewsPage[]) => {
               this.newsPage = NewsPage;
             },
-            error: error => {
+            error: (error) => {
               this.defaultServiceErrorHandling(error);
-            }
+            },
           });
         }
       },
-      error: error => {
+      error: (error) => {
         this.defaultServiceErrorHandling(error);
-      }
+      },
     });
   }
 
@@ -201,24 +208,22 @@ export class NewspageComponent implements OnInit {
    * @param error the error to handle
    */
   private defaultServiceErrorHandling(error: any): void {
-    console.error('Backend error:', error);
+    console.error("Backend error:", error);
     this.error = true;
 
-    if (error.error && typeof error.error === 'object') {
-      const errorMsg = error.error.message || 'An error occurred';
+    if (error.error && typeof error.error === "object") {
+      const errorMsg = error.error.message || "An error occurred";
       const validationErrors = error.error.errors;
 
       if (Array.isArray(validationErrors) && validationErrors.length > 0) {
-        this.errorMessage = `${errorMsg}: ${validationErrors.join(', ')}`;
+        this.errorMessage = `${errorMsg}: ${validationErrors.join(", ")}`;
       } else {
         this.errorMessage = errorMsg;
       }
-
-    } else if (typeof error.error === 'string') {
+    } else if (typeof error.error === "string") {
       this.errorMessage = error.error;
-
     } else {
-      this.errorMessage = 'An unexpected error occurred.';
+      this.errorMessage = "An unexpected error occurred.";
     }
   }
 
@@ -254,7 +259,7 @@ export class NewspageComponent implements OnInit {
         },
         error: (error) => {
           this.defaultServiceErrorHandling(error);
-        }
+        },
       });
     }
   }
@@ -271,7 +276,7 @@ export class NewspageComponent implements OnInit {
       },
       error: (error) => {
         this.defaultServiceErrorHandling(error);
-      }
+      },
     });
   }
 
@@ -286,5 +291,4 @@ export class NewspageComponent implements OnInit {
       this.loadNewsPage();
     }, 500);
   }
-
 }

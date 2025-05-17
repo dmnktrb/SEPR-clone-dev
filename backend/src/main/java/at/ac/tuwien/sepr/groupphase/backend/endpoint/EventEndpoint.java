@@ -67,7 +67,8 @@ public class EventEndpoint {
      * @param month the month for which to retrieve the top 10 events.
      * @return a {@link ResponseEntity} containing a list of {@link EventTop10Dto} objects and an HTTP status 200 (OK).
      */
-    @PermitAll
+    //@PermitAll
+    @Secured("ROLE_USER")
     @GetMapping("/top10/{category}/{month}")
     public ResponseEntity<EventTop10Dto> getTop10EventsByMonth(@PathVariable("month") String month, @PathVariable("category") String category) {
         LOGGER.info("GET /api/v1/events/top10/{}/{}", category, month);

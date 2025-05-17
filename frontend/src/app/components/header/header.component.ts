@@ -1,105 +1,109 @@
-import { Component, OnInit, AfterViewInit } from '@angular/core';
-import { AuthService } from '../../services/auth.service';
-import { Router } from '@angular/router';
+import { Component, OnInit, AfterViewInit } from "@angular/core";
+import { AuthService } from "../../services/auth.service";
+import { Router } from "@angular/router";
 
-import { Collapse, Dropdown, Drawer } from 'flowbite';
+import { Collapse, Dropdown, Drawer } from "flowbite";
 import type {
   CollapseOptions,
   CollapseInterface,
   DropdownOptions,
   DropdownInterface,
   DrawerOptions,
-  DrawerInterface
-} from 'flowbite';
-import type { InstanceOptions } from 'flowbite';
-
+  DrawerInterface,
+} from "flowbite";
+import type { InstanceOptions } from "flowbite";
 
 @Component({
-  selector: 'app-header',
-  templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss'],
-  standalone: false
+  selector: "app-header",
+  templateUrl: "./header.component.html",
+  styleUrls: ["./header.component.scss"],
+  standalone: false,
 })
 export class HeaderComponent implements OnInit, AfterViewInit {
   private drawer?: DrawerInterface;
   private name: string;
 
-  constructor(public authService: AuthService, public router: Router) { }
+  constructor(public authService: AuthService, public router: Router) {}
 
-  ngOnInit(): void {
-
-
-  }
-
+  ngOnInit(): void {}
 
   getUserName(): string {
     return this.authService.getUserEmail();
   }
 
-
   ngAfterViewInit(): void {
     // Collapse-Setup
-    const $targetElCollapse = document.getElementById('targetEl');
-    const $triggerElCollapse = document.getElementById('triggerEl');
+    const $targetElCollapse = document.getElementById("targetEl");
+    const $triggerElCollapse = document.getElementById("triggerEl");
 
     if ($targetElCollapse && $triggerElCollapse) {
       const collapseOptions: CollapseOptions = {
-        onCollapse: () => console.log('element has been collapsed'),
-        onExpand: () => console.log('element has been expanded'),
-        onToggle: () => console.log('element has been toggled')
+        onCollapse: () => console.log("element has been collapsed"),
+        onExpand: () => console.log("element has been expanded"),
+        onToggle: () => console.log("element has been toggled"),
       };
 
       const instanceOptions: InstanceOptions = {
-        id: 'targetEl',
-        override: true
+        id: "targetEl",
+        override: true,
       };
 
-      new Collapse($targetElCollapse, $triggerElCollapse, collapseOptions, instanceOptions);
+      new Collapse(
+        $targetElCollapse,
+        $triggerElCollapse,
+        collapseOptions,
+        instanceOptions
+      );
     }
 
-
     // Dropdown-Setup
-    const $targetElDropdown = document.getElementById('dropdownMenu');
-    const $triggerElDropdown = document.getElementById('dropdownButton');
+    const $targetElDropdown = document.getElementById("dropdownMenu");
+    const $triggerElDropdown = document.getElementById("dropdownButton");
 
     if ($targetElDropdown && $triggerElDropdown) {
       const dropdownOptions: DropdownOptions = {
-        placement: 'bottom',
-        triggerType: 'click',
+        placement: "bottom",
+        triggerType: "click",
         offsetSkidding: 0,
         offsetDistance: 10,
         delay: 300,
-        onHide: () => console.log('dropdown has been hidden'),
-        onShow: () => console.log('dropdown has been shown'),
-        onToggle: () => console.log('dropdown has been toggled'),
+        onHide: () => console.log("dropdown has been hidden"),
+        onShow: () => console.log("dropdown has been shown"),
+        onToggle: () => console.log("dropdown has been toggled"),
       };
 
       const dropdownInstanceOptions: InstanceOptions = {
-        id: 'dropdownMenu',
-        override: true
+        id: "dropdownMenu",
+        override: true,
       };
 
-      new Dropdown($targetElDropdown, $triggerElDropdown, dropdownOptions, dropdownInstanceOptions);
+      new Dropdown(
+        $targetElDropdown,
+        $triggerElDropdown,
+        dropdownOptions,
+        dropdownInstanceOptions
+      );
     }
 
     // Drawer-Setup
-    const $targetEl = document.getElementById('drawer-js-example');
+    const $targetEl = document.getElementById("drawer-js-example");
     if ($targetEl) {
       const options: DrawerOptions = {
-        placement: 'right',
+        placement: "right",
         backdrop: true,
         bodyScrolling: false,
         edge: false,
-        edgeOffset: '',
-        backdropClasses: 'bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-30',
-        onHide: () => console.log('drawer is hidden'),
-        onShow: () => console.log('drawer is shown'),
-        onToggle: () => console.log('drawer has been toggled'),
+        edgeOffset: "",
+        backdropClasses:
+          "bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-30",
+        onHide: () => console.log("drawer is hidden"),
+        onShow: () => console.log("drawer is shown"),
+        onToggle: () => console.log("drawer has been toggled"),
       };
 
       const instanceOptions: InstanceOptions = {
-        id: 'drawer-js-example',
-        override: true
+        id: "drawer-js-example",
+        override: true,
       };
 
       this.drawer = new Drawer($targetEl, options, instanceOptions);
@@ -110,8 +114,6 @@ export class HeaderComponent implements OnInit, AfterViewInit {
     this.drawer?.show();
   }
 
-
-
   closeDrawer() {
     this.drawer?.hide();
   }
@@ -121,12 +123,10 @@ export class HeaderComponent implements OnInit, AfterViewInit {
   }
 
   isAdmin(): boolean {
-    return this.authService.getUserRole() === 'ADMIN';
+    return this.authService.getUserRole() === "ADMIN";
   }
 
   isLoginPage(): boolean {
-    return this.router.url === '/login';
+    return this.router.url === "/login";
   }
 }
-
-

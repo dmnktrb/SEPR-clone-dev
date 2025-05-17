@@ -1,16 +1,15 @@
-import { Component } from '@angular/core';
-import { OnInit } from '@angular/core';
-import { initFlowbite } from 'flowbite';
-
+import { Component } from "@angular/core";
+import { OnInit } from "@angular/core";
+import { initFlowbite } from "flowbite";
 
 @Component({
-    selector: 'app-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
-    standalone: false
+  selector: "app-root",
+  templateUrl: "./app.component.html",
+  styleUrls: ["./app.component.scss"],
+  standalone: false,
 })
 export class AppComponent implements OnInit {
-  title = 'SE PR Group Phase';
+  title = "SE PR Group Phase";
 
   ngOnInit(): void {
     initFlowbite();
