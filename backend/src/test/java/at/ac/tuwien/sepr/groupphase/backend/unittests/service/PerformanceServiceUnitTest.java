@@ -2,10 +2,12 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
@@ -46,12 +48,18 @@ public class PerformanceServiceUnitTest {
     @Autowired
     private EventRepository eventRepository;
 
+    @Autowired
+    private FloorplanRepository floorplanRepository;
+
     private final static String VENUE_NAME = "Venue";
 
     private final static String EVENT_NAME = "Event";
 
+    private final static String FLOORPLAN_NAME = "Floorplan";
+
     @BeforeEach
     public void setup() {
+        floorplanRepository.deleteAll();
         performanceRepository.deleteAll();
         venueRepository.deleteAll();
         eventRepository.deleteAll();
@@ -65,6 +73,12 @@ public class PerformanceServiceUnitTest {
             .build();
 
         venueRepository.save(venue);
+
+        Floorplan floorplan = Floorplan.FloorplanBuilder.aFloorplan()
+            .withName(FLOORPLAN_NAME)
+            .build();
+
+        floorplan = floorplanRepository.save(floorplan);
 
         Event event = Event.EventBuilder.anEvent()
             .withName(EVENT_NAME)
@@ -82,6 +96,7 @@ public class PerformanceServiceUnitTest {
             .withEndDate(LocalDateTime.MAX)
             .withEvent(event)
             .withVenue(venue)
+            .withFloorplan(floorplan)
             .withSaleFigures(1L)
             .withStandardPrice(1000L)
             .withEconomicalPrice(900L)
@@ -155,6 +170,7 @@ public class PerformanceServiceUnitTest {
             .withEndDate(LocalDateTime.now().plusDays(20))
             .withEvent(eventRepository.getEventByName(EVENT_NAME))
             .withVenue(venueRepository.getVenueByName(VENUE_NAME))
+            .withFloorplan(floorplanRepository.getFloorplanByName(FLOORPLAN_NAME))
             .withSaleFigures(1L)
             .withStandardPrice(1000L)
             .withEconomicalPrice(900L)

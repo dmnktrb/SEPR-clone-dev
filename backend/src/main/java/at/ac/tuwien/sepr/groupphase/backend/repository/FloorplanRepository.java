@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface FloorplanRepository extends JpaRepository<Floorplan, Long> {
+    Floorplan getFloorplanByName(String floorplanName);
 }

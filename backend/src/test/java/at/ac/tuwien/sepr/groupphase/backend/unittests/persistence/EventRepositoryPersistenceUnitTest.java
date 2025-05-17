@@ -1,10 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests.persistence;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import org.junit.jupiter.api.Test;
@@ -42,6 +44,9 @@ public class EventRepositoryPersistenceUnitTest {
 
     @Autowired
     private PerformanceRepository performanceRepository;
+
+    @Autowired
+    private FloorplanRepository floorplanRepository;
 
     private final static String EVENT_NAME = "Example Event";
 
@@ -84,11 +89,18 @@ public class EventRepositoryPersistenceUnitTest {
 
         Event e = eventRepository.save(event);
 
+        Floorplan floorplan = Floorplan.FloorplanBuilder.aFloorplan()
+            .withName("Stage Test")
+            .build();
+
+        floorplan = floorplanRepository.save(floorplan);
+
         Performance performance = performanceRepository.save(Performance.PerformanceBuilder.aPerformance()
             .withStartDate(LocalDateTime.now())
             .withEndDate(LocalDateTime.now().plusHours(2))
             .withEvent(event)
             .withVenue(venue)
+            .withFloorplan(floorplan)
             .withSaleFigures(1L)
             .withEconomicalPrice(3000L)
             .withStandardPrice(1000L)
@@ -114,6 +126,12 @@ public class EventRepositoryPersistenceUnitTest {
             .build()
         );
 
+        Floorplan floorplan1 = Floorplan.FloorplanBuilder.aFloorplan()
+            .withName("Stage Test1")
+            .build();
+
+        floorplan1 = floorplanRepository.save(floorplan);
+
         Event event1 = Event.EventBuilder.anEvent()
             .withCategory(THEATER)
             .withDescription("Example Description")
@@ -129,6 +147,7 @@ public class EventRepositoryPersistenceUnitTest {
             .withEndDate(LocalDateTime.now().plusMonths(1))
             .withEvent(event1)
             .withVenue(venue1)
+            .withFloorplan(floorplan1)
             .withSaleFigures(1L)
             .withEconomicalPrice(3000L)
             .withStandardPrice(1000L)
@@ -175,6 +194,12 @@ public class EventRepositoryPersistenceUnitTest {
             .withName(EVENT_NAME)
             .build();
 
+        Floorplan floorplan = Floorplan.FloorplanBuilder.aFloorplan()
+            .withName("Stage Test")
+            .build();
+
+        floorplan = floorplanRepository.save(floorplan);
+
         Event e = eventRepository.save(event);
 
         Performance performance = performanceRepository.save(Performance.PerformanceBuilder.aPerformance()
@@ -182,6 +207,7 @@ public class EventRepositoryPersistenceUnitTest {
             .withEndDate(LocalDateTime.now().plusHours(2))
             .withEvent(event)
             .withVenue(venue)
+            .withFloorplan(floorplan)
             .withSaleFigures(1L)
             .withEconomicalPrice(3000L)
             .withStandardPrice(1000L)
@@ -215,6 +241,12 @@ public class EventRepositoryPersistenceUnitTest {
             .withName(EVENT_NAME)
             .build();
 
+        Floorplan floorplan1 = Floorplan.FloorplanBuilder.aFloorplan()
+            .withName("Stage Test1")
+            .build();
+
+        floorplan1 = floorplanRepository.save(floorplan1);
+
         Event e1 = eventRepository.save(event1);
 
         Performance performance1 = performanceRepository.save(Performance.PerformanceBuilder.aPerformance()
@@ -222,6 +254,7 @@ public class EventRepositoryPersistenceUnitTest {
             .withEndDate(LocalDateTime.now().plusMonths(1))
             .withEvent(event1)
             .withVenue(venue1)
+            .withFloorplan(floorplan1)
             .withSaleFigures(1L)
             .withEconomicalPrice(3000L)
             .withStandardPrice(1000L)
