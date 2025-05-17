@@ -58,4 +58,75 @@ public record UserDataDto(
             + ", country='" + country + '\''
             + ']';
     }
+
+    public static UserDataDto.UserDataDtoBuilder builder() {
+        return new UserDataDto.UserDataDtoBuilder();
+    }
+
+    public static final class UserDataDtoBuilder {
+        private String firstName;
+        private String lastName;
+        private String email;
+        private String city;
+        private String street;
+        private String houseNr;
+        private Integer zipCode;
+        private String country;
+
+        private UserDataDtoBuilder() {
+        }
+
+        public UserDataDto.UserDataDtoBuilder withFirstName(String firstName) {
+            this.firstName = firstName;
+            return this;
+        }
+
+        public UserDataDto.UserDataDtoBuilder withLastName(String lastName) {
+            this.lastName = lastName;
+            return this;
+        }
+
+        public UserDataDto.UserDataDtoBuilder withEmail(String email) {
+            this.email = email;
+            return this;
+        }
+
+        public UserDataDto.UserDataDtoBuilder withCity(String city) {
+            this.city = city;
+            return this;
+        }
+
+        public UserDataDto.UserDataDtoBuilder withStreet(String street) {
+            this.street = street;
+            return this;
+        }
+
+        public UserDataDto.UserDataDtoBuilder withHouseNr(String houseNr) {
+            this.houseNr = houseNr;
+            return this;
+        }
+
+        public UserDataDto.UserDataDtoBuilder withZipCode(Integer zipCode) {
+            this.zipCode = zipCode;
+            return this;
+        }
+
+        public UserDataDto.UserDataDtoBuilder withCountry(String country) {
+            this.country = country;
+            return this;
+        }
+
+        public UserDataDto build() {
+            return new UserDataDto(
+                firstName,
+                lastName,
+                email,
+                city,
+                street,
+                houseNr,
+                zipCode,
+                country
+            );
+        }
+    }
 }

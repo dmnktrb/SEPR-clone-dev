@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -34,6 +35,7 @@ public record UserUpdateDto(
         message = "Invalid house number format")
     String houseNr,
 
+    @Min(value = 0, message = "Zip code must not be negative")
     @Max(value = 9999, message = "Zip code must be at most 9999")
     Integer zipCode,
 
@@ -52,4 +54,6 @@ public record UserUpdateDto(
             + ", country='" + country + '\''
             + ']';
     }
+
+
 }

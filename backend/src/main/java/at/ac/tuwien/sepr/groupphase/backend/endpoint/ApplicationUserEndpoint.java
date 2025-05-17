@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.annotation.security.PermitAll;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -108,7 +109,7 @@ public class ApplicationUserEndpoint {
         @ApiResponse(responseCode = "400", description = "Invalid input data, e.g not a valid email",
             content = @Content(schema = @Schema(implementation = String.class)))
     })
-    public void updateUserData(@RequestBody UserUpdateDto userUpdateDto) throws ValidationException {
+    public void updateUserData(@Valid @RequestBody UserUpdateDto userUpdateDto) throws ValidationException {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         LOGGER.info("User updates profile: {}", auth.getName());
 
