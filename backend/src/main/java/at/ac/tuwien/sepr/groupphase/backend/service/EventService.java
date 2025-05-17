@@ -21,8 +21,6 @@ public interface EventService {
 
     List<BasicEventInfoDto> getAllFutureEvents();
 
-    List<EventResponseDto> getEventsOfOneArtist(Long id);
-
     /**
      * Filters for Events with a list of attributs.
      *

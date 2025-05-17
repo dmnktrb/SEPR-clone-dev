@@ -75,12 +75,10 @@ public class EventRepositoryPersistenceUnitTest {
         );
 
         Event event = Event.EventBuilder.anEvent()
-            .withArtists(List.of(artist))
             .withCategory(CONCERT)
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withStageName("MainStage")
             .withName(EVENT_NAME)
             .build();
 
@@ -117,12 +115,10 @@ public class EventRepositoryPersistenceUnitTest {
         );
 
         Event event1 = Event.EventBuilder.anEvent()
-            .withArtists(List.of(artist1))
             .withCategory(THEATER)
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withStageName("MainStage")
             .withName(EVENT_NAME)
             .build();
 
@@ -172,12 +168,10 @@ public class EventRepositoryPersistenceUnitTest {
         );
 
         Event event = Event.EventBuilder.anEvent()
-            .withArtists(List.of(artist))
             .withCategory(CONCERT)
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withStageName("MainStage")
             .withName(EVENT_NAME)
             .build();
 
@@ -214,12 +208,10 @@ public class EventRepositoryPersistenceUnitTest {
         );
 
         Event event1 = Event.EventBuilder.anEvent()
-            .withArtists(List.of(artist1))
             .withCategory(THEATER)
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withStageName("MainStage")
             .withName(EVENT_NAME)
             .build();
 

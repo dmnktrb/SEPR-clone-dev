@@ -130,28 +130,6 @@ public class EventServiceImpl implements EventService {
             .toList();
     }
 
-
-    /**
-     * Retrieves all events associated with a specific artist ID.
-     * Converts each Event entity into a simplified DTO for API responses.
-     *
-     * @param id the ID of the artist
-     * @return list of event response DTOs related to the given artist
-     */
-    @Override
-    public List<EventResponseDto> getEventsOfOneArtist(Long id) {
-        LOGGER.info("Getting events of one artist with id {}", id);
-        List<Event> matchingEvents = this.eventRepository.findByArtists_Id(id);
-        return matchingEvents.stream().map(event -> {
-            EventResponseDto dto = new EventResponseDto();
-            dto.setId(event.getId());
-            dto.setTitle(event.getName());
-            dto.setBeginDate(event.getStartDate().toString());
-            dto.setEndDate(event.getEndDate().toString());
-            return dto;
-        }).toList();
-    }
-
     @Override
     public List<EventResponseDto> filterForEvents(SearchForEventsDto searchForEventsDto) {
         String name;

@@ -85,8 +85,6 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     @Query("DELETE FROM Event e WHERE e.id < 0 ")
     void deleteTestData();
 
-    List<Event> findByArtists_Id(Long artistId);
-
     Event findByName(String technoNight);
 
     @Query("""

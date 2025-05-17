@@ -80,7 +80,6 @@ public class EventServiceUnitTest {
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withStageName("MainStage")
             .withName(EVENT_NAME)
             .build();
 
@@ -160,7 +159,6 @@ public class EventServiceUnitTest {
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withStageName("MainStage")
             .withName(EVENT_NAME)
             .build();
 

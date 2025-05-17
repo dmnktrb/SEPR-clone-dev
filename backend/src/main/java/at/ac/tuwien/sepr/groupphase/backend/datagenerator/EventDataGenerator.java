@@ -1,8 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.datagenerator;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
-import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.slf4j.Logger;
@@ -29,17 +27,13 @@ public class EventDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private static final int NUMBER_OF_EVENTS_TO_GENERATE = 32;
     private static final String TEST_EVENT_NAME = "Test Event";
-    private static final String TEST_ARTIST = "Test Artist";
     private static final String TEST_DESCRIPTION = "This is a test event description";
-    private static final String TEST_ARTIST_PREFIX = "Test Artist";
 
     private final EventRepository eventRepository;
-    private final ArtistRepository artistRepository;
 
     @Autowired
-    public EventDataGenerator(EventRepository eventRepository, ArtistRepository artistRepository) {
+    public EventDataGenerator(EventRepository eventRepository) {
         this.eventRepository = eventRepository;
-        this.artistRepository = artistRepository;
     }
 
     @Transactional
@@ -50,14 +44,8 @@ public class EventDataGenerator {
             LOGGER.debug("events already generated");
         } else {
             LOGGER.debug("generating {} event entries", NUMBER_OF_EVENTS_TO_GENERATE);
-            List<Artist> artists = artistRepository.findAll();
 
             for (long i = 0; i < NUMBER_OF_EVENTS_TO_GENERATE; i++) {
-
-                List<Artist> eventArtists = Arrays.asList(
-                    artists.get((int) i % artists.size()),
-                    artists.get((int) (i + 1) % artists.size())
-                );
 
                 String imageFileName = "event" + (i + 1) + ".png";
                 byte[] imageBytes = loadImageBytesFromClasspath(imageFileName);

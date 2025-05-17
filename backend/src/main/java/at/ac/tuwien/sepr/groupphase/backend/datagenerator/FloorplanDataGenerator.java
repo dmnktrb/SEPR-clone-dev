@@ -50,7 +50,7 @@ public class FloorplanDataGenerator {
     }
 
     @Transactional
-    public void generateFloorpan() {
+    public void generateFloorpans() {
         if (floorplanRepository.count() > 0) {
             LOGGER.debug("Floorplans already generated");
             return;
@@ -69,6 +69,8 @@ public class FloorplanDataGenerator {
 
     @Transactional
     public void generateFloorplanWithSeats() {
+        generateFloorpans();
+
         if (seatRepository.count() > 0) {
             LOGGER.debug("Seats already generated");
             return;

@@ -70,8 +70,9 @@ public class MainDataGenerator {
         artistDataGenerator.generateArtists();
         venueDataGenerator.generateVenues();
         eventDataGenerator.generateEvents();
-        performanceDataGenerator.generatePerformances();
         floorplanDataGenerator.generateFloorplanWithSeats();
+        performanceDataGenerator.generatePerformances();
+
 
         LOGGER.info("=== Data generation completed successfully ===");
     }

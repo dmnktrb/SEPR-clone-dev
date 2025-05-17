@@ -72,7 +72,6 @@ public class PerformanceServiceUnitTest {
             .withCategory(Category.CONCERT)
             .withStartDate(LocalDate.now().plusDays(10))
             .withEndDate(LocalDate.now().plusDays(10))
-            .withStageName("Großer Saal")
             .withPerformances(List.of())
             .build();
 
