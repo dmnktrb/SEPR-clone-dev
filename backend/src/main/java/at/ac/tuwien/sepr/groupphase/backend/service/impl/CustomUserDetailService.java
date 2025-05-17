@@ -132,9 +132,11 @@ public class CustomUserDetailService implements ApplicationUserService {
         throw new AuthenticationServiceException("Email is already used, choose another one");
     }
 
-    public void updateUserData(String email, UserUpdateDto userUpdateDto) {
+    public void updateUserData(String email, UserUpdateDto userUpdateDto) throws ValidationException {
         LOGGER.trace("updating profile({})", userUpdateDto);
         ApplicationUser user = userRepository.findUserByEmail(email);
+
+        registrationValidator.validateForUpdatingProfile(userUpdateDto);
 
         if (user == null) {
             throw new NotFoundException("User with email " + email + " not found");

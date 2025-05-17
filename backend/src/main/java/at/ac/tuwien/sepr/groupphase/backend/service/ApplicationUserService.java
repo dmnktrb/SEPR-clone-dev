@@ -61,8 +61,9 @@ public interface ApplicationUserService extends UserDetailsService {
      * @param email the email of the user
      * @param userUpdateDto data of an updating user
      * @throws AuthenticationServiceException if there already exists a user with that email
+     * @throws ValidationException if there exists a ValidationException (e.g. wrong country)
      */
-    void updateUserData(String email, UserUpdateDto userUpdateDto) throws AuthenticationServiceException;
+    void updateUserData(String email, UserUpdateDto userUpdateDto) throws AuthenticationServiceException, ValidationException;
 
     /**
      * marks a newspage with a specified id as read.
