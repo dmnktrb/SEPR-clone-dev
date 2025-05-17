@@ -12,8 +12,11 @@ import {LoginComponent} from './components/login/login.component';
 import {NewspageComponent} from './components/newspage/newspage.component';
 import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {httpInterceptorProviders} from './interceptors';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { ToastrModule } from 'ngx-toastr';
 
-@NgModule({ declarations: [
+@NgModule({ 
+    declarations: [
         AppComponent,
         HeaderComponent,
         FooterComponent,
@@ -21,10 +24,23 @@ import {httpInterceptorProviders} from './interceptors';
         LoginComponent,
         NewspageComponent
     ],
-    bootstrap: [AppComponent], imports: [BrowserModule,
+
+    bootstrap: [AppComponent],
+    imports: [BrowserModule,
         AppRoutingModule,
         ReactiveFormsModule,
         NgbModule,
-        FormsModule], providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())] })
+        FormsModule,
+        BrowserAnimationsModule,
+        ToastrModule.forRoot({
+            positionClass: 'toast-top-right',
+            timeOut: 3000,                       
+            preventDuplicates: true              
+          }),
+    ],
+    providers: [
+        httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())
+    ]
+ })
 export class AppModule {
 }
