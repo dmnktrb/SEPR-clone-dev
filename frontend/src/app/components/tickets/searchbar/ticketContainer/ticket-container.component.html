@@ -36,17 +36,17 @@
             <div class="card-footer">
                 <div class="total-section">
                     <span class="total-label">Total</span>
-                    <span class="total-price">€ {{ticketcontainer.totalPriceOrder}}</span>
+                    <span class="total-price">€ {{ticketcontainer.totalPrice}}</span>
                 </div>
 
                 <div class="status-ind">
                     <div class="status-indicator">
                         <span class="status-text">
-                            {{ ticketcontainer.paymentStatusEnum.charAt(0).toUpperCase() +
-                            ticketcontainer.paymentStatusEnum.slice(1).toLowerCase() }}
+                            {{ ticketcontainer.paymentStatusEnum}}
+
                         </span>
                         <div class="status-dot" [ngClass]="{
-                            'paid': ticketcontainer.paymentStatusEnum === 'PAID',
+                            'paid': ticketcontainer.paymentStatusEnum === 'PAYED',
                             'cancelled': ticketcontainer.paymentStatusEnum === 'CANCELLED',
                             'reserved': ticketcontainer.paymentStatusEnum === 'RESERVED'
                         }"></div>
