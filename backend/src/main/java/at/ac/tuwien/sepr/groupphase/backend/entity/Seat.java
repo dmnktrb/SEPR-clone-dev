@@ -173,6 +173,24 @@ public class Seat {
         this.tickets = tickets;
     }
 
+    /**
+     * Getter for floorplan the seat is located at.
+     *
+     * @return floorplan
+     */
+    public Floorplan getFloorplan() {
+        return floorplan;
+    }
+
+    /**
+     * Setter for the floorplan the seats belongs to.
+     *
+     * @param floorplan the seat belongs to
+     */
+    public void setFloorplan(Floorplan floorplan) {
+        this.floorplan = floorplan;
+    }
+
     @Override
     public String toString() {
         return "Seat{"
@@ -180,6 +198,7 @@ public class Seat {
             + ", seatCategory=" + seatCategory
             + ", colNr=" + colNr
             + ", rowNr=" + rowNr
+            + ", floorplan=" + floorplan
             + '}';
     }
 
@@ -207,6 +226,10 @@ public class Seat {
         if (!Objects.equals(seatCategory, seat.seatCategory)) {
             return false;
         }
+        if (!Objects.equals(floorplan, seat.floorplan)) {
+            return false;
+        }
+
         return true;
     }
 
@@ -227,6 +250,7 @@ public class Seat {
         private int colNr;
         private List<Ticket> tickets;
         private int rowNr;
+        private Floorplan floorplan;
 
         private SeatBuilder() {}
 
@@ -259,6 +283,11 @@ public class Seat {
             return this;
         }
 
+        public SeatBuilder withFloorplan(Floorplan floorplan) {
+            this.floorplan = floorplan;
+            return this;
+        }
+
         public Seat build() {
             Seat seat = new Seat();
             seat.setId(id);
@@ -266,6 +295,7 @@ public class Seat {
             seat.setColNr(colNr);
             seat.setTickets(tickets);
             seat.setRowNr(rowNr);
+            seat.setFloorplan(floorplan);
             return seat;
         }
     }

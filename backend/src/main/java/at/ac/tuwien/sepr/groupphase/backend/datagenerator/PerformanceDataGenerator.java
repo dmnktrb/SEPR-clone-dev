@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -44,6 +45,7 @@ public class PerformanceDataGenerator {
     @Transactional
     public void generatePerformances() {
         LOGGER.info("=== Starting complete data generation in performance ===");
+        List<Performance> performancesToSave = new ArrayList<>();
 
         if (performanceRepository.count() > 0) {
             LOGGER.info("Performances already generated");
@@ -64,7 +66,6 @@ public class PerformanceDataGenerator {
                 Long randomSaleFigures = ThreadLocalRandom.current().nextLong(50, 10000);
 
                 Performance performance = Performance.PerformanceBuilder.aPerformance()
-                    //.withId(i * (-1) - 1) //start from -1 downwards
                     .withStartDate(LocalDateTime.now().plusDays(i).plusMonths(i).truncatedTo(ChronoUnit.HOURS))
                     .withEndDate(LocalDateTime.now().plusDays(i).plusMonths((i + 1)).plusHours(i + 1).truncatedTo(ChronoUnit.HOURS))
                     .withEvent(events.get((int) i % events.size()))
@@ -77,8 +78,10 @@ public class PerformanceDataGenerator {
                     .build();
 
                 LOGGER.debug("Saving performance {}", performance);
-                performanceRepository.saveAndFlush(performance);
+                performancesToSave.add(performance);
             }
+            performanceRepository.saveAll(performancesToSave);
+            performanceRepository.flush();
         }
     }
 }

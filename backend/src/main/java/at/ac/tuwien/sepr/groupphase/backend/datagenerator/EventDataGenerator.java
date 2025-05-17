@@ -18,6 +18,7 @@ import java.lang.invoke.MethodHandles;
 import java.sql.Blob;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -43,6 +44,7 @@ public class EventDataGenerator {
 
     @Transactional
     public void generateEvents() {
+        List<Event> eventsToSave = new ArrayList<>();
 
         if (eventRepository.findAllTestEvents().size() > 0) {
             LOGGER.debug("events already generated");
@@ -68,21 +70,17 @@ public class EventDataGenerator {
 
 
                 Event event = Event.EventBuilder.anEvent()
-                    //.withId(i * (-1) - 1) //start from -1 downwards
                     .withName(TEST_EVENT_NAME + " " + i)
-                    .withArtists(eventArtists)
                     .withCategory(Category.values()[(int) i % Category.values().length])
                     .withDescription(TEST_DESCRIPTION + " " + i)
-                    .withStartDate(LocalDate.now().plusDays(10).plusMonths(i))
-                    .withEndDate(LocalDate.now().plusDays(10).plusMonths((i + 1)))
                     .withImage(imageBlob)
-                    .withStartDate(LocalDate.now().plusDays(10))
-                    .withEndDate(LocalDate.now().plusDays(10))
-                    .withStageName("Großer Saal")
+                    .withStartDate(LocalDate.now().plusDays(NUMBER_OF_EVENTS_TO_GENERATE - i))
+                    .withEndDate(LocalDate.now().plusDays(NUMBER_OF_EVENTS_TO_GENERATE + i + 1))
                     .build();
                 LOGGER.debug("saving event {}", event);
-                eventRepository.save(event);
+                eventsToSave.add(event);
             }
+            eventRepository.saveAll(eventsToSave);
         }
     }
 

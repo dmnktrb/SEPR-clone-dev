@@ -57,9 +57,6 @@ public class Event {
     @Column(nullable = false)
     private LocalDate endDate;
 
-    @Column(nullable = false)
-    private String stageName;
-
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Performance> performances;
 
@@ -131,14 +128,6 @@ public class Event {
         this.endDate = endDate;
     }
 
-    public String getStageName() {
-        return stageName;
-    }
-
-    public void setStageName(String stageName) {
-        this.stageName = stageName;
-    }
-
     public List<Performance> getPerformances() {
         return performances;
     }
@@ -161,13 +150,12 @@ public class Event {
             && Objects.equals(description, event.description)
             && Objects.equals(startDate, event.startDate)
             && Objects.equals(endDate, event.endDate)
-            && Objects.equals(stageName, event.stageName)
             && Objects.equals(performances, event.performances);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, category, description, startDate, endDate, stageName, performances);
+        return Objects.hash(id, name, category, description, startDate, endDate, performances);
     }
 
     @Override
@@ -179,7 +167,6 @@ public class Event {
             + ", description='" + description + '\''
             + ", startDate=" + startDate
             + ", endDate=" + endDate
-            + ", stageName='" + stageName + '\''
             + ", performances=" + performances
             + '}';
     }
@@ -192,7 +179,6 @@ public class Event {
         private Blob image;
         private LocalDate startDate;
         private LocalDate endDate;
-        private String stageName;
         private List<Performance> performances;
 
         private EventBuilder() {}
@@ -231,11 +217,6 @@ public class Event {
             return this;
         }
 
-        public EventBuilder withStageName(String stageName) {
-            this.stageName = stageName;
-            return this;
-        }
-
         public EventBuilder withImage(Blob image) {
             this.image = image;
             return this;
@@ -256,7 +237,6 @@ public class Event {
             event.setStartDate(startDate);
             event.setEndDate(endDate);
             event.setImage(image);
-            event.setStageName(stageName);
             event.setPerformances(performances);
             return event;
         }

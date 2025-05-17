@@ -37,7 +37,6 @@ public interface EventMapper {
     @Mapping(target = "description", source = "dto.description")
     @Mapping(target = "startDate", source = "dto.startDate")
     @Mapping(target = "endDate", source = "dto.endDate")
-    @Mapping(target = "stageName", source = "dto.stageName")
     @Mapping(target = "image", source = "dto.image")
     @Mapping(target = "mediaType", source = "dto.mediaType")
     @Mapping(target = "performances", ignore = true)

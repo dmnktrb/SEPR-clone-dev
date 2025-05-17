@@ -146,7 +146,6 @@ public class EventServiceImpl implements EventService {
             EventResponseDto dto = new EventResponseDto();
             dto.setId(event.getId());
             dto.setTitle(event.getName());
-            dto.setCategoryName(event.getStageName());
             dto.setBeginDate(event.getStartDate().toString());
             dto.setEndDate(event.getEndDate().toString());
             return dto;

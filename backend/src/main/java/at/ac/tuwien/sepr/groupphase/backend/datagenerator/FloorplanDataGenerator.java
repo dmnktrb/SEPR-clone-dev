@@ -1,8 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.datagenerator;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
@@ -17,33 +19,56 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
 @DependsOn({"performanceDataGenerator", "venueDataGenerator", "eventDataGenerator"})
-public class SeatDataGenerator {
+public class FloorplanDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private static final int SEATS_PER_ROW = 20;
-    private static final int ROWS_PER_VENUE = 10;
+    private static final int ROWS_PER_FLOORPLAN = 10;
+    private static final int AMOUNT_OF_FLOORPLANS = 4;
 
     private final SeatRepository seatRepository;
     private final PerformanceRepository performanceRepository;
     private final TicketRepository ticketRepository;
     private final VenueRepository venueRepository;
+    private final FloorplanRepository floorplanRepository;
 
-    public SeatDataGenerator(SeatRepository seatRepository,
+    public FloorplanDataGenerator(SeatRepository seatRepository,
                              PerformanceRepository performanceRepository,
                              TicketRepository ticketRepository,
-                             VenueRepository venueRepository) {
+                             VenueRepository venueRepository,
+                             FloorplanRepository floorplanRepository) {
         this.seatRepository = seatRepository;
         this.performanceRepository = performanceRepository;
         this.ticketRepository = ticketRepository;
         this.venueRepository = venueRepository;
+        this.floorplanRepository = floorplanRepository;
     }
 
     @Transactional
-    public void generateSeats() {
+    public void generateFloorpan() {
+        if (floorplanRepository.count() > 0) {
+            LOGGER.debug("Floorplans already generated");
+            return;
+        }
+        LOGGER.debug("Generating floorplan entries");
+
+        for (int i = 0; i < AMOUNT_OF_FLOORPLANS; i++) {
+            Floorplan floorplan = Floorplan.FloorplanBuilder.aFloorplan()
+                .withName("Stage" + i)
+                .build();
+
+            floorplanRepository.save(floorplan);
+        }
+        floorplanRepository.flush(); // so changes are taken over imediately in the persistent data store
+    }
+
+    @Transactional
+    public void generateFloorplanWithSeats() {
         if (seatRepository.count() > 0) {
             LOGGER.debug("Seats already generated");
             return;
@@ -51,45 +76,38 @@ public class SeatDataGenerator {
 
         LOGGER.debug("Generating seat entries");
 
-        List<Venue> venues = venueRepository.findAllTestVenues();
+        List<Floorplan> floorplans = floorplanRepository.findAll();
 
-        if (venues.isEmpty()) {
-            LOGGER.error("Cannot generate seats - no venues available");
+        if (floorplans.isEmpty()) {
+            LOGGER.error("Cannot generate seats - no floorplan entity available");
             return;
         }
 
-        // Process venues one by one
-        for (Venue venue : venues) {
-            generateSeatsForVenue(venue);
+        for (Floorplan floorplan : floorplans) {
+            generateSeatsForFloorplan(floorplan);
         }
+        seatRepository.flush();
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void generateSeatsForVenue(Venue venue) {
-        LOGGER.debug("Creating seats for venue: {}", venue.getId());
+    private void generateSeatsForFloorplan(Floorplan floorplan) {
+        LOGGER.debug("Creating seats for floorplan: {}", floorplan.getId());
+        List<Seat> seatsToSave = new ArrayList<>();
 
-        for (int row = 1; row <= ROWS_PER_VENUE; row++) {
+        for (int row = 1; row <= ROWS_PER_FLOORPLAN; row++) {
             for (int col = 1; col <= SEATS_PER_ROW; col++) {
                 SeatCategory category = determineCategory(row);
 
-                // Create and save each seat individually
                 Seat seat = Seat.SeatBuilder.aSeat()
                     .withColNr(col)
                     .withRowNr(row)
                     .withSeatCategory(category)
-                    .withVenue(venue)
+                    .withFloorplan(floorplan)
                     .build();
 
-                // Save each seat in its own transaction
-                saveSeatIndividually(seat);
+                seatsToSave.add(seat);
             }
         }
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void saveSeatIndividually(Seat seat) {
-        seatRepository.save(seat);
-        seatRepository.flush();
+        seatRepository.saveAll(seatsToSave);
     }
 
     private SeatCategory determineCategory(int row) {
