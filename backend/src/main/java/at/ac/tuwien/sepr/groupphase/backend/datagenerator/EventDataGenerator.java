@@ -1,8 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.datagenerator;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
-import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.slf4j.Logger;
@@ -18,6 +16,7 @@ import java.lang.invoke.MethodHandles;
 import java.sql.Blob;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -28,34 +27,25 @@ public class EventDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private static final int NUMBER_OF_EVENTS_TO_GENERATE = 32;
     private static final String TEST_EVENT_NAME = "Test Event";
-    private static final String TEST_ARTIST = "Test Artist";
     private static final String TEST_DESCRIPTION = "This is a test event description";
-    private static final String TEST_ARTIST_PREFIX = "Test Artist";
 
     private final EventRepository eventRepository;
-    private final ArtistRepository artistRepository;
 
     @Autowired
-    public EventDataGenerator(EventRepository eventRepository, ArtistRepository artistRepository) {
+    public EventDataGenerator(EventRepository eventRepository) {
         this.eventRepository = eventRepository;
-        this.artistRepository = artistRepository;
     }
 
     @Transactional
     public void generateEvents() {
+        List<Event> eventsToSave = new ArrayList<>();
 
         if (eventRepository.findAllTestEvents().size() > 0) {
             LOGGER.debug("events already generated");
         } else {
             LOGGER.debug("generating {} event entries", NUMBER_OF_EVENTS_TO_GENERATE);
-            List<Artist> artists = artistRepository.findAll();
 
             for (long i = 0; i < NUMBER_OF_EVENTS_TO_GENERATE; i++) {
-
-                List<Artist> eventArtists = Arrays.asList(
-                    artists.get((int) i % artists.size()),
-                    artists.get((int) (i + 1) % artists.size())
-                );
 
                 String imageFileName = "event" + (i + 1) + ".png";
                 byte[] imageBytes = loadImageBytesFromClasspath(imageFileName);
@@ -68,21 +58,17 @@ public class EventDataGenerator {
 
 
                 Event event = Event.EventBuilder.anEvent()
-                    //.withId(i * (-1) - 1) //start from -1 downwards
                     .withName(TEST_EVENT_NAME + " " + i)
-                    .withArtists(eventArtists)
                     .withCategory(Category.values()[(int) i % Category.values().length])
                     .withDescription(TEST_DESCRIPTION + " " + i)
-                    .withStartDate(LocalDate.now().plusDays(10).plusMonths(i))
-                    .withEndDate(LocalDate.now().plusDays(10).plusMonths((i + 1)))
                     .withImage(imageBlob)
-                    .withStartDate(LocalDate.now().plusDays(10))
-                    .withEndDate(LocalDate.now().plusDays(10))
-                    .withStageName("Großer Saal")
+                    .withStartDate(LocalDate.now().plusDays(NUMBER_OF_EVENTS_TO_GENERATE - i))
+                    .withEndDate(LocalDate.now().plusDays(NUMBER_OF_EVENTS_TO_GENERATE + i + 1))
                     .build();
                 LOGGER.debug("saving event {}", event);
-                eventRepository.save(event);
+                eventsToSave.add(event);
             }
+            eventRepository.saveAll(eventsToSave);
         }
     }
 

@@ -29,7 +29,7 @@ public class MainDataGenerator {
     private final VenueDataGenerator venueDataGenerator;
     private final EventDataGenerator eventDataGenerator;
     private final PerformanceDataGenerator performanceDataGenerator;
-    private final SeatDataGenerator seatDataGenerator;
+    private final FloorplanDataGenerator floorplanDataGenerator;
     private final ArtistDataGenerator artistDataGenerator;
     private final SeatRepository seatRepository;
     private final PerformanceRepository performanceRepository;
@@ -41,7 +41,7 @@ public class MainDataGenerator {
     public MainDataGenerator(VenueDataGenerator venueDataGenerator,
                              EventDataGenerator eventDataGenerator,
                              PerformanceDataGenerator performanceDataGenerator,
-                             SeatDataGenerator seatDataGenerator,
+                             FloorplanDataGenerator floorplanDataGenerator,
                              ArtistDataGenerator artistDataGenerator,
                              SeatRepository seatRepository,
                              PerformanceRepository performanceRepository,
@@ -52,7 +52,7 @@ public class MainDataGenerator {
         this.venueDataGenerator = venueDataGenerator;
         this.eventDataGenerator = eventDataGenerator;
         this.performanceDataGenerator = performanceDataGenerator;
-        this.seatDataGenerator = seatDataGenerator;
+        this.floorplanDataGenerator = floorplanDataGenerator;
         this.artistDataGenerator = artistDataGenerator;
         this.seatRepository = seatRepository;
         this.performanceRepository = performanceRepository;
@@ -70,13 +70,11 @@ public class MainDataGenerator {
         artistDataGenerator.generateArtists();
         venueDataGenerator.generateVenues();
         eventDataGenerator.generateEvents();
+        floorplanDataGenerator.generateFloorplanWithSeats();
         performanceDataGenerator.generatePerformances();
-        seatDataGenerator.generateSeats();
+
 
         LOGGER.info("=== Data generation completed successfully ===");
-        for (int i = 0; i < 2; i++) {
-            LOGGER.info(seatRepository.findAll().get(0).toString());
-        }
     }
 
     //@Transactional

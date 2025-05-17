@@ -5,7 +5,7 @@ export interface PerformanceDto {
   title: string;
   date: Date;
   venue: string;
-  stageName: string;
+  floorplanName: string;
 }
 
 export interface SimplePerformanceDto {
@@ -13,6 +13,7 @@ export interface SimplePerformanceDto {
   date: Date;
   event: MinimalEventInfoDto;
   venue: string;
+  floorplanName: string;
 }
 
 export function mapSimpleToPerformance(simple: SimplePerformanceDto): PerformanceDto {
@@ -21,7 +22,7 @@ export function mapSimpleToPerformance(simple: SimplePerformanceDto): Performanc
     title: simple.event.name,
     date: simple.date,
     venue: simple.venue,
-    stageName: simple.event.stageName
+    floorplanName: simple.floorplanName
   };
 }
 
