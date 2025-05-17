@@ -261,7 +261,7 @@
               {{ venue.name }}
             </div>
           </div>
-          <div *ngIf="performanceForm.get('venue')?.touched && performanceForm.get('venue')?.invalid" class="text-red-500 text-sm mt-1">
+          <div *ngIf="(performanceForm.get('venue')?.touched && performanceForm.get('venue')?.invalid) || performanceForm.get('venue') === null" class="text-red-500 text-sm mt-1">
             Please select a venue
           </div>
         </div>
