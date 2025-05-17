@@ -2,6 +2,7 @@ import {BrowserModule} from '@angular/platform-browser';
 import {NgModule} from '@angular/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { CommonModule } from '@angular/common';
 
 import {AppRoutingModule} from './app-routing.module';
 import {AppComponent} from './app.component';
@@ -12,6 +13,8 @@ import {LoginComponent} from './components/login/login.component';
 import {NewspageComponent} from './components/newspage/newspage.component';
 import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {httpInterceptorProviders} from './interceptors';
+import { ConfirmationModalComponent } from './components/confirmation-modal/confirmation-modal.component';
+
 
 @NgModule({ declarations: [
         AppComponent,
@@ -25,6 +28,8 @@ import {httpInterceptorProviders} from './interceptors';
         AppRoutingModule,
         ReactiveFormsModule,
         NgbModule,
+        CommonModule,
+        ConfirmationModalComponent,
         FormsModule], providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())] })
 export class AppModule {
 }
