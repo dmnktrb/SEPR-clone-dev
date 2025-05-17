@@ -11,7 +11,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 
 import java.util.List;
 import java.util.Objects;
@@ -29,12 +28,6 @@ public class Seat {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    /**
-     * Version for optimistic locking.
-     */
-    @Version
-    private Long version;
 
     @Column(nullable = false)
     private SeatCategory seatCategory;
@@ -117,24 +110,6 @@ public class Seat {
      */
     public void setId(Long id) {
         this.id = id;
-    }
-
-    /**
-     * Get version.
-     *
-     * @return version
-     */
-    public Long getVersion() {
-        return version;
-    }
-
-    /**
-     * Set version.
-     *
-     * @param version version
-     */
-    public void setVersion(Long version) {
-        this.version = version;
     }
 
     /**
