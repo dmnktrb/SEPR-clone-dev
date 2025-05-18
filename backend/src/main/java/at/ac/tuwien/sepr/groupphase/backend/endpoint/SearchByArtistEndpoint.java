@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchByArtistDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.SearchByArtistService;
+import jakarta.annotation.security.PermitAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,7 +45,7 @@ public class SearchByArtistEndpoint {
      * @return list of matching artists as SearchByArtistDto
      * @throws ValidationException if validation of input fails
      */
-    @PreAuthorize("hasRole('ROLE_USER')")
+    @PermitAll
     @GetMapping(path = "/all")
     public List<SearchByArtistDto> getAllMatchingArtists(
         @RequestParam(name = "firstname", required = false) String firstname,

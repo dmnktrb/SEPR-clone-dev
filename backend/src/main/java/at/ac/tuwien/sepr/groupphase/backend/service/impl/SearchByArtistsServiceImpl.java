@@ -12,10 +12,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
-import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
+import java.util.Set;
 
 
 /**
@@ -42,23 +41,14 @@ public class SearchByArtistsServiceImpl implements SearchByArtistService {
         LOGGER.info("Getting matching artists");
 
         this.searchByArtistValidator.validateSearchForEventsByArtists(searchByArtistDto);
+        Set<Artist> artists = new HashSet<>();
 
-        List<Artist> artists = new ArrayList<>();
-
-        if (!isBlank(searchByArtistDto.firstname())) {
-            LOGGER.info("Searching by first name");
-            artists.addAll(this.artistRepository.findByFirstNameContainingIgnoreCase(searchByArtistDto.firstname()));
+        if (!(searchByArtistDto.firstname().isEmpty() && searchByArtistDto.lastname().isEmpty() && searchByArtistDto.artistname().isEmpty())) {
+            artists.addAll(artistRepository.searchByNameParts(searchByArtistDto.firstname(), searchByArtistDto.lastname(), searchByArtistDto.artistname()));
+        } else {
+            artists.addAll(artistRepository.findAll());
         }
 
-        if (!isBlank(searchByArtistDto.lastname())) {
-            LOGGER.info("Searching by last name");
-            artists.addAll(this.artistRepository.findByLastNameContainingIgnoreCase(searchByArtistDto.lastname()));
-        }
-
-        if (!isBlank(searchByArtistDto.artistname())) {
-            LOGGER.info("Searching by artist name");
-            artists.addAll(this.artistRepository.findByArtistNameContainingIgnoreCase(searchByArtistDto.artistname()));
-        }
         return artists.stream()
             .distinct()
             .map(artist -> new SearchByArtistDto(
