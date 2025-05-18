@@ -43,16 +43,8 @@ public class SearchByArtistsServiceImpl implements SearchByArtistService {
         this.searchByArtistValidator.validateSearchForEventsByArtists(searchByArtistDto);
         Set<Artist> artists = new HashSet<>();
 
-        if (!(
-                (searchByArtistDto.firstname() == null || searchByArtistDto.firstname().isEmpty())
-                && (searchByArtistDto.lastname() == null || searchByArtistDto.lastname().isEmpty())
-                && (searchByArtistDto.artistname() == null || searchByArtistDto.artistname().isEmpty())
-            )) {
-            artists.addAll(artistRepository.searchByNameParts(
-                    searchByArtistDto.firstname(),
-                    searchByArtistDto.lastname(),
-                    searchByArtistDto.artistname()
-                ));
+        if (!(searchByArtistDto.firstname().isEmpty() && searchByArtistDto.lastname().isEmpty() && searchByArtistDto.artistname().isEmpty())) {
+            artists.addAll(artistRepository.searchByNameParts(searchByArtistDto.firstname(), searchByArtistDto.lastname(), searchByArtistDto.artistname()));
         } else {
             artists.addAll(artistRepository.findAll());
         }
@@ -66,6 +58,16 @@ public class SearchByArtistsServiceImpl implements SearchByArtistService {
                 artist.getArtistName()
             ))
             .toList();
+    }
+
+    /**
+     * Checks if a string is null or blank (only whitespace).
+     *
+     * @param s the input string
+     * @return true if the string is null or blank, false otherwise
+     */
+    private boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
     }
 
 }
