@@ -19,6 +19,8 @@ export class NewsPageImageEditComponent implements OnInit {
   pageData: NewsPage;
   imageList: { url: string, id?: number, file?: File }[] = [];
   deletedImageIds: number[] = [];
+  error = false;
+  errorMessage = '';
 
 
   constructor(private route: ActivatedRoute, private router: Router, private newsPageService: NewsPageService) {}
@@ -95,9 +97,10 @@ export class NewsPageImageEditComponent implements OnInit {
       const reader = new FileReader();
 
       reader.onload = (e) => {
-        const url = e.target?.result as string;
+        const url = e.target?.result;
+        if (!url || typeof url !== 'string') return;
 
-        this.imageList.push({ url: url, file: file });
+        this.imageList.push({ url, file });
 
         this.pageData.images ??= [];
         this.pageData.filetype ??= new Map<number, string>();
@@ -106,6 +109,7 @@ export class NewsPageImageEditComponent implements OnInit {
         this.pageData.images.push(file);
         this.pageData.filetype.set(imageIndex, file.type);
       };
+
 
       reader.readAsDataURL(file);
     }
@@ -155,7 +159,9 @@ export class NewsPageImageEditComponent implements OnInit {
       this.pageData.id
     ).subscribe({
       next: () => this.navigateToNewsPage(),
-      error: (err) => console.error('Image upload failed:', err)
+      error: error => {
+        this.defaultServiceErrorHandling(error);
+      }
     });
   }
 
@@ -171,6 +177,40 @@ export class NewsPageImageEditComponent implements OnInit {
    */
   cancelChanges(): void {
     this.router.navigate(['/newspages', this.pageData.id]);
+  }
+
+  /**
+   * Handles any HTTP or server error by setting error state and message.
+   *
+   * @param error the error response to process
+   */
+  private defaultServiceErrorHandling(error: any): void {
+    console.error('Backend error:', error);
+    this.error = true;
+
+    if (error.error && typeof error.error === 'object') {
+      const errorMsg = error.error.message || 'An error occurred';
+      const validationErrors = error.error.errors;
+
+      if (Array.isArray(validationErrors) && validationErrors.length > 0) {
+        this.errorMessage = `${errorMsg}: ${validationErrors.join(', ')}`;
+      } else {
+        this.errorMessage = errorMsg;
+      }
+
+    } else if (typeof error.error === 'string') {
+      this.errorMessage = error.error;
+
+    } else {
+      this.errorMessage = 'An unexpected error occurred.';
+    }
+  }
+
+  /**
+   * Clears any existing error message state.
+   */
+  vanishError() {
+    this.error = false;
   }
 
 }

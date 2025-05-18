@@ -131,5 +131,33 @@ public class NewsPagevalidator {
         }
     }
 
+    /**
+     * Validates the image types on a Newspage.
+     *
+     * @param images the images of the newspage
+     * @throws ValidationException if the image is not a supported type
+     */
+    public void validateImageType(List<Image> images) throws ValidationException {
+        LOG.debug("Validating Images " + images);
+        List<String> validationErrors = new ArrayList<>();
+
+        if (images != null) {
+            for (Image image : images) {
+                String filetype = image.getFiletype();
+                if (!"image/png".equalsIgnoreCase(filetype)
+                    && !"image/jpeg".equalsIgnoreCase(filetype)
+                    && !"image/jpg".equalsIgnoreCase(filetype)
+                    && !"image/gif".equalsIgnoreCase(filetype)) {
+                    validationErrors.add("Filetype is invalid " + filetype + " Valid Types: /png, /jpg, /jpeg, /gif");
+                }
+            }
+        }
+
+        if (!validationErrors.isEmpty()) {
+            throw new ValidationException("Id invalid ", validationErrors);
+        }
+
+    }
+
 
 }

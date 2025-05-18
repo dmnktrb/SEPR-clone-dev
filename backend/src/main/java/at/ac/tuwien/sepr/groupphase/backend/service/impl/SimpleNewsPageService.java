@@ -211,6 +211,7 @@ public class SimpleNewsPageService implements NewsPageService {
     public DetailedNewsPageDto changeImages(DetailedNewsPageDto newsPageDto) throws ValidationException {
         LOGGER.info("Changing images for {}", newsPageDto.getId());
         this.newsPagevalidator.validateId(newsPageDto.getId());
+        this.newsPagevalidator.validateImageType(newsPageDto.getImages());
 
         NewsPage newsPage = newsPageRepository.findById(newsPageDto.getId())
             .orElseThrow(() -> new NotFoundException("NewsPage with ID " + newsPageDto.getId() + " not found"));
