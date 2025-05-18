@@ -8,28 +8,24 @@ import org.springframework.stereotype.Component;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Component
 public class PerformanceValidator {
+
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     public void validateForSearch(SearchForPerformanceDto filters) throws ValidationException {
         List<String> errors = new ArrayList<>();
 
         if (filters == null) {
-            errors.add("Filter can not be null");
+            errors.add("Filter cannot be null");
         }
 
-        LocalDate now = LocalDate.now();
-
-        LocalDate startDate = filters.startDate();
-        LocalDate endDate = filters.endDate();
-        Long maxPrice = filters.price();
-        Long eventId = filters.eventId();
-        Long venueId = filters.venueId();
+        final LocalDate now = LocalDate.now();
+        final LocalDate startDate = filters.startDate();
+        final LocalDate endDate = filters.endDate();
 
         // Date range consistency
         if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
@@ -44,20 +40,22 @@ public class PerformanceValidator {
             errors.add("End date cannot be in the past");
         }
 
-        // Price validation
+        final Long maxPrice = filters.price();
         if (maxPrice != null && maxPrice < 0) {
             errors.add("Max price cannot be negative");
         }
 
-        // ID validation
+        final Long eventId = filters.eventId();
         if (eventId != null && eventId <= 0) {
             errors.add("Event ID must be positive");
         }
+
+        final Long venueId = filters.venueId();
         if (venueId != null && venueId <= 0) {
             errors.add("Venue ID must be positive");
         }
 
-        if(!errors.isEmpty()) {
+        if (!errors.isEmpty()) {
             throw new ValidationException("Errors while validating filter parameters:", errors);
         }
     }
