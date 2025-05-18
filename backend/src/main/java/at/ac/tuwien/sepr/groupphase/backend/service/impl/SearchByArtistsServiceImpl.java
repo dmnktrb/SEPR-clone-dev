@@ -68,4 +68,14 @@ public class SearchByArtistsServiceImpl implements SearchByArtistService {
             .toList();
     }
 
+    /**
+     * Checks if a string is null or blank (only whitespace).
+     *
+     * @param s the input string
+     * @return true if the string is null or blank, false otherwise
+     */
+    private boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
+    }
+
 }
