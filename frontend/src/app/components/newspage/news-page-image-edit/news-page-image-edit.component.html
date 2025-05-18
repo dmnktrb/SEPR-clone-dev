@@ -26,14 +26,14 @@
 
       <div *ngIf="imageList.length > 0" class="relative w-full max-w-md">
 
-        <ng-container *ngFor="let image of imageList.slice(1); let i = index">
+        <ng-container *ngFor="let image of imageList.slice(0); let i = index">
           <div class="relative w-full max-w-md flex justify-center">
             <img
               [src]="image.url"
               class="w-full h-auto rounded shadow object-contain"
             />
             <button
-              (click)="markImageForRemoval(i + 1)"
+              (click)="markImageForRemoval(i)"
               class="absolute top-2 right-2 bg-red-600 text-white rounded w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-red-700 shadow-lg transition"
               title="Remove Image">
               ✕

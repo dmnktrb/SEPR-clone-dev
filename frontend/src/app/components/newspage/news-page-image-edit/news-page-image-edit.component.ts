@@ -49,7 +49,7 @@ export class NewsPageImageEditComponent implements OnInit {
             });
           }
         },
-        error: (err) => console.error('Error loading newspage', err),
+        error: (error => this.defaultServiceErrorHandling(error)),
       });
     }
   }
@@ -140,7 +140,9 @@ export class NewsPageImageEditComponent implements OnInit {
             this.navigateToNewsPage();
           }
         },
-        error: (err) => console.error('Image deletion failed:', err)
+        error: error => {
+          this.defaultServiceErrorHandling(error);
+        }
       });
     } else if (hasImagesToUpload) {
       this.uploadImages();

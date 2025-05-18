@@ -192,7 +192,7 @@
           </div>
 
           <!-- Slider controls -->
-          <button
+          <button *ngIf="imageUrls.length > 1"
             id="data-carousel-prev"
             type="button"
             class="group absolute left-0 top-4/10 z-30 flex cursor-pointer items-center justify-center px-4 focus:outline-none"
@@ -218,7 +218,7 @@
               <span class="hidden">Previous</span>
             </span>
           </button>
-          <button
+          <button *ngIf="imageUrls.length > 1"
             id="data-carousel-next"
             type="button"
             class="group absolute right-0 top-4/10 z-30 flex cursor-pointer items-center justify-center px-4 focus:outline-none"

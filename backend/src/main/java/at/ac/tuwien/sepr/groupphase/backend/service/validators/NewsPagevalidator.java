@@ -53,6 +53,17 @@ public class NewsPagevalidator {
                     validationErrors.add("Filetype is invalid " + filetype + " Valid Types: /png, /jpg, /jpeg, /gif");
                 }
             }
+
+            int sumOfImages = 0;
+            for (Image image : detailedNewsPageDto.getImages()) {
+                sumOfImages = sumOfImages + image.getData().length;
+                if (image.getData().length  > 5 * 1024 * 1024 ){
+                    validationErrors.add("Image size too large (" + image.getData().length/1024/1024 + "MB) max Size per image is 5MB ");
+                }
+            }
+            if (sumOfImages > 10 * 1024 * 1024) {
+                validationErrors.add("Image size too large (" + sumOfImages/1024/1024 + "MB) max Size for total upload is 10MB ");
+            }
         }
 
         if (detailedNewsPageDto.getId() < 0 || detailedNewsPageDto.getId() == null) {
@@ -105,6 +116,18 @@ public class NewsPagevalidator {
                     validationErrors.add("Filetype is invalid " + filetype + " Valid Types: /png, /jpg, /jpeg, /gif");
                 }
             }
+
+            int sumOfImages = 0;
+            for (Image image : detailedNewsPageDto.getImages()) {
+                sumOfImages = sumOfImages + image.getData().length;
+                if (image.getData().length  > 5 * 1024 * 1024 ){
+                    validationErrors.add("Image size too large (" + image.getData().length/1024/1024 + "MB) max Size per image is 5MB ");
+                }
+            }
+            if (sumOfImages > 10 * 1024 * 1024) {
+                validationErrors.add("Image size too large (" + sumOfImages/1024/1024 + "MB) max Size for total upload is 10MB ");
+            }
+
         }
 
         if (!validationErrors.isEmpty()) {
@@ -150,6 +173,16 @@ public class NewsPagevalidator {
                     && !"image/gif".equalsIgnoreCase(filetype)) {
                     validationErrors.add("Filetype is invalid " + filetype + " Valid Types: /png, /jpg, /jpeg, /gif");
                 }
+            }
+            int sumOfImages = 0;
+            for (Image image : images) {
+                sumOfImages = sumOfImages + image.getData().length;
+                if (image.getData().length  > 5 * 1024 * 1024 ){
+                    validationErrors.add("Image size too large (" + image.getData().length/1024/1024 + "MB) max Size per image is 5MB ");
+                }
+            }
+            if (sumOfImages > 10 * 1024 * 1024) {
+                validationErrors.add("Image size too large (" + sumOfImages/1024/1024 + "MB) max Size for total upload is 10MB ");
             }
         }
 
