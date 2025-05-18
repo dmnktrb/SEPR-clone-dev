@@ -1,77 +1,45 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests.persistence;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
-import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import at.ac.tuwien.sepr.groupphase.backend.entity.*;
+import at.ac.tuwien.sepr.groupphase.backend.repository.*;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.TimeZone;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
 public class PerformanceRepositoryPersistenceUnitTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final PerformanceRepository performanceRepository;
-    private final EventRepository eventRepository;
-    private final VenueRepository venueRepository;
-    private final FloorplanRepository floorplanRepository;
-    private final SeatRepository seatRepository;
-    private final TicketRepository ticketRepository;
+
+    @Autowired private PerformanceRepository performanceRepository;
+    @Autowired private EventRepository eventRepository;
+    @Autowired private VenueRepository venueRepository;
+    @Autowired private FloorplanRepository floorplanRepository;
+    @Autowired private SeatRepository seatRepository;
+    @Autowired private TicketRepository ticketRepository;
 
     private Event event;
     private Venue venue;
     private Floorplan floorplan;
-
-    @Autowired
-    public PerformanceRepositoryPersistenceUnitTest(
-        PerformanceRepository performanceRepository,
-        EventRepository eventRepository,
-        VenueRepository venueRepository,
-        FloorplanRepository floorplanRepository,
-        SeatRepository seatRepository,
-        TicketRepository ticketRepository
-    ) {
-        this.performanceRepository = performanceRepository;
-        this.eventRepository = eventRepository;
-        this.venueRepository = venueRepository;
-        this.floorplanRepository = floorplanRepository;
-        this.seatRepository = seatRepository;
-        this.ticketRepository = ticketRepository;
-    }
+    private Performance performance1;
+    private Performance performance2;
 
     @BeforeAll
     static void setUpTimezone() {
@@ -79,36 +47,48 @@ public class PerformanceRepositoryPersistenceUnitTest {
     }
 
     @BeforeEach
-    @Transactional
-    void setupBaseData() {
+    public void setup() {
         event = Event.EventBuilder.anEvent()
-            .withName("Test Event")
-            .withDescription("A test event.")
+            .withName("Event")
+            .withDescription("An evening of smooth jazz.")
             .withCategory(Category.CONCERT)
-            .withStartDate(LocalDate.now().plusDays(5))
-            .withEndDate(LocalDate.now().plusDays(6))
+            .withStartDate(LocalDate.now().plusDays(10))
+            .withEndDate(LocalDate.now().plusDays(10))
+            .withPerformances(List.of())
             .build();
-        eventRepository.save(event);
+
+        eventRepository.saveAndFlush(event);
+
 
         venue = Venue.VenueBuilder.aVenue()
-            .withName("Test Venue")
+            .withName("Venue")
             .withCountry("Austria")
             .withCity("Vienna")
             .withStreet("Example Street 1")
             .withZipCode("1010")
             .build();
-        venueRepository.save(venue);
+
+        venueRepository.saveAndFlush(venue);
 
         floorplan = Floorplan.FloorplanBuilder.aFloorplan()
-            .withName("Main Stage")
+            .withName("Stage")
             .build();
-        floorplanRepository.save(floorplan);
-    }
 
-    @Test
-    @Transactional
-    public void filterPerformances_filtersByDateRangeEventVenue() {
-        Performance performance1 = Performance.PerformanceBuilder.aPerformance()
+        for (int i = 0; i < 2; i++) {
+            for (int j = 0; j < 2; j++) {
+                Seat seat = Seat.SeatBuilder.aSeat()
+                    .withColNr(i)
+                    .withRowNr(j)
+                    .withSeatCategory(SeatCategory.ECONOMICAL)
+                    .withFloorplan(floorplan)
+                    .build();
+
+                seatRepository.save(seat);
+            }
+        }
+        floorplanRepository.saveAndFlush(floorplan);
+
+        performance1 = Performance.PerformanceBuilder.aPerformance()
             .withStartDate(LocalDateTime.now().plusDays(5))
             .withEndDate(LocalDateTime.now().plusDays(6))
             .withEvent(event)
@@ -117,10 +97,10 @@ public class PerformanceRepositoryPersistenceUnitTest {
             .withStandardPrice(1000L)
             .withEconomicalPrice(900L)
             .withVipPrice(2000L)
-            .withStandingPrice(800L)
+            .withStandingPrice(100L)
             .build();
 
-        Performance performance2 = Performance.PerformanceBuilder.aPerformance()
+        performance2 = Performance.PerformanceBuilder.aPerformance()
             .withStartDate(LocalDateTime.now().plusDays(20))
             .withEndDate(LocalDateTime.now().plusDays(21))
             .withEvent(event)
@@ -135,7 +115,11 @@ public class PerformanceRepositoryPersistenceUnitTest {
         performanceRepository.save(performance1);
         performanceRepository.save(performance2);
         performanceRepository.flush();
+    }
 
+    @Test
+    @Transactional
+    public void filterPerformances_filtersByDateRangeEventVenue() {
         List<Performance> result = performanceRepository.findPerformancesByFilters(
             LocalDate.now().plusDays(1).atStartOfDay(),
             LocalDate.now().plusDays(10).atStartOfDay(),
@@ -145,7 +129,7 @@ public class PerformanceRepositoryPersistenceUnitTest {
         );
 
         assertAll(
-            () -> assertFalse(result.isEmpty(), performanceRepository.findAll().toString()),
+            () -> assertFalse(result.isEmpty(), "Result should not be empty"),
             () -> assertTrue(result.contains(performance1), "Should contain performance1"),
             () -> assertFalse(result.contains(performance2), "Should NOT contain performance2")
         );
@@ -154,38 +138,11 @@ public class PerformanceRepositoryPersistenceUnitTest {
     @Test
     @Transactional
     public void minSeatPrice_addStandingSeatAndTicket_checkIfChanges() {
-        // Add 4 economical seats
-        for (int i = 0; i < 2; i++) {
-            for (int j = 0; j < 2; j++) {
-                Seat seat = Seat.SeatBuilder.aSeat()
-                    .withColNr(i)
-                    .withRowNr(j)
-                    .withSeatCategory(SeatCategory.ECONOMICAL)
-                    .withFloorplan(floorplan)
-                    .build();
-                seatRepository.save(seat);
-            }
-        }
-        seatRepository.flush();
 
-        Performance performance = Performance.PerformanceBuilder.aPerformance()
-            .withStartDate(LocalDateTime.now().plusDays(1))
-            .withEndDate(LocalDateTime.now().plusDays(2))
-            .withEvent(event)
-            .withVenue(venue)
-            .withFloorplan(floorplan)
-            .withStandardPrice(1000L)
-            .withEconomicalPrice(900L)
-            .withVipPrice(2000L)
-            .withStandingPrice(100L)
-            .build();
 
-        performanceRepository.save(performance);
-        performanceRepository.flush();
-
-        // Check that economical price is displayed since there are only eco seats.
-        Long minPriceBefore = performanceRepository.findMinAvailableSeatPrice(performance.getId());
-        assertEquals(900L, minPriceBefore, "Min price should be economical price (900) initially");
+        // Check min price is economical
+        Long minPriceBefore = performanceRepository.findMinAvailableSeatPrice(performance1.getId());
+        assertEquals(900L, minPriceBefore, "Initial min price should be economical price (900)");
 
         // Add standing seat
         Seat standingSeat = Seat.SeatBuilder.aSeat()
@@ -194,26 +151,21 @@ public class PerformanceRepositoryPersistenceUnitTest {
             .withSeatCategory(SeatCategory.STANDING)
             .withFloorplan(floorplan)
             .build();
-        seatRepository.save(standingSeat);
-        seatRepository.flush();
+        seatRepository.saveAndFlush(standingSeat);
 
-        // Min price should now be the standing seat price, since its lower and was added
-        Long minPriceAfter = performanceRepository.findMinAvailableSeatPrice(performance.getId());
-        assertEquals(100L, minPriceAfter, "Min price should be updated to standing price (100)");
+        Long minPriceAfter = performanceRepository.findMinAvailableSeatPrice(performance1.getId());
+        assertEquals(100L, minPriceAfter, "Min price should now be standing price (100)");
 
-        // Now add a ticket for the standing seat (simulate it being sold/occupied)
+        // Add ticket for standing seat (mark as sold)
         Ticket ticket = Ticket.TicketBuilder.aTicket()
             .withSeat(standingSeat)
-            .withPerformance(performance)
-            .withPrice(performance.getEconomicalPrice())  // You could use economical price here or standing price as per your logic
-            .withPaymentStatus(PaymentStatus.PAYED)        // Assuming PAID means the seat is taken
+            .withPerformance(performance1)
+            .withPrice(performance1.getStandingPrice())
+            .withPaymentStatus(PaymentStatus.PAYED)
             .build();
-        ticketRepository.save(ticket);
-        ticketRepository.flush();
+        ticketRepository.saveAndFlush(ticket);
 
-        // Now the standing seat is taken, so min price should fallback to economical
-        Long minPriceFinal = performanceRepository.findMinAvailableSeatPrice(performance.getId());
-        assertEquals(900L, minPriceFinal, "Min price should revert back to economical price (900) after standing seat is sold");
+        Long minPriceFinal = performanceRepository.findMinAvailableSeatPrice(performance1.getId());
+        assertEquals(900L, minPriceFinal, "Min price should revert back to economical price (900)");
     }
-
 }
