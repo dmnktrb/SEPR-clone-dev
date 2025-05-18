@@ -17,9 +17,9 @@ export class SearchbarArtistComponent {
    * Includes first name, last name, and stage name.
    */
   artist: SearchArtistDto = {
-    firstname: "Justin",
-    lastname: "Bieber",
-    artistname: "Drew",
+    firstname: "",
+    lastname: "",
+    artistname: "",
   };
 
   /**

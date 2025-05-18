@@ -18,8 +18,7 @@
 
   <section class="search-section">
     <div class="search-components">
-      <app-searchbar-artist *ngIf="currentIndex === 1" #searchArtistRef>
-      </app-searchbar-artist>
+      <app-searchbar-artist *ngIf="currentIndex === 1" #searchArtistRef></app-searchbar-artist>
       <app-searchbar-date-time *ngIf="currentIndex === 2" #searchDateTimeRef></app-searchbar-date-time>
       <app-searchbar-location *ngIf="currentIndex === 3" #searchLocationRef></app-searchbar-location>
       <app-searchbar-events *ngIf="currentIndex === 0" #searchEventRef></app-searchbar-events>
