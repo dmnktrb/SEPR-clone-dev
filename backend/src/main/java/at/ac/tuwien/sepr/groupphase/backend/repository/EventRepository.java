@@ -110,8 +110,6 @@ public interface EventRepository extends JpaRepository<Event, Long> {
 
     Event getEventByName(String name);
 
-    boolean existsByName(String name);
-
     @Query("""
     SELECT DISTINCT e
     FROM Event e
@@ -125,6 +123,10 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         @Param("artistId") Long artistId
     );
 
+
+
+
+    boolean existsByName(String name);
 
 
 }

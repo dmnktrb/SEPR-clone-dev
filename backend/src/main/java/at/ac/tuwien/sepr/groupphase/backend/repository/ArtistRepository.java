@@ -16,10 +16,11 @@ public interface ArtistRepository extends JpaRepository<Artist, Long> {
     @Query("""
     SELECT a FROM Artist a
     WHERE
-        (:firstName IS NULL OR LOWER(a.firstName) LIKE LOWER(CONCAT('%', :firstName, '%')))
-        OR (:lastName IS NULL OR LOWER(a.lastName) LIKE LOWER(CONCAT('%', :lastName, '%')))
-        OR (:artistName IS NULL OR LOWER(a.artistName) LIKE LOWER(CONCAT('%', :artistName, '%')))
-       \s""")
+        ((:firstName IS NOT NULL AND LENGTH(TRIM(:firstName)) > 0) AND LOWER(a.firstName) LIKE LOWER(CONCAT('%', :firstName, '%')))
+        OR ((:lastName IS NOT NULL AND LENGTH(TRIM(:lastName)) > 0) AND LOWER(a.lastName) LIKE LOWER(CONCAT('%', :lastName, '%')))
+        OR ((:artistName IS NOT NULL AND LENGTH(TRIM(:artistName)) > 0) AND LOWER(a.artistName) LIKE LOWER(CONCAT('%', :artistName, '%')))
+        """)
+
     List<Artist> searchByNameParts(
         @Param("firstName") String firstName,
         @Param("lastName") String lastName,
