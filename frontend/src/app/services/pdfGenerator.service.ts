@@ -129,7 +129,7 @@ export class PdfGeneratorService {
 
     // 1. Subtotal berechnen aus allen Ticketpreisen
     const subtotal = InvoiceDto.order.reduce(
-      (sum, ticket) => sum + ticket.price,
+      (sum, ticket) => sum + ticket.price / 1.2,
       0
     );
 
@@ -316,7 +316,7 @@ export class PdfGeneratorService {
     doc.text(`Order Date: ${formattedDate}`, 14, finalY + 24);
     // 1. Subtotal berechnen aus allen Ticketpreisen
     const subtotal = InvoiceCancellationDto.order.reduce(
-      (sum, ticket) => sum + ticket.price,
+      (sum, ticket) => sum + ticket.price / 1.2,
       0
     );
 

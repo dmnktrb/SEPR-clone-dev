@@ -55,14 +55,4 @@ export class OrderService {
   getOrderType(id: number): Observable<string> {
     return this.httpClient.get<string>(`${this.orderBaseUri}/${id}/orderType`);
   }
-
-  fetchInvoiceByOrderId(orderId: number): Observable<any> {
-    return this.httpClient.get<any>(`${this.orderBaseUri}/invoice/${orderId}`);
-  }
-
-  fetchInvoiceCancellationByOrderId(orderId: number): Observable<any> {
-    return this.httpClient.get<any>(
-      `${this.orderBaseUri}/invoice/cancellation/${orderId}`
-    );
-  }
 }

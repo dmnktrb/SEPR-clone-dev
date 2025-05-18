@@ -25,17 +25,4 @@ public class OrderEndpoint {
         this.orderService = orderService;
     }
 
-    @Secured("ROLE_USER")
-    @GetMapping("/invoice/{orderId}")
-    public ResponseEntity<InvoiceDto> fetchInvoiceByOrderId(@PathVariable("orderId") String orderId) {
-        InvoiceDto invoiceDto = this.orderService.fetchInvoiceByOrderId(orderId);
-        return ResponseEntity.ok(invoiceDto);
-    }
-
-    @Secured("ROLE_USER")
-    @GetMapping("/invoice/cancellation/{orderId}")
-    public ResponseEntity<InvoiceCancellationDto> fetchInvoiceCancellationByOrderId(@PathVariable("orderId") String orderId) {
-        InvoiceCancellationDto invoiceCancellationDto = this.orderService.fetchInvoiceCancellationByOrderId(orderId);
-        return ResponseEntity.ok(invoiceCancellationDto);
-    }
 }

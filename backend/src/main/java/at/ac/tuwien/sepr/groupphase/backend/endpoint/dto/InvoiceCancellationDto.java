@@ -12,7 +12,6 @@ public record InvoiceCancellationDto(
     Long customerId,
     String customerName,
     String customerEmail,
-    String customerAdress,
     String customerCountry,
     String customerStreet,
     String customerHouseNumber,

@@ -43,7 +43,7 @@ public class ApplicationUser {
 
 
     /**
-     * The city of the user
+     * The city of the user.
      */
     @Column(nullable = true, length = 100)
     private String city;
@@ -83,6 +83,7 @@ public class ApplicationUser {
      */
     @Column(nullable = true)
     private Integer zipCode;
+
 
     /**
      * The country of the users place of residence.

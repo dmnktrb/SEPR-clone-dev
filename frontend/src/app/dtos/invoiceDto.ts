@@ -6,7 +6,7 @@ export class InvoiceDto {
   customerId: number;
   customerName: string;
   customerEmail: string;
-  customerAddress: string;
+
   customerCountry: string;
   customerStreet: string;
   customerHouseNumber: string;

@@ -32,8 +32,8 @@ public class TicketEndpoint {
         this.ticketService = ticketService;
     }
 
-    @PermitAll
-    //@Secured("ROLE_USER")
+    //@PermitAll
+    @Secured("ROLE_USER")
     @PostMapping("/search")
     public ResponseEntity<List<MyTicketDto>> getTicketsOfUserByNameAndCategory(@RequestBody SearchMyTicketsDto searchForEventsDto) {
         List<MyTicketDto> myTickets = ticketService.getTicketsOfUserByNameAndCategory(searchForEventsDto);

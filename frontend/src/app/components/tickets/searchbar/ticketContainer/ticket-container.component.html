@@ -36,7 +36,7 @@
             <div class="card-footer">
                 <div class="total-section">
                     <span class="total-label">Total</span>
-                    <span class="total-price">€ {{ticketcontainer.totalPrice}}</span>
+                    <span class="total-price">€ {{ticketcontainer.totalPriceOrder}}</span>
                 </div>
 
                 <div class="status-ind">
@@ -63,6 +63,7 @@
                     <div class="dropdown-content">
                         <button>Cancel Tickets</button>
                         <button>Edit Seats</button>
+
                         <button (click)="generateInvoicePDF(ticketcontainer.orderId)">Generate Invoice</button>
                     </div>
                 </div>

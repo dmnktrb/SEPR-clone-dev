@@ -7,9 +7,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record MyTicketDto(
-    Long oderId,
+    Long orderId,
     List<TicketDto> order,
-    BigDecimal totalPrice,
+    BigDecimal totalPriceOrder,
     String eventName,
     PaymentStatus paymentStatusEnum,
     LocalDateTime performanceDate

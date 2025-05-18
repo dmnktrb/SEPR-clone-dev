@@ -52,17 +52,17 @@ public class TicketServiceImpl implements TicketService {
         List<MyTicketDto> listOfMyTicketDtos = new ArrayList<>();
         System.out.println("hallo");
 
-        if(orderIdsOfUser != null && !orderIdsOfUser.isEmpty()) {
+        if (orderIdsOfUser != null && !orderIdsOfUser.isEmpty()) {
             System.out.println("Test1");
             for (Long id : orderIdsOfUser) {
                 System.out.println("Test2");
                 List<TicketDto> order = this.ticketRepository.findTicketDtosByOrderId(id);
                 System.out.println("Test3");
-                if(order != null &&  !order.isEmpty()) {
+                if (order != null &&  !order.isEmpty()) {
                     LocalDateTime date = this.ticketRepository.findPerformanceDateByTicketId(order.get(0).id());
                     BigDecimal totalPrice = this.ticketRepository.findTotalPriceByOrderId(id);
                     String eventName = this.ticketRepository.findEventNameByTicketId(order.get(0).id());
-                    if(searchForEventsDto.category().equals("ALL")) {
+                    if (searchForEventsDto.category().equals("ALL")) {
                         status = this.ticketRepository.getPaymentStatusOfTicketWithId(order.get(0).id());
                     }
                     listOfMyTicketDtos.add(new MyTicketDto(id, order, totalPrice, eventName, status, date));

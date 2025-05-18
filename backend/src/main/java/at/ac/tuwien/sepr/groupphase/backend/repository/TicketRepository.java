@@ -38,7 +38,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     JOIN e.event k
     WHERE u.email = :email
     AND (:input IS NULL OR :input = '' OR LOWER(k.name) LIKE LOWER(CONCAT('%', :input, '%')))
-""")
+        """)
     List<Long> findOrderIdsByUserEmailAndOptionalInput(
         @Param("email") String email,
         @Param("input") String input

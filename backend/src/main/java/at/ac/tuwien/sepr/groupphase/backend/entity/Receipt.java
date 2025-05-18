@@ -38,7 +38,7 @@ public class Receipt {
     /**
      * The order this receipt belongs to.
      */
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
 
