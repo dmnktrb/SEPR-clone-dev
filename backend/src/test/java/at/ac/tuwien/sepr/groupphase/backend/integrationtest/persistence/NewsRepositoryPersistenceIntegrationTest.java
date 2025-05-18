@@ -14,6 +14,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -59,7 +60,6 @@ public class NewsRepositoryPersistenceIntegrationTest {
         event.setCategory(Category.CONCERT);
         event.setStartDate(LocalDate.now().plusDays(2));
         event.setEndDate(LocalDate.now().plusDays(3));
-        event.setStageName("Stage Name");
         return event;
     }
 
@@ -120,6 +120,8 @@ public class NewsRepositoryPersistenceIntegrationTest {
 
         newsPageRepository.saveAll(pages);
         List<NewsPage> result = newsPageRepository.findUnreadWithImagesAndEvents(List.of(pages.get(0).getId(), pages.get(1).getId()));
+
+        List<String> titles = result.stream().map(NewsPage::getTitle).toList();
 
         assertAll(
             () -> assertEquals(3, result.size()),

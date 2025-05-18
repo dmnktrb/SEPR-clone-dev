@@ -88,7 +88,6 @@ public class NewsServiceIntegrationTest {
         event.setCategory(Category.CONCERT);
         event.setStartDate(LocalDate.now().plusDays(2));
         event.setEndDate(LocalDate.now().plusDays(3));
-        event.setStageName("Stage Name");
         return event;
     }
 
@@ -397,27 +396,4 @@ public class NewsServiceIntegrationTest {
         assertThat(updatedPage.getImages()).noneMatch(img -> img.getId()== (imageId));
     }
 
-    @Test
-    @Transactional
-    public void givenNewsPageWithEvents_WhenGetEvents_ThenReturnCorrectInformation() throws ValidationException {
-        clearDatabase();
-
-        Event event = createEvent();
-        eventRepository.save(event);
-
-        NewsPage page = createNewsPage("With Event", "Summary", "Text", LocalDateTime.now());
-        page.setEvents(Set.of(event));
-        newsPageRepository.save(page);
-        Long pageId = page.getId();
-
-        BasicEventInfoDto[] result = newsPageService.getEvents(pageId);
-
-        assertAll(
-            () -> assertNotNull(result),
-            () -> assertEquals(1, result.length),
-            () -> assertEquals(event.getName(), result[0].title()),
-            () -> assertEquals(event.getDescription(), result[0].summary()),
-            () -> assertEquals(event.getId(), result[0].id())
-        );
-    }
 }

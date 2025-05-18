@@ -50,7 +50,7 @@ public class NewsPagevalidator {
                     && !"image/jpeg".equalsIgnoreCase(filetype)
                     && !"image/jpg".equalsIgnoreCase(filetype)
                     && !"image/gif".equalsIgnoreCase(filetype)) {
-                    validationErrors.add("Filetype is invalid " + filetype);
+                    validationErrors.add("Filetype is invalid " + filetype + " Valid Types: /png, /jpg, /jpeg, /gif");
                 }
             }
         }
@@ -102,7 +102,7 @@ public class NewsPagevalidator {
                     && !"image/jpeg".equalsIgnoreCase(filetype)
                     && !"image/jpg".equalsIgnoreCase(filetype)
                     && !"image/gif".equalsIgnoreCase(filetype)) {
-                    validationErrors.add("Filetype is invalid " + filetype);
+                    validationErrors.add("Filetype is invalid " + filetype + " Valid Types: /png, /jpg, /jpeg, /gif");
                 }
             }
         }
