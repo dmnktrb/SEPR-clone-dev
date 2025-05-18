@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
@@ -294,19 +296,73 @@ public class UserServiceUnitTest {
             userService.markNewsPageAsRead(-100, user.getEmail());
         });
     }
-        @Test
-        public void markNewsPageAsRead_withNotValidUser_throwsUsernameNotFoundException() {
-            NewsPage news = new NewsPage.NewsPageBuilder()
-                .withPublishedAt(LocalDateTime.of(2025, 5, 10, 14, 30))
-                .withTitle("Example Title")
-                .withSummary("Example Summary")
-                .withText("Example text")
-                .build();
 
-            newsPageRepository.save(news);
+    @Test
+    public void markNewsPageAsRead_withNotValidUser_throwsUsernameNotFoundException() {
+        NewsPage news = new NewsPage.NewsPageBuilder()
+            .withPublishedAt(LocalDateTime.of(2025, 5, 10, 14, 30))
+            .withTitle("Example Title")
+            .withSummary("Example Summary")
+            .withText("Example text")
+            .build();
 
-            assertThrows(UsernameNotFoundException.class, () -> {
-                userService.markNewsPageAsRead(news.getId(),"invalidEmail@email.at");
-            });
+        newsPageRepository.save(news);
+
+        assertThrows(UsernameNotFoundException.class, () -> {
+            userService.markNewsPageAsRead(news.getId(),"invalidEmail@email.at");
+        });
+    }
+
+
+    @Test
+    public void updateUserData_withValidDto_updatesUserDataCorrectly() throws ValidationException {
+        UserUpdateDto dto = new UserUpdateDto(
+            "NewFirst", "NewLast", "Vienna", "Street", "10", 1020, "Austria"
+        );
+
+        userService.updateUserData(email, dto);
+
+        ApplicationUser updatedUser = userRepository.findUserByEmail(email);
+
+        assertAll(
+            () -> assertEquals("NewFirst", updatedUser.getFirstName()),
+            () -> assertEquals("NewLast", updatedUser.getLastName()),
+            () -> assertEquals("Vienna", updatedUser.getCity()),
+            () -> assertEquals("Street", updatedUser.getStreet()),
+            () -> assertEquals("10", updatedUser.getHouseNr()),
+            () -> assertEquals(1020, updatedUser.getZipCode()),
+            () -> assertEquals("Austria", updatedUser.getCountry())
+        );
+    }
+
+    @Test
+    public void updateUserData_withInvalidCountry_updatesUserDataCorrectly() throws ValidationException {
+        UserUpdateDto dto = new UserUpdateDto(
+            "NewFirst", "NewLast", "Vienna", "Street", "10", 1020, "Atlantis"
+        );
+
+        assertThrows(ValidationException.class, () -> userService.updateUserData(email, dto));
+    }
+
+    @Test
+    public void updateUserData_withNullFields_doesNotChangeThoseFields() throws ValidationException {
+        ApplicationUser originalUser = userRepository.findUserByEmail(email);
+
+        UserUpdateDto dto = new UserUpdateDto(
+            null, null, "NewCity", null, null, 9999, "Austria"
+        );
+
+        userService.updateUserData(email, dto);
+        ApplicationUser updatedUser = userRepository.findUserByEmail(email);
+
+        assertAll(
+            () -> assertEquals(originalUser.getFirstName(), updatedUser.getFirstName()),
+            () -> assertEquals(originalUser.getLastName(), updatedUser.getLastName()),
+            () -> assertEquals("NewCity", updatedUser.getCity()),
+            () -> assertEquals(originalUser.getStreet(), updatedUser.getStreet()),
+            () -> assertEquals(originalUser.getHouseNr(), updatedUser.getHouseNr()),
+            () -> assertEquals(9999, updatedUser.getZipCode()),
+            () -> assertEquals("Austria", updatedUser.getCountry())
+        );
     }
 }

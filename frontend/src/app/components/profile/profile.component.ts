@@ -5,8 +5,8 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { AuthRequest } from '../../dtos/auth-request';
 import { HttpClient } from '@angular/common/http';
-import { RegisterUserDto } from '../../dtos/RegisterUserDto';
 import { UserUpdateDto } from 'src/app/dtos/userUpdateDto';
+import { userDataDto } from '../../dtos/userDataDto';
 
 
 @Component({
@@ -23,6 +23,7 @@ export class ProfileComponent implements OnInit {
     email: '',
     password: '',
     confirmPassword: '',
+    city: '',
     street: '',
     houseNr: '',
     zipCode: null,
@@ -41,10 +42,12 @@ export class ProfileComponent implements OnInit {
   isCountryValid: boolean = true;
 
 
-  // NEU: Aktive Sektion tracken für Scroll-Highlight
   activeSection: string = 'myProfile';
 
-  // IDs der Sektionen, die getrackt werden sollen
+  isSubmitting = false;
+  submitSuccess: boolean | null = null;
+  messageTimeout?: any;
+
   sectionIds = ['myProfile', 'myRewards', 'myTickets', 'changePassword', 'deleteAccount'];
 
   constructor(private service: AuthService, private router: Router, private http: HttpClient) { }
@@ -86,12 +89,13 @@ export class ProfileComponent implements OnInit {
 
 
   private loadData(): void {
-    this.service.getUserProfile(this.service.getUserEmail()).subscribe({
-      next: (data: UserUpdateDto) => {
+    this.service.getUserProfile().subscribe({
+      next: (data: userDataDto) => {
         console.log('Received user data:', data);
         this.user.firstName = data.firstName;
         this.user.lastName = data.lastName;
         this.user.email = data.email;
+        this.user.city = data.city ?? '';
         this.user.street = data.street ?? '';
         this.user.houseNr = data.houseNr ?? '';
         this.user.country = data.country ?? '';
@@ -110,21 +114,54 @@ export class ProfileComponent implements OnInit {
 
   public onSubmit(form: NgForm): void {
     console.log('Form valid?', form.valid, this.user);
+    this.submitSuccess = null;
 
     if (form.valid) {
-      this.service.updateUserProfile(this.user).subscribe({
+      this.isSubmitting = true;
+
+      const userUpdateDto: UserUpdateDto = {
+      firstName: this.user.firstName,
+      lastName: this.user.lastName,
+      street: this.user.street || undefined,
+      city: this.user.city || undefined,
+      houseNr: this.user.houseNr || undefined,
+      country: this.user.country || undefined,
+      zipCode: this.user.zipCode ?? undefined
+    };
+      
+      this.service.updateUserProfile(userUpdateDto).subscribe({
         next: () => {
-          console.log(`User "${this.user.firstName}" saved successfully`);
-          this.router.navigate(['/newspage']);
+          setTimeout(() => {
+          this.isSubmitting = false;
+          this.showResult(true);
+          console.log(`User ${this.service.getUserEmail()} updated successfully`);
+        }, 1500);
         },
         error: err => {
-          console.error('Error saving user', err);
-          console.log('Could not save user.');
+          setTimeout(() => {
+            
+          this.isSubmitting = false;
+          this.showResult(false);
+          console.error('Error updating user:', err);
+        }, 1500);
         }
       });
     } else {
-      console.log('Passwords do not match');
+      console.log('Something went wrong');
+      this.isSubmitting = false;
     }
+  }
+
+  private showResult(success: boolean) {
+    this.submitSuccess = success;
+
+    if (this.messageTimeout) {
+      clearTimeout(this.messageTimeout);
+    }
+
+    this.messageTimeout = setTimeout(() => {
+      this.submitSuccess = null;
+    }, 3000);
   }
 
   get hasMinLength(): boolean {

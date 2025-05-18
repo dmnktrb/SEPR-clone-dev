@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
@@ -27,7 +28,6 @@ import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 public class CustomUserDetailService implements ApplicationUserService {
@@ -132,21 +132,39 @@ public class CustomUserDetailService implements ApplicationUserService {
         throw new AuthenticationServiceException("Email is already used, choose another one");
     }
 
-    /**
-     * testing.
-     *
-     * @param userUpdateDto test
-     * @return test
-     * @throws ValidationException test
-     */
-    public String updateUserData(UserUpdateDto userUpdateDto) throws ValidationException {
+    public void updateUserData(String email, UserUpdateDto userUpdateDto) throws ValidationException {
         LOGGER.trace("updating profile({})", userUpdateDto);
-        boolean existsUserWithMail = true;
+        ApplicationUser user = userRepository.findUserByEmail(email);
 
+        registrationValidator.validateForUpdatingProfile(userUpdateDto);
 
-        return "";
+        if (user == null) {
+            throw new NotFoundException("User with email " + email + " not found");
+        }
+
+        if (userUpdateDto.firstName() != null) {
+            user.setFirstName(userUpdateDto.firstName());
+        }
+        if (userUpdateDto.lastName() != null) {
+            user.setLastName(userUpdateDto.lastName());
+        }
+        if (userUpdateDto.city() != null) {
+            user.setCity(userUpdateDto.city());
+        }
+        if (userUpdateDto.street() != null) {
+            user.setStreet(userUpdateDto.street());
+        }
+        if (userUpdateDto.houseNr() != null) {
+            user.setHouseNr(userUpdateDto.houseNr());
+        }
+        if (userUpdateDto.zipCode() != null) {
+            user.setZipCode(userUpdateDto.zipCode());
+        }
+        if (userUpdateDto.country() != null) {
+            user.setCountry(userUpdateDto.country());
+        }
+        userRepository.save(user);
     }
-
 
 
     @Override
