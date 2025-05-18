@@ -7,6 +7,7 @@ import { jwtDecode } from "jwt-decode";
 import { Globals } from "../global/globals";
 import { RegisterUserDto } from "../dtos/RegisterUserDto";
 import { UserUpdateDto } from "../dtos/userUpdateDto";
+import { userDataDto } from "../dtos/userDataDto";
 
 @Injectable({
   providedIn: "root",
@@ -108,22 +109,25 @@ export class AuthService {
   }
 
   /**
-   * Updates a user profile to the system
-   * @param user the user that updates the profile
+   * Update a user profile to the system.
+   *
+   * @param email the email of the user
+   * @param userUpdateDto the data of the user
    */
-  updateUserProfile(user: RegisterUserDto): Observable<string> {
-    return this.httpClient
-      .put(this.regBaseUri, user, { responseType: "text" })
-      .pipe(tap((authResponse: string) => this.setToken(authResponse)));
+  updateUserProfile(userUpdateDto: UserUpdateDto): Observable<void> {
+    return this.httpClient.put<void>(
+      `${this.globals.backendUri}/user/updateData`,
+      userUpdateDto
+    );
   }
 
   /**
    * Retrieves the user profile
    * @returns the user profile
    */
-  getUserProfile(email: string): Observable<UserUpdateDto> {
-    return this.httpClient.get<UserUpdateDto>(
-      `${this.globals.backendUri}/user/${email}`
+  getUserProfile(): Observable<userDataDto> {
+    return this.httpClient.get<userDataDto>(
+      `${this.globals.backendUri}/user/userData`
     );
   }
 }
