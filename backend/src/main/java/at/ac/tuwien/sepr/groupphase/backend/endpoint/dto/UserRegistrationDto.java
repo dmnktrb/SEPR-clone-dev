@@ -30,7 +30,8 @@ public record UserRegistrationDto(
     @NotBlank(message = "Password confirmation is required")
     String confirmPassword,
 
-    // Optional address fields
+    String city,
+
     String street,
 
     @Pattern(regexp = "^[0-9]{1,5}([a-zA-Z]{0,2})?([/\\- ][0-9a-zA-Z]{1,4})?$",
@@ -54,6 +55,7 @@ public record UserRegistrationDto(
             + ", email='" + email + '\''
             + ", password='[PROTECTED]'"
             + ", confirmPassword='[PROTECTED]'"
+            + ", city='" + city + '\''
             + ", street='" + street + '\''
             + ", houseNr=" + houseNr
             + ", zipCode=" + zipCode
@@ -71,6 +73,7 @@ public record UserRegistrationDto(
         private String email;
         private String password;
         private String confirmPassword;
+        private String city;
         private String street;
         private String houseNr;
         private Integer zipCode;
@@ -104,6 +107,12 @@ public record UserRegistrationDto(
             return this;
         }
 
+
+        public UserRegistrationDtoBuilder withCity(String city) {
+            this.city = city;
+            return this;
+        }
+
         public UserRegistrationDtoBuilder withStreet(String street) {
             this.street = street;
             return this;
@@ -131,6 +140,7 @@ public record UserRegistrationDto(
                 email,
                 password,
                 confirmPassword,
+                city,
                 street,
                 houseNr,
                 zipCode,

@@ -22,6 +22,7 @@ export class RegisterComponent implements OnInit {
     password: '',
     confirmPassword: '',
     street: '',
+    city: '',
     houseNr: '',
     zipCode: null,
     country: ''
