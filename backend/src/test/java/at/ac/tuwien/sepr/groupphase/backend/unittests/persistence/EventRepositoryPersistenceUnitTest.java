@@ -137,7 +137,7 @@ public class EventRepositoryPersistenceUnitTest {
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withName(EVENT_NAME)
+            .withName(EVENT_NAME + "1")
             .build();
 
         event1 = eventRepository.save(event1);
