@@ -7,49 +7,64 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.ActiveProfiles;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 @ActiveProfiles("test")
 class SearchByArtistValidatorUnitTest {
 
-    //    private SearchByArtistValidator validator;
+    private SearchByArtistValidator validator;
 
-    //     @BeforeEach
-    // void setUp() {
-    // validator = new SearchByArtistValidator();
-    // }
+    @BeforeEach
+    void setUp() {
+        validator = new SearchByArtistValidator();
+    }
 
-    // /**
-    //  * Tests that validation passes when at least one field is filled.
-    // */
-    // @Test
-    // void validate_shouldPass_whenAtLeastOneFieldIsFilled() {
-    //    SearchByArtistDto dto = new SearchByArtistDto("John", "", "");
-    //    assertThatCode(() -> validator.validateSearchForEventsByArtists(dto))
-    //         .doesNotThrowAnyException();
-    // }
+    @Test
+    void validInput_shouldNotThrowException() {
+        SearchByArtistDto dto = new SearchByArtistDto(null, "John", "Doe", "Johnny");
+        assertThatCode(() -> validator.validateSearchForEventsByArtists(dto)).doesNotThrowAnyException();
+    }
 
-    //   /**
-    //   * Tests that validation fails when all fields are blank or null.
-    //   */
-    //   @Test
-    //    void validate_shouldThrow_whenAllFieldsAreBlank() {
-    //        SearchByArtistDto dto = new SearchByArtistDto(" ", null, "");
-    //        assertThatThrownBy(() -> validator.validateSearchForEventsByArtists(dto))
-    //            .isInstanceOf(ValidationException.class)
-    //            .hasMessageContaining("Please enter at least one search parameter.");
-    //   }
+    @Test
+    void inputWithLongFirstName_shouldThrowValidationException() {
+        String longName = "A".repeat(101);
+        SearchByArtistDto dto = new SearchByArtistDto(null, longName, "Doe", "Johnny");
 
-    //  /**
-    //    * Tests that validation fails when the stage name exceeds the maximum allowed length.
-    //    */
-    //   @Test
-    //  void validate_shouldThrow_whenStageNameIsTooLong() {
-    //      String longName = "x".repeat(101);
-    //      SearchByArtistDto dto = new SearchByArtistDto(longName, null, null);
-    //       assertThatThrownBy(() -> validator.validateSearchForEventsByArtists(dto))
-    //          .isInstanceOf(ValidationException.class)
-    //           .hasMessageContaining("First name must be shorter than 100 characters.");
-    //   }
+        assertThatThrownBy(() -> validator.validateSearchForEventsByArtists(dto))
+            .isInstanceOf(ValidationException.class)
+            .hasMessageContaining("First name must be shorter than 100 characters.");
+    }
 
+    @Test
+    void inputWithLongLastName_shouldThrowValidationException() {
+        String longName = "B".repeat(101);
+        SearchByArtistDto dto = new SearchByArtistDto(null, "John", longName, "Johnny");
+
+        assertThatThrownBy(() -> validator.validateSearchForEventsByArtists(dto))
+            .isInstanceOf(ValidationException.class)
+            .hasMessageContaining("Last name must be shorter than 100 characters.");
+    }
+
+    @Test
+    void inputWithLongArtistName_shouldThrowValidationException() {
+        String longName = "C".repeat(101);
+        SearchByArtistDto dto = new SearchByArtistDto(null, "John", "Doe", longName);
+
+        assertThatThrownBy(() -> validator.validateSearchForEventsByArtists(dto))
+            .isInstanceOf(ValidationException.class)
+            .hasMessageContaining("Artist name must be shorter than 100 characters.");
+    }
+
+    @Test
+    void inputWithMultipleViolations_shouldListAllErrors() {
+        String longName = "X".repeat(101);
+        SearchByArtistDto dto = new SearchByArtistDto(null, longName, longName, longName);
+
+        assertThatThrownBy(() -> validator.validateSearchForEventsByArtists(dto))
+            .isInstanceOf(ValidationException.class)
+            .hasMessageContaining("First name must be shorter than 100 characters.")
+            .hasMessageContaining("Last name must be shorter than 100 characters.")
+            .hasMessageContaining("Artist name must be shorter than 100 characters.");
+    }
 }
