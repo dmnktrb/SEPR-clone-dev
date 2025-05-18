@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Profile("generateData")
 @Order(0)
 public class ArtistDataGenerator {
 

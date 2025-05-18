@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
+import org.springframework.stereotype.Service;
 
 
 import java.util.List;
@@ -39,4 +40,12 @@ public interface EventService {
      * @throws NotFoundException if a given entity with id is not found
      */
     void create(CreateNewEventDto event) throws ValidationException, IllegalArgumentException, NotFoundException;
+
+    /**
+     * Returns all future events where the Artist with the given Id will perform.
+     *
+     * @param artistId the id of the artist performing
+     * @return a List of Events where the Artist will play
+     */
+    List<EventResponseDto> findAllFutureEventsBasedOnArtist(Long artistId);
 }
