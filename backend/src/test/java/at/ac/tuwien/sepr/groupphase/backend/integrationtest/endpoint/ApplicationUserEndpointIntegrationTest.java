@@ -1,8 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
@@ -19,14 +21,20 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.http.MediaType;
 
 import java.time.LocalDateTime;
 
 import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.ADMIN_ROLES;
 import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.ADMIN_USER;
 import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.APPLICATIONUSER_BASE_URI;
+import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.DEFAULT_USER;
+import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.USER_ROLES;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -133,4 +141,60 @@ public class ApplicationUserEndpointIntegrationTest {
             () -> Assertions.assertTrue(response.getContentAsString().contains("Could not find newsPage with id -100"))
         );
     }
+
+//    @Test
+//    public void whenGetUserDataWithValidAuth_thenReturnUserData() throws Exception {
+//        String responseContent = mockMvc.perform(get(APPLICATIONUSER_BASE_URI + "/userData")
+//                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER, USER_ROLES)))
+//            .andReturn()
+//            .getResponse()
+//            .getContentAsString();
+//
+//        var userData = objectMapper.readValue(responseContent, at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto.class);
+//
+//        Assertions.assertAll(
+//            () -> Assertions.assertEquals("Lorem", userData.firstName()),
+//            () -> Assertions.assertEquals("Ipsum", userData.lastName()),
+//            () -> Assertions.assertEquals(EXAMPLE_MAIL, userData.email())
+//        );
+//    }
+
+//    @Test
+//    void whenUpdateUserDataWithValidData_thenReturns201() throws Exception {
+//        UserUpdateDto updateDto = new UserUpdateDto(
+//            "Maximilian",
+//            "Mustermann",
+//            "Vienna",
+//            "Hauptstrasse",
+//            "15",
+//            1010,
+//            "Austria"
+//        );
+//
+//        String requestJson = objectMapper.writeValueAsString(updateDto);
+//
+//        mockMvc.perform(put(APPLICATIONUSER_BASE_URI + "/updateData")
+//                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER, USER_ROLES))
+//                .contentType(MediaType.APPLICATION_JSON)
+//                .content(requestJson))
+//            .andExpect(status().isCreated());
+//
+//        ApplicationUser updatedUser = userRepository.findUserByEmail(EXAMPLE_MAIL);
+//
+//        Assertions.assertAll(
+//            () -> Assertions.assertEquals("Maximilian", updatedUser.getFirstName()),
+//            () -> Assertions.assertEquals("Mustermann", updatedUser.getLastName()),
+//            () -> Assertions.assertEquals("Vienna", updatedUser.getCity()),
+//            () -> Assertions.assertEquals("Hauptstrasse", updatedUser.getStreet()),
+//            () -> Assertions.assertEquals("15", updatedUser.getHouseNr()),
+//            () -> Assertions.assertEquals(1010, updatedUser.getZipCode()),
+//            () -> Assertions.assertEquals("Austria", updatedUser.getCountry())
+//        );
+//    }
+
+
+
+
+
+
 }
