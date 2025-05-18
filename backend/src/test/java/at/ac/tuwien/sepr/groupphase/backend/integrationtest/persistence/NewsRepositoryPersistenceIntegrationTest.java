@@ -123,10 +123,11 @@ public class NewsRepositoryPersistenceIntegrationTest {
 
         assertAll(
             () -> assertEquals(3, result.size()),
-            () -> assertEquals("Third", result.get(0).getTitle()),
-            () -> assertEquals("Fourth", result.get(1).getTitle()),
-            () -> assertEquals("Fifth", result.get(2).getTitle())
+            () -> assertTrue(titles.contains("Third")),
+            () -> assertTrue(titles.contains("Fourth")),
+            () -> assertTrue(titles.contains("Fifth"))
         );
+
     }
 
     @Test

@@ -110,7 +110,6 @@ public class NewsPageEnpointIntegrationTest implements TestData {
             .withDescription("Description 1")
             .withStartDate(LocalDate.now())
             .withEndDate(LocalDate.now().plusDays(1))
-            .withStageName("Main Stage A")
             .build();
         event1 = eventRepository.save(event1);
 
@@ -120,7 +119,6 @@ public class NewsPageEnpointIntegrationTest implements TestData {
             .withDescription("Description 2")
             .withStartDate(LocalDate.now())
             .withEndDate(LocalDate.now().plusDays(2))
-            .withStageName("Main Stage B")
             .build();
         event2 = eventRepository.save(event2);
 
@@ -312,7 +310,6 @@ public class NewsPageEnpointIntegrationTest implements TestData {
             .withDescription("Description Test")
             .withStartDate(LocalDate.now())
             .withEndDate(LocalDate.now().plusDays(1))
-            .withStageName("Stage Test")
             .build());
 
         newsPage1.setEvents(Set.of(event));
@@ -502,7 +499,6 @@ public class NewsPageEnpointIntegrationTest implements TestData {
             .withDescription("An event")
             .withStartDate(LocalDate.now())
             .withEndDate(LocalDate.now().plusDays(1))
-            .withStageName("Stage X")
             .build());
 
         Long eventId = event.getId();
@@ -589,7 +585,6 @@ public class NewsPageEnpointIntegrationTest implements TestData {
             .withDescription("An event")
             .withStartDate(LocalDate.now())
             .withEndDate(LocalDate.now().plusDays(1))
-            .withStageName("Stage X")
             .build());
 
         Image image = Image.ImageBuilder.anImage()
