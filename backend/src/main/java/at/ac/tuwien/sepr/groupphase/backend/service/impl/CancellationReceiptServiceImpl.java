@@ -45,17 +45,14 @@ public class CancellationReceiptServiceImpl implements CancellationReceiptServic
         List<TicketDto> orders = this.receiptRepository.findTicketDtosByOrderId(orderId);
         InvoiceProjection invoice = this.receiptRepository.findInvoiceByOrderId(orderId);
 
-        System.out.println("help");
         Long invoiceCancellationId = this.receiptCancellationRepository.findInvoiceCancellationIdByReceiptId(invoice.getInvoiceId());
-        System.out.println("Hallp1");
-        System.out.println(invoice.getInvoiceId());
-        System.out.println(invoiceCancellationId);
         LocalDateTime cancellationReceiptDate = this.receiptCancellationRepository.findLatestCancellationDateByReceiptId(receipt.getId());
-        System.out.println("HAllo"+cancellationReceiptDate);
 
         return new InvoiceCancellationDto(
             invoiceCancellationId,
+
             invoice.getInvoiceId(),
+
             invoice.getOrderId(),
             invoice.getCustomerId(),
             invoice.getCustomerName(),
