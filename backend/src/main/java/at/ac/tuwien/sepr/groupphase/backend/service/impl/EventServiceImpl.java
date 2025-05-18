@@ -33,7 +33,10 @@ import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Service implementation for handling event-related operations.
@@ -212,5 +215,18 @@ public class EventServiceImpl implements EventService {
         // Save again with performances
         Event finalSavedEvent = eventRepository.save(savedEvent);
     }
+
+    @Override
+    @Transactional
+    public List<EventResponseDto> findAllFutureEventsBasedOnArtist(Long artistId) {
+        LOGGER.info("findAllFutureEventsBasedOnArtist({})", artistId);
+        List<Event> events = eventRepository.findAllFutureEventsBasedOnArtist(LocalDate.now(), artistId);
+        return events.stream()
+            .map(eventMapper::eventToEventResponseDto)
+            .collect(Collectors.toList());
+    }
+
+
+
 }
 
