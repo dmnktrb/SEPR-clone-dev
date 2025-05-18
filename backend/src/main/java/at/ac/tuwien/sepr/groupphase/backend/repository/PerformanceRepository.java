@@ -20,7 +20,7 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     List<Performance> findByVenue_IdIn(Collection<Long> venueId);
 
     /**
-     * Query list of performances that fulfill given requirements and additionally still have seats left
+     * Query list of performances that fulfill given requirements and additionally still have seats left.
      *
      * @param startDate lower bound for the date
      * @param endDate   upper bound for the date
@@ -29,17 +29,17 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @param venueId   id of the venue the performance should take place at
      * @return all events that match filters
      */
-    @Query("SELECT p from performance p"
-        + "JOIN p.event e"
-        + "JOIN p.venue v"
-        + "WHERE (:startDate IS NULL OR p.startDate >= :startDate)"
-        + "AND (:endDate IS NULL OR p.endDate >= :endDate)"
-        + "AND (:eventId IS NULL OR e.id = :eventId) "
-        + "AND (:venueId IS NULL OR v.id = :venueId) "
-        + "AND ("
+    @Query("SELECT p from Performance p"
+        + " JOIN p.event e"
+        + " JOIN p.venue v"
+        + " WHERE (:startDate IS NULL OR p.startDate >= :startDate)"
+        + " AND (:endDate IS NULL OR p.endDate <= :endDate)"
+        + " AND (:eventId IS NULL OR e.id = :eventId) "
+        + " AND (:venueId IS NULL OR v.id = :venueId) "
+        + " AND ("
         + "  (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan) > "
         + "  (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p)"
-        + ")"
+        + " )"
         )
     List<Performance> findPerformancesByFilters(
         @Param("startDate") LocalDateTime startDate,
