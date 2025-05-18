@@ -19,7 +19,7 @@
           pattern="^[A-Za-zÀ-ÿ\s\-']+$"
           #firstNameRef="ngModel"
           [ngClass]="{
-            'border-red-700': firstNameRef.invalid && firstNameRef.touched,
+            'border-red-700': firstNameRef.invalid && firstNameRef.touched ,
             'text-red-500': firstNameRef.invalid && firstNameRef.touched,
             'border-gray-300': !firstNameRef.invalid || !firstNameRef.touched,
             'text-black': !firstNameRef.invalid && firstNameRef.touched
@@ -37,7 +37,9 @@
       </div>
 
       <div>
-        <label for="last_name" class="block mb-2 text-sm font-medium text-white"
+        <label
+          for="last_name"
+          class="block mb-2 text-sm font-medium text-white"
           >Last name *</label
         >
         <input
@@ -71,58 +73,45 @@
         >Email address *</label
       >
       <input
-        type="email"
-        id="email"
-        name="email"
-        [(ngModel)]="user.email"
-        required
-        pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-        #email="ngModel"
-        (blur)="email.control.markAsTouched()"
-        [ngClass]="{
-          'border-red-700': email.invalid && email.touched,
-          'text-red-500': email.invalid && email.touched,
-          'border-gray-300': !email.invalid || !email.touched,
-          'text-black': !email.invalid && email.touched
-        }"
-        class="bg-white border-2 border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
-        placeholder="john.doe@company.com"
-      />
+  type="email"
+  id="email"
+  name="email"
+  [(ngModel)]="user.email"
+  required
+  pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+  #email="ngModel"
+  (blur)="email.control.markAsTouched()"
+  [ngClass]="{
+    'border-red-700': email.invalid && email.touched,
+    'text-red-500': email.invalid && email.touched,
+    'border-gray-300': !email.invalid || !email.touched,
+    'text-black': !email.invalid && email.touched
+  }"
+  class="bg-white border-2 border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+  placeholder="john.doe@company.com"
+/>
 
-      <div
-        *ngIf="email.invalid && email.touched && email.value.trim() !== ''"
-        class="text-red-500 absolute text-sm mt-2"
-      >
-        Please enter a valid email address.
-      </div>
-    </div>
+<div
+  *ngIf="email.invalid && email.touched && email.value.trim() !== ''"
+  class="text-red-500 absolute text-sm mt-2"
+>
+  Please enter a valid email address.
+</div>
 
-    <div class="mb-6">
-      <label for="street" class="block mb-2 text-sm font-medium text-white"
-        >Street</label
-      >
-      <input
-        type="text"
-        id="street"
-        name="street"
-        [(ngModel)]="user.street"
-        class="bg-white border-2 border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
-        placeholder="Musterstreet"
-      />
     </div>
 
     <div class="grid gap-6 mb-6 md:grid-cols-2">
       <div>
-        <label for="city" class="block mb-2 text-sm font-medium text-white"
-          >City</label
+        <label for="street" class="block mb-2 text-sm font-medium text-white"
+          >Street</label
         >
         <input
           type="text"
-          id="city"
-          name="city"
-          [(ngModel)]="user.city"
+          id="street"
+          name="street"
+          [(ngModel)]="user.street"
           class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
-          placeholder="Vienna"
+          placeholder="Musterstreet"
         />
       </div>
       <div>

@@ -1,61 +1,62 @@
 <div class="flex min-h-screen">
   <!-- Sidebar (links) -->
   <div
-    class="hidden md:block sidebar bg-blue-900 text-white w-max h-max rounded-lg sticky top-20 p-6 text-white"
+    class="hidden md:block sidebar bg-blue-900 text-white w-max h-max rounded-2xl sticky top-20 p-6 text-white"
   >
     <div class="text-xl mb-4">Personal Section</div>
     <ul id="menu" class="space-y-2 text-white">
-      <li>
-        <a
-          href="#myProfile"
-          [class.bg-blue-400]="activeSection === 'myProfile'"
-          [class.rounded]="activeSection === 'myProfile'"
-          [class.p-1]="activeSection === 'myProfile'"
-          class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded-lg text-white"
-          >My Profile</a
-        >
-      </li>
-      <li>
-        <a
-          href="#myRewards"
-          [class.bg-blue-400]="activeSection === 'myRewards'"
-          [class.rounded]="activeSection === 'myRewards'"
-          [class.p-1]="activeSection === 'myRewards'"
-          class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded-lg text-white"
-          >My Rewards</a
-        >
-      </li>
-      <li>
-        <a
-          href="#myTickets"
-          [class.bg-blue-400]="activeSection === 'myTickets'"
-          [class.rounded]="activeSection === 'myTickets'"
-          [class.p-1]="activeSection === 'myTickets'"
-          class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded-lg text-white"
-          >My Tickets</a
-        >
-      </li>
-      <li>
-        <a
-          href="#changePassword"
-          [class.bg-blue-400]="activeSection === 'changePassword'"
-          [class.rounded]="activeSection === 'changePassword'"
-          [class.p-1]="activeSection === 'changePassword'"
-          class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded-lg text-white"
-          >Change Password</a
-        >
-      </li>
-      <li>
-        <a
-          href="#deleteAccount"
-          [class.bg-blue-400]="activeSection === 'deleteAccount'"
-          [class.rounded]="activeSection === 'deleteAccount'"
-          [class.p-1]="activeSection === 'deleteAccount'"
-          class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded-lg text-white"
-          >Delete Account</a
-        >
-      </li>
-    </ul>
+  <li>
+    <a
+      href="#myProfile"
+      [class.bg-blue-400]="activeSection === 'myProfile'"
+      [class.rounded]="activeSection === 'myProfile'"
+      [class.p-1]="activeSection === 'myProfile'"
+      class="menu-item p-2 hover:bg-blue-400 hover:p-1 hover:rounded-lg text-white"
+      >My Profile</a
+    >
+  </li>
+  <li>
+    <a
+      href="#myRewards"
+      [class.bg-blue-400]="activeSection === 'myRewards'"
+      [class.rounded]="activeSection === 'myRewards'"
+      [class.p-1]="activeSection === 'myRewards'"
+      class="menu-item p-2 hover:bg-blue-400 hover:p-1 hover:rounded-lg text-white"
+      >My Rewards</a
+    >
+  </li>
+  <li>
+    <a
+      href="#myTickets"
+      [class.bg-blue-400]="activeSection === 'myTickets'"
+      [class.rounded]="activeSection === 'myTickets'"
+      [class.p-1]="activeSection === 'myTickets'"
+      class="menu-item p-2 hover:bg-blue-400 hover:p-1 hover:rounded-lg text-white"
+      >My Tickets</a
+    >
+  </li>
+  <li>
+    <a
+      href="#changePassword"
+      [class.bg-blue-400]="activeSection === 'changePassword'"
+      [class.rounded]="activeSection === 'changePassword'"
+      [class.p-1]="activeSection === 'changePassword'"
+      class="menu-item p-2 hover:bg-blue-400 hover:p-1 hover:rounded-lg text-white"
+      >Change Password</a
+    >
+  </li>
+  <li>
+    <a
+      href="#deleteAccount"
+      [class.bg-blue-400]="activeSection === 'deleteAccount'"
+      [class.rounded]="activeSection === 'deleteAccount'"
+      [class.p-1]="activeSection === 'deleteAccount'"
+      class="menu-item p-2 hover:bg-blue-400 hover:p-1 hover:rounded-lg text-white"
+      >Delete Account</a
+    >
+  </li>
+</ul>
+
   </div>
   <div class="flex-1 flex items-center justify-center p-6 flex-col gap-20">
     <section id="myProfile" class="md:w-1/2 flex flex-col gap-2">
@@ -133,37 +134,53 @@
             </div>
           </div>
 
-
           <div class="mb-6">
-            <label for="street" class="block mb-2 text-sm font-medium text-white"
-              >Street</label
+            <label for="email" class="block mb-2 text-sm font-medium text-white"
+              >Email address *</label
             >
             <input
-              type="text"
-              id="street"
-              name="street"
-              [(ngModel)]="user.street"
+              type="email"
+              id="email"
+              name="email"
+              [(ngModel)]="user.email"
+              required
+              pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+              #email="ngModel"
+              (blur)="email.control.markAsTouched()"
+              [ngClass]="{
+                'border-red-700': email.invalid && email.touched,
+                'text-red-500': email.invalid && email.touched,
+                'border-gray-300': !email.invalid || !email.touched,
+                'text-black': !email.invalid && email.touched
+              }"
               class="bg-white border-2 border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
-              placeholder="Musterstreet"
+              placeholder="john.doe@company.com"
             />
+
+            <div
+              *ngIf="
+                email.invalid && email.touched && email.value.trim() !== ''
+              "
+              class="text-red-500 absolute text-sm mt-2"
+            >
+              Please enter a valid email address.
+            </div>
           </div>
-
-
 
           <div class="grid gap-6 mb-6 md:grid-cols-2">
             <div>
               <label
-                for="city"
+                for="street"
                 class="block mb-2 text-sm font-medium text-white"
-                >City</label
+                >Street</label
               >
               <input
                 type="text"
-                id="city"
-                name="city"
-                [(ngModel)]="user.city"
+                id="street"
+                name="street"
+                [(ngModel)]="user.street"
                 class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
-                placeholder="Vienna"
+                placeholder="Musterstreet"
               />
             </div>
             <div>
@@ -241,62 +258,25 @@
           </div>
           <div class="mt-6 flex justify-end">
             <button
-              class="flex items-center gap-2 text-white focus:ring-4 focus:outline-none font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
-              [disabled]="!form.valid || isSubmitting"
+              class="flex items-center gap-2 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              [disabled]="!form.valid"
               type="submit"
-              [ngClass]="{
-                'bg-blue-700 hover:bg-blue-800 focus:ring-blue-300':
-                  submitSuccess === null && !isSubmitting,
-                'bg-green-600 hover:bg-green-700 focus:ring-green-300':
-                  submitSuccess === true,
-                'bg-red-600 hover:bg-red-700 focus:ring-red-300':
-                  submitSuccess === false
-              }"
             >
-              <span
-                *ngIf="isSubmitting"
-                class="material-symbols-outlined animate-spin"
-                >sync</span
-              >
-
-              <span
-                *ngIf="!isSubmitting && form.valid && submitSuccess === null"
-                class="material-symbols-outlined"
+              <span *ngIf="form.valid" class="material-symbols-outlined"
                 >login</span
               >
-
-              <span
-                *ngIf="!isSubmitting && form.valid && submitSuccess === true"
-                class="material-symbols-outlined"
-                >check_circle</span
-              >
-
-              <span
-                *ngIf="!isSubmitting && !form.valid && submitSuccess === null"
-                class="material-symbols-outlined"
+              <span *ngIf="!form.valid" class="material-symbols-outlined"
                 >lock</span
               >
 
-              <span class="button-text">
-                {{
-                  isSubmitting
-                    ? "Saving..."
-                    : submitSuccess === true
-                    ? "Successful"
-                    : submitSuccess === false
-                    ? "Error"
-                    : "Save Changes"
-                }}
-              </span>
+              <span class="button-text">Save Changes</span>
             </button>
           </div>
         </form>
       </div>
     </section>
-    <section
-      id="myRewards"
-      class="w-full max-w-2xl mx-auto md:w-1/2 flex flex-col gap-2"
-    >
+    <section id="myRewards" class="w-full max-w-2xl mx-auto md:w-1/2 flex flex-col gap-2">
+
       Loyalty Points
       <div
         class="flex flex-col justify-center gap-10 p-8 bg-blue-900 rounded-2xl min-h-[50vh] shadow-lg items-center"
@@ -309,14 +289,14 @@
     <section id="changePassword" class="md:w-1/2 flex flex-col gap-2">
       Change Password
       <div
-        class="flex flex-col p-8 bg-blue-900 min-h-[50vh] rounded-2xl justify-center shadow-lg items-center"
+        class="flex flex-col p-8 bg-blue-900  min-h-[50vh] rounded-2xl  justify-center shadow-lg items-center"
       >
         <div class="text-center px-10">
           Enter your Email address below and we will send you a link to reset
           your password
         </div>
         <label
-          for="changeemail"
+          for="email"
           class="block mb-2 text-sm font-medium text-white"
         ></label>
         <input
@@ -328,6 +308,12 @@
           placeholder="john.doe@company.com"
         />
 
+        <div
+          *ngIf="email.invalid && email.touched && email.value.trim() !== ''"
+          class="text-red-500 absolute text-sm mt-2"
+        >
+          Please enter a valid email address.
+        </div>
       </div>
       <button class="bg-blue-600 rounded p-1">Change Password</button>
     </section>
@@ -337,7 +323,7 @@
         class="flex flex-col p-8 bg-blue-900 rounded-2xl shadow-lg items-center"
       >
         <div
-          class="border-1 w-full p-1 border-red-500 min-h-[50vh] justify-center flex flex-col items-center gap-2"
+          class="border-1 w-full p-1 border-red-500  min-h-[50vh] justify-center flex flex-col items-center gap-2"
         >
           <div class="text-red-500 font-bold text-3xl">Danger Zone</div>
           <div class="text-center px-10">
