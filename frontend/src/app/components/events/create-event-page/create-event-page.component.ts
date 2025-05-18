@@ -30,14 +30,15 @@ export class CreateEventPageComponent implements OnInit {
   currentPerformanceIndex: number | null = null;
   performanceForm: FormGroup;
   categories = ['Theater', 'Concert', 'Festival', 'Opera'];
-  hallPlans = ['Theater template', 'Concert hall template', 'Stadium template'];
+  hallPlans = ['Stage0', 'Stage1', 'Stage2'];
   selectedFile: File | null = null;
   fileName = 'No file chosen';
   performances: PerformanceCreateDto[] = [];
   nextPerformanceId = 1;
 
-  selectedArtists: SearchArtistDto[] = [];
+  // Artist search fields for the performance modal
   showArtistSearch = false;
+  selectedPerformanceArtists: SearchArtistDto[] = [];
 
   venueSearchResults: VenueMinimalDto[] = [];
   isLoadingVenues = false;
@@ -45,12 +46,11 @@ export class CreateEventPageComponent implements OnInit {
   ignoreNextVenueSearch = false;
 
 
-  constructor(private fb: FormBuilder, private authService: AuthService, private venueService: VenueService, private eventService: EventService,  private router: Router, private notifcation: ToastrService, private errorFormatter: errorFormatterService) {
+  constructor(private fb: FormBuilder, private authService: AuthService, private venueService: VenueService, private eventService: EventService,  private router: Router, private notification: ToastrService, private errorFormatter: errorFormatterService) {
     this.eventForm = this.fb.group({
       title: ['', Validators.required],
       details: ['', Validators.required],
-      category: ['Theater'],
-      performances: this.fb.array([])
+      category: ['Theater']
     });
 
     // Create the performance form with the dateTimeValidator
@@ -171,6 +171,7 @@ export class CreateEventPageComponent implements OnInit {
 
   openPerformanceModal(index?: number): void {
     this.performanceForm.setErrors(null);
+    this.showArtistSearch = false;
     
     if (index !== undefined) {
       this.currentPerformanceIndex = index;
@@ -190,6 +191,12 @@ export class CreateEventPageComponent implements OnInit {
       performance.tickets.forEach(ticket => {
         this.ticketsArray.push(this.createTicketType(ticket.name, ticket.price));
       });
+
+      // Set the selected venue
+      this.selectedVenue = performance.venue;
+      
+      // Set the artists for this performance
+      this.selectedPerformanceArtists = performance.artists ? [...performance.artists] : [];
     } else {
       this.currentPerformanceIndex = null;
       this.performanceForm.reset();
@@ -202,6 +209,10 @@ export class CreateEventPageComponent implements OnInit {
       this.ticketsArray.push(this.createTicketType('Standard Seat', 80));
       this.ticketsArray.push(this.createTicketType('Economy Seat', 50));
       this.ticketsArray.push(this.createTicketType('Standing Area', 30));
+      
+      // Reset the selected venue and artists
+      this.selectedVenue = null;
+      this.selectedPerformanceArtists = [];
     }
     
     this.showPerformanceModal = true;
@@ -216,7 +227,12 @@ export class CreateEventPageComponent implements OnInit {
   }
 
   savePerformance(): void {
-    if (this.performanceForm.valid) {
+    if (this.performanceForm.valid && this.selectedVenue) {
+      if (this.selectedPerformanceArtists.length === 0) {
+        alert('Please add at least one artist to the performance');
+        return;
+      }
+      
       const formValue = this.performanceForm.value;
       
       const performance: PerformanceCreateDto = {
@@ -227,9 +243,10 @@ export class CreateEventPageComponent implements OnInit {
         endDateTime: formValue.endDateTime,
         hallPlan: formValue.hallPlan,
         venue: this.selectedVenue,
-        tickets: formValue.tickets
+        tickets: formValue.tickets,
+        // Add artists to the performance
+        artists: [...this.selectedPerformanceArtists]
       };
-      
       
       if (this.currentPerformanceIndex !== null) {
         // Update existing performance
@@ -253,8 +270,16 @@ export class CreateEventPageComponent implements OnInit {
 
   publishEvent(): void {
     if (this.eventForm.valid && this.performances.length > 0) {
-      if (this.selectedArtists.length === 0) {
-        alert('Please add at least one artist');
+      // Check if all performances have at least one artist
+      const hasPerformancesWithoutArtists = this.performances.some(p => !p.artists || p.artists.length === 0);
+      const hasPerformancesWithoutVenue = this.performances.some(p => !p.venue);
+
+      if (hasPerformancesWithoutArtists) {
+        this.notification.error('All performances must have atlease one artist', "Error");
+        return;
+      }
+      if (hasPerformancesWithoutVenue) {
+        this.notification.error('All performances must have a Venue', "Error");
         return;
       }
       
@@ -262,29 +287,27 @@ export class CreateEventPageComponent implements OnInit {
         title: this.eventForm.value.title,
         details: this.eventForm.value.details,
         category: this.eventForm.value.category,
-        performances: this.performances.map(performance => {      
+        performances: this.performances.map(performance => {
           // Add the venueId to the performance object
           return {
             ...performance,
             venueId: performance.venue.id,
+            artistIds: performance.artists.map(artist => artist.id),
           };
         }),
-        artists: this.selectedArtists
       };
-      
       
       this.eventService.createEvent(eventData, this.selectedFile || undefined)
         .subscribe({
           next: (response) => {
             console.log('Event created successfully:', response);
-            this.notifcation.success('Event created successfully', "Success");
+            this.notification.success('Event created successfully', "Success");
             this.backToEvents();
-
           },
           error: (error) => {
             console.error('Error creating event:', error);
             // Show error message to user
-            this.notifcation.error(this.errorFormatter.format(error), "Error");
+            this.notification.error(this.errorFormatter.format(error), "Error");
           }
         });
     } else {
@@ -380,26 +403,27 @@ export class CreateEventPageComponent implements OnInit {
     return this.authService.isAdmin();
   }
 
-  toggleArtistSearch(): void {
+  // Artist-related methods for performance modal
+  togglePerformanceArtistSearch(): void {
     this.showArtistSearch = !this.showArtistSearch;
   }
 
-  onArtistSelected(artist: SearchArtistDto): void {
+  onPerformanceArtistSelected(artist: SearchArtistDto): void {
     // Check if artist is already in the list
-    const exists = this.selectedArtists.some(a => 
+    const exists = this.selectedPerformanceArtists.some(a => 
       (a.id && a.id === artist.id) || 
       (a.artistname === artist.artistname && a.firstname === artist.firstname && a.lastname === artist.lastname)
     );
     
     if (!exists) {
-      this.selectedArtists.push(artist);
+      this.selectedPerformanceArtists.push(artist);
     }
     
     this.showArtistSearch = false;
   }
 
-  removeArtist(index: number): void {
-    this.selectedArtists.splice(index, 1);
+  removePerformanceArtist(index: number): void {
+    this.selectedPerformanceArtists.splice(index, 1);
   }
 
   getArtistDisplayName(artist: SearchArtistDto): string {
@@ -408,7 +432,13 @@ export class CreateEventPageComponent implements OnInit {
     }
     return `${artist.firstname} ${artist.lastname}`.trim();
   }
+  
   getVenueDisplay(performance: PerformanceCreateDto): string {
     return performance.venue.name || 'No venue';
+  }
+  
+  // Get artist count for a performance to display in the summary
+  getArtistCount(performance: PerformanceCreateDto): number {
+    return performance.artists ? performance.artists.length : 0;
   }
 }

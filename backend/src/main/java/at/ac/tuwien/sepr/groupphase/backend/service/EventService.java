@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
@@ -34,6 +35,8 @@ public interface EventService {
      *
      * @param event event dto containing information for creation
      * @throws ValidationException if a value is invalid
+     * @throws IllegalArgumentException if a value is invalid
+     * @throws NotFoundException if a given entity with id is not found
      */
-    void create(CreateNewEventDto event) throws ValidationException;
+    void create(CreateNewEventDto event) throws ValidationException, IllegalArgumentException, NotFoundException;
 }

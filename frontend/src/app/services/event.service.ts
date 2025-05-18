@@ -291,9 +291,8 @@ createEvent(eventData: any, imageFile?: File): Observable<any> {
     category: eventData.category.toUpperCase(), // Convert to uppercase for enum format
     description: eventData.details,
     // Determine overall event dates based on earliest and latest performance dates
-    startDate: this.getEarliestDate(eventData.performances),
-    endDate: this.getLatestDate(eventData.performances),
-    stageName: "Main Stage",
+    //startDate: this.getEarliestDate(eventData.performances),
+    //endDate: this.getLatestDate(eventData.performances),
     performances: eventData.performances.map((perf: any) => {
       // Find ticket prices by type
       const economicalTicket = perf.tickets.find((t: any) => t.name === 'Economy Seat');
@@ -303,12 +302,14 @@ createEvent(eventData: any, imageFile?: File): Observable<any> {
       
       // Extract venue ID from the venue object or field
       // Assuming perf.venue might be a string or an object with an id
-      const venueId = typeof perf.venue === 'object' ? perf.venue.id : parseInt(perf.venue, 10);
-      
+      //const venueId = typeof perf.venue === 'object' ? perf.venue.id : parseInt(perf.venue, 10);
+
       return {
         startDate: perf.startDateTime, // Assuming this is already in ISO format
         endDate: perf.endDateTime,
-        venueId: venueId,
+        venueId: perf.venueId,
+        artistIds: perf.artistIds,
+        floorplan: perf.hallPlan,
         economicalPrice: economicalTicket ? economicalTicket.price * 100 : 0, // Convert to cents
         standardPrice: standardTicket ? standardTicket.price * 100 : 0,
         vipPrice: vipTicket ? vipTicket.price * 100 : 0,
@@ -336,6 +337,7 @@ createEvent(eventData: any, imageFile?: File): Observable<any> {
 /**
  * Helper function to get the earliest date from performances
  */
+/*
 private getEarliestDate(performances: any[]): string {
   if (!performances || performances.length === 0) {
     return new Date().toISOString().split('T')[0];
@@ -347,10 +349,12 @@ private getEarliestDate(performances: any[]): string {
   // Format as YYYY-MM-DD
   return earliestDate.toISOString().split('T')[0];
 }
+  */
 
 /**
  * Helper function to get the latest date from performances
  */
+/*
 private getLatestDate(performances: any[]): string {
   if (!performances || performances.length === 0) {
     return new Date().toISOString().split('T')[0];
@@ -362,4 +366,5 @@ private getLatestDate(performances: any[]): string {
   // Format as YYYY-MM-DD
   return latestDate.toISOString().split('T')[0];
 }
+  */
 }
