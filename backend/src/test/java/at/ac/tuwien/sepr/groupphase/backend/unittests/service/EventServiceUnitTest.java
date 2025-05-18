@@ -4,10 +4,12 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
@@ -47,6 +49,9 @@ public class EventServiceUnitTest {
     @Autowired
     private ArtistRepository artistRepository;
 
+    @Autowired
+    private FloorplanRepository floorplanRepository;
+
     private final static String EVENT_NAME = "Example Event";
 
 
@@ -56,6 +61,7 @@ public class EventServiceUnitTest {
         artistRepository.deleteAll();
         eventRepository.deleteAll();
         venueRepository.deleteAll();
+        floorplanRepository.deleteAll();
 
 
         Venue venue = Venue.VenueBuilder.aVenue()
@@ -68,6 +74,13 @@ public class EventServiceUnitTest {
 
         venue = venueRepository.save(venue);
 
+        Floorplan floorplan = Floorplan.FloorplanBuilder.aFloorplan()
+            .withName("Stage Test")
+            .build();
+
+        floorplan = floorplanRepository.save(floorplan);
+
+
         Artist artist = artistRepository.save(Artist.ArtistBuilder.anArtist()
             .withFirstName("Example Name")
             .withLastName("Example Name")
@@ -76,12 +89,10 @@ public class EventServiceUnitTest {
         );
 
         Event event = Event.EventBuilder.anEvent()
-            .withArtists(List.of(artist))
             .withCategory(CONCERT)
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withStageName("MainStage")
             .withName(EVENT_NAME)
             .build();
 
@@ -92,7 +103,9 @@ public class EventServiceUnitTest {
             .withEndDate(LocalDateTime.now().plusHours(2))
             .withEvent(event)
             .withVenue(venue)
+            .withArtists(List.of(artist))
             .withSaleFigures(1L)
+            .withFloorplan(floorplan)
             .withEconomicalPrice(3000L)
             .withStandardPrice(1000L)
             .withStandingPrice(100L)
@@ -155,13 +168,17 @@ public class EventServiceUnitTest {
             .build()
         );
 
+        Floorplan floorplan1 = Floorplan.FloorplanBuilder.aFloorplan()
+            .withName("Stage Test1")
+            .build();
+
+        floorplan1 = floorplanRepository.save(floorplan1);
+
         Event event1 = Event.EventBuilder.anEvent()
-            .withArtists(List.of(artist1))
             .withCategory(CONCERT)
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withStageName("MainStage")
             .withName(EVENT_NAME)
             .build();
 
@@ -172,6 +189,8 @@ public class EventServiceUnitTest {
             .withEndDate(LocalDateTime.now().plusMonths(1))
             .withEvent(event1)
             .withVenue(venue1)
+            .withArtists(List.of(artist1))
+            .withFloorplan(floorplan1)
             .withSaleFigures(1L)
             .withEconomicalPrice(3000L)
             .withStandardPrice(1000L)

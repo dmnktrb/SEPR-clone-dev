@@ -39,7 +39,7 @@ import java.util.List;
 /**
  * REST controller for handling event-related API endpoints.
  * This controller provides endpoints for users to retrieve information
- * about events, particularly events associated with a specific artist.
+ * about events
  */
 @RestController
 @RequestMapping(value = "/api/v1/events")
@@ -75,19 +75,6 @@ public class EventEndpoint {
         return ResponseEntity.ok(top10Events);
     }
 
-    /**
-     * Retrieves all upcoming events for a specific artist by their ID. Access is restricted to users with the
-     * "ROLE_USER" authority.
-     *
-     * @param artistId the ID of the artist to search events for
-     * @return a list of events associated with the given artist
-     */
-    @PermitAll
-    @GetMapping(path = "/upcoming/search/events/artist/{artistId}")
-    public List<EventResponseDto> getEvents(@PathVariable("artistId") Long artistId) {
-        LOGGER.info("Getting events for artist {}", artistId);
-        return this.eventService.getEventsOfOneArtist(artistId);
-    }
 
     @PermitAll
     @Operation(summary = "Get list of Event hat fit Event Search Criteria")

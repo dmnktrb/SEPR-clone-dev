@@ -37,6 +37,8 @@ public class ArtistDataGenerator {
     @Transactional
     public void generateArtists() {
         LOGGER.info("=== Starting complete data generation in artists ===");
+        List<Artist> artistsToSave = new ArrayList<>();
+
         if (artistRepository.count() > 0) {
             LOGGER.info("artists already generated");
         } else {
@@ -55,10 +57,7 @@ public class ArtistDataGenerator {
                     .withArtistName(artistName)
                     .build();
 
-                LOGGER.debug("saving solo artists {}", artist.getArtistName());
-                var artist1 = artistRepository.save(artist);
-                LOGGER.info("generated {} artists: ", artist1);
-
+                var artist1 = artistsToSave.add(artist);
             }
 
             // Generate band artists
@@ -71,8 +70,9 @@ public class ArtistDataGenerator {
                     .build();
 
                 LOGGER.debug("saving band artist {}", artist.getArtistName());
-                artistRepository.save(artist);
+                artistsToSave.add(artist);
             }
+            artistRepository.saveAll(artistsToSave);
         }
     }
 }

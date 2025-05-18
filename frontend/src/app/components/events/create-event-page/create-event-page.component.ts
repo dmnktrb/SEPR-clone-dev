@@ -11,6 +11,8 @@ import { PerformanceCreateDto } from 'src/app/dtos/performanceCreateDto';
 import { VenueMinimalDto } from 'src/app/dtos/venueMinimalDto';
 import { EventService } from 'src/app/services/event.service';
 import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { errorFormatterService } from 'src/app/services/errorFormatterService';
 
 @Component({
   selector: 'app-create-event-page',
@@ -40,8 +42,10 @@ export class CreateEventPageComponent implements OnInit {
   venueSearchResults: VenueMinimalDto[] = [];
   isLoadingVenues = false;
   selectedVenue: VenueMinimalDto | null = null;
+  ignoreNextVenueSearch = false;
 
-  constructor(private fb: FormBuilder, private authService: AuthService, private venueService: VenueService, private eventService: EventService,  private router: Router) {
+
+  constructor(private fb: FormBuilder, private authService: AuthService, private venueService: VenueService, private eventService: EventService,  private router: Router, private notifcation: ToastrService, private errorFormatter: errorFormatterService) {
     this.eventForm = this.fb.group({
       title: ['', Validators.required],
       details: ['', Validators.required],
@@ -71,6 +75,13 @@ export class CreateEventPageComponent implements OnInit {
       distinctUntilChanged()
     )
     .subscribe(value => {
+      // If we should ignore this event, reset the flag and return
+      if (this.ignoreNextVenueSearch) {
+        this.ignoreNextVenueSearch = false;
+        return;
+      }
+      
+      // Otherwise proceed with normal search
       if (value && value.length >= 2) {
         this.searchVenues(value);
       } else {
@@ -106,10 +117,16 @@ export class CreateEventPageComponent implements OnInit {
 
   selectVenue(venue: VenueMinimalDto): void {
     this.selectedVenue = venue;
-
+  
+    // Set flag to ignore the next valueChanges event
+    this.ignoreNextVenueSearch = true;
+    
+    // Update form value
     this.performanceForm.patchValue({
       venue: venue.name
     });
+    
+    // Clear search results
     this.venueSearchResults = [];
   }
 
@@ -255,24 +272,19 @@ export class CreateEventPageComponent implements OnInit {
         artists: this.selectedArtists
       };
       
-      // Show loading indicator (optional)
-      // this.isSubmitting = true;
       
       this.eventService.createEvent(eventData, this.selectedFile || undefined)
         .subscribe({
           next: (response) => {
             console.log('Event created successfully:', response);
-            // Show success message
+            this.notifcation.success('Event created successfully', "Success");
             this.backToEvents();
-            // Hide loading indicator if you added one
-            // this.isSubmitting = false;
+
           },
           error: (error) => {
             console.error('Error creating event:', error);
             // Show error message to user
-            alert('Error creating event. Please try again later.');
-            // Hide loading indicator if you added one
-            // this.isSubmitting = false;
+            this.notifcation.error(this.errorFormatter.format(error), "Error");
           }
         });
     } else {
@@ -304,7 +316,7 @@ export class CreateEventPageComponent implements OnInit {
   backToEvents(): void {
     // Navigation logic to go back to events page
     console.log('Navigating back to events');
-    this.router.navigate(['/event/upcoming']);
+    this.router.navigate(['/events']);
   }
 
   formatDateTime(dateTimeString: string): string {
