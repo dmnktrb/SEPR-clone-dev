@@ -11,15 +11,25 @@ export class errorFormatterService {
   ) { }
 
   format(error: any): string {
-    let message = this.domSanitizer.sanitize(SecurityContext.HTML, error.error.message) ?? '';
-    if (!!error.error.errors) {
+    if (!error || !error.error) {
+      return 'An unknown error occurred.';
+    }
+  
+    let message = '';
+  
+    const errorData = error.error;
+  
+    // Check for Problem Details format
+    if (typeof errorData === 'object') {
+      message = this.domSanitizer.sanitize(SecurityContext.HTML, errorData.detail || errorData.title || 'An error occurred') ?? '';
+    } else if (typeof errorData === 'string') {
+      message = errorData;
+    }
+  
+    // Optional: Handle list of sub-errors if present
+    if (Array.isArray(errorData.errors)) {
       message += ':<ul>';
-      for (const e of error.error.errors) {
-        /* Use Angular's DomSanitizer to strip dangerous parts out of the HTML
-         * before putting it into the error message.
-         * Toastr already does this, but it can't hurt to do here too,
-         * in case the library every fails to do it.
-         */
+      for (const e of errorData.errors) {
         const sanE = this.domSanitizer.sanitize(SecurityContext.HTML, e);
         message += `<li>${sanE}</li>`;
       }
@@ -27,6 +37,7 @@ export class errorFormatterService {
     } else {
       message += '.';
     }
-    return message;
+  
+    return message || 'An error occurred.';
   }
 }
