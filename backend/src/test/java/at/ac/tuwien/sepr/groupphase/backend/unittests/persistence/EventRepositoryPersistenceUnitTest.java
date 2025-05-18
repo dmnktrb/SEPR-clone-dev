@@ -48,7 +48,7 @@ public class EventRepositoryPersistenceUnitTest {
     @Autowired
     private FloorplanRepository floorplanRepository;
 
-    private final static String EVENT_NAME = "Example Event";
+    private final static String EVENT_NAME = "Example Events";
 
 
     @Test
@@ -84,7 +84,7 @@ public class EventRepositoryPersistenceUnitTest {
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withName(EVENT_NAME)
+            .withName(EVENT_NAME + "8")
             .build();
 
         Event e = eventRepository.save(event);
@@ -137,7 +137,7 @@ public class EventRepositoryPersistenceUnitTest {
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withName(EVENT_NAME + "1")
+            .withName(EVENT_NAME + "3")
             .build();
 
         event1 = eventRepository.save(event1);
@@ -191,7 +191,7 @@ public class EventRepositoryPersistenceUnitTest {
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withName(EVENT_NAME)
+            .withName(EVENT_NAME + "4")
             .build();
 
         Floorplan floorplan = Floorplan.FloorplanBuilder.aFloorplan()
@@ -238,7 +238,7 @@ public class EventRepositoryPersistenceUnitTest {
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withName(EVENT_NAME)
+            .withName(EVENT_NAME + "2")
             .build();
 
         Floorplan floorplan1 = Floorplan.FloorplanBuilder.aFloorplan()
