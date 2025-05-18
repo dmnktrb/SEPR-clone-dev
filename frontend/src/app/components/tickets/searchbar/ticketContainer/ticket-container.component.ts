@@ -1,5 +1,4 @@
 import { ReceiptService } from "./../../../../services/receipt.service";
-import { fetch } from "./../../../../../../node_modules/@angular/build/node_modules/rxjs/src/internal/umd";
 import { myTicketDto } from "./../../../../dtos/myTicketDto";
 import { Component } from "@angular/core";
 import { Input } from "@angular/core";
