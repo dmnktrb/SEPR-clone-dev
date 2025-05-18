@@ -32,14 +32,18 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     );
 
     @Query("""
-        SELECT DISTINCT t.order.id
-        FROM Ticket t
-        JOIN t.user u
-        WHERE u.email          = :email
-        """)
-    List<Long> findOrderIdsByUserEmail(
-        @Param("email")    String email
+    SELECT DISTINCT t.order.id FROM Ticket t
+    JOIN t.user u
+    JOIN t.performance e
+    JOIN e.event k
+    WHERE u.email = :email
+    AND (:input IS NULL OR :input = '' OR LOWER(k.name) LIKE LOWER(CONCAT('%', :input, '%')))
+""")
+    List<Long> findOrderIdsByUserEmailAndOptionalInput(
+        @Param("email") String email,
+        @Param("input") String input
     );
+
 
     @Query("""
         SELECT DISTINCT t.order.id
@@ -50,6 +54,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
         WHERE u.email         = :email
           AND t.paymentStatus = :category
           AND LOWER(e.name)  LIKE LOWER(CONCAT('%', :input, '%'))
+           AND (:input IS NULL OR :input = '' OR LOWER(e.name) LIKE LOWER(CONCAT('%', :input, '%')))
         """)
     List<Long> findOrderIdsByUserEmailCategoryAndEventTitle(
         @Param("email")    String email,

@@ -41,6 +41,14 @@ public class ApplicationUser {
     @Column(nullable = false, length = 100)
     private String lastName;
 
+
+    /**
+     * The city of the user
+     */
+    @Column(nullable = true, length = 100)
+    private String city;
+
+
     /**
      * The unique email of a user.
      */

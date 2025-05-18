@@ -36,10 +36,7 @@ public class TicketEndpoint {
     //@Secured("ROLE_USER")
     @PostMapping("/search")
     public ResponseEntity<List<MyTicketDto>> getTicketsOfUserByNameAndCategory(@RequestBody SearchMyTicketsDto searchForEventsDto) {
-        System.out.println("Hallo TEsting Endpoint");
         List<MyTicketDto> myTickets = ticketService.getTicketsOfUserByNameAndCategory(searchForEventsDto);
-        System.out.println(myTickets);
-        System.out.println("hallo2"+myTickets.get(0).paymentStatusEnum());
         return ResponseEntity.ok(myTickets);
     }
 

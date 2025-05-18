@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceCancellationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceDto;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import org.slf4j.Logger;
@@ -17,5 +19,18 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     public OrderServiceImpl(OrderRepository orderRepository) {
         this.orderRepository = orderRepository;
+    }
+
+
+    public InvoiceDto fetchInvoiceByOrderId(String orderId) {
+
+
+        return null;
+    }
+
+    public InvoiceCancellationDto fetchInvoiceCancellationByOrderId(String orderId) {
+
+
+        return null;
     }
 }

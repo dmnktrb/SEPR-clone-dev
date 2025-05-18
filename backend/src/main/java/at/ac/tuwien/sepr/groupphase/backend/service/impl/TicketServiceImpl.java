@@ -41,31 +41,34 @@ public class TicketServiceImpl implements TicketService {
 
         if ("ALL".equalsIgnoreCase(searchForEventsDto.category().trim())) {
             System.out.println("I want to have all");
-            orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmail(searchForEventsDto.email());
-            System.out.println(orderIdsOfUser);
-        } else if (searchForEventsDto.input().isEmpty()) {
-            System.out.println("empty");
-            orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailAndTicketStatus(
-                searchForEventsDto.email(), status);
+            orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailAndOptionalInput(searchForEventsDto.email(), searchForEventsDto.input());
             System.out.println(orderIdsOfUser);
         } else {
-            System.out.println("nonEmpty");
             orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailCategoryAndEventTitle(
                 searchForEventsDto.email(), status, searchForEventsDto.input());
             System.out.println(orderIdsOfUser);
         }
 
         List<MyTicketDto> listOfMyTicketDtos = new ArrayList<>();
+        System.out.println("hallo");
 
-        for (Long id : orderIdsOfUser) {
-            List<TicketDto> order = this.ticketRepository.findTicketDtosByOrderId(id);
-            LocalDateTime date = this.ticketRepository.findPerformanceDateByTicketId(order.get(0).id());
-            BigDecimal totalPrice = this.ticketRepository.findTotalPriceByOrderId(id);
-            String eventName = this.ticketRepository.findEventNameByTicketId(order.get(0).id());
-            if(searchForEventsDto.category().equals("ALL")) {
-                status = this.ticketRepository.getPaymentStatusOfTicketWithId(order.get(0).id());
+        if(orderIdsOfUser != null && !orderIdsOfUser.isEmpty()) {
+            System.out.println("Test1");
+            for (Long id : orderIdsOfUser) {
+                System.out.println("Test2");
+                List<TicketDto> order = this.ticketRepository.findTicketDtosByOrderId(id);
+                System.out.println("Test3");
+                if(order != null &&  !order.isEmpty()) {
+                    LocalDateTime date = this.ticketRepository.findPerformanceDateByTicketId(order.get(0).id());
+                    BigDecimal totalPrice = this.ticketRepository.findTotalPriceByOrderId(id);
+                    String eventName = this.ticketRepository.findEventNameByTicketId(order.get(0).id());
+                    if(searchForEventsDto.category().equals("ALL")) {
+                        status = this.ticketRepository.getPaymentStatusOfTicketWithId(order.get(0).id());
+                    }
+                    listOfMyTicketDtos.add(new MyTicketDto(id, order, totalPrice, eventName, status, date));
+                }
+
             }
-            listOfMyTicketDtos.add(new MyTicketDto(id, order, totalPrice, eventName, status, date));
         }
 
         return listOfMyTicketDtos;

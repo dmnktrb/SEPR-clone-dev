@@ -13,7 +13,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.springframework.cglib.core.Local;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -35,6 +38,12 @@ public class Order {
      */
     @Column(nullable = false)
     private float price;
+
+    /**
+     * The date of the order.
+     */
+    @Column(nullable = false)
+    private LocalDateTime orderDate;
 
     /**
      * The user who placed the order.
@@ -71,6 +80,14 @@ public class Order {
      */
     public Long getId() {
         return id;
+    }
+
+    public LocalDateTime getOrderDate() {
+        return this.orderDate;
+    }
+
+    public LocalDateTime setOrderDate(LocalDateTime orderDate) {
+        return this.orderDate = orderDate;
     }
 
     /**

@@ -2,7 +2,7 @@
 
     <div class="ticket-grid">
 
-        <div *ngFor="let ticketcontainer of myTicketsContainer" class="ticket-card">
+        <div *ngFor="let ticketcontainer of myTicketsContainer; index as idx" class="ticket-card">
             <div class="event-header">
                 <h2 class="event-title">{{ticketcontainer.eventName}}</h2>
                 <h1 class="performance-date">
@@ -53,11 +53,45 @@
 
                     </div>
 
-                    <button class="action-button" (click)="generatePDF()">Generate PDF</button>
+
                 </div>
+
+                <div *ngIf="ticketcontainer.paymentStatusEnum === 'PAYED'" class="dropdown">
+                    <button class="dropdown-button">
+                        Actions ▾
+                    </button>
+                    <div class="dropdown-content">
+                        <button>Cancel Tickets</button>
+                        <button>Edit Seats</button>
+                        <button (click)="generateInvoicePDF(ticketcontainer.orderId)">Generate Invoice</button>
+                    </div>
+                </div>
+
+                <div *ngIf="ticketcontainer.paymentStatusEnum === 'RESERVED'" class="dropdown">
+                    <button class="dropdown-button">
+                        Actions ▾
+                    </button>
+                    <div class="dropdown-content">
+                        <button>Cancel Tickets</button>
+                        <button>Edit Seats</button>
+                        <button>Buy Tickets</button>
+                    </div>
+                </div>
+
+                <div *ngIf="ticketcontainer.paymentStatusEnum === 'CANCELLED'" class="dropdown">
+                    <button class="dropdown-button">
+                        Actions ▾
+                    </button>
+                    <div class="dropdown-content">
+                        <button (click)="generateCancellationPDF(ticketcontainer.orderId)">Generate Cancellation
+                            Invoice</button>
+                    </div>
+                </div>
+
 
             </div>
         </div>
 
     </div>
+
 </div>
