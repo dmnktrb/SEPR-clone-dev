@@ -239,4 +239,29 @@ public class PerformanceServiceUnitTest {
             () -> assertTrue(resultList.get(0).price() <= 1000L)
         );
     }
+
+    @Test
+    @Transactional
+    public void getPerformancesByFilters_withTooLowMaxPrice_returnsCorrectlyNothing() throws Exception {
+        Event event = eventRepository.getEventByName(EVENT_NAME);
+        Venue venue = venueRepository.getVenueByName(VENUE_NAME);
+
+        // Build filter DTO
+        SearchForPerformanceDto filters = new SearchForPerformanceDto(
+            LocalDate.now().plusDays(3),
+            LocalDate.now().plusDays(6),
+            800L, // Only economical seats (800L) for this performance, so shouldn't pick performance
+            event.getId(),
+            venue.getId()
+        );
+
+        // Call service
+        Stream<PerformanceInfoDto> result = performanceService.getPerformancesByFilters(filters);
+
+        List<PerformanceInfoDto> resultList = result.toList();
+
+        assertAll(
+            () -> assertEquals(0, resultList.size())
+        );
+    }
 }

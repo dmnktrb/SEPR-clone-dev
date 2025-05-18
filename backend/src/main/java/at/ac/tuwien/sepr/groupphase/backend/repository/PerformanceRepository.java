@@ -29,18 +29,36 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @param venueId   id of the venue the performance should take place at
      * @return all events that match filters
      */
-    @Query("SELECT p from Performance p"
-        + " JOIN p.event e"
-        + " JOIN p.venue v"
-        + " WHERE (:startDate IS NULL OR p.startDate >= :startDate)"
-        + " AND (:endDate IS NULL OR p.endDate <= :endDate)"
-        + " AND (:eventId IS NULL OR e.id = :eventId) "
-        + " AND (:venueId IS NULL OR v.id = :venueId) "
-        + " AND ("
-        + "  (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan) > "
-        + "  (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p)"
-        + " )"
-        )
+    @Query("SELECT p from Performance p "
+        + "JOIN p.event e "
+        + "JOIN p.venue v "
+        + "WHERE (:startDate IS NULL OR p.startDate >= :startDate) "
+        + "AND (:endDate IS NULL OR p.endDate <= :endDate) "
+        + "AND (:eventId IS NULL OR e.id = :eventId) "
+        + "AND (:venueId IS NULL OR v.id = :venueId) "
+        + "AND ("
+        + "  ("
+        + "    (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDARD) > "
+        + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDARD)"
+        + "    AND p.standardPrice <= :maxPrice"
+        + "  ) OR "
+        + "  ("
+        + "    (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP) > "
+        + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP)"
+        + "    AND p.vipPrice <= :maxPrice"
+        + "  ) OR "
+        + "  ("
+        + "    (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.ECONOMICAL) > "
+        + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.ECONOMICAL)"
+        + "    AND p.economicalPrice <= :maxPrice"
+        + "  ) OR "
+        + "  ("
+        + "    (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDING) > "
+        + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDING)"
+        + "    AND p.standingPrice <= :maxPrice"
+        + "  ) "
+        + ")"
+    )
     List<Performance> findPerformancesByFilters(
         @Param("startDate") LocalDateTime startDate,
         @Param("endDate") LocalDateTime endDate,

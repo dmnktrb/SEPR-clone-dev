@@ -123,7 +123,7 @@ public class PerformanceRepositoryPersistenceUnitTest {
         List<Performance> result = performanceRepository.findPerformancesByFilters(
             LocalDate.now().plusDays(1).atStartOfDay(),
             LocalDate.now().plusDays(10).atStartOfDay(),
-            100000L,
+            Long.MAX_VALUE,
             event.getId(),
             venue.getId()
         );
