@@ -2,13 +2,12 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * Data Transfer Object for updating personal information of a user.
+ * Data Transfer Object for user profile update without password fields.
  */
 public record UserUpdateDto(
     @NotBlank(message = "First name is required")
@@ -19,23 +18,18 @@ public record UserUpdateDto(
     @Size(max = 100, message = "Last name cannot exceed 100 characters")
     String lastName,
 
-    @Pattern(
-        regexp = "^[A-ZÄÖÜ][a-zäöüßA-ZÄÖÜ\\-'. ]{1,49}$",
-        message = "Invalid city name format"
-    )
-    String city,
+    @NotBlank(message = "Email is required")
+    @Email(message = "Please provide a valid email address")
+    @Size(max = 100, message = "Email cannot exceed 100 characters")
+    String email,
 
-    @Pattern(
-        regexp = "^[A-ZÄÖÜa-zäöüß0-9][A-Za-zÄÖÜäöüß0-9 '\\-.]{1,49}$",
-        message = "Invalid street name format"
-    )
+    // Optional address fields
     String street,
 
     @Pattern(regexp = "^[0-9]{1,5}([a-zA-Z]{0,2})?([/\\- ][0-9a-zA-Z]{1,4})?$",
         message = "Invalid house number format")
     String houseNr,
 
-    @Min(value = 0, message = "Zip code must not be negative")
     @Max(value = 9999, message = "Zip code must be at most 9999")
     Integer zipCode,
 
@@ -47,13 +41,11 @@ public record UserUpdateDto(
         return "UserUpdateDto["
             + "firstName='" + firstName + '\''
             + ", lastName='" + lastName + '\''
-            + ", city='" + city + '\''
+            + ", email='" + email + '\''
             + ", street='" + street + '\''
             + ", houseNr=" + houseNr
             + ", zipCode=" + zipCode
             + ", country='" + country + '\''
             + ']';
     }
-
-
 }
