@@ -94,6 +94,10 @@ export class NewspageComponent implements OnInit {
     }
   }
 
+  isLoggedIn(): boolean {
+    return this.authService.isLoggedIn();
+  }
+
   /**
    * Returns a filtered list of newspages based on draft status.
    * Also calculates the count of drafts and published news.
@@ -116,7 +120,7 @@ export class NewspageComponent implements OnInit {
    * @param id the ID of the newspage
    */
   public markNewsPageAsRead(id: number) {
-    if (!this.isNewsRead(id)) {
+    if (!this.isNewsRead(id) && this.isLoggedIn()) {
       console.log('markNewsPageAsRead called with id:', id);
       this.applicationUserService.markNewsAsRead(id, this.authService.getUserEmail())
         .subscribe(
@@ -153,46 +157,59 @@ export class NewspageComponent implements OnInit {
    * Loads newspages based on read/unread status and active tab.
    */
   private loadNewsPage() {
-    this.readIds = [];
-    this.getReadNewsByUser().subscribe({
-      next: (user: ReadNewsByUser) => {
-        user.readNews.forEach(readNew => {
-          this.readIds.push(readNew.id);
-        });
+    if (this.isLoggedIn()) {
+      this.readIds = [];
+      this.getReadNewsByUser().subscribe({
+        next: (user: ReadNewsByUser) => {
+          user.readNews.forEach(readNew => {
+            this.readIds.push(readNew.id);
+          });
 
-        if (this.readIds.length > 0 && this.activeTab === 'news') {
-          this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
-            next: (NewsPage: NewsPage[]) => {
-              this.newsPage = NewsPage;
-            },
-            error: error => {
-              this.defaultServiceErrorHandling(error);
-            }
-          });
-        } else if (this.activeTab === 'past') {
-          this.getReadNewsByUser().subscribe({
-            next: (user: ReadNewsByUser) => {
-              this.newsPage = user.readNews;
-            },
-            error: error => {
-              this.defaultServiceErrorHandling(error);
-            }
-          });
-        } else {
-          this.newsPageService.getNewspageSimple().subscribe({
-            next: (NewsPage: NewsPage[]) => {
-              this.newsPage = NewsPage;
-            },
-            error: error => {
-              this.defaultServiceErrorHandling(error);
-            }
-          });
+          if (this.readIds.length > 0 && this.activeTab === 'news') {
+            this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
+              next: (NewsPage: NewsPage[]) => {
+                this.newsPage = NewsPage;
+              },
+              error: error => {
+                this.defaultServiceErrorHandling(error);
+              }
+            });
+          } else if (this.activeTab === 'past') {
+            this.getReadNewsByUser().subscribe({
+              next: (user: ReadNewsByUser) => {
+                this.newsPage = user.readNews;
+              },
+              error: error => {
+                this.defaultServiceErrorHandling(error);
+              }
+            });
+          } else {
+            this.newsPageService.getNewspageSimple().subscribe({
+              next: (NewsPage: NewsPage[]) => {
+                this.newsPage = NewsPage;
+              },
+              error: error => {
+                this.defaultServiceErrorHandling(error);
+              }
+            });
+          }
+        },
+        error: error => {
+          this.defaultServiceErrorHandling(error);
         }
-      },
-      error: error => {
-        this.defaultServiceErrorHandling(error);
-      }
-    });
+      });
+    } else {
+      console.log("else")
+      this.newsPageService.getNewspageSimpleNonDraft().subscribe({
+        next: (NewsPage: NewsPage[]) => {
+          this.newsPage = NewsPage;
+          console.log(this.newsPage)
+        },
+        error: error => {
+          this.defaultServiceErrorHandling(error);
+        }
+      });
+    }
   }
 
   /**

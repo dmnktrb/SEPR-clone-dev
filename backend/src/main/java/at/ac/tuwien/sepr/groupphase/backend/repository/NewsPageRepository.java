@@ -64,4 +64,11 @@ public interface NewsPageRepository extends JpaRepository<NewsPage, Long> {
     Optional<NewsPage> findByIdWithImagesAndEvents(@Param("id") Long id);
 
     Long id(Long id);
+
+    @Query("SELECT DISTINCT np FROM NewsPage np "
+        + "LEFT JOIN FETCH np.images "
+        + "LEFT JOIN FETCH np.events "
+        + "WHERE np.isDraft = false")
+    List<NewsPage> findByIsDraftIsFalseWithRelations();
+
 }

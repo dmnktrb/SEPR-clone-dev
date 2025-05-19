@@ -30,6 +30,14 @@ export class NewsPageService {
     return this.httpClient.get<NewsPage[]>(`${this.newsPageBaseUri}/simple`);
   }
 
+
+  /**
+   * Loads simplified list of news pages from the backend no images are included directly.
+   */
+  getNewspageSimpleNonDraft(): Observable<NewsPage[]> {
+    return this.httpClient.get<NewsPage[]>(`${this.newsPageBaseUri}/notDraft`);
+  }
+
   /**
    * Retrieves full details of a specific news page by ID.
    * @param id the ID of the news page

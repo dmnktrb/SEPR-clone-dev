@@ -58,4 +58,5 @@ public interface VenueRepository extends JpaRepository<Venue, Long> {
     @Modifying
     @Query("DELETE FROM Venue v WHERE v.id < 0 ")
     void deleteTestData();
+
 }

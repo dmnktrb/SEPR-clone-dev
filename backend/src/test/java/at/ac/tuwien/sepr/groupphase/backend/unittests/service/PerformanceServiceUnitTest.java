@@ -146,11 +146,9 @@ public class PerformanceServiceUnitTest {
     @Test
     @Transactional
     public void getAllPerformancesOfVenue_WithIncorrectVenue_GivesBackNothing() {
-
-        List<SimplePerformanceDto> result = performanceService.getAllPerformancesOfVenue(-100L);
-
-        assertAll(
-            () -> assertTrue(result.isEmpty())
+        assertThrows(NotFoundException.class, () -> {
+                performanceService.getAllPerformancesOfVenue(-100L);
+            }
         );
     }
 
