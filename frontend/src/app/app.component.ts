@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { initFlowbite } from 'flowbite';
 import { ModalService } from '../app/services/modal.service';
+import { Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
 
 
 @Component({
@@ -10,6 +12,8 @@ import { ModalService } from '../app/services/modal.service';
   standalone: false
 })
 export class AppComponent implements OnInit {
+
+  layoutType: 'default' | 'middle' = 'default';
   title = 'SE PR Group Phase';
 
   modalVisible = false;
@@ -21,7 +25,7 @@ export class AppComponent implements OnInit {
     confirmColor: ''
   };
 
-  constructor(private modalService: ModalService) {}
+  constructor(private modalService: ModalService, private router: Router) {}
 
   ngOnInit(): void {
   initFlowbite();
@@ -37,6 +41,19 @@ export class AppComponent implements OnInit {
     this.modalVisible = true;
     document.body.style.overflow = 'hidden';
   });
+
+  this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => {
+        const url = event.urlAfterRedirects;
+
+        if (url.startsWith('/login') || url.startsWith('/register') || url.startsWith('/newspage/create')) {
+          this.layoutType = 'middle';
+        } else {
+          this.layoutType = 'default';
+        }
+      });
+  
 }
 
 handleModalResult(result: boolean) {
