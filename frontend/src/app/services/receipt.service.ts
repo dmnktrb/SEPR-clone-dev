@@ -56,6 +56,14 @@ export class ReceiptService {
   }
     */
 
+  /**
+   * Creates an invoice (Receipt) for the given order ID.
+   * Sends a POST request to the backend to generate a receipt
+   * for the specified order.
+   *
+   * @param orderId - The ID of the order for which the receipt should be created.
+   * @returns An Observable containing the server response (e.g. the generated receipt)
+   */
   fetchCreateInvoiceByOrderId(orderId: number): Observable<any> {
     return this.httpClient.post<any>(
       `${this.receiptBaseUri}/invoice/${orderId}`,
@@ -63,6 +71,14 @@ export class ReceiptService {
     );
   }
 
+  /**
+   * Creates a cancellation invoice for the given order ID.
+   * Sends a POST request to the backend to generate a cancellation receipt
+   * for the specified order.
+   *
+   * @param orderId - The ID of the order for which the cancellation receipt should be created.
+   * @returns An Observable containing the server response (e.g. the generated cancellation receipt)
+   */
   fetchCreateInvoiceCancellationByOrderId(orderId: number): Observable<any> {
     return this.httpClient.post<any>(
       `${this.receiptBaseUri}/invoice/cancellation/${orderId}`,

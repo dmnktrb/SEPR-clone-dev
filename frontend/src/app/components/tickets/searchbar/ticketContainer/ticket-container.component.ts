@@ -16,6 +16,10 @@ import { OnInit } from "@angular/core";
   styleUrl: "./ticket-container.component.css",
 })
 export class TicketContainerComponent {
+  /**
+   * Input property that holds an array of ticket data for the current user.
+   * This data can be used to display or manage tickets within the component.
+   */
   @Input() myTicketsContainer: myTicketDto[] = [];
 
   constructor(
@@ -23,6 +27,11 @@ export class TicketContainerComponent {
     private receiptService: ReceiptService
   ) {}
 
+  /**
+   * Generates a PDF invoice for the given order.
+   *
+   * @param orderId - The ID of the order for which the invoice should be generated.
+   */
   generateInvoicePDF(orderId: number) {
     this.receiptService
       .fetchCreateInvoiceByOrderId(orderId)
@@ -31,6 +40,11 @@ export class TicketContainerComponent {
       });
   }
 
+  /**
+   * Generates a PDF cancellation invoice for the given order.
+   *
+   * @param orderId - The ID of the order for which the cancellation invoice should be generated.
+   */
   generateCancellationPDF(orderId: number) {
     this.receiptService
       .fetchCreateInvoiceCancellationByOrderId(orderId)

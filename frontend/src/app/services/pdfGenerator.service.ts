@@ -8,6 +8,10 @@ import { InvoiceCancellationDto } from "../dtos/invoiceCancellationDto";
   providedIn: "root",
 })
 export class PdfGeneratorService {
+  /**
+   * Generates a PDF invoice document based on the provided invoice data.
+   * @param InvoiceDto The invoice data
+   */
   generateInvoicePDF(InvoiceDto: InvoiceDto) {
     const doc = new jsPDF() as jsPDF & {
       lastAutoTable?: {
@@ -15,15 +19,11 @@ export class PdfGeneratorService {
       };
     };
 
-    // Logo / Titel
     doc.setFontSize(18);
     doc.setTextColor(44, 62, 80);
     doc.setFont("helvetica", "bold");
     doc.text("Ticketline Invoice", 14, 20);
 
-    // Linie unter Titel
-
-    // Allgemeine Infos
     doc.setFontSize(11);
     doc.setFont("helvetica", "normal");
     const year = new Date(InvoiceDto?.invoiceDate).getFullYear();
@@ -39,9 +39,8 @@ export class PdfGeneratorService {
     doc.text(`Customer Number: TL-Customer-${InvoiceDto?.customerId}`, 14, 42);
     doc.text(`Contact Person: Friedrich Gauss`, 14, 48);
     doc.text(`Contact E-Mail: friedrichgauss8888@gmail.com`, 14, 54);
-    doc.line(14, 22 + 40, 200, 22 + 40);
+    doc.line(14, 62, 200, 62);
 
-    // Billed To / From
     doc.setFont("helvetica", "bold");
     doc.text("Billed To", 14, 70);
     doc.text("From", 110, 70);
@@ -65,10 +64,8 @@ export class PdfGeneratorService {
     doc.text("Favoritenstraße 13", 110, 88);
     doc.text("Austria, Vienna", 110, 94);
 
-    // Linie unter Adressen
     doc.line(14, 100, 200, 100);
 
-    // Event info
     doc.setFont("helvetica", "bold");
     doc.text("Event:", 14, 110);
     doc.setFont("helvetica", "normal");
@@ -91,10 +88,8 @@ export class PdfGeneratorService {
     })}`;
     doc.text(`${formattedDate}`, 42, 122);
 
-    // Linie unter Event Info
     doc.line(14, 127, 200, 127);
 
-    // Tabelle der Tickets
     autoTable(doc, {
       startY: 134,
       head: [["Description", "Quantity", "Unit Price", "USt.", "Amount"]],
@@ -112,11 +107,9 @@ export class PdfGeneratorService {
       },
     });
 
-    // Linie unter Tabelle
     const finalY = doc.lastAutoTable?.finalY || 140;
     doc.line(14, finalY + 9, 200, finalY + 9);
 
-    // Gesamtsumme & Details
     doc.text(`Order Details TL-Order: ${InvoiceDto?.orderId}`, 14, finalY + 18);
     receiptDate = new Date(InvoiceDto?.orderDate);
     formattedDate = `${receiptDate.toLocaleDateString(
@@ -127,13 +120,11 @@ export class PdfGeneratorService {
     })}`;
     doc.text(`Order Date: ${formattedDate}`, 14, finalY + 24);
 
-    // 1. Subtotal berechnen aus allen Ticketpreisen
     const subtotal = InvoiceDto.order.reduce(
       (sum, ticket) => sum + ticket.price / 1.2,
       0
     );
 
-    // 2. Steuerbeträge (USt. 20%) nach einzigartigen Preisen gruppieren
     const taxByPrice: { [price: number]: number } = {};
     InvoiceDto.order.forEach((ticket) => {
       const price = ticket.price;
@@ -142,18 +133,15 @@ export class PdfGeneratorService {
       }
     });
 
-    // 3. Gesamte Steuer berechnen (optional – für Total)
     const totalTax = Object.entries(taxByPrice).reduce(
       (sum, [, tax]) => sum + tax,
       0
     );
 
-    // 4. Ausgabe ins PDF
     doc.setFont("helvetica", "bold");
     doc.text("Subtotal:", 163, finalY + 18, { align: "right" });
     doc.text(`€ ${subtotal.toFixed(2)}`, 185, finalY + 18, { align: "right" });
 
-    // 5. USt. je Preisstufe (einmalig je Preis anzeigen)
     doc.setFont("helvetica", "normal");
     let taxY = finalY + 24;
     Object.entries(taxByPrice).forEach(([price, tax]) => {
@@ -170,11 +158,10 @@ export class PdfGeneratorService {
       align: "right",
     });
 
-    // Fußnote
     doc.setFontSize(9);
     doc.setFont("helvetica", "italic");
     doc.text(
-      "Please note that tickets can only be cancelled up to 24 hours before the event. Thank your for your pruchase",
+      "Please note that tickets can only be cancelled up to 24 hours before the event. Thank you for your purchase.",
       26,
       finalY + 50
     );
@@ -182,6 +169,10 @@ export class PdfGeneratorService {
     doc.save("ticketline_invoice.pdf");
   }
 
+  /**
+   * Generates a PDF cancellation document for a previously issued invoice.
+   * @param InvoiceCancellationDto The cancellation data
+   */
   generateCancellationPDF(InvoiceCancellationDto: InvoiceCancellationDto) {
     const doc = new jsPDF() as jsPDF & {
       lastAutoTable?: {
@@ -189,15 +180,11 @@ export class PdfGeneratorService {
       };
     };
 
-    // Logo / Titel
     doc.setFontSize(18);
     doc.setTextColor(44, 62, 80);
     doc.setFont("helvetica", "bold");
-    doc.text("Ticketline Invoice", 14, 20);
+    doc.text("Ticketline Cancellation Invoice", 14, 20);
 
-    // Linie unter Titel
-
-    // Allgemeine Infos
     doc.setFontSize(11);
     doc.setFont("helvetica", "normal");
     const year = new Date(
@@ -223,9 +210,8 @@ export class PdfGeneratorService {
     );
     doc.text(`Contact Person: Friedrich Gauss`, 14, 48);
     doc.text(`Contact E-Mail: friedrichgauss8888@gmail.com`, 14, 54);
-    doc.line(14, 22 + 40, 200, 22 + 40);
+    doc.line(14, 62, 200, 62);
 
-    // Billed To / From
     doc.setFont("helvetica", "bold");
     doc.text("Billed To", 14, 70);
     doc.text("From", 110, 70);
@@ -249,10 +235,8 @@ export class PdfGeneratorService {
     doc.text("Favoritenstraße 13", 110, 88);
     doc.text("Austria, Vienna", 110, 94);
 
-    // Linie unter Adressen
     doc.line(14, 100, 200, 100);
 
-    // Event info
     doc.setFont("helvetica", "bold");
     doc.text("Event:", 14, 110);
     doc.setFont("helvetica", "normal");
@@ -275,10 +259,8 @@ export class PdfGeneratorService {
     })}`;
     doc.text(`${formattedDate}`, 42, 122);
 
-    // Linie unter Event Info
     doc.line(14, 127, 200, 127);
 
-    // Tabelle der Tickets
     autoTable(doc, {
       startY: 134,
       head: [["Description", "Quantity", "Unit Price", "USt.", "Amount"]],
@@ -296,11 +278,9 @@ export class PdfGeneratorService {
       },
     });
 
-    // Linie unter Tabelle
     const finalY = doc.lastAutoTable?.finalY || 140;
     doc.line(14, finalY + 9, 200, finalY + 9);
 
-    // Gesamtsumme & Details
     doc.text(
       `Order Details TL-Order: ${InvoiceCancellationDto?.orderId}`,
       14,
@@ -314,13 +294,12 @@ export class PdfGeneratorService {
       minute: "2-digit",
     })}`;
     doc.text(`Order Date: ${formattedDate}`, 14, finalY + 24);
-    // 1. Subtotal berechnen aus allen Ticketpreisen
+
     const subtotal = InvoiceCancellationDto.order.reduce(
       (sum, ticket) => sum + ticket.price / 1.2,
       0
     );
 
-    // 2. Steuerbeträge (USt. 20%) nach einzigartigen Preisen gruppieren
     const taxByPrice: { [price: number]: number } = {};
     InvoiceCancellationDto.order.forEach((ticket) => {
       const price = ticket.price;
@@ -329,18 +308,15 @@ export class PdfGeneratorService {
       }
     });
 
-    // 3. Gesamte Steuer berechnen (optional – für Total)
     const totalTax = Object.entries(taxByPrice).reduce(
       (sum, [, tax]) => sum + tax,
       0
     );
 
-    // 4. Ausgabe ins PDF
     doc.setFont("helvetica", "bold");
     doc.text("Subtotal:", 163, finalY + 18, { align: "right" });
     doc.text(`€ ${subtotal.toFixed(2)}`, 185, finalY + 18, { align: "right" });
 
-    // 5. USt. je Preisstufe (einmalig je Preis anzeigen)
     doc.setFont("helvetica", "normal");
     let taxY = finalY + 24;
     Object.entries(taxByPrice).forEach(([price, tax]) => {
@@ -357,7 +333,6 @@ export class PdfGeneratorService {
       align: "right",
     });
 
-    // Fußnote
     doc.setFontSize(9);
     doc.setFont("helvetica", "italic");
     doc.text(
@@ -366,6 +341,6 @@ export class PdfGeneratorService {
       finalY + 50
     );
 
-    doc.save("ticketline_invoice.pdf");
+    doc.save("ticketline_cancellation_invoice.pdf");
   }
 }

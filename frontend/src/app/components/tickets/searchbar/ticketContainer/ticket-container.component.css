@@ -259,7 +259,6 @@
   border-radius: 6px;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
   z-index: 9999;
-  /* Statt top: 100%, nach oben öffnen: */
   bottom: 100%;
   width: 100%;
   left: 0;
