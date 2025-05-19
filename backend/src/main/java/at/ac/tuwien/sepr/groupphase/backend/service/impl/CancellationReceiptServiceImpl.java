@@ -13,6 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.CancellationReceiptService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReceiptService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,5 +72,22 @@ public class CancellationReceiptServiceImpl implements CancellationReceiptServic
             orders,
             invoice.getPaymentStatusEnum()
         );
+    }
+
+    @Transactional
+    @Scheduled(cron = "0 0 0 * * ?")
+    public void cleanupOldReceiptsAndCancellations() {
+        LocalDateTime cutoffDate = LocalDateTime.now().minusYears(3);
+
+        receiptRepository.deleteReceiptsOlderThanWithoutCancellation(cutoffDate);
+
+        List<Long> receiptIdsToDelete = receiptRepository.findReceiptIdsWithLatestCancellationOlderThan(cutoffDate);
+
+        if (!receiptIdsToDelete.isEmpty()) {
+            receiptCancellationRepository.deleteCancellationReceiptsByReceiptIds(receiptIdsToDelete);
+            receiptRepository.deleteReceiptsByIds(receiptIdsToDelete);
+        }
+
+        receiptCancellationRepository.deleteOldCancellationReceiptsExceptLatest(cutoffDate);
     }
 }

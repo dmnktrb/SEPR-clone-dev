@@ -6,10 +6,12 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Receipt;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -70,4 +72,25 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
 
     @Query("SELECT o.user FROM Order o WHERE o.id = :orderId")
     ApplicationUser findUserByOrderId(@Param("orderId") Long orderId);
+
+    @Modifying
+    @Query("""
+        DELETE FROM Receipt r
+        WHERE r.invoiceDate < :cutoffDate
+        AND r.id NOT IN (SELECT cr.receipt.id FROM CancellationReceipt cr)
+    """)
+     void deleteReceiptsOlderThanWithoutCancellation(@Param("cutoffDate") LocalDateTime cutoffDate);
+
+
+    @Query("""
+        SELECT r.id FROM Receipt r
+        WHERE EXISTS (SELECT 1 FROM CancellationReceipt cr WHERE cr.receipt = r)
+        AND (SELECT MAX(cr.invoiceCancellationDate) FROM CancellationReceipt cr WHERE cr.receipt = r) < :cutoffDate
+    """)
+    List<Long> findReceiptIdsWithLatestCancellationOlderThan(@Param("cutoffDate") LocalDateTime cutoffDate);
+
+
+    @Modifying
+    @Query("DELETE FROM Receipt r WHERE r.id IN :receiptIds")
+    int deleteReceiptsByIds(@Param("receiptIds") List<Long> receiptIds);
 }

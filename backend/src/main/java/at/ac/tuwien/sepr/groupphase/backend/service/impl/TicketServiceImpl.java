@@ -40,13 +40,10 @@ public class TicketServiceImpl implements TicketService {
 
 
         if ("ALL".equalsIgnoreCase(searchForEventsDto.category().trim())) {
-            System.out.println("I want to have all");
             orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailAndOptionalInput(searchForEventsDto.email(), searchForEventsDto.input());
-            System.out.println(orderIdsOfUser);
         } else {
             orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailCategoryAndEventTitle(
                 searchForEventsDto.email(), status, searchForEventsDto.input());
-            System.out.println(orderIdsOfUser);
         }
 
         List<MyTicketDto> listOfMyTicketDtos = new ArrayList<>();
@@ -85,4 +82,5 @@ public class TicketServiceImpl implements TicketService {
             throw new RuntimeException("Ungültiger PaymentStatus: " + statusString, e);
         }
     }
+
 }

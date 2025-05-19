@@ -8,15 +8,9 @@
   </main>
 
   <!--Modal to confirm-->
-  <app-confirmation-modal
-    *ngIf="modalVisible"
-    [title]="modalData.title"
-    [message]="modalData.message"
-    [confirmText]="modalData.confirmText"
-    [cancelText]="modalData.cancelText"
-    [confirmColor]="modalData.confirmColor"
-    (confirmed)="handleModalResult($event)"
-  ></app-confirmation-modal>
+  <app-confirmation-modal *ngIf="modalVisible" [title]="modalData.title" [message]="modalData.message"
+    [confirmText]="modalData.confirmText" [cancelText]="modalData.cancelText" [confirmColor]="modalData.confirmColor"
+    (confirmed)="handleModalResult($event)"></app-confirmation-modal>
 
   <!-- Footer mit Abstand nach oben -->
   <app-footer class="pt-4"></app-footer>
