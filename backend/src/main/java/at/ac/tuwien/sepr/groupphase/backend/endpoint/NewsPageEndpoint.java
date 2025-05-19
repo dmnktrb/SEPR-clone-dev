@@ -13,6 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.NewsPageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.annotation.security.PermitAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,20 +60,28 @@ public class NewsPageEndpoint {
     /**
      * Retrieves all news pages as simple DTOs.
      */
-    @Secured("ROLE_USER")
+    @PermitAll
     @GetMapping
-    @Operation(summary = "Get list of newsPage without details", security = @SecurityRequirement(name = "apiKey"))
+    @Operation(summary = "Get list of newsPage without details")
     public List<SimpleNewsPageDto> findAll() {
         LOGGER.info("GET /api/v1/newsPages");
         return newsPageMapper.newsPageToSimpleNewsPageDto(newsPageService.findAll());
     }
 
+    @PermitAll
+    @GetMapping(path = "/notDraft")
+    @Operation(summary = "Gest a simplified list of all NewsPages that are not frafts")
+    public List<NewsPageCreationResponseDto> findAllNotDraft() {
+        LOGGER.info("GET /api/v1/newsPages/notDraft");
+        return newsPageService.findAllNotDraft();
+    }
+
     /**
      * Retrieves all news pages and maps them into response DTOs with image and event references.
      */
-    @Secured("ROLE_USER")
+    @PermitAll
     @GetMapping(path = "/simple")
-    @Operation(summary = "Get list of newsPage without details", security = @SecurityRequirement(name = "apiKey"))
+    @Operation(summary = "Get list of newsPage without details")
     public List<NewsPageCreationResponseDto> findAllResponseDto() {
         LOGGER.info("GET /api/v1/newsPages/simple");
         List<SimpleNewsPageDto> newspages = newsPageMapper.newsPageToSimpleNewsPageDto(newsPageService.findAllWithImages());
@@ -86,7 +95,7 @@ public class NewsPageEndpoint {
     /**
      * Returns a specific image blob for a news page image.
      */
-    @Secured("ROLE_USER")
+    @PermitAll
     @GetMapping(path = "/image/{id}")
     public ResponseEntity<byte[]> getImage(@PathVariable("id") Long id) throws ValidationException {
         Image image = this.newsPageService.findOneImageLinkedToNewsPageByItsId(id);
@@ -109,9 +118,9 @@ public class NewsPageEndpoint {
     /**
      * Gets detailed information about a single news page by ID.
      */
-    @Secured("ROLE_USER")
+    @PermitAll
     @GetMapping(value = "/{id}")
-    @Operation(summary = "Get detailed information about a specific newsPage", security = @SecurityRequirement(name = "apiKey"))
+    @Operation(summary = "Get detailed information about a specific newsPage")
     public DetailedNewsPageDto find(@PathVariable(name = "id") Long id) throws ValidationException {
         LOGGER.info("GET /api/v1/newsPages/{}", id);
         return newsPageMapper.newsPageToDetailedNewsPageDto(newsPageService.findOne(id));
@@ -120,7 +129,7 @@ public class NewsPageEndpoint {
     /**
      * Retrieves a specific news page as a creation response DTO.
      */
-    @Secured("ROLE_USER")
+    @PermitAll
     @GetMapping(value = "/{id}/simple")
     public NewsPageCreationResponseDto findResponseDto(@PathVariable(name = "id") Long id) throws ValidationException {
         LOGGER.info("GET /api/v1/newsPages/id/simple");
@@ -149,7 +158,7 @@ public class NewsPageEndpoint {
             id, title, summary, text, isDraft, filetypes, eventIdsJson);
 
         DetailedNewsPageDto newspageDto = this.newsPageMapper.mapToDetailedNewsPageDto(id, title, summary, text, isDraft, image, filetypes, eventIdsJson);
-        DetailedNewsPageDto savedNewsPage =  this.newsPageService.publishNewsPage(newspageDto);
+        DetailedNewsPageDto savedNewsPage = this.newsPageService.publishNewsPage(newspageDto);
         return this.newsPageMapper.mapToResponseDto(savedNewsPage);
     }
 

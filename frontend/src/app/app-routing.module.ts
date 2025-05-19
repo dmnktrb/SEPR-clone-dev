@@ -26,7 +26,6 @@ const routes: Routes = [
   { path: "register", component: RegisterComponent },
   {
     path: "newspage",
-    canActivate: mapToCanActivate([AuthGuard]),
     component: NewspageComponent,
   },
   {

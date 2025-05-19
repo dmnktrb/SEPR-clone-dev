@@ -11,7 +11,7 @@
 <div class="mt-0 mb-2 w-full">
 
   <!-- Tab Buttons -->
-  <div class="flex flex-wrap gap-2 p-2 bg-[#020D2B] rounded-xl mx-4">
+  <div class="flex flex-wrap gap-2 p-2 bg-[#020D2B] rounded-xl mx-4" *ngIf="isLoggedIn()">
     <button
       (click)="changeActiveTab('news')"
       [ngClass]="activeTab === 'news' ? 'bg-indigo-700 text-white' : 'text-gray-400'"
