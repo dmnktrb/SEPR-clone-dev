@@ -1,4 +1,4 @@
-<div class="min-h-screen flex flex-col">
+<div class="flex flex-col">
   <!-- Error Alert -->
   <div *ngIf="error" class="bg-red-600 text-white px-4 py-3 mt-10 rounded relative" role="alert">
     <strong class="font-bold">Error! </strong> {{ errorMessage }}
@@ -8,7 +8,7 @@
   </div>
 
 <body class="color">
-<div *ngIf="isAdmin()" class="bg-[#302e53] p-6 max-w-4xl rounded-xl shadow-md space-y-6 mt-10 mx-auto">
+<div *ngIf="isAdmin()" class="bg-[#302e53] p-6 max-w-4xl rounded-xl shadow-md space-y-6 mx-auto">
 
   <h2 class="text-xl font-semibold text-white">Newspage</h2>
 
