@@ -1,11 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import jakarta.validation.constraints.NotBlank;
+
+import java.util.List;
+import java.util.UUID;
 
 /**
  * DTO containing download URL and reservation number after ticket action.
  */
 public record PurchaseTicketResponseDto(
-    @NotBlank String downloadUrl,
-    Long reservationNumber
+    List<UUID> uuids
 ) {}
