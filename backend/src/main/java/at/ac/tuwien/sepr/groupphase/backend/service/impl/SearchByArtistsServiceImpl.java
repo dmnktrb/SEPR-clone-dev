@@ -43,8 +43,16 @@ public class SearchByArtistsServiceImpl implements SearchByArtistService {
         this.searchByArtistValidator.validateSearchForEventsByArtists(searchByArtistDto);
         Set<Artist> artists = new HashSet<>();
 
-        if (!(searchByArtistDto.firstname().isEmpty() && searchByArtistDto.lastname().isEmpty() && searchByArtistDto.artistname().isEmpty())) {
-            artists.addAll(artistRepository.searchByNameParts(searchByArtistDto.firstname(), searchByArtistDto.lastname(), searchByArtistDto.artistname()));
+        if (!(
+                (searchByArtistDto.firstname() == null || searchByArtistDto.firstname().isEmpty())
+                && (searchByArtistDto.lastname() == null || searchByArtistDto.lastname().isEmpty())
+                && (searchByArtistDto.artistname() == null || searchByArtistDto.artistname().isEmpty())
+            )) {
+            artists.addAll(artistRepository.searchByNameParts(
+                    searchByArtistDto.firstname(),
+                    searchByArtistDto.lastname(),
+                    searchByArtistDto.artistname()
+                ));
         } else {
             artists.addAll(artistRepository.findAll());
         }
