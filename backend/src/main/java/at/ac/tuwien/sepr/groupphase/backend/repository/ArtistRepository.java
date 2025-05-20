@@ -26,9 +26,6 @@ public interface ArtistRepository extends JpaRepository<Artist, Long> {
         @Param("artistName") String artistName
     );
 
-    @Query("SELECT a FROM Artist a ORDER BY a.firstName")
-    List<Event> findAllArtists();
-
     @Transactional
     @Modifying
     @Query("DELETE FROM Artist a WHERE a.id < 0 ")
