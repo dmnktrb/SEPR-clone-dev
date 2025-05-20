@@ -134,6 +134,8 @@ public class SearchByArtistEndpointIntegrationTest implements TestData{
     @Transactional
     @Rollback
     public void givenNoArtist_getAllMatchingArtistsReturnsEmptyList() throws Exception {
+        artistrepository.deleteAll();
+        eventRepository.deleteAll();
         fillDatabase(artistrepository, eventRepository);
 
         MvcResult result = mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/search/artist/all")
