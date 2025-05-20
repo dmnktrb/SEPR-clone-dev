@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -26,9 +25,6 @@ public interface ArtistRepository extends JpaRepository<Artist, Long> {
         @Param("lastName") String lastName,
         @Param("artistName") String artistName
     );
-
-    @Query("SELECT a FROM Artist a ORDER BY a.firstName")
-    List<Event> findAllArtists();
 
     @Transactional
     @Modifying
