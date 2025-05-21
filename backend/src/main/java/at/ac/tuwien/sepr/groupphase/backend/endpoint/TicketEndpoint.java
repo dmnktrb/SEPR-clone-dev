@@ -4,6 +4,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.MerchProductService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TicketService;
 import jakarta.annotation.security.PermitAll;
@@ -32,10 +34,12 @@ public class TicketEndpoint {
         this.ticketService = ticketService;
     }
 
-    //@PermitAll
     @Secured("ROLE_USER")
     @PostMapping("/search")
-    public ResponseEntity<List<MyTicketDto>> getTicketsOfUserByNameAndCategory(@RequestBody SearchMyTicketsDto searchForEventsDto) {
+    public ResponseEntity<List<MyTicketDto>> getTicketsOfUserByNameAndCategoryAndInput(@RequestBody SearchMyTicketsDto searchForEventsDto) throws ValidationException {
+        LOGGER.info("POST /api/v1/tickets/search/{}", searchForEventsDto);
+        LOGGER.debug("request parameters: {}", searchForEventsDto);
+
         List<MyTicketDto> myTickets = ticketService.getTicketsOfUserByNameAndCategory(searchForEventsDto);
         return ResponseEntity.ok(myTickets);
     }

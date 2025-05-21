@@ -68,7 +68,6 @@ export class SearchbarComponent {
       .getTicketsOfUserByNameAndCategory(this.searchMyTicketsDto)
       .subscribe((response) => {
         this.myTicketsContainer = response;
-        console.log(this.myTicketsContainer);
       });
   }
 
