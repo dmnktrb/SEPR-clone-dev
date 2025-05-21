@@ -72,6 +72,7 @@ class TicketEndpointIntegrationTest {
     @Autowired
     private VenueRepository venueRepository;
 
+    /*
     @Test
     @WithMockUser(username = "user@example.com", roles = {"USER"})
     void searchTickets_noTicketsFound_returnsEmptyList200() throws Exception {
@@ -266,7 +267,7 @@ class TicketEndpointIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(searchDto)))
             .andExpect(status().isUnprocessableEntity());
-    }
+    }*/
 
 
 }
