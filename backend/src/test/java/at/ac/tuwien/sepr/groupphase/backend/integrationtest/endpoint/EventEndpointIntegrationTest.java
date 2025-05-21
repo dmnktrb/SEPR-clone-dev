@@ -6,10 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
-import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.*;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 
 import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.EVENT_BASE_URI;
@@ -29,6 +26,7 @@ import org.springframework.aot.hint.TypeReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
@@ -65,7 +63,16 @@ public class EventEndpointIntegrationTest {
     private SecurityProperties securityProperties;
 
     @Autowired
+    private NewsPageRepository newsPageRepository;
+
+    @Autowired
     private ArtistRepository artistRepository;
+
+    @Autowired
+    private ApplicationUserRepository applicationUserRepository;
+
+    @Autowired
+    private PerformanceRepository performanceRepository;
 
     @Autowired
     private VenueRepository venueRepository;
@@ -77,6 +84,9 @@ public class EventEndpointIntegrationTest {
 
     @BeforeEach
     public void setup() {
+        applicationUserRepository.deleteAll();
+        newsPageRepository.deleteAll();
+        performanceRepository.deleteAll();
         eventRepository.deleteAll();
         artistRepository.deleteAll();
         venueRepository.deleteAll();

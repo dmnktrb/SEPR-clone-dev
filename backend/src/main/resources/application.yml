@@ -23,6 +23,19 @@ spring:
     open-in-view: false
     properties:
       hibernate.dialect: org.hibernate.dialect.H2Dialect
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ticketline.officialcontact@gmail.com
+    password: cgmp iqim qeqa iutz
+    protocol: smtp
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+    default-encoding: UTF-8
+
+
 
 security:
   auth:

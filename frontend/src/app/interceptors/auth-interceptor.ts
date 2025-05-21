@@ -28,7 +28,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
 
     // Do not intercept authentication requests
-    if (req.url === authUri || req.url === registerUri || req.url === allNewsUri || req.url === allEventsUri || isSimpleNewsPage.test(req.url) || isGettingImages.test(req.url) || isGettingTop10Event.test(req.url) || req.url === filteredEventsUri || req.url === filteredArtistUri || req.url === filteredVenueUri || isPerformancesOfEvent.test(req.url) || req.url === PerformanceVenueUri || isEventOfArtist.test(req.url) || isFilteredPerformance.test(req.url)) {
+    if (req.method !== 'DELETE' && (req.url === authUri || req.url === registerUri || req.url === allNewsUri || req.url === allEventsUri || isSimpleNewsPage.test(req.url) || isGettingImages.test(req.url) || isGettingTop10Event.test(req.url) || req.url === filteredEventsUri || req.url === filteredArtistUri || req.url === filteredVenueUri || isPerformancesOfEvent.test(req.url) || req.url === PerformanceVenueUri || isEventOfArtist.test(req.url) || isFilteredPerformance.test(req.url))) {
       console.log("not intercepted");
       return next.handle(req);
     }
