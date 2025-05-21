@@ -18,11 +18,13 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
@@ -189,6 +191,44 @@ public class EventServiceUnitTest {
             () -> assertEquals(1, createdPerformance.getArtists().size(), "Performance should have 1 artist"),
             () -> assertEquals(artist.getId(), createdPerformance.getArtists().get(0).getId(), "Artist should match")
         );
+    }
+
+    @Test
+    @Transactional
+    public void createEvent_withDuplicateNames_throwsInvalidArgumentException() throws ValidationException {
+        // Setup test data
+        Venue venue = createAndSaveVenue("Example1", "Austria", "Vienna", "Example Street 2", "1020");
+        Artist artist = createAndSaveArtist("Example Name1", "Example Name1", "artistName1");
+        Floorplan floorplan = createAndSaveFloorplan("Stage Test1");
+
+        // Create DTOs
+        CreateNewPerformanceDto performanceDto = new CreateNewPerformanceDto(
+            LocalDateTime.now(),
+            LocalDateTime.now().plusDays(2),
+            venue.getId(),
+            List.of(artist.getId()),
+            floorplan.getName(),
+            400L,
+            300L,
+            600L,
+            100L
+        );
+
+        CreateNewEventDto eventDto = new CreateNewEventDto(
+            EVENT_NAME, //which is duplicate to the event in setup
+            CONCERT,
+            "Lorem",
+            List.of(performanceDto),
+            null,
+            null
+        );
+
+        // Execute
+
+
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            eventService.create(eventDto);
+        });
     }
 
 
