@@ -151,5 +151,7 @@ export class ChartComponente implements OnInit, OnChanges {
     });
   }
 
+  deadCode() {}
+
   top10Indices = Array.from({ length: 10 }, (_, i) => i);
 }
