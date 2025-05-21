@@ -83,8 +83,8 @@ export class NewsPageService {
         formData.append('filetype', NewsPage.filetype.get(index) ?? 'image/png');
       });
     } else {
-      formData.append('image', new Blob([], { type: 'application/octet-stream' }), 'empty.png');
-      formData.append('filetype', 'image/png');
+      formData.append('image', null);
+      formData.append('filetype', null);
     }
 
     const eventIds = NewsPage.eventIds ?? [];
