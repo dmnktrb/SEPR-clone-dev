@@ -110,5 +110,23 @@ public interface EventRepository extends JpaRepository<Event, Long> {
 
     Event getEventByName(String name);
 
+    @Query("""
+    SELECT DISTINCT e
+    FROM Event e
+    JOIN e.performances p
+    JOIN p.artists a
+    WHERE e.startDate > :today
+      AND a.id = :artistId
+        """)
+    List<Event> findAllFutureEventsBasedOnArtist(
+        @Param("today") LocalDate today,
+        @Param("artistId") Long artistId
+    );
+
+
+
+
     boolean existsByName(String name);
+
+
 }

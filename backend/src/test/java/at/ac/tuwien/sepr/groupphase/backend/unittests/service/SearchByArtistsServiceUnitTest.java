@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
 import java.util.Collections;
@@ -21,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@ActiveProfiles("test")
 class SearchByArtistsServiceUnitTest {
 
     @Mock
@@ -44,42 +46,6 @@ class SearchByArtistsServiceUnitTest {
     }
 
     @Test
-    void whenSearchByFirstName_thenReturnsMatchingArtist() throws ValidationException {
-        SearchByArtistDto dto = new SearchByArtistDto(null, "John", null, null);
-        when(artistRepository.findByFirstNameContainingIgnoreCase("John")).thenReturn(List.of(artist));
-
-        List<SearchByArtistDto> results = service.getAllMatchingArtists(dto);
-
-        assertThat(results).hasSize(1);
-        assertThat(results.get(0).firstname()).isEqualTo("John");
-        verify(validator).validateSearchForEventsByArtists(dto);
-    }
-
-    @Test
-    void whenSearchByLastName_thenReturnsMatchingArtist() throws ValidationException {
-        SearchByArtistDto dto = new SearchByArtistDto(null, null, "Doe", null);
-        when(artistRepository.findByLastNameContainingIgnoreCase("Doe")).thenReturn(List.of(artist));
-
-        List<SearchByArtistDto> results = service.getAllMatchingArtists(dto);
-
-        assertThat(results).hasSize(1);
-        assertThat(results.get(0).lastname()).isEqualTo("Doe");
-        verify(validator).validateSearchForEventsByArtists(dto);
-    }
-
-    @Test
-    void whenSearchByArtistName_thenReturnsMatchingArtist() throws ValidationException {
-        SearchByArtistDto dto = new SearchByArtistDto(null, null, null, "Johnny");
-        when(artistRepository.findByArtistNameContainingIgnoreCase("Johnny")).thenReturn(List.of(artist));
-
-        List<SearchByArtistDto> results = service.getAllMatchingArtists(dto);
-
-        assertThat(results).hasSize(1);
-        assertThat(results.get(0).artistname()).isEqualTo("Johnny");
-        verify(validator).validateSearchForEventsByArtists(dto);
-    }
-
-    @Test
     void whenSearchInvalid_thenThrowsValidationException() throws ValidationException {
         SearchByArtistDto dto = new SearchByArtistDto(null, null, null, null);
         doThrow(new ValidationException("Invalid input", List.of())).when(validator).validateSearchForEventsByArtists(dto);
@@ -88,13 +54,41 @@ class SearchByArtistsServiceUnitTest {
     }
 
     @Test
-    void whenNoMatch_thenReturnsEmptyList() throws ValidationException {
-        SearchByArtistDto dto = new SearchByArtistDto(null, "NoMatch", null, null);
-        when(artistRepository.findByFirstNameContainingIgnoreCase("NoMatch")).thenReturn(Collections.emptyList());
+    void whenAllFieldsEmpty_thenReturnsAllArtists() throws ValidationException {
+        SearchByArtistDto dto = new SearchByArtistDto(null, "", "", "");
 
-        List<SearchByArtistDto> results = service.getAllMatchingArtists(dto);
+        when(artistRepository.findAll()).thenReturn(List.of(artist));
 
-        assertThat(results).isEmpty();
+        List<SearchByArtistDto> result = service.getAllMatchingArtists(dto);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).artistname()).isEqualTo("Johnny");
         verify(validator).validateSearchForEventsByArtists(dto);
+        verify(artistRepository).findAll();
+    }
+
+    @Test
+    void whenValidFieldsProvided_thenReturnsMatchingArtists() throws ValidationException {
+        SearchByArtistDto dto = new SearchByArtistDto(null, "John", null, null);
+        when(artistRepository.searchByNameParts("John", null, null)).thenReturn(List.of(artist));
+
+        List<SearchByArtistDto> result = service.getAllMatchingArtists(dto);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).firstname()).isEqualTo("John");
+        verify(validator).validateSearchForEventsByArtists(dto);
+        verify(artistRepository).searchByNameParts("John", null, null);
+    }
+
+    @Test
+    void whenNoMatches_thenReturnsEmptyList() throws ValidationException {
+        SearchByArtistDto dto = new SearchByArtistDto(null, "NonExistent", null, null);
+        when(artistRepository.searchByNameParts("NonExistent", null, null)).thenReturn(Collections.emptyList());
+
+        List<SearchByArtistDto> result = service.getAllMatchingArtists(dto);
+
+        assertThat(result).isEmpty();
+        verify(validator).validateSearchForEventsByArtists(dto);
+        verify(artistRepository).searchByNameParts("NonExistent", null, null);
     }
 }
