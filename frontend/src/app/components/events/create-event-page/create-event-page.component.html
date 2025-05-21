@@ -283,20 +283,11 @@
       <div class="mb-6">
         <div class="flex justify-between items-center mb-4">
           <h4 class="text-md font-medium">Ticket Prices</h4>
-          <button 
-            type="button" 
-            class="text-indigo-500 hover:text-indigo-400 text-sm"
-            (click)="addTicketType()"
-            [disabled]="ticketsArray.length >= 4"
-          >
-            Add Ticket Type
-          </button>
         </div>
 
         <div *ngIf="performanceForm.get('tickets')?.errors?.duplicateTicketCategory" class="text-red-500 text-sm mb-2">
           Each ticket category can only be added once per performance.
         </div>
-
         <div formArrayName="tickets">
           <div class="mb-2" *ngFor="let ticket of ticketsArray.controls; let i = index" [formGroupName]="i">
             <div class="flex items-center">
@@ -321,15 +312,6 @@
                 >
                 <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400">€</span>
               </div>
-              <button 
-                type="button" 
-                class="p-2 text-slate-400 hover:text-red-500"
-                (click)="removeTicketType(i)"
-                [disabled]="ticketsArray.length <= 1"
-                [ngClass]="{'opacity-50 cursor-not-allowed': ticketsArray.length <= 1}"
-              >
-                <i class="material-icons-outlined">delete</i>
-              </button>
             </div>
           </div>
         </div>
