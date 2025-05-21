@@ -24,7 +24,7 @@ export class ChartComponente implements OnInit, OnChanges {
 
   /**
    * Lifecycle hook that runs once after the component is initialized.
-   * Creates the chart for the first time.
+   * Creates the chart for the first time
    */
   ngOnInit() {
     this.createChart();
