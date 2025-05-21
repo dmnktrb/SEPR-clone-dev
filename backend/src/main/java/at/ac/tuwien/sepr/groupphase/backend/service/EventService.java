@@ -48,4 +48,5 @@ public interface EventService {
      * @return a List of Events where the Artist will play
      */
     List<EventResponseDto> findAllFutureEventsBasedOnArtist(Long artistId);
+
 }
