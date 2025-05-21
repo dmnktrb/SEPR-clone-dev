@@ -28,10 +28,6 @@ public class SearchByArtistValidator {
 
         List<String> errors = new ArrayList<>();
 
-        if (isBlank(dto.firstname()) && isBlank(dto.lastname()) && isBlank(dto.artistname())) {
-            errors.add("Please enter at least one search parameter.");
-        }
-
         if (dto.firstname() != null && dto.firstname().length() > 100) {
             errors.add("First name must be shorter than 100 characters.");
         }

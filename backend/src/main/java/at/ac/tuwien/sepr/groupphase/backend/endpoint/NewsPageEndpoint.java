@@ -150,12 +150,17 @@ public class NewsPageEndpoint {
         @RequestParam("summary") String summary,
         @RequestParam("text") String text,
         @RequestParam("isDraft") boolean isDraft,
-        @RequestParam("filetype") List<String> filetypes,
-        @RequestParam("image") MultipartFile[] image,
+        @RequestParam(value = "filetype", required = false) List<String> filetypes,
+        @RequestParam(value = "image", required = false) MultipartFile[] image,
         @RequestParam("eventIds") String eventIdsJson) throws IOException, ValidationException {
 
         LOGGER.info("POST /api/v1/newsPages - id: {}, title: {}, summary: {}, text: {}, isDraft: {}, filetype: {}, eventIdsJson: {}",
             id, title, summary, text, isDraft, filetypes, eventIdsJson);
+
+        if (image == null) {
+            image = new MultipartFile[0];
+            filetypes = new ArrayList<>();
+        }
 
         DetailedNewsPageDto newspageDto = this.newsPageMapper.mapToDetailedNewsPageDto(id, title, summary, text, isDraft, image, filetypes, eventIdsJson);
         DetailedNewsPageDto savedNewsPage = this.newsPageService.publishNewsPage(newspageDto);

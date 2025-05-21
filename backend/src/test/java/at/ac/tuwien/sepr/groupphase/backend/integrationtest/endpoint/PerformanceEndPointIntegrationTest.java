@@ -13,10 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
-import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.*;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -56,7 +53,16 @@ public class PerformanceEndPointIntegrationTest {
     private PerformanceRepository performanceRepository;
 
     @Autowired
+    private NewsPageRepository newsPageRepository;
+
+    @Autowired
     private VenueRepository venueRepository;
+
+    @Autowired
+    private ApplicationUserRepository applicationUserRepository;
+
+    @Autowired
+    private ArtistRepository artistRepository;
 
     @Autowired
     private FloorplanRepository floorplanRepository;
@@ -67,9 +73,12 @@ public class PerformanceEndPointIntegrationTest {
 
     @BeforeEach
     public void setup() {
+        applicationUserRepository.deleteAll();
+        newsPageRepository.deleteAll();
         performanceRepository.deleteAll();
-        venueRepository.deleteAll();
         eventRepository.deleteAll();
+        artistRepository.deleteAll();
+        venueRepository.deleteAll();
         floorplanRepository.deleteAll();
 
         Venue venue = Venue.VenueBuilder.aVenue()
