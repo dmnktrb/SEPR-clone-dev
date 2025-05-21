@@ -74,11 +74,13 @@ export class TicketService {
     );
   }
 
-  getTicketsByNameAndCategory(searchMyTicketsDto: any): Observable<any[]> {
+  getTicketsOfUserByNameAndCategory(
+    searchMyTicketsDto: any
+  ): Observable<any[]> {
     console.log("API call for the tickets with the DTO:", searchMyTicketsDto);
 
     return this.httpClient.post<any[]>(
-      `${this.ticketBaseUri}/search/myTickets`,
+      `${this.ticketBaseUri}/search`,
       searchMyTicketsDto
     );
   }

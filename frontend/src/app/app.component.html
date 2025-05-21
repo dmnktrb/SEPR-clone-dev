@@ -22,15 +22,9 @@
 
   </ng-container>
 
-  <app-confirmation-modal
-    *ngIf="modalVisible"
-    [title]="modalData.title"
-    [message]="modalData.message"
-    [confirmText]="modalData.confirmText"
-    [cancelText]="modalData.cancelText"
-    [confirmColor]="modalData.confirmColor"
-    (confirmed)="handleModalResult($event)"
-  ></app-confirmation-modal>
+  <app-confirmation-modal *ngIf="modalVisible" [title]="modalData.title" [message]="modalData.message"
+    [confirmText]="modalData.confirmText" [cancelText]="modalData.cancelText" [confirmColor]="modalData.confirmColor"
+    (confirmed)="handleModalResult($event)"></app-confirmation-modal>
 
   <app-footer class="pt-0"></app-footer>
 </body>

@@ -7,7 +7,7 @@ import { Router } from "@angular/router";
 import { EventService } from "src/app/services/event.service";
 @Component({
   selector: "app-searchbar-artist",
-  imports: [FormsModule, NgIf, AutoCompleteModule],
+  imports: [FormsModule, AutoCompleteModule],
   templateUrl: "./searchbar-artist.component.html",
   styleUrl: "./searchbar-artist.component.css",
 })

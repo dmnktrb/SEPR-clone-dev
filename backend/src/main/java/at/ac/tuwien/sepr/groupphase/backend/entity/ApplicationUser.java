@@ -41,6 +41,7 @@ public class ApplicationUser {
     @Column(nullable = false, length = 100)
     private String lastName;
 
+
     /**
      * The unique email of a user.
      */
@@ -82,6 +83,7 @@ public class ApplicationUser {
      */
     @Column(nullable = true)
     private Integer zipCode;
+
 
     /**
      * The country of the users place of residence.

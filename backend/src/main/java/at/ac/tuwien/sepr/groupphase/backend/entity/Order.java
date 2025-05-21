@@ -13,8 +13,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.springframework.cglib.core.Local;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Represents an order placed by a user, with details such as price, user ID, and order type.
@@ -35,6 +39,12 @@ public class Order {
      */
     @Column(nullable = false)
     private float price;
+
+    /**
+     * The date of the order.
+     */
+    @Column(nullable = false)
+    private LocalDateTime orderDate;
 
     /**
      * The user who placed the order.
@@ -71,6 +81,14 @@ public class Order {
      */
     public Long getId() {
         return id;
+    }
+
+    public LocalDateTime getOrderDate() {
+        return this.orderDate;
+    }
+
+    public LocalDateTime setOrderDate(LocalDateTime orderDate) {
+        return this.orderDate = orderDate;
     }
 
     /**
@@ -114,7 +132,7 @@ public class Order {
      *
      * @param id the new id of the order
      */
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -161,9 +179,10 @@ public class Order {
         if (Float.compare(order.price, price) != 0) {
             return false;
         }
-        if (!id.equals(order.id)) {
-            return false;
+        if (id != null && order.id != null) {
+            return Objects.equals(id, order.id);
         }
+
         if (!user.equals(order.user)) {
             return false;
         }
@@ -188,7 +207,7 @@ public class Order {
         private float price;
         private ApplicationUser user;
         private OrderType orderType;
-        private List<MerchProduct> merchProduct;
+        private LocalDateTime orderDate;
 
         private OrderBuilder() {
         }
@@ -217,10 +236,11 @@ public class Order {
             return this;
         }
 
-        public OrderBuilder withMerchProduct(List<MerchProduct> merchProduct) {
-            this.merchProduct = merchProduct;
+        public OrderBuilder withOrderDate(LocalDateTime orderDate) {
+            this.orderDate = orderDate;
             return this;
         }
+
 
         public Order build() {
             Order order = new Order();
@@ -228,6 +248,7 @@ public class Order {
             order.setPrice(price);
             order.setUser(user);
             order.setOrderType(orderType);
+            order.setOrderDate(orderDate);
             //order.setMerchProducts(merchProduct);
             return order;
         }

@@ -1,17 +1,16 @@
-import {Component, OnInit} from '@angular/core';
-import {FormControl, FormGroup} from "@angular/forms";
-import {searchByArtistsService} from "../../services/searchByArtist.service";
-import {Events} from "../../dtos/events";
+import { Component, OnInit } from "@angular/core";
+import { FormControl, FormGroup } from "@angular/forms";
+import { searchByArtistsService } from "../../services/searchByArtist.service";
+import { Events } from "../../dtos/events";
 
 @Component({
-    selector: 'app-footer',
-    templateUrl: './footer.component.html',
-    styleUrls: ['./footer.component.scss'],
-    standalone: false
+  selector: "app-footer",
+  templateUrl: "./footer.component.html",
+  styleUrls: ["./footer.component.scss"],
+  standalone: false,
 })
 export class FooterComponent implements OnInit {
-
-  constructor(private service: searchByArtistsService) { }
+  constructor(private service: searchByArtistsService) {}
 
   ngOnInit() {
     this.events = [];
@@ -20,10 +19,10 @@ export class FooterComponent implements OnInit {
   events: Events[] = [];
 
   artistForm = new FormGroup({
-    firstName: new FormControl(''),
-    lastName: new FormControl(''),
-    bandName: new FormControl(''),
-    stageName: new FormControl('')
+    firstName: new FormControl(""),
+    lastName: new FormControl(""),
+    bandName: new FormControl(""),
+    stageName: new FormControl(""),
   });
 
   submitArtist(): void {
@@ -33,9 +32,8 @@ export class FooterComponent implements OnInit {
         this.events = events;
       },
       error: (error) => {
-        console.error('Search failed:', error);
-      }
+        console.error("Search failed:", error);
+      },
     });
   }
-
 }

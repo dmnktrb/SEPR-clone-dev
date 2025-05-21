@@ -1,15 +1,102 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
+
     @Query("SELECT t FROM Ticket t WHERE t.id < 0 ORDER BY t.id")
     List<Ticket> findAllTestTickets();
+
+    @Query("""
+        SELECT DISTINCT t.order.id
+        FROM Ticket t
+        JOIN t.user u
+        WHERE u.email          = :email
+          AND t.paymentStatus  = :category
+        """)
+    List<Long> findOrderIdsByUserEmailAndTicketStatus(
+        @Param("email")    String email,
+        @Param("category") PaymentStatus category
+    );
+
+    @Query("""
+    SELECT DISTINCT t.order.id FROM Ticket t
+    JOIN t.user u
+    JOIN t.performance e
+    JOIN e.event k
+    WHERE u.email = :email
+    AND (:input IS NULL OR :input = '' OR LOWER(k.name) LIKE LOWER(CONCAT('%', :input, '%')))
+        """)
+    List<Long> findOrderIdsByUserEmailAndOptionalInput(
+        @Param("email") String email,
+        @Param("input") String input
+    );
+
+
+    @Query("""
+        SELECT DISTINCT t.order.id
+        FROM Ticket t
+        JOIN t.user u
+        JOIN t.performance p
+        JOIN p.event e
+        WHERE u.email         = :email
+          AND t.paymentStatus = :category
+          AND LOWER(e.name)  LIKE LOWER(CONCAT('%', :input, '%'))
+           AND (:input IS NULL OR :input = '' OR LOWER(e.name) LIKE LOWER(CONCAT('%', :input, '%')))
+        """)
+    List<Long> findOrderIdsByUserEmailCategoryAndEventTitle(
+        @Param("email")    String email,
+        @Param("category") PaymentStatus category,
+        @Param("input")    String input
+    );
+
+    @Query("""
+        SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto(
+            t.id,
+            s.seatCategory,
+            s.colNr,
+            s.rowNr,
+            t.price
+        )
+        FROM Ticket t
+        JOIN t.seat s
+        WHERE t.order.id = :orderId
+        """)
+    List<TicketDto> findTicketDtosByOrderId(@Param("orderId") Long orderId);
+
+
+    @Query("SELECT t.paymentStatus FROM Ticket t WHERE t.id = :ticketId")
+    PaymentStatus getPaymentStatusOfTicketWithId(@Param("ticketId") Long ticketId);
+
+    @Query("""
+        SELECT p.startDate
+        FROM Ticket t
+        JOIN t.performance p
+        WHERE t.id = :ticketId
+        """)
+    LocalDateTime findPerformanceDateByTicketId(@Param("ticketId") Long ticketId);
+
+    @Query("SELECT o.price FROM Order o WHERE o.id = :orderId")
+    BigDecimal findTotalPriceByOrderId(@Param("orderId") Long orderId);
+
+    @Query("""
+        SELECT e.name
+        FROM Ticket t
+        JOIN t.performance p
+        JOIN p.event e
+        WHERE t.id = :ticketId
+        """)
+    String findEventNameByTicketId(@Param("ticketId") Long ticketId);
 }

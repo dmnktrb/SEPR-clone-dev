@@ -5,14 +5,27 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseD
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+
+import java.util.List;
+
+/**
+ * Service interface defining ticket-related business operations.
+ */
 public interface TicketService {
 
     /**
-     * Creates a List of paid tickets with a Dto that contains payment info + ticket info.
+<<<<<<< HEAD
+     * Retrieves a list of tickets for a user filtered by event name, category, and input.
      *
-     * @param purchaseTicketDto a Dto that contains payment info + ticket info
-     * @throws ValidationException if Validationg the ticket information or the paymentdetails fails
+     * @param searchForEventsDto DTO containing search parameters such as user email, category, and input string
+     * @return a list of {@link MyTicketDto} matching the search criteria
+     * @throws ValidationException if the search parameters are invalid
      */
-    public PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException;
+    List<MyTicketDto> getTicketsOfUserByNameAndCategory(SearchMyTicketsDto searchForEventsDto) throws ValidationException;
+
+    PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException;
 
 }

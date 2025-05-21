@@ -25,7 +25,6 @@ import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
     MatFormFieldModule,
     ChartComponente,
     ImageComponent,
-    EventUpcomingOverviewComponent,
     MatProgressSpinnerModule,
   ],
   templateUrl: "./eventPopularOverview.component.html",

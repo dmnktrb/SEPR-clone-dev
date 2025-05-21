@@ -11,6 +11,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 /**
  * Represents a receipt for a placed order.
  */
@@ -33,15 +36,9 @@ public class Receipt {
     private ApplicationUser user;
 
     /**
-     * The total price of the order in cents.
-     */
-    @Column(nullable = false)
-    private float price;
-
-    /**
      * The order this receipt belongs to.
      */
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
 
@@ -50,6 +47,13 @@ public class Receipt {
      */
     @Column(nullable = false)
     private OrderType orderType;
+
+
+    /**
+     * The type of the order (e.g. ticket, merch, cancellation).
+     */
+    @Column(nullable = false)
+    private LocalDateTime invoiceDate;
 
     /**
      * Gets the unique receipt/order number.
@@ -69,14 +73,6 @@ public class Receipt {
         return user;
     }
 
-    /**
-     * Gets the total price of the order in cents.
-     *
-     * @return the price
-     */
-    public float getPrice() {
-        return price;
-    }
 
     /**
      * Gets the order this receipt refers to.
@@ -85,6 +81,23 @@ public class Receipt {
      */
     public Order getOrder() {
         return order;
+    }
+
+    /**
+     * Gets the order this receipt refers to.
+     *
+     * @return the order
+     */
+    public LocalDateTime receiptDate() {
+        return this.invoiceDate;
+    }
+
+    /**
+     * Gets the order this receipt refers to.
+     *
+     */
+    public void setReceiptDate(LocalDateTime invoiceDate) {
+        this.invoiceDate = invoiceDate;
     }
 
     /**
@@ -114,14 +127,6 @@ public class Receipt {
         this.user = user;
     }
 
-    /**
-     * Sets the total price of the order in cents.
-     *
-     * @param price the new price
-     */
-    public void setPrice(float price) {
-        this.price = price;
-    }
 
     /**
      * Sets the order this receipt refers to.
@@ -146,7 +151,6 @@ public class Receipt {
         return "Receipt{"
             + "receiptId=" + id
             + ", user=" + user
-            + ", price=" + price
             + ", order=" + order
             + ", orderType=" + orderType
             + '}';
@@ -161,8 +165,8 @@ public class Receipt {
             return false;
         }
         Receipt receipt = (Receipt) o;
-        return Float.compare(receipt.price, price) == 0
-            && id.equals(receipt.id)
+        return
+             id.equals(receipt.id)
             && user.equals(receipt.user)
             && order.equals(receipt.order)
             && orderType == receipt.orderType;
@@ -171,7 +175,6 @@ public class Receipt {
     @Override
     public int hashCode() {
         int result = id.hashCode();
-        result = 31 * result + Float.hashCode(price);
         result = 31 * result + user.hashCode();
         result = 31 * result + order.hashCode();
         result = 31 * result + orderType.hashCode();
@@ -181,7 +184,6 @@ public class Receipt {
     public static final class ReceiptBuilder {
         private Long receiptId;
         private ApplicationUser user;
-        private float price;
         private Order order;
         private OrderType orderType;
 
@@ -202,10 +204,6 @@ public class Receipt {
             return this;
         }
 
-        public ReceiptBuilder withPrice(float price) {
-            this.price = price;
-            return this;
-        }
 
         public ReceiptBuilder withOrder(Order order) {
             this.order = order;
@@ -221,7 +219,6 @@ public class Receipt {
             Receipt receipt = new Receipt();
             receipt.setId(receiptId);
             receipt.setUser(user);
-            receipt.setPrice(price);
             receipt.setOrder(order);
             receipt.setOrderType(orderType);
             return receipt;
