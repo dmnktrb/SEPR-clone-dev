@@ -98,7 +98,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
         WHERE t.id = :ticketId
         """)
     String findEventNameByTicketId(@Param("ticketId") Long ticketId);
-    
+
     List<Ticket> findByPerformanceIdAndPaymentStatusIn(Long performanceId, List<PaymentStatus> statuses);
 
 }
