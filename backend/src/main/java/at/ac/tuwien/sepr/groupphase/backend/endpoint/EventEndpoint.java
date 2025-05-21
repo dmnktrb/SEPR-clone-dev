@@ -136,6 +136,7 @@ public class EventEndpoint {
      *
      * @return a List of Events where the artist plays
      */
+    @PermitAll
     @GetMapping(path = "/upcoming/search/artist/{id}")
     public List<EventResponseDto> getUpcomingEventsByArtist(@PathVariable(name = "id") Long artistId) {
         LOGGER.info("GET /api/v1/events/search/artists/{}", artistId);
