@@ -85,8 +85,8 @@ public class NewsPageEnpointIntegrationTest implements TestData {
     public void beforeEach() {
         applicationUserRepository.deleteAll();
         newsPageRepository.deleteAll();
-        imageRepository.deleteAll();
         eventRepository.deleteAll();
+        imageRepository.deleteAll();
 
         newsPage1 = NewsPage.NewsPageBuilder.aNewsPage()
             .withTitle(TEST_NEWS_TITLE)

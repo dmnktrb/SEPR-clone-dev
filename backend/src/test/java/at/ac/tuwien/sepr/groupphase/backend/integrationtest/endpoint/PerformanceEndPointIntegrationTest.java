@@ -13,10 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
-import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.*;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -56,6 +53,9 @@ public class PerformanceEndPointIntegrationTest {
     private PerformanceRepository performanceRepository;
 
     @Autowired
+    private NewsPageRepository newsPageRepository;
+
+    @Autowired
     private VenueRepository venueRepository;
 
     @Autowired
@@ -69,6 +69,7 @@ public class PerformanceEndPointIntegrationTest {
     public void setup() {
         performanceRepository.deleteAll();
         venueRepository.deleteAll();
+        newsPageRepository.deleteAll();
         eventRepository.deleteAll();
         floorplanRepository.deleteAll();
 
