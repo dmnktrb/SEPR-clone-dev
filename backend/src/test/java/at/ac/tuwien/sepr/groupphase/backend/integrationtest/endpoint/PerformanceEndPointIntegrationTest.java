@@ -59,6 +59,12 @@ public class PerformanceEndPointIntegrationTest {
     private VenueRepository venueRepository;
 
     @Autowired
+    private ApplicationUserRepository applicationUserRepository;
+
+    @Autowired
+    private ArtistRepository artistRepository;
+
+    @Autowired
     private FloorplanRepository floorplanRepository;
 
     private final static String EVENT_NAME = "EventName";
@@ -67,10 +73,12 @@ public class PerformanceEndPointIntegrationTest {
 
     @BeforeEach
     public void setup() {
+        applicationUserRepository.deleteAll();
+        newsPageRepository.deleteAll();
         performanceRepository.deleteAll();
         eventRepository.deleteAll();
+        artistRepository.deleteAll();
         venueRepository.deleteAll();
-        newsPageRepository.deleteAll();
         floorplanRepository.deleteAll();
 
         Venue venue = Venue.VenueBuilder.aVenue()
