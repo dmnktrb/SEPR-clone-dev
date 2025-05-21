@@ -10,7 +10,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import io.swagger.v3.oas.annotations.Operation;
-
 import jakarta.annotation.security.PermitAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +23,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-
 import org.springframework.web.server.ResponseStatusException;
 
 
@@ -89,6 +87,4 @@ public class TicketEndpoint {
             throw new ResponseStatusException(status, e.getMessage(), e);
         }
     }
-
-
 }

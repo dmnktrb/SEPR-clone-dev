@@ -13,6 +13,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.SeatMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.TicketMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PaymentCard;
@@ -41,6 +43,7 @@ import java.util.List;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * Implementation of {@link TicketService} that handles ticket-related business logic.
@@ -55,6 +58,7 @@ public class TicketServiceImpl implements TicketService {
     private final PerformanceRepository performanceRepository;
     private final SeatRepository seatRepository;
     private final TicketMapper ticketMapper;
+    private final SeatMapper seatMapper;
 
 
     @Autowired
@@ -64,7 +68,8 @@ public class TicketServiceImpl implements TicketService {
                              PaymentCardRepository paymentCardRepository,
                              PerformanceRepository performanceRepository,
                              SeatRepository seatRepository,
-                             TicketMapper ticketMapper) {
+                             TicketMapper ticketMapper,
+                             SeatMapper seatMapper) {
         this.ticketRepository = ticketRepository;
         this.ticketValidator = ticketValidator;
         this.applicationUserRepository = applicationUserRepository;
@@ -72,6 +77,7 @@ public class TicketServiceImpl implements TicketService {
         this.performanceRepository = performanceRepository;
         this.seatRepository = seatRepository;
         this.ticketMapper = ticketMapper;
+        this.seatMapper = seatMapper;
     }
 
     @Override
@@ -273,6 +279,15 @@ public class TicketServiceImpl implements TicketService {
             return null;
         }
         return PaymentStatus.valueOf(statusString.toUpperCase());
+    }
+
+    @Override
+    public Stream<SeatInfoDto> getSeatingInfoForPerformance(Long performanceId) {
+        return ticketRepository.findByPerformanceIdAndPaymentStatusIn(
+                performanceId,
+                List.of(PaymentStatus.RESERVED, PaymentStatus.PAYED))
+            .stream()
+            .map(seatMapper::ticketToSeatInfoDto);
     }
 
 }

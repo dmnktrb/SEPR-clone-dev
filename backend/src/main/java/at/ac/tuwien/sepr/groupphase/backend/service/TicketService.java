@@ -3,8 +3,10 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
+import java.util.stream.Stream;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
@@ -17,7 +19,6 @@ import java.util.List;
 public interface TicketService {
 
     /**
-<<<<<<< HEAD
      * Retrieves a list of tickets for a user filtered by event name, category, and input.
      *
      * @param searchForEventsDto DTO containing search parameters such as user email, category, and input string
@@ -29,4 +30,12 @@ public interface TicketService {
     PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException;
 
     public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) throws ValidationException;
+
+    /**
+     * Returns a list straem of the seats that are either reserved or paid.
+     *
+     * @param performanceId the id of the performance to return the seats for
+     * @return a stream of seatsinfos
+     */
+    public Stream<SeatInfoDto> getSeatingInfoForPerformance(Long performanceId);
 }
