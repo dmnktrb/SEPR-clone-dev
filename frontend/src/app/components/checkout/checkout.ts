@@ -98,7 +98,7 @@ export class Checkout implements OnInit {
     ) {}
 
     ngOnInit() {
-       this.loadCarts()
+       this.loadCards()
     }
 
     /**
@@ -124,7 +124,7 @@ export class Checkout implements OnInit {
         this.paymentCardService.saveCard(this.paymentDetails).subscribe({
             next: () => {
                 console.log("Card saved successfully");
-                this.loadCarts();
+                this.loadCards();
                 this.firstName = "";
                 this.lastName = "";
                 this.expiryInput = "";
