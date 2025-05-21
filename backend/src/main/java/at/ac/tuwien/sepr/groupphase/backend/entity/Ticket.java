@@ -15,6 +15,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Represents a ticket for a specific performance.
@@ -67,6 +68,13 @@ public class Ticket {
     @ManyToOne(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
     @JoinColumn(name = "order_id")
     private Order order;
+
+    /**
+     * The uuid of this ticket, is also used as ticket number.
+     */
+    @Column(nullable = false, unique = true)
+    private UUID uuid;
+
 
 
 
@@ -196,6 +204,24 @@ public class Ticket {
         this.performance = performance;
     }
 
+    /**
+     * Sets the uuid.
+     *
+     * @param uuid the uuid to be set
+     */
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
+    }
+
+    /**
+     * Gets this uuid.
+     *
+     * @return this uuid
+     */
+    public UUID getUuid() {
+        return uuid;
+    }
+
     @Override
     public String toString() {
         return "Ticket{"
@@ -317,6 +343,7 @@ public class Ticket {
             ticket.price = this.price;
             ticket.paymentStatus = this.paymentStatus;
             ticket.order = this.order;
+            ticket.uuid = UUID.randomUUID();
             return ticket;
         }
     }

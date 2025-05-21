@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,4 +19,20 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
 
     @Query("SELECT s from Seat s")
     List<Seat> findAll();
+
+    /**
+     * Gets a Seat for a ticket matched with the tickets performance ids and the given seat row / column.
+     *
+     * @param performanceId the id of the performance we want the seat from
+     * @param rowNr the row nr the wanted seat is in
+     * @param colNr the col nr the wanted seat is in
+     * @return a fitting seat
+     */
+    @Query("SELECT s FROM Seat s "
+        + "WHERE s.floorplan = (SELECT p.floorplan FROM Performance p WHERE p.id = :performanceId) "
+        + "AND s.rowNr = :rowNr AND s.colNr = :colNr")
+    Seat findByPerformanceIdAndCoordinates(
+        @Param("performanceId") Long performanceId,
+        @Param("rowNr") int rowNr,
+        @Param("colNr") int colNr);
 }
