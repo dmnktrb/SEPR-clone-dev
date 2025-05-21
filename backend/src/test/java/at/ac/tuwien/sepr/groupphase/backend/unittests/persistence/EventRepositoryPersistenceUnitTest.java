@@ -100,7 +100,49 @@ public class EventRepositoryPersistenceUnitTest {
             () -> assertEquals(result.size(), eventRepository.count())
         );
     }
-    
+
+    @Test
+    @Transactional
+    public void givenValidEvent_whenSave_thenEventIsPersisted() {
+        // Create test event with valid data
+        String uniqueName = "Test Event " + System.currentTimeMillis();
+        Event event = Event.EventBuilder.anEvent()
+            .withCategory(CONCERT)
+            .withDescription("Test Event Description")
+            .withStartDate(LocalDate.now())
+            .withEndDate(LocalDate.now().plusDays(7))
+            .withName(uniqueName)
+            .build();
+
+        // Save event
+        Event savedEvent = eventRepository.saveAndFlush(event);
+
+        // Retrieve event to verify it was saved
+        Event retrievedEvent = eventRepository.findById(savedEvent.getId()).orElse(null);
+
+        assertAll(
+            () -> assertNotNull(retrievedEvent),
+            () -> assertNotNull(retrievedEvent.getId()),
+            () -> assertEquals(uniqueName, retrievedEvent.getName()),
+            () -> assertEquals(CONCERT, retrievedEvent.getCategory()),
+            () -> assertEquals("Test Event Description", retrievedEvent.getDescription()),
+            () -> assertEquals(LocalDate.now(), retrievedEvent.getStartDate()),
+            () -> assertEquals(LocalDate.now().plusDays(7), retrievedEvent.getEndDate())
+        );
+    }
+
+    @Test
+    @Transactional
+    public void givenInvalidEvent_whenSave_thenExceptionIsThrown() {
+        // Create event with invalid data (missing required fields)
+        Event invalidEvent = new Event(); // No builder to ensure required fields are missing
+
+        // Attempt to save invalid event and expect a constraint violation
+        assertThrows(
+            org.springframework.dao.DataIntegrityViolationException.class,
+            () -> eventRepository.saveAndFlush(invalidEvent)
+        );
+    }
 
     // Helper methods for creating test entities
     private Venue createVenue(String name, String country, String city, String street, String zipCode) {
