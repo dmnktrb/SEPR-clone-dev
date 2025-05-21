@@ -370,7 +370,6 @@ public class Performance {
     public int hashCode() {
         int result = id.hashCode();
         result = 31 * result + startDate.hashCode();
-        result = 31 * result + saleFigures.hashCode();
         result = 31 * result + endDate.hashCode();
         result = 31 * result + event.hashCode();
         result = 31 * result + venue.hashCode();
