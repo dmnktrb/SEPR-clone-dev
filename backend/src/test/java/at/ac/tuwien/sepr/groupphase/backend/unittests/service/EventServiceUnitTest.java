@@ -18,6 +18,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
+import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -226,6 +227,10 @@ public class EventServiceUnitTest {
 
         // Execute
 
+        // Verify
+        Event createdEvent = eventRepository.findByName("Create");
+        List<Performance> eventPerformances = performanceRepository.findByEvent(createdEvent);
+        Performance createdPerformance = eventPerformances.get(0);
 
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
             eventService.create(eventDto);
