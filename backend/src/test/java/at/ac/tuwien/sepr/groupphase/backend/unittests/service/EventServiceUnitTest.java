@@ -20,6 +20,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.junit.jupiter.api.Assertions;
+import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -47,7 +48,6 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 public class EventServiceUnitTest {
 
-    /*
     @Autowired
     private EventService eventService;
     @Autowired
@@ -135,6 +135,31 @@ public class EventServiceUnitTest {
         List<EventResponseDto> result = eventService.filterForEvents(search);
 
         assertAll(
+            () -> assertTrue(result.isEmpty()),
+            () -> assertEquals(0, result.size())
+            () -> assertEquals(1, result.size()),
+            () -> assertFalse(result.isEmpty()),
+            () -> assertEquals(testEvent.getId(), result.getFirst().getId()),
+            () -> assertNotEquals(eventRepository.count(), result.size())
+        );
+    }
+
+    @Test
+    @Transactional
+    public void filter_withValidParams_returnsCorrectEvents() {
+        // Setup additional test data
+        Venue venue1 = createAndSaveVenue("Example1", "Austria", "Vienna", "Example Street 2", "1020");
+        Artist artist1 = createAndSaveArtist("Example Name1", "Example Name1", "artistName1");
+        Floorplan floorplan1 = createAndSaveFloorplan("Stage Test1");
+        Event event1 = createAndSaveEvent(CONCERT, "Example Description",
+            LocalDate.now().minusMonths(2), LocalDate.now().plusMonths(2), "Shouldntmathc"); //will not match name of query
+        createAndSavePerformance(event1, venue1, List.of(artist1), floorplan1);
+
+        // Test
+        SearchForEventsDto search = new SearchForEventsDto("Example Event", null, null, null);
+        List<EventResponseDto> result = eventService.filterForEvents(search);
+
+        assertAll(
             () -> assertEquals(1, result.size()),
             () -> assertFalse(result.isEmpty()),
             () -> assertEquals(testEvent.getId(), result.getFirst().getId()),
@@ -194,15 +219,13 @@ public class EventServiceUnitTest {
             () -> assertEquals(artist.getId(), createdPerformance.getArtists().get(0).getId(), "Artist should match")
         );
     }
-
-    @Test
-    @Transactional
-    public void createEvent_withDuplicateNames_throwsIllegalArgumentException() throws ValidationException {
-        // Setup test data (duplicate name == EVENT_NAME already in setup)
+    public void createEvent_success() throws ValidationException {
+        // Setup test data
         Venue venue = createAndSaveVenue("Example1", "Austria", "Vienna", "Example Street 2", "1020");
         Artist artist = createAndSaveArtist("Example Name1", "Example Name1", "artistName1");
         Floorplan floorplan = createAndSaveFloorplan("Stage Test1");
 
+        // Create DTOs
         CreateNewPerformanceDto performanceDto = new CreateNewPerformanceDto(
             LocalDateTime.now(),
             LocalDateTime.now().plusDays(2),
@@ -215,6 +238,75 @@ public class EventServiceUnitTest {
             100L
         );
 
+        CreateNewEventDto eventDto = new CreateNewEventDto(
+            "Create",
+            CONCERT,
+            "Lorem",
+            List.of(performanceDto),
+            null,
+            null
+        );
+
+        // Execute
+        eventService.create(eventDto);
+
+        // Verify
+        Event createdEvent = eventRepository.findByName("Create");
+        List<Performance> eventPerformances = performanceRepository.findByEvent(createdEvent);
+        Performance createdPerformance = eventPerformances.get(0);
+    @Test
+    @Transactional
+    public void createEvent_withDuplicateNames_throwsIllegalArgumentException() throws ValidationException {
+        // Setup test data (duplicate name == EVENT_NAME already in setup)
+        Venue venue = createAndSaveVenue("Example1", "Austria", "Vienna", "Example Street 2", "1020");
+        Artist artist = createAndSaveArtist("Example Name1", "Example Name1", "artistName1");
+        Floorplan floorplan = createAndSaveFloorplan("Stage Test1");
+
+        assertAll(
+            () -> assertNotNull(createdEvent, "Event should be created"),
+            () -> assertEquals("Create", createdEvent.getName(), "Event name should match"),
+            () -> assertEquals(CONCERT, createdEvent.getCategory(), "Event type should match"),
+            () -> assertEquals("Lorem", createdEvent.getDescription(), "Event description should match"),
+        CreateNewPerformanceDto performanceDto = new CreateNewPerformanceDto(
+            LocalDateTime.now(),
+            LocalDateTime.now().plusDays(2),
+            venue.getId(),
+            List.of(artist.getId()),
+            floorplan.getName(),
+            400L,
+            300L,
+            600L,
+            100L
+        );
+
+            () -> assertEquals(1, eventPerformances.size(), "Event should have 1 performance"),
+            () -> assertEquals(venue.getId(), createdPerformance.getVenue().getId(), "Performance venue should match"),
+            () -> assertEquals(floorplan.getId(), createdPerformance.getFloorplan().getId(), "Performance stage should match"),
+            () -> assertEquals(400L, createdPerformance.getEconomicalPrice(), "Regular ticket price should match"),
+            () -> assertEquals(600L, createdPerformance.getVipPrice(), "Premium ticket price should match"),
+            () -> assertEquals(300L, createdPerformance.getStandardPrice(), "VIP ticket price should match"),
+            () -> assertEquals(100L, createdPerformance.getStandingPrice(), "Early bird ticket price should match"),
+
+            () -> assertEquals(1, createdPerformance.getArtists().size(), "Performance should have 1 artist"),
+            () -> assertEquals(artist.getId(), createdPerformance.getArtists().get(0).getId(), "Artist should match")
+        );
+    }
+
+
+    private Venue createAndSaveVenue(String name, String country, String city, String street, String zipCode) {
+        Venue venue = Venue.VenueBuilder.aVenue()
+            .withName(name)
+            .withCountry(country)
+            .withCity(city)
+            .withStreet(street)
+            .withZipCode(zipCode)
+            .build();
+        return venueRepository.saveAndFlush(venue);
+    }
+
+    private Floorplan createAndSaveFloorplan(String name) {
+        Floorplan floorplan = Floorplan.FloorplanBuilder.aFloorplan()
+            .withName(name)
         CreateNewEventDto eventDto = new CreateNewEventDto(
             EVENT_NAME, // same as the one created in @BeforeEach
             CONCERT,
@@ -240,12 +332,21 @@ public class EventServiceUnitTest {
             .build();
         return venueRepository.saveAndFlush(venue);
     }
+        return floorplanRepository.saveAndFlush(floorplan);
+    }
 
     private Floorplan createAndSaveFloorplan(String name) {
         Floorplan floorplan = Floorplan.FloorplanBuilder.aFloorplan()
             .withName(name)
+    private Artist createAndSaveArtist(String firstName, String lastName, String artistName) {
+        Artist artist = Artist.ArtistBuilder.anArtist()
+            .withFirstName(firstName)
+            .withLastName(lastName)
+            .withArtistName(artistName)
             .build();
         return floorplanRepository.saveAndFlush(floorplan);
+    }
+        return artistRepository.saveAndFlush(artist);
     }
 
     private Artist createAndSaveArtist(String firstName, String lastName, String artistName) {
@@ -253,8 +354,18 @@ public class EventServiceUnitTest {
             .withFirstName(firstName)
             .withLastName(lastName)
             .withArtistName(artistName)
+    private Event createAndSaveEvent(Category category, String description,
+                                     LocalDate startDate, LocalDate endDate, String name) {
+        Event event = Event.EventBuilder.anEvent()
+            .withCategory(category)
+            .withDescription(description)
+            .withStartDate(startDate)
+            .withEndDate(endDate)
+            .withName(name)
             .build();
         return artistRepository.saveAndFlush(artist);
+    }
+        return eventRepository.saveAndFlush(event);
     }
 
     private Event createAndSaveEvent(Category category, String description,
@@ -272,6 +383,9 @@ public class EventServiceUnitTest {
     private Performance createAndSavePerformance(Event event, Venue venue,
                                                  List<Artist> artists, Floorplan floorplan) {
         Performance performance = Performance.PerformanceBuilder.aPerformance()
+    private Performance createAndSavePerformance(Event event, Venue venue,
+                                                 List<Artist> artists, Floorplan floorplan) {
+        Performance performance = Performance.PerformanceBuilder.aPerformance()
             .withStartDate(LocalDateTime.now())
             .withEndDate(LocalDateTime.now().plusHours(2))
             .withEvent(event)
@@ -286,6 +400,4 @@ public class EventServiceUnitTest {
             .build();
         return performanceRepository.saveAndFlush(performance);
     }
-    */
-
 }
