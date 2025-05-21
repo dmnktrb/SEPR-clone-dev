@@ -1,13 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchByArtistDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.SearchByArtistService;
+import jakarta.annotation.security.PermitAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -38,13 +36,13 @@ public class SearchByArtistEndpoint {
      * Accepts optional parameters for filtering by first name, last name, or stage/artist name.
      * Only accessible to authenticated users with the 'ROLE_USER' role.
      *
-     * @param firstname   optional first name of the artist
-     * @param lastname    optional last name of the artist
-     * @param artistname  optional stage/artist name
+     * @param firstname  optional first name of the artist
+     * @param lastname   optional last name of the artist
+     * @param artistname optional stage/artist name
      * @return list of matching artists as SearchByArtistDto
      * @throws ValidationException if validation of input fails
      */
-    @PreAuthorize("hasRole('ROLE_USER')")
+    @PermitAll
     @GetMapping(path = "/all")
     public List<SearchByArtistDto> getAllMatchingArtists(
         @RequestParam(name = "firstname", required = false) String firstname,

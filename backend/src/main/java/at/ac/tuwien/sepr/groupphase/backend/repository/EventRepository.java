@@ -109,4 +109,6 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     );
 
     Event getEventByName(String name);
+
+    boolean existsByName(String name);
 }

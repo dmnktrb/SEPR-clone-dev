@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsPageCreationResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -119,4 +120,11 @@ public interface NewsPageService {
      * @return a list of unread NewsPages
      */
     List<NewsPage> findUnread(Long[] readIds);
+
+    /**
+     * Finds all newspages that are not declared as a draft.
+     *
+     * @return a list containing all non-draft newspages as a simplified dto
+     */
+    List<NewsPageCreationResponseDto> findAllNotDraft();
 }

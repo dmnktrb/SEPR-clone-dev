@@ -1,4 +1,9 @@
-package at.ac.tuwien.sepr.groupphase.backend.service.impl;
+package at.ac.tuwien.sepr.groupphase.backend.service;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
@@ -12,6 +17,7 @@ import java.util.List;
 public interface TicketService {
 
     /**
+<<<<<<< HEAD
      * Retrieves a list of tickets for a user filtered by event name, category, and input.
      *
      * @param searchForEventsDto DTO containing search parameters such as user email, category, and input string
@@ -19,4 +25,7 @@ public interface TicketService {
      * @throws ValidationException if the search parameters are invalid
      */
     List<MyTicketDto> getTicketsOfUserByNameAndCategory(SearchMyTicketsDto searchForEventsDto) throws ValidationException;
+
+    PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException;
+
 }

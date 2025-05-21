@@ -9,10 +9,12 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.PerformanceValidator;
 import org.slf4j.Logger;
@@ -34,18 +36,21 @@ public class PerformanceServiceImpl implements PerformanceService {
     private final PerformanceMapper performanceMapper;
     private final EventMapper eventMapper;
     private final EventRepository eventRepository;
+    private final VenueRepository venueRepository;
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    public PerformanceServiceImpl(PerformanceRepository performanceRepository, PerformanceMapper performanceMapper, EventMapper eventMapper, PerformanceValidator validator, EventRepository eventRepository) {
+    public PerformanceServiceImpl(PerformanceRepository performanceRepository, PerformanceMapper performanceMapper, EventMapper eventMapper, PerformanceValidator validator, EventRepository eventRepository, VenueRepository venueRepository) {
         this.performanceRepository = performanceRepository;
         this.performanceMapper = performanceMapper;
         this.validator = validator;
         this.eventMapper = eventMapper;
         this.eventRepository = eventRepository;
+        this.venueRepository = venueRepository;
     }
 
     @Override
     public List<SimplePerformanceDto> getAllPerformancesOfVenue(Long venueId) {
+        Venue v = venueRepository.findById(venueId).orElseThrow(() -> new NotFoundException("Venue not found"));
         List<Performance> performanceList = performanceRepository.findByVenue_Id(venueId);
         List<SimplePerformanceDto> result = new ArrayList();
         performanceList.forEach(performance -> {

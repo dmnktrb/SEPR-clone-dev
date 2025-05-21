@@ -20,7 +20,7 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     List<Performance> findByVenue_IdIn(Collection<Long> venueId);
 
     /**
-     * Query List of performances that match some filters.
+     * Query list of performances that fulfill given requirements and additionally still have seats left.
      *
      * @param startDate lower bound for the date
      * @param endDate   upper bound for the date
@@ -29,7 +29,36 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @param venueId   id of the venue the performance should take place at
      * @return all events that match filters
      */
-    @Query("SELECT p from Performance p")
+    @Query("SELECT p from Performance p "
+        + "JOIN p.event e "
+        + "JOIN p.venue v "
+        + "WHERE (:startDate IS NULL OR p.startDate >= :startDate) "
+        + "AND (:endDate IS NULL OR p.endDate <= :endDate) "
+        + "AND (:eventId IS NULL OR e.id = :eventId) "
+        + "AND (:venueId IS NULL OR v.id = :venueId) "
+        + "AND ("
+        + "  ("
+        + "    (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDARD) > "
+        + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDARD)"
+        + "    AND p.standardPrice <= :maxPrice"
+        + "  ) OR "
+        + "  ("
+        + "    (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP) > "
+        + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP)"
+        + "    AND p.vipPrice <= :maxPrice"
+        + "  ) OR "
+        + "  ("
+        + "    (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.ECONOMICAL) > "
+        + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.ECONOMICAL)"
+        + "    AND p.economicalPrice <= :maxPrice"
+        + "  ) OR "
+        + "  ("
+        + "    (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDING) > "
+        + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDING)"
+        + "    AND p.standingPrice <= :maxPrice"
+        + "  ) "
+        + ")"
+    )
     List<Performance> findPerformancesByFilters(
         @Param("startDate") LocalDateTime startDate,
         @Param("endDate") LocalDateTime endDate,
@@ -44,7 +73,26 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @param performanceId id of the performance the lowest seat price should be determined
      * @return lowest seat price for this performance
      */
-    @Query("SELECT p from Performance p")
+    @Query("SELECT MIN("
+        + "  CASE s.seatCategory "
+        + "    WHEN at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDING THEN p.standingPrice "
+        + "    WHEN at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.ECONOMICAL THEN p.economicalPrice "
+        + "    WHEN at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDARD THEN p.standardPrice "
+        + "    WHEN at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP THEN p.vipPrice "
+        + "  END"
+        + ") "
+        + "FROM Seat s "
+        + "JOIN Performance p ON s.floorplan = p.floorplan "
+        + "WHERE p.id = :performanceId "
+        + "AND NOT EXISTS ("
+        + "  SELECT 1 FROM Ticket t "
+        + "  WHERE t.seat = s AND t.performance = p"
+        + ") "
+        + "AND NOT EXISTS ("
+        + "  SELECT 1 FROM SeatReservation sr "
+        + "  WHERE sr.seat = s AND sr.performance = p "
+        + "    AND sr.expiresAt > CURRENT_TIMESTAMP"
+        + ")")
     Long findMinAvailableSeatPrice(@Param("performanceId") Long performanceId);
 
 

@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsPageCreationResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.NewsPageMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
@@ -13,8 +14,6 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ImageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.NewsPageService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.NewsPagevalidator;
-import com.sun.jdi.PrimitiveValue;
-import org.apache.juli.logging.Log;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -26,7 +25,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class SimpleNewsPageService implements NewsPageService {
@@ -231,4 +229,35 @@ public class SimpleNewsPageService implements NewsPageService {
         return newsPageRepository.findUnreadWithImagesAndEvents(Arrays.asList(readIds));
     }
 
+    @Override
+    public List<NewsPageCreationResponseDto> findAllNotDraft() {
+        LOGGER.info("Find all non-draft newsPages");
+        List<NewsPage> list = newsPageRepository.findByIsDraftIsFalseWithRelations();
+
+        List<NewsPageCreationResponseDto> responseDtos = new ArrayList<>();
+
+        for (NewsPage newsPage : list) {
+            Long[] imageIds = newsPage.getImages() != null
+                ? newsPage.getImages().stream().map(Image::getId).toArray(Long[]::new)
+                : new Long[0];
+
+            Long[] eventIds = newsPage.getEvents() != null
+                ? newsPage.getEvents().stream().map(Event::getId).toArray(Long[]::new)
+                : new Long[0];
+
+            NewsPageCreationResponseDto dto = new NewsPageCreationResponseDto.Builder()
+                .withId(newsPage.getId())
+                .withTitle(newsPage.getTitle())
+                .withSummary(newsPage.getSummary())
+                .withText(newsPage.getText())
+                .withDraft(newsPage.getIsDraft())
+                .withImageIds(imageIds)
+                .withEventIds(eventIds)
+                .withPublishedAt(newsPage.getPublishedAt())
+                .build();
+
+            responseDtos.add(dto);
+        }
+        return responseDtos;
+    }
 }

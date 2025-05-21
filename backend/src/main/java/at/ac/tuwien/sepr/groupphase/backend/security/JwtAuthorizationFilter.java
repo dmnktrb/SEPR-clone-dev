@@ -86,4 +86,5 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         return new UsernamePasswordAuthenticationToken(username, null, authorities);
     }
+
 }

@@ -99,8 +99,8 @@ public class Performance {
 
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     @JoinTable(
-        name = "artist_event",
-        joinColumns = @JoinColumn(name = "event_id"),
+        name = "artist_performance",
+        joinColumns = @JoinColumn(name = "performance_id"),
         inverseJoinColumns = @JoinColumn(name = "artist_id")
     )
     private List<Artist> artists;

@@ -4,27 +4,38 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewPerformanceDto
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MinimalEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import org.aspectj.weaver.ast.Not;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.lang.invoke.MethodHandles;
+import java.util.List;
 
 @Component
 public class PerformanceMapper {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final PerformanceRepository performanceRepository;
     private final VenueRepository venueRepository;
+    private final ArtistRepository artistRepository;
+    private final FloorplanRepository floorplanRepository;
 
     @Autowired
-    public PerformanceMapper(PerformanceRepository performanceRepository, VenueRepository venueRepository) {
+    public PerformanceMapper(PerformanceRepository performanceRepository, VenueRepository venueRepository, ArtistRepository artistRepository, FloorplanRepository floorplanRepository) {
         this.performanceRepository = performanceRepository;
         this.venueRepository = venueRepository;
+        this.artistRepository = artistRepository;
+        this.floorplanRepository = floorplanRepository;
     }
 
 
@@ -67,7 +78,7 @@ public class PerformanceMapper {
         );
     }
 
-    public Performance createNewPerformanceDtoToPerformance(CreateNewPerformanceDto dto) {
+    public Performance createNewPerformanceDtoToPerformance(CreateNewPerformanceDto dto) throws IllegalArgumentException, NotFoundException {
         if (dto == null) {
             return null;
         }
@@ -81,12 +92,31 @@ public class PerformanceMapper {
         performance.setStandingPrice(dto.standingPrice());
 
         // Make sure venue is set
-        if (dto.venueId() != null) {
-            Venue venue = venueRepository.findById(dto.venueId())
-                .orElseThrow(() -> new IllegalArgumentException("Venue not found with id: " + dto.venueId()));
-            performance.setVenue(venue);
+        Venue venue = venueRepository.findById(dto.venueId())
+            .orElseThrow(() -> new NotFoundException("Venue not found with id: " + dto.venueId()));
+        performance.setVenue(venue);
+
+        Floorplan floorplan = floorplanRepository.findByName(dto.floorplan())
+            .orElseThrow(() -> new NotFoundException("Floorplan not found with name: " + dto.floorplan()));
+        performance.setFloorplan(floorplan);
+
+        if (!dto.artistIds().isEmpty()) {
+            List<Long> missingIds = dto.artistIds().stream()
+                .filter(id -> !artistRepository.existsById(id))
+                .toList();
+
+            if (!missingIds.isEmpty()) {
+                throw new NotFoundException("Artists not found with IDs: " + missingIds);
+            }
+
+            // Then get references
+            List<Artist> artists = dto.artistIds().stream()
+                .map(artistRepository::getReferenceById)
+                .toList();
+
+            performance.setArtists(artists);
         } else {
-            throw new IllegalArgumentException("Venue ID is required");
+            throw new IllegalArgumentException("At least one artist ID is required");
         }
 
         return performance;

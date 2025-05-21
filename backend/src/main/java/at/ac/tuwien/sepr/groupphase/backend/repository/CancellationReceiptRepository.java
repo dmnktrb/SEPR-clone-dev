@@ -43,7 +43,7 @@ public interface CancellationReceiptRepository extends JpaRepository<Cancellatio
         AND cr.invoiceCancellationDate < (
             SELECT MAX(cr2.invoiceCancellationDate) FROM CancellationReceipt cr2 WHERE cr2.receipt = cr.receipt
         )
-    """)
+        """)
     void deleteOldCancellationReceiptsExceptLatest(@Param("cutoffDate") LocalDateTime cutoffDate);
 
 

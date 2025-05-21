@@ -78,7 +78,7 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
         DELETE FROM Receipt r
         WHERE r.invoiceDate < :cutoffDate
         AND r.id NOT IN (SELECT cr.receipt.id FROM CancellationReceipt cr)
-    """)
+        """)
      void deleteReceiptsOlderThanWithoutCancellation(@Param("cutoffDate") LocalDateTime cutoffDate);
 
 
@@ -86,7 +86,7 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
         SELECT r.id FROM Receipt r
         WHERE EXISTS (SELECT 1 FROM CancellationReceipt cr WHERE cr.receipt = r)
         AND (SELECT MAX(cr.invoiceCancellationDate) FROM CancellationReceipt cr WHERE cr.receipt = r) < :cutoffDate
-    """)
+        """)
     List<Long> findReceiptIdsWithLatestCancellationOlderThan(@Param("cutoffDate") LocalDateTime cutoffDate);
 
 
