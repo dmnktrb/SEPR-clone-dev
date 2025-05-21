@@ -6,10 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
-import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.*;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 
 import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.EVENT_BASE_URI;
@@ -65,6 +62,9 @@ public class EventEndpointIntegrationTest {
     private SecurityProperties securityProperties;
 
     @Autowired
+    private NewsPageRepository newsPageRepository;
+
+    @Autowired
     private ArtistRepository artistRepository;
 
     @Autowired
@@ -77,6 +77,7 @@ public class EventEndpointIntegrationTest {
 
     @BeforeEach
     public void setup() {
+        newsPageRepository.deleteAll();
         eventRepository.deleteAll();
         artistRepository.deleteAll();
         venueRepository.deleteAll();

@@ -68,9 +68,9 @@ public class PerformanceEndPointIntegrationTest {
     @BeforeEach
     public void setup() {
         performanceRepository.deleteAll();
+        eventRepository.deleteAll();
         venueRepository.deleteAll();
         newsPageRepository.deleteAll();
-        eventRepository.deleteAll();
         floorplanRepository.deleteAll();
 
         Venue venue = Venue.VenueBuilder.aVenue()
