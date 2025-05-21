@@ -222,12 +222,10 @@ public class EventServiceUnitTest {
         );
     }
     public void createEvent_success() throws ValidationException {
-        // Setup test data
         Venue venue = createAndSaveVenue("Example1", "Austria", "Vienna", "Example Street 2", "1020");
         Artist artist = createAndSaveArtist("Example Name1", "Example Name1", "artistName1");
         Floorplan floorplan = createAndSaveFloorplan("Stage Test1");
 
-        // Create DTOs
         CreateNewPerformanceDto performanceDto = new CreateNewPerformanceDto(
             LocalDateTime.now(),
             LocalDateTime.now().plusDays(2),
@@ -249,10 +247,8 @@ public class EventServiceUnitTest {
             null
         );
 
-        // Execute
         eventService.create(eventDto);
 
-        // Verify
         Event createdEvent = eventRepository.findByName("Create");
         List<Performance> eventPerformances = performanceRepository.findByEvent(createdEvent);
         Performance createdPerformance = eventPerformances.get(0);

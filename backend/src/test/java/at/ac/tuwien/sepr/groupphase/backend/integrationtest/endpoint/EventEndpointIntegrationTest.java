@@ -32,6 +32,10 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 
 import org.springframework.test.annotation.Rollback;
+
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
@@ -41,12 +45,16 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import java.time.LocalDate;
 import java.util.stream.Collectors;
 
+import static at.ac.tuwien.sepr.groupphase.backend.type.Category.CONCERT;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -92,15 +100,13 @@ public class EventEndpointIntegrationTest {
     @Autowired
     private FloorplanRepository floorplanRepository;
 
-    /*
+
     private final static String EVENT_NAME = "EventName";
 
     private Artist artist;
     private Venue venue;
     private Floorplan floorplan;
     private Event event;
-
-
 
     @BeforeEach
     public void setup() {
@@ -136,21 +142,18 @@ public class EventEndpointIntegrationTest {
             .build()
         );
 
-
-        event = eventRepository.save( Event.EventBuilder.anEvent()
+        event = Event.EventBuilder.anEvent()
             .withCategory(CONCERT)
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
             .withName(EVENT_NAME)
-            .build());
+            .build();
 
-
+        event = eventRepository.save(event);
     }
 
-
     @Test
-    @Transactional
     public void givenValidEvents_whenFilteringWithNoParams_givesBackAllEvents() throws Exception {
         Venue venue1 = Venue.VenueBuilder.aVenue()
             .withName("Example1")
@@ -310,7 +313,6 @@ public class EventEndpointIntegrationTest {
             () -> assertTrue(responseList.isEmpty())
         );
     }
-
     @Test
     public void givenAdminUser_whenCreatingValidEvent_thenEventIsCreated() throws Exception {
         //For event creation, the db should be fresh so @beforeeach has to be reset
@@ -366,7 +368,7 @@ public class EventEndpointIntegrationTest {
                 .file(imageFile)
                 .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken("admin@email.com", roles))
                 .contentType(MediaType.MULTIPART_FORM_DATA))
-            .andExpect(status().isNoContent());
+                .andExpect(status().isNoContent());
 
         List<Event> events = eventRepository.findAll();
         assertAll(
@@ -378,7 +380,6 @@ public class EventEndpointIntegrationTest {
     }
 
     @Test
-    @Transactional
     public void givenNonAdminUser_whenCreatingEvent_thenAccessDenied() throws Exception {
 
         //For event creation, the db should be fresh so @beforeeach has to be reset
@@ -432,7 +433,6 @@ public class EventEndpointIntegrationTest {
     }
 
     @Test
-    @Transactional
     public void givenNoAuthentication_whenCreatingEvent_thenUnauthorized() throws Exception {
 
         //For event creation, the db should be fresh so @beforeeach has to be reset
@@ -482,7 +482,6 @@ public class EventEndpointIntegrationTest {
     }
 
     @Test
-    @Transactional
     public void givenInvalidEventData_whenCreatingEvent_thenBadRequest() throws Exception {
 
         //For event creation, the db should be fresh so @beforeeach has to be reset
@@ -523,7 +522,6 @@ public class EventEndpointIntegrationTest {
     }
 
     @Test
-    @Transactional
     public void givenEventWithImage_whenCreatingEvent_thenEventIsCreatedWithImage() throws Exception {
         //for event creation, the db should be fresh so @beforeeach has to be reset
         eventRepository.deleteAll();
@@ -587,9 +585,6 @@ public class EventEndpointIntegrationTest {
             () -> assertEquals(Category.THEATER, events.get(0).getCategory())
         );
     }
-
-
-     */
 
 
 }
