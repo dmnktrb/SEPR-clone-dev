@@ -1,0 +1,176 @@
+<!-- Ticketlist -->
+<div style="max-width: 850px; margin: 1rem auto; color: white;">
+    <h2 class="text-xl font-semibold mb-4">Tickets</h2>
+
+    <div class="relative overflow-x-auto sm:overflow-x-visible sm:rounded-lg">
+        <table class="w-full text-sm text-left text-white" style="border-collapse: separate; border-spacing: 0 0.5rem;">
+            <thead style="background-color: var(--color-layer-1); border: none;">
+            <tr>
+                <th class="px-4 py-3 text-center">Category</th>
+                <th class="px-4 py-3 text-center">Row</th>
+                <th class="px-4 py-3 text-center">Column</th>
+                <th class="px-4 py-3 text-center">Price (€)</th>
+                <th class="px-4 py-3 text-center">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let ticket of tickets" class="bg-[var(--color-layer-2)] text-center">
+                <td class="px-4 py-3">{{ ticket.seatCategory }}</td>
+                <td class="px-4 py-3">{{ ticket.seatRowNumber }}</td>
+                <td class="px-4 py-3">{{ ticket.seatColNumber }}</td>
+                <td class="px-4 py-3">{{ (ticket.price / 100) | number:'1.2-2' }}</td>
+                <td class="px-4 py-3">
+                    <button (click)="deleteTicket(ticket)"
+                            class="text-red-400 hover:text-red-600 transition-colors">
+                        <span class="material-icons-outlined">delete</span>
+                    </button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PaymentCardList -->
+<div *ngIf="activeTab === 'hasCards'"
+     style="max-width: 850px; margin: 1rem auto; color: white;">
+    <h2 class="text-xl font-semibold mb-4">Select card for payment:</h2>
+
+    <div class="relative overflow-x-auto sm:overflow-x-visible sm:rounded-lg">
+        <table class="w-full text-sm text-left text-white" style="border-collapse: separate; border-spacing: 0 0.5rem;">
+            <thead style="background-color: var(--color-layer-1); border: none;">
+            <tr>
+                <th class="px-4 py-3 text-center">Cardholder</th>
+                <th class="px-4 py-3 text-center" >Last 4 digits</th>
+                <th class="px-4 py-3 text-center">Expiry date</th>
+                <th class="px-4 py-3 text-center">Type</th>
+                <th class="px-4 py-3 text-center">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let card of paymentCards"  (click)="selectCard(card)" class="cursor-pointer transition-colors">
+            <ng-container *ngIf="isSelected(card)">
+                <td class="px-4 py-3 bg-[var(--color-layer-3)] text-center">{{ card.cartHolderName }}</td>
+                <td class="px-4 py-3 bg-[var(--color-layer-3)] text-center">**** **** **** {{ card.lastFourDigits }}</td>
+                <td class="px-4 py-3 bg-[var(--color-layer-3)] text-center">{{ card.expiryDate | date: 'MM/yy' }}</td>
+                <td class="px-4 py-3 bg-[var(--color-layer-3)] text-center">{{ card.paymentCardType }}</td>
+                <td class="px-4 py-3 bg-[var(--color-layer-3)] text-center">
+                    <button (click)="deleteCard(card); $event.stopPropagation()"
+                            class="text-red-400 hover:text-red-600 transition-colors">
+                        <span class="material-icons-outlined">delete</span>
+                    </button>
+            </ng-container>
+
+            <ng-container *ngIf="!isSelected(card)">
+                <td class="px-4 py-3 bg-[var(--color-layer-2)] text-center">{{ card.cartHolderName }}</td>
+                <td class="px-4 py-3 bg-[var(--color-layer-2)] text-center">**** **** **** {{ card.lastFourDigits }}</td>
+                <td class="px-4 py-3 bg-[var(--color-layer-2)] text-center">{{ card.expiryDate | date: 'MM/yy' }}</td>
+                <td class="px-4 py-3 bg-[var(--color-layer-2)] text-center">{{ card.paymentCardType }}</td>
+                <td class="px-4 py-3 bg-[var(--color-layer-2)] text-center">
+                    <button (click)="deleteCard(card); $event.stopPropagation()"
+                            class="text-red-400 hover:text-red-600 transition-colors">
+                        <span class="material-icons-outlined">delete</span>
+                    </button>
+            </ng-container>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="max-w-[850px] mx-auto my-4">
+        <div class="flex gap-4 justify-center">
+            <button type="button"
+                    (click)="addCard()"
+                    class="flex items-center gap-2 bg-[var(--color-color-form)] text-white px-4 py-2 rounded-lg font-semibold flex-1 max-w-xs justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 6h10a2 2 0 012 2v8a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14v-4m0 0H8m4 0h4" />
+                </svg>
+                Add card
+            </button>
+
+            <button type="button"
+                    (click)="addCard()"
+                    class="flex items-center gap-2 bg-[var(--color-color-form)] text-white px-4 py-2 rounded-lg font-semibold flex-1 max-w-xs justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="5" width="20" height="14" rx="2" ry="2" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2 10h20" />
+                </svg>
+                Pay with different card
+            </button>
+
+            <button type="button"
+                    (click)="submitSelectedCards()"
+                    class="flex items-center gap-2 bg-[var(--color-color-form)] text-white px-4 py-2 rounded-lg font-semibold flex-1 max-w-xs justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+                </svg>
+                Use selected card
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Form. Warnung! Farben noch nicht angepasst -->
+<form *ngIf="activeTab === 'buyWithCard' || activeTab === 'addNewCard'" class="max-w-sm mx-auto" (ngSubmit)="submitCard()" #cardForm="ngForm">
+    <!-- Vorname-->
+    <div class="mb-5">
+        <label class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Vorname</label>
+        <input type="text" [(ngModel)]="firstName" name="firstName" maxlength="255" required
+               class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg block w-full p-2.5" />
+    </div>
+
+    <!-- Nachname -->
+    <div class="mb-5">
+        <label class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Nachname</label>
+        <input type="text" [(ngModel)]="lastName" name="lastName" maxlength="255" required
+               class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg block w-full p-2.5" />
+    </div>
+
+    <!-- Kartennummer -->
+    <div class="mb-5">
+        <label class="block mb-2 text-sm font-medium" [ngClass]="{'text-green-700': isCardNumberValid(), 'text-red-700': !isCardNumberValid()}">
+            Kartennummer
+        </label>
+        <input type="text" [(ngModel)]="paymentDetails.cardNumber" name="cardNumber"
+               class="rounded-lg block w-full p-2.5"
+               [ngClass]="{
+              'bg-green-50 border border-green-500 text-green-900': isCardNumberValid(),
+              'bg-red-50 border border-red-500 text-red-900': !isCardNumberValid()
+            }"
+               maxlength="16" required />
+        <p *ngIf="!isCardNumberValid()" class="mt-2 text-sm text-red-600">
+            <span class="font-medium">Oops!</span> Die Kartennummer muss 16 Ziffern enthalten.
+        </p>
+    </div>
+
+    <!-- CVV -->
+    <div class="mb-5">
+        <label class="block mb-2 text-sm font-medium" [ngClass]="{'text-green-700': isCvvValid(), 'text-red-700': !isCvvValid()}">
+            CVV
+        </label>
+        <input type="text" [(ngModel)]="paymentDetails.cvvNumber" name="cvvNumber"
+               class="rounded-lg block w-full p-2.5"
+               [ngClass]="{
+              'bg-green-50 border border-green-500 text-green-900': isCvvValid(),
+              'bg-red-50 border border-red-500 text-red-900': !isCvvValid()
+            }"
+               maxlength="3" required />
+        <p *ngIf="!isCvvValid()" class="mt-2 text-sm text-red-600">
+            <span class="font-medium">Oops!</span> Der CVV muss 3 Ziffern enthalten.
+        </p>
+    </div>
+
+    <!-- Ablaufdatum -->
+    <div class="mb-5">
+        <label class="block mb-2 text-sm font-medium text-gray-700">Ablaufdatum</label>
+        <input type="month" [(ngModel)]="expiryInput" name="expiryDate" required
+               class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg block w-full p-2.5" />
+    </div>
+
+    <button type="submit" class="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg"
+            [disabled]="!cardForm.valid || !isCardNumberValid() || !isCvvValid()">
+        Karte speichern
+    </button>
+</form>

@@ -15,6 +15,7 @@ import { DetailedNewsComponent } from "./components/newsdetailpage/newsdetailpag
 import { MyTicketsComponent } from "./components/tickets/my-tickets.component";
 import { ProfileComponent } from "./components/profile/profile.component";
 import { EventUpcomingOverviewComponent } from "./components/events/upcomingEvents/event-upcoming-overview.component";
+import {Checkout} from "./components/checkout/checkout";
 
 const routes: Routes = [
   { path: "", component: HomeComponent },
@@ -46,6 +47,11 @@ const routes: Routes = [
     canActivate: mapToCanActivate([AdminGuard]),
     component: CreateEventPageComponent,
   },
+  {
+    path: "checkout",
+    canActivate: mapToCanActivate([AuthGuard]),
+    component: Checkout,
+  }
 ];
 
 @NgModule({

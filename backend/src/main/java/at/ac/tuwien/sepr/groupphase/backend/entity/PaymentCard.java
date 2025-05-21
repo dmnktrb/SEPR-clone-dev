@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentCardType;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -54,6 +55,12 @@ public class PaymentCard {
     @ManyToOne(optional = false, cascade = CascadeType.ALL)
     @JoinColumn(name = "application_user_id")
     private ApplicationUser applicationUser;
+
+    /**
+     * The payment card type (e.g Mastercard or Visa).
+     */
+    @Column(nullable = false)
+    private PaymentCardType paymentCardType;
 
     /**
      * Returns the ID of this card.
@@ -156,6 +163,24 @@ public class PaymentCard {
     }
 
     /**
+     * Returns this payment card type.
+     *
+     * @return this payment card type
+     */
+    public PaymentCardType getPaymentCardType() {
+        return paymentCardType;
+    }
+
+    /**
+     * Sets this payment card type.
+     *
+     * @param paymentCardType the payment card type to be set
+     */
+    public void setPaymentCardType(PaymentCardType paymentCardType) {
+        this.paymentCardType = paymentCardType;
+    }
+
+    /**
      * Sets the application user associated with this card.
      *
      * @param applicationUser the user to associate
@@ -212,13 +237,14 @@ public class PaymentCard {
     }
 
 
-    public static final class PaymentCardBuilder {
+    public static class PaymentCardBuilder {
         private Long id;
         private String cardHolderName;
         private Long cardNumber;
         private Long cvvNumber;
         private LocalDate expiryDate;
         private ApplicationUser applicationUser;
+        private PaymentCardType paymentCardType;
 
         private PaymentCardBuilder() {
         }
@@ -239,6 +265,7 @@ public class PaymentCard {
 
         public PaymentCardBuilder withCardNumber(Long cardNumber) {
             this.cardNumber = cardNumber;
+            this.paymentCardType = calculatePaymentCardType(cardNumber);
             return this;
         }
 
@@ -257,6 +284,23 @@ public class PaymentCard {
             return this;
         }
 
+        private PaymentCardType calculatePaymentCardType(Long cardNumber) {
+            String cardNumberAsString = cardNumber.toString();
+
+            if (cardNumberAsString.startsWith("4")) {
+                return PaymentCardType.VISA;
+            }
+
+            int firstTwo = Integer.parseInt(cardNumberAsString.substring(0, 2));
+            int firstFour = Integer.parseInt(cardNumberAsString.substring(0, 4));
+
+            if ((firstTwo >= 51 && firstTwo <= 55) || (firstFour >= 2221 && firstFour <= 2720)) {
+                return PaymentCardType.MASTERCARD;
+            }
+
+            return PaymentCardType.UNKNOWN;
+        }
+
         public PaymentCard build() {
             PaymentCard paymentCard = new PaymentCard();
             paymentCard.setId(id);
@@ -265,6 +309,8 @@ public class PaymentCard {
             paymentCard.setCvvNumber(cvvNumber);
             paymentCard.setExpiryDate(expiryDate);
             paymentCard.setApplicationUser(applicationUser);
+            paymentCard.setPaymentCardType(calculatePaymentCardType(cardNumber));
+            paymentCard.setPaymentCardType(paymentCardType);
             return paymentCard;
         }
     }

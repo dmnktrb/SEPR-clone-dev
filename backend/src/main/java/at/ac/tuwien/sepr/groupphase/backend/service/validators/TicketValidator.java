@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 
 import java.lang.invoke.MethodHandles;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -93,13 +94,17 @@ public class TicketValidator {
 
         Long cardNumber = paymentCardForPaymentDto.cardNumber();
 
+        if (paymentCardForPaymentDto.expiryDate().isBefore(LocalDate.now())) {
+            errors.add("Card is experied");
+        }
+
         if (cardNumber == null) {
             errors.add("No card number given");
         }
         if (String.valueOf(cardNumber).length() != 16) {
             errors.add("Invalid card number");
         }
-        if (luhnCheck(cardNumber)) {
+        if (!luhnCheck(cardNumber)) {
             errors.add("Invalid card number");
         }
 
