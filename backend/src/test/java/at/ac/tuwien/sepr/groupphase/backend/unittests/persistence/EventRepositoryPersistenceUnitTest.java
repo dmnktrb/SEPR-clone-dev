@@ -101,6 +101,24 @@ public class EventRepositoryPersistenceUnitTest {
         );
     }
 
+
+    // Helper methods for creating test entities
+    private Venue createVenue(String name, String country, String city, String street, String zipCode) {
+        List<Event> result = eventRepository.findByAttributes(null, null, null, null, null);
+
+        List<Long> idList = result.stream()
+            .map(Event::getId)
+            .toList();
+
+        assertAll(
+            () -> assertEquals(2, result.size()),
+            () -> assertFalse(result.isEmpty()),
+            () -> assertTrue(idList.contains(event1.getId())),
+            () -> assertTrue(idList.contains(event2.getId())),
+            () -> assertEquals(result.size(), eventRepository.count())
+        );
+    }
+
     @Test
     @Transactional
     public void givenValidEvent_whenSave_thenEventIsPersisted() {
