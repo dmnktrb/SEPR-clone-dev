@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -43,6 +44,7 @@ public class NewsPage {
     private String text;
 
     @OneToMany(mappedBy = "newsPage", cascade = {CascadeType.ALL}, orphanRemoval = true)
+    @JsonManagedReference
     private List<Image> images = new ArrayList<>();
 
     @Column(nullable = false)

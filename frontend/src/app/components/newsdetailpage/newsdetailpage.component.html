@@ -31,6 +31,10 @@
     </button>
   </div>
 
+  <div *ngIf="showSuccessMessage" class="fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded shadow z-50">
+    Published successfully!
+  </div>
+
   <div
     class="mx-auto max-w-6xl overflow-hidden rounded-xl bg-[#161d41]/70 shadow-2xl backdrop-blur-md pb-2"
   >
@@ -188,7 +192,7 @@
           </div>
 
           <!-- Slider controls -->
-          <button
+          <button *ngIf="imageUrls.length > 1"
             id="data-carousel-prev"
             type="button"
             class="group absolute left-0 top-4/10 z-30 flex cursor-pointer items-center justify-center px-4 focus:outline-none"
@@ -214,7 +218,7 @@
               <span class="hidden">Previous</span>
             </span>
           </button>
-          <button
+          <button *ngIf="imageUrls.length > 1"
             id="data-carousel-next"
             type="button"
             class="group absolute right-0 top-4/10 z-30 flex cursor-pointer items-center justify-center px-4 focus:outline-none"

@@ -8,6 +8,7 @@ import { Router } from "@angular/router";
 import { ReadNewsByUser } from "../../dtos/applicationUser";
 import { ApplicationuserService } from "../../services/applicationuser.service";
 import { Observable } from "rxjs";
+import { ModalService } from '../../services/modal.service';
 
 @Component({
   selector: "app-newspage",
@@ -35,7 +36,8 @@ export class NewspageComponent implements OnInit {
     private eventService: EventService,
     private authService: AuthService,
     private applicationUserService: ApplicationuserService,
-    private router: Router
+    private router: Router,
+    private modalService: ModalService
   ) {}
 
   ngOnInit() {
@@ -262,13 +264,22 @@ export class NewspageComponent implements OnInit {
     this.loadNewsPage();
   }
 
+
   /**
-   * Deletes a news draft after confirmation.
+   * Deletes a news draft after confirmation using a modal.
    *
    * @param id the ID of the draft to delete
    */
-  deleteDraft(id: number): void {
-    if (confirm("Are you sure you want to delete this draft?")) {
+  async deleteDraft(id: number): Promise<void> {
+    const confirmed = await this.modalService.confirm({
+      message: 'Do you really want to delete this draft?',
+      title: 'Please Confirm',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      confirmColor: 'bg-blue-600 hover:bg-blue-700'
+    });
+
+    if (confirmed) {
       this.newsPageService.deleteNewsPage(id).subscribe({
         next: () => {
           this.getAllEvents();
@@ -280,7 +291,6 @@ export class NewspageComponent implements OnInit {
       });
     }
   }
-
   /**
    * Publishes a draft newspage and shows a success popup.
    *
@@ -306,6 +316,6 @@ export class NewspageComponent implements OnInit {
     setTimeout(() => {
       this.showSuccessMessage = false;
       this.loadNewsPage();
-    }, 500);
+    }, 1000);
   }
 }

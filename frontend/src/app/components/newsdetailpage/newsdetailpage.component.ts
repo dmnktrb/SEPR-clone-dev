@@ -14,6 +14,7 @@ import type { InstanceOptions } from 'flowbite';
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {AuthService} from "../../services/auth.service";
 import {Events} from "../../dtos/events";
+import { ModalService } from '../../services/modal.service';
 
 import { Pipe, PipeTransform } from '@angular/core';
 import {EventService} from "../../services/event.service";
@@ -48,16 +49,19 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
   allEvents: Events[] = [];
   eventSearch = '';
   selectedEventIds = new Set<number>();
+  showSuccessMessage = false;
 
   constructor(
     private route: ActivatedRoute,
     private newsPageService: NewsPageService,
     private eventService: EventService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private modalService: ModalService
   ) { }
 
   ngOnInit(): void {
+    this.showSuccessMessage = false;
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (id) {
       this.newsPageService.getNewsPageByIdSimple(id).subscribe({
@@ -260,8 +264,21 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     $nextButton?.addEventListener('click', () => carousel.next());
   }
 
-  deleteDraft(id: number): void {
-    if (confirm("Are you sure you want to delete this draft?")) {
+  /**
+   * Deletes a news draft after confirmation using a modal.
+   *
+   * @param id the ID of the draft to delete
+   */
+  async deleteDraft(id: number): Promise<void> {
+    const confirmed = await this.modalService.confirm({
+      message: 'Do you really want to delete this draft?',
+      title: 'Please Confirm',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      confirmColor: 'bg-blue-600 hover:bg-blue-700'
+    });
+
+    if (confirmed) {
       this.newsPageService.deleteNewsPage(id).subscribe({
         next: () => {
           this.router.navigate(['/newspage']);
@@ -280,7 +297,10 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
 
     this.newsPageService.saveChanges(page).subscribe({
       next: (updatedPage) => {
-        this.router.navigate(['/newspage']);
+        this.showSuccessMessage = true;
+        setTimeout(() => {
+          this.router.navigate(['/newspage']);
+        }, 1000);
       },
       error: (error) => {
         this.defaultServiceErrorHandling(error);

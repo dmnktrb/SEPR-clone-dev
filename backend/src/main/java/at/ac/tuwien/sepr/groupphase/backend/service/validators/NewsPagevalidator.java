@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.validators;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,6 +41,29 @@ public class NewsPagevalidator {
             validationErrors.add("Text is required");
         } else if (detailedNewsPageDto.getText().length() > 10000) {
             validationErrors.add("Text is too long! Max length is 10000");
+        }
+
+        if (detailedNewsPageDto.getImages() != null) {
+            for (Image image : detailedNewsPageDto.getImages()) {
+                String filetype = image.getFiletype();
+                if (!"image/png".equalsIgnoreCase(filetype)
+                    && !"image/jpeg".equalsIgnoreCase(filetype)
+                    && !"image/jpg".equalsIgnoreCase(filetype)
+                    && !"image/gif".equalsIgnoreCase(filetype)) {
+                    validationErrors.add("Filetype is invalid " + filetype + " Valid Types: /png, /jpg, /jpeg, /gif");
+                }
+            }
+
+            int sumOfImages = 0;
+            for (Image image : detailedNewsPageDto.getImages()) {
+                sumOfImages = sumOfImages + image.getData().length;
+                if (image.getData().length  > 5 * 1024 * 1024) {
+                    validationErrors.add("Image size too large (" + image.getData().length / 1024 / 1024 + "MB) max Size per image is 5MB ");
+                }
+            }
+            if (sumOfImages > 10 * 1024 * 1024) {
+                validationErrors.add("Image size too large (" + sumOfImages / 1024 / 1024 + "MB) max Size for total upload is 10MB ");
+            }
         }
 
         if (detailedNewsPageDto.getId() < 0 || detailedNewsPageDto.getId() == null) {
@@ -82,6 +106,30 @@ public class NewsPagevalidator {
             validationErrors.add("Valid ID is required! Check Id generation in the backend!");
         }
 
+        if (detailedNewsPageDto.getImages() != null) {
+            for (Image image : detailedNewsPageDto.getImages()) {
+                String filetype = image.getFiletype();
+                if (!"image/png".equalsIgnoreCase(filetype)
+                    && !"image/jpeg".equalsIgnoreCase(filetype)
+                    && !"image/jpg".equalsIgnoreCase(filetype)
+                    && !"image/gif".equalsIgnoreCase(filetype)) {
+                    validationErrors.add("Filetype is invalid " + filetype + " Valid Types: /png, /jpg, /jpeg, /gif");
+                }
+            }
+
+            int sumOfImages = 0;
+            for (Image image : detailedNewsPageDto.getImages()) {
+                sumOfImages = sumOfImages + image.getData().length;
+                if (image.getData().length  > 5 * 1024 * 1024) {
+                    validationErrors.add("Image size too large (" + image.getData().length / 1024 / 1024 + "MB) max Size per image is 5MB ");
+                }
+            }
+            if (sumOfImages > 10 * 1024 * 1024) {
+                validationErrors.add("Image size too large (" + sumOfImages / 1024 / 1024 + "MB) max Size for total upload is 10MB ");
+            }
+
+        }
+
         if (!validationErrors.isEmpty()) {
             throw new ValidationException("Update of Newspage failed ", validationErrors);
         }
@@ -104,6 +152,44 @@ public class NewsPagevalidator {
         if (!validationErrors.isEmpty()) {
             throw new ValidationException("Id invalid ", validationErrors);
         }
+    }
+
+    /**
+     * Validates the image types on a Newspage.
+     *
+     * @param images the images of the newspage
+     * @throws ValidationException if the image is not a supported type
+     */
+    public void validateImageType(List<Image> images) throws ValidationException {
+        LOG.debug("Validating Images " + images);
+        List<String> validationErrors = new ArrayList<>();
+
+        if (images != null) {
+            for (Image image : images) {
+                String filetype = image.getFiletype();
+                if (!"image/png".equalsIgnoreCase(filetype)
+                    && !"image/jpeg".equalsIgnoreCase(filetype)
+                    && !"image/jpg".equalsIgnoreCase(filetype)
+                    && !"image/gif".equalsIgnoreCase(filetype)) {
+                    validationErrors.add("Filetype is invalid " + filetype + " Valid Types: /png, /jpg, /jpeg, /gif");
+                }
+            }
+            int sumOfImages = 0;
+            for (Image image : images) {
+                sumOfImages = sumOfImages + image.getData().length;
+                if (image.getData().length  > 5 * 1024 * 1024) {
+                    validationErrors.add("Image size too large (" + image.getData().length / 1024 / 1024 + "MB) max Size per image is 5MB ");
+                }
+            }
+            if (sumOfImages > 10 * 1024 * 1024) {
+                validationErrors.add("Image size too large (" + sumOfImages / 1024 / 1024 + "MB) max Size for total upload is 10MB ");
+            }
+        }
+
+        if (!validationErrors.isEmpty()) {
+            throw new ValidationException("Id invalid ", validationErrors);
+        }
+
     }
 
 
