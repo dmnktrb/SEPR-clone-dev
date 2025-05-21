@@ -2,12 +2,12 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
-import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 import java.util.List;
 
@@ -28,4 +28,5 @@ public interface TicketService {
 
     PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException;
 
+    public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) throws ValidationException;
 }

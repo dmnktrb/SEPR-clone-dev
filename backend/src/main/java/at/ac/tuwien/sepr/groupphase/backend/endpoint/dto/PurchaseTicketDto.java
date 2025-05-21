@@ -3,9 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 import java.util.List;
 
 public record PurchaseTicketDto(
-    List<CreateTicketDto> createTicketDto,
+    List<CreateTicketDto> createTicketDtos,
     PaymentCardForPaymentDto paymentCardForPaymentDto,
-    Long userId,
     boolean saveCard
 ) {
 }

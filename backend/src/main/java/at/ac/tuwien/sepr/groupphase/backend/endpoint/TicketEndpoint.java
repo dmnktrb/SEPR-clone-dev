@@ -1,16 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import io.swagger.v3.oas.annotations.Operation;
 
@@ -20,7 +17,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,9 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+
 import org.springframework.web.server.ResponseStatusException;
 
 
@@ -60,12 +54,12 @@ public class TicketEndpoint {
     }
 
 
-    @PermitAll
-    @PostMapping
-    @Operation(summary = "Creates a new ticket with a Dto that contains all needed data")
+    @Secured("ROLE_USER")
+    @PostMapping(path = "/buy")
+    @Operation(summary = "Creates a new payed ticket with a Dto that contains all needed data")
     public PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) {
         try {
-            LOGGER.info("POST /api/v1/ticket/{}", purchaseTicketDto);
+            LOGGER.info("POST /api/v1/ticket/buy/{}", purchaseTicketDto);
             return ticketService.createPaidTicket(purchaseTicketDto);
         } catch (UsernameNotFoundException | NotFoundException e) {
             LOGGER.warn(e.getMessage());
@@ -74,6 +68,24 @@ public class TicketEndpoint {
         } catch (ValidationException e) {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.BAD_REQUEST;
+            throw new ResponseStatusException(status, e.getMessage(), e);
+        }
+    }
+
+    @PermitAll
+    @PostMapping(path = "/reserve")
+    @Operation(summary = "Creates a new reserved Ticket with a Dto that contains all needed data")
+    public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) {
+        try {
+            LOGGER.info("POST /api/v1/ticket/reserve{}", reserveTicketDto);
+            return ticketService.createReservedTicket(reserveTicketDto);
+        } catch (ValidationException e) {
+            LOGGER.warn(e.getMessage());
+            HttpStatus status = HttpStatus.BAD_REQUEST;
+            throw new ResponseStatusException(status, e.getMessage(), e);
+        } catch (NotFoundException e) {
+            LOGGER.warn(e.getMessage());
+            HttpStatus status = HttpStatus.NOT_FOUND;
             throw new ResponseStatusException(status, e.getMessage(), e);
         }
     }
