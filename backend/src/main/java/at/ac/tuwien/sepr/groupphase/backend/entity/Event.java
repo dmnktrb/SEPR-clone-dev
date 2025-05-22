@@ -177,6 +177,7 @@ public class Event {
         private Category category;
         private String description;
         private Blob image;
+        private String mediaType;
         private LocalDate startDate;
         private LocalDate endDate;
         private List<Performance> performances;
@@ -191,6 +192,13 @@ public class Event {
             this.id = id;
             return this;
         }
+
+
+        public EventBuilder withMediaType(String mediaType) {
+            this.mediaType = mediaType;
+            return this;
+        }
+
 
         public EventBuilder withName(String name) {
             this.name = name;

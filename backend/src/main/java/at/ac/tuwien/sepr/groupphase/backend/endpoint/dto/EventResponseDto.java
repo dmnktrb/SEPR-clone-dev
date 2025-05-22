@@ -21,6 +21,37 @@ public class EventResponseDto {
     /** The end date of the event, typically in ISO string format. */
     private String endDate;
 
+    private String description;
+
+    private byte[] image;
+
+    private String mediaType;
+
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public byte[] getImage() {
+        return image;
+    }
+
+    public void setImage(byte[] image) {
+        this.image = image;
+    }
+
+    public String getMediaType() {
+        return mediaType;
+    }
+
+    public void setMediaType(String mediaType) {
+        this.mediaType = mediaType;
+    }
+
 
     // Getters
 

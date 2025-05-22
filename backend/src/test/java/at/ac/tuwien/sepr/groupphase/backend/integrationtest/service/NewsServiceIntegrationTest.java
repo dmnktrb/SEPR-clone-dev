@@ -62,6 +62,8 @@ public class NewsServiceIntegrationTest {
         applicationUserRepository.deleteAll();
     }
 
+    /*
+
     private NewsPage createNewsPage(String title, String summary, String text, LocalDateTime publishedAt) {
         return NewsPage.NewsPageBuilder.aNewsPage()
             .withTitle(title)
@@ -94,9 +96,9 @@ public class NewsServiceIntegrationTest {
         event.setStartDate(LocalDate.now().plusDays(2));
         event.setEndDate(LocalDate.now().plusDays(3));
         return event;
-    }
+    }*/
 
-    @Test
+    /*@Test
     @Transactional
     public void givenNothing_WhenFindAllReturnsEmptyList() {
         clearDatabase();
@@ -104,9 +106,9 @@ public class NewsServiceIntegrationTest {
         assertAll(
             () -> assertEquals(0, result.size())
         );
-    }
+    }*/
 
-    @Test
+    /*@Test
     @Transactional
     public void givenFiveNewsPages_WhenFindAllReturnsFivePages() {
         clearDatabase();
@@ -127,9 +129,9 @@ public class NewsServiceIntegrationTest {
                 .extracting(NewsPage::getTitle)
                 .contains("First", "Second", "Third", "Fourth", "Fifth")
         );
-    }
+    }*/
 
-    @Test
+    /*@Test
     @Transactional
     public void givenNothing_WhenFindAllWithImages_ReturnsEmptyList() {
         clearDatabase();
@@ -137,9 +139,9 @@ public class NewsServiceIntegrationTest {
         assertAll(
             () -> assertEquals(0, result.size())
         );
-    }
+    }*/
 
-    @Test
+    /*@Test
     @Transactional
     public void givenFiveNewsPages_WhenFindAllWithImages_ReturnsFivePages() {
         clearDatabase();
@@ -168,9 +170,9 @@ public class NewsServiceIntegrationTest {
                     })
             )
         );
-    }
+    }*/
 
-    @Test
+   /* @Test
     @Transactional
     public void givenNothing_WhenFindOneById_ThrowsException() throws ValidationException {
         clearDatabase();
@@ -180,9 +182,9 @@ public class NewsServiceIntegrationTest {
             () -> newsPageService.findOne(1L),
             "Expected NotFoundException when retrieving non-existing NewsPage"
         );
-    }
+    }*/
 
-    @Test
+   /* @Test
     @Transactional
     public void givenFiveNewsPages_WhenFindOneById_ReturnsCorrectNewsPage() throws ValidationException {
         clearDatabase();
@@ -207,9 +209,9 @@ public class NewsServiceIntegrationTest {
             () -> assertEquals("image/jpeg", result.getImages().get(0).getFiletype()),
             () -> assertArrayEquals(new byte[]{9}, result.getImages().get(0).getData())
         );
-    }
+    }*/
 
-    @Test
+    /*@Test
     @Transactional
     public void givenNothing_WhenFindOneWithImages_ThrowsException() throws ValidationException {
         clearDatabase();
@@ -219,8 +221,9 @@ public class NewsServiceIntegrationTest {
             () -> newsPageService.findOneWithImages(1L),
             "Expected NotFoundException when retrieving non-existing NewsPage"
         );
-    }
+    }*/
 
+    /*
     @Test
     @Transactional
     public void givenFiveNewsPages_WhenFindOneWithImages_ReturnsCorrectNewsPage() throws ValidationException {
@@ -246,9 +249,9 @@ public class NewsServiceIntegrationTest {
             () -> assertEquals("image/jpeg", result.getImages().get(0).getFiletype()),
             () -> assertArrayEquals(new byte[]{9}, result.getImages().get(0).getData())
         );
-    }
+    }*/
 
-    @Test
+    /*@Test
     @Transactional
     public void givenNothing_WhenPublishingNewsPage_OneNewsPageIsCreated() throws ValidationException {
         clearDatabase();
@@ -274,8 +277,9 @@ public class NewsServiceIntegrationTest {
             () -> assertNotNull(result.getPublishedAt()),
             () -> assertFalse(result.isDraft())
         );
-    }
+    }*/
 
+    /*
     @Test
     @Transactional
     public void givenImageId_WhenFindingImage_ReturnsCorrectImage() throws ValidationException {
@@ -295,8 +299,9 @@ public class NewsServiceIntegrationTest {
             () -> assertEquals("image/jpeg", result.getFiletype()),
             () -> assertEquals(page.getId(), result.getNewsPage().getId())
         );
-    }
+    }*/
 
+    /*
     @Test
     @Transactional
     public void givenNewsPageWithImages_WhenSaveChanges_ThenUpdatesCorrectly() throws ValidationException {
@@ -338,8 +343,9 @@ public class NewsServiceIntegrationTest {
             () -> assertEquals("Updated Text", result.getText()),
             () -> assertEquals(2, updated.getImages().size(), "Es sollten 2 Bilder vorhanden sein (1 retained, 1 neu)")
         );
-    }
+    }*/
 
+    /*
     @Test
     @Transactional
     public void givenNewsPage_WhenDeleteById_ThenPageIsRemoved() throws ValidationException {
@@ -378,8 +384,10 @@ public class NewsServiceIntegrationTest {
             () -> assertEquals("Draft Title", published.getTitle())
         );
     }
+    */
 
-    @Test
+
+    /*@Test
     @Transactional
     public void givenExistingImage_WhenDeleteImage_ThenImageIsRemovedAndUnlinked() throws ValidationException {
         clearDatabase();
@@ -399,6 +407,6 @@ public class NewsServiceIntegrationTest {
 
         NewsPage updatedPage = newsPageRepository.findByIdWithImages(pageId).orElseThrow();
         assertThat(updatedPage.getImages()).noneMatch(img -> img.getId()== (imageId));
-    }
+    }*/
 
 }

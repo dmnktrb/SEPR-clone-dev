@@ -1,4 +1,4 @@
-import {Events} from "../dtos/events";
+import { Events } from "../dtos/events";
 import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
@@ -14,7 +14,7 @@ export class EventService {
 
   constructor(private httpClient: HttpClient, private globals: Globals) {}
 
-  getAllEventsInFuture():Observable<Events[]>{
+  getAllEventsInFuture(): Observable<Events[]> {
     return this.httpClient.get<Events[]>(`${this.eventBaseUri}/all`);
   }
 
@@ -23,6 +23,15 @@ export class EventService {
    */
   getEventById(id: number): Observable<Event> {
     return this.httpClient.get<Event>(`${this.eventBaseUri}/${id}`);
+  }
+
+  /**
+   * Gets full event by id
+   */
+  getEventInfoDtoById(id: number): Observable<EventInfoDto> {
+    return this.httpClient.get<EventInfoDto>(
+      `${this.eventBaseUri}/search/${id}`
+    );
   }
 
   /**
@@ -147,21 +156,26 @@ export class EventService {
         content: searchEventDto.content,
         duration: searchEventDto.duration,
       };
-      console.log("Api call for the events with the following params: ", params);
+      console.log(
+        "Api call for the events with the following params: ",
+        params
+      );
       return this.httpClient.get<EventInfoDto[]>(
         `${this.eventBaseUri}/upcoming/search/events`,
         {
           params,
         }
       );
-
     } else {
       const params = {
         name: searchEventDto.title,
         type: searchEventDto.type,
         content: searchEventDto.content,
       };
-      console.log("Api call for the events with the following params: ", params);
+      console.log(
+        "Api call for the events with the following params: ",
+        params
+      );
       return this.httpClient.get<EventInfoDto[]>(
         `${this.eventBaseUri}/upcoming/search/events`,
         {
@@ -274,14 +288,85 @@ export class EventService {
     );
   }
 
+  /**
+   * Creates a new event with optional image upload
+   * @param eventData The event data from the component
+   * @param imageFile Optional image file for the event
+   * @returns An observable containing the created event data
+   */
+  createEvent(eventData: any, imageFile?: File): Observable<any> {
+    // Create a FormData object to handle file upload and JSON data together
+    const formData = new FormData();
+
+    // Map the component's event data to the expected backend format
+    const formattedEventData = {
+      name: eventData.title,
+      category: eventData.category.toUpperCase(), // Convert to uppercase for enum format
+      description: eventData.details,
+      // Determine overall event dates based on earliest and latest performance dates
+      //startDate: this.getEarliestDate(eventData.performances),
+      //endDate: this.getLatestDate(eventData.performances),
+      performances: eventData.performances.map((perf: any) => {
+        // Find ticket prices by type
+        const economicalTicket = perf.tickets.find(
+          (t: any) => t.name === "Economy Seat"
+        );
+        const standardTicket = perf.tickets.find(
+          (t: any) => t.name === "Standard Seat"
+        );
+        const vipTicket = perf.tickets.find((t: any) => t.name === "VIP Seat");
+        const standingTicket = perf.tickets.find(
+          (t: any) => t.name === "Standing Area"
+        );
+
+        // Extract venue ID from the venue object or field
+        // Assuming perf.venue might be a string or an object with an id
+        //const venueId = typeof perf.venue === 'object' ? perf.venue.id : parseInt(perf.venue, 10);
+
+        return {
+          startDate: perf.startDateTime, // Assuming this is already in ISO format
+          endDate: perf.endDateTime,
+          venueId: perf.venueId,
+          artistIds: perf.artistIds,
+          floorplan: perf.hallPlan,
+          economicalPrice: economicalTicket ? economicalTicket.price * 100 : 0, // Convert to cents
+          standardPrice: standardTicket ? standardTicket.price * 100 : 0,
+          vipPrice: vipTicket ? vipTicket.price * 100 : 0,
+          standingPrice: standingTicket ? standingTicket.price * 100 : 0,
+        };
+      }),
+      // Add artist later here
+      //artists: eventData.artists ? eventData.artists.map((artist: any) => artist.id) : []
+    };
+
+    // Convert to JSON string and append to FormData
+    formData.append(
+      "eventData",
+      new Blob([JSON.stringify(formattedEventData)], {
+        type: "application/json",
+      })
+    );
+
+    // If image file exists, append it to formData
+    if (imageFile) {
+      formData.append("image", imageFile, imageFile.name);
+    }
+
+    // Make the POST request with the FormData
+    return this.httpClient.post<any>(this.eventBaseUri, formData);
+  }
+
+  getEventByPerformanceId(id: number): Observable<any> {
+    return this.httpClient.get<any>(`${this.eventBaseUri}/upcoming/${id}`);
+  }
 
   /**
- * Creates a new event with optional image upload
- * @param eventData The event data from the component
- * @param imageFile Optional image file for the event
- * @returns An observable containing the created event data
- */
-createEvent(eventData: any, imageFile?: File): Observable<any> {
+   * Creates a new event with optional image upload
+   * @param eventData The event data from the component
+   * @param imageFile Optional image file for the event
+   * @returns An observable containing the created event data
+   */
+  /*createEvent(eventData: any, imageFile?: File): Observable<any> {
   // Create a FormData object to handle file upload and JSON data together
   const formData = new FormData();
 
@@ -318,10 +403,10 @@ createEvent(eventData: any, imageFile?: File): Observable<any> {
     }),
     // Add artist later here
     //artists: eventData.artists ? eventData.artists.map((artist: any) => artist.id) : []
-  };
+  };*/
 
   // Convert to JSON string and append to FormData
-  formData.append('eventData', new Blob([JSON.stringify(formattedEventData)], {
+  /*formData.append('eventData', new Blob([JSON.stringify(formattedEventData)], {
     type: 'application/json'
   }));
 
@@ -332,12 +417,12 @@ createEvent(eventData: any, imageFile?: File): Observable<any> {
 
   // Make the POST request with the FormData
   return this.httpClient.post<any>(this.eventBaseUri, formData);
-}
+}*/
 
-/**
- * Helper function to get the earliest date from performances
- */
-/*
+  /**
+   * Helper function to get the earliest date from performances
+   */
+  /*
 private getEarliestDate(performances: any[]): string {
   if (!performances || performances.length === 0) {
     return new Date().toISOString().split('T')[0];
@@ -351,10 +436,10 @@ private getEarliestDate(performances: any[]): string {
 }
   */
 
-/**
- * Helper function to get the latest date from performances
- */
-/*
+  /**
+   * Helper function to get the latest date from performances
+   */
+  /*
 private getLatestDate(performances: any[]): string {
   if (!performances || performances.length === 0) {
     return new Date().toISOString().split('T')[0];

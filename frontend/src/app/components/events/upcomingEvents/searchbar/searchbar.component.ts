@@ -4,7 +4,7 @@ import { SearchbarDateTimeComponent } from "./searchbar-date-time/searchbar-date
 import { SearchbarLocationComponent } from "./searchbar-location/searchbar-location.component";
 import { SearchbarEventsComponent } from "./searchbar-events/searchbar-events.component";
 import { NgFor, NgClass, NgIf } from "@angular/common";
-import {mapSimpleToPerformance, PerformanceDto, SimplePerformanceDto} from "src/app/dtos/performanceDto";
+import { PerformanceDto } from "src/app/dtos/performanceDto";
 import { SearchArtistDto } from "src/app/dtos/searchArtistDto";
 import { Router } from "@angular/router";
 import { ViewChild } from "@angular/core";
@@ -15,8 +15,10 @@ import { RouterLink } from "@angular/router";
 import { EventDto, EventInfoDto } from "src/app/dtos/eventDto";
 import { EventService } from "src/app/services/event.service";
 import { CommonModule } from "@angular/common";
-import {artistSearchService} from "../../../../services/artistsSearch.service";
-import {PerformanceService} from "../../../../services/performance.service";
+import { artistSearchService } from "../../../../services/artistsSearch.service";
+import { PerformanceService } from "../../../../services/performance.service";
+import { Output, EventEmitter } from "@angular/core";
+import { ChangeDetectorRef } from "@angular/core";
 
 @Component({
   selector: "app-searchbar",
@@ -35,9 +37,17 @@ import {PerformanceService} from "../../../../services/performance.service";
   templateUrl: "./searchbar.component.html",
   styleUrls: ["./searchbar.component.css"],
 })
-export class SearchbarComponent {
+export class SearchbarComponent implements OnInit {
   //Constructor that injects necessary services.
-  constructor(private router: Router, private service: EventService, private artistsService: artistSearchService, private performanceService : PerformanceService) {}
+  constructor(
+    private router: Router,
+    private service: EventService,
+    private artistsService: artistSearchService,
+    private performanceService: PerformanceService,
+    private eve: EventService,
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   //Reference to the SearchbarArtistComponent.
   @ViewChild("searchArtistRef")
@@ -76,19 +86,23 @@ export class SearchbarComponent {
   searchTerm: string = "Eventssearch";
 
   //List of performances to be displayed based on search filters.
-  performances: SimplePerformanceDto[] | null = null;
+  performances: PerformanceDto[] | null = [];
 
   // List of events to be displayed based on search filters.
-  events: EventInfoDto[] | null = null;
+  events: EventInfoDto[] | null = [];
+
+  currentChoosenEvent: EventInfoDto | null = null;
+  choosenPerformance: PerformanceDto | null = null;
+  showOverview: boolean = false;
 
   //List of artists for search results.
-  artists: SearchArtistDto[] | null = null;
+  artists: SearchArtistDto[] | null = [];
 
   //List of artist attributes for filtering.
   artistsAttributes: string[] = ["Firstname", "Lastname", "Artistname"];
 
   // List of venues for search results.
-  venues: SearchVenueDto[] | null = null;
+  venues: SearchVenueDto[] | null = [];
 
   //List of venue attributes for filtering.
   venuesAttributes: string[] = [
@@ -98,6 +112,28 @@ export class SearchbarComponent {
     "Country",
     "PLZ",
   ];
+
+  ngOnInit() {
+    const flagSearchForSpecificEventsWithId =
+      this.route.snapshot.queryParamMap.get("searchEvents");
+    const eventIdParam = this.route.snapshot.queryParamMap.get("id");
+
+    const eventId = eventIdParam ? Number(eventIdParam) : null;
+
+    console.log("eventIdParam:", eventIdParam); // String
+    console.log("eventId:", eventId); // number
+    console.log("Hallo1");
+
+    if (flagSearchForSpecificEventsWithId && eventId !== null) {
+      console.log("Hallo2");
+      this.showPerformances = true;
+      this.showEvents = false;
+      this.showOverview = true;
+      this.initialClick = true;
+
+      this.showPerformancesOfEvent(eventId);
+    }
+  }
 
   /**
    * Toggles the filter buttons and updates the active search category.
@@ -145,6 +181,7 @@ export class SearchbarComponent {
         this.searchbarEventComponent.searchEvents().subscribe({
           next: (events) => {
             this.events = events;
+            console.log("Events", events);
           },
           error: (err) => {
             console.error("Events search failed", err);
@@ -156,9 +193,9 @@ export class SearchbarComponent {
       this.artists = [];
 
       const artistFilter: SearchArtistDto = {
-        firstname: this.searchbarArtistComponent?.artist.firstname ?? '',
-        lastname: this.searchbarArtistComponent?.artist.lastname ?? '',
-        artistname: this.searchbarArtistComponent?.artist.artistname ?? ''
+        firstname: this.searchbarArtistComponent?.artist.firstname ?? "",
+        lastname: this.searchbarArtistComponent?.artist.lastname ?? "",
+        artistname: this.searchbarArtistComponent?.artist.artistname ?? "",
       };
 
       this.artistsService.getMatchingArtists(artistFilter).subscribe({
@@ -170,7 +207,6 @@ export class SearchbarComponent {
           console.error("Artist search failed", err);
         },
       });
-
     } else if (this.currentIndex === 2) {
       if (
         this.searchbarDateTimeComponent.isHallValid() &&
@@ -181,6 +217,9 @@ export class SearchbarComponent {
         this.searchbarDateTimeComponent.searchPerformances().subscribe({
           next: (performances) => {
             this.performances = performances;
+            if (performances.length > 0) {
+              this.choosenPerformance = performances[0];
+            }
           },
           error: (err) => {
             console.error("Events search failed", err);
@@ -188,6 +227,7 @@ export class SearchbarComponent {
         });
 
         this.showPerformances = true;
+        this.showOverview = true;
       }
     } else if (this.currentIndex === 3) {
       this.venues = [];
@@ -209,6 +249,7 @@ export class SearchbarComponent {
   onArtistClick(id: number) {
     this.showEvents = true;
     this.showPerformances = false;
+
     this.events = [];
 
     this.searchbarArtistComponent.searchEventsByArtist(id).subscribe({
@@ -226,12 +267,34 @@ export class SearchbarComponent {
    * @param id - The ID of the selected venue.
    */
   onVenueClick(id: number) {
-    console.log('Venue clicked with ID:', id);
+    console.log("Venue clicked with ID:", id);
     this.showPerformances = true;
+    this.showOverview = true;
+
     this.performances = [];
+
     this.searchbarLocationComponent.searchByLocation(id).subscribe({
       next: (performances) => {
         this.performances = performances;
+        if (performances.length > 0) {
+          console.log("Performances", performances);
+          console.log("choosenPerformance", performances[0]);
+          this.choosenPerformance = performances[0];
+
+          console.log(this.choosenPerformance.id);
+          this.eve
+            .getEventByPerformanceId(this.choosenPerformance.id)
+            .subscribe({
+              next: (event) => {
+                this.currentChoosenEvent = event;
+                console.log("Event", event);
+                console.log("choosenEvent", event);
+              },
+              error: (err) => {
+                console.error("Event search by performance failed", err);
+              },
+            });
+        }
       },
       error: (err) => {
         console.error("Artist search failed", err);
@@ -240,19 +303,74 @@ export class SearchbarComponent {
   }
 
   //This method is called when the user clicks on an event to show its performances.
-  showPerformancesOfEvent(id: number) {
+  showPerformancesOfEvent(id: number, event?: EventInfoDto) {
     this.showEvents = false;
     this.showPerformances = true;
+    this.showOverview = true;
 
     this.performances = [];
+
+    this.currentChoosenEvent = event;
+
+    if (!event) {
+      //fetch
+      console.log("fetching somehting");
+      this.eve.getEventInfoDtoById(id).subscribe({
+        next: (event) => {
+          this.currentChoosenEvent = event;
+          console.log("Event", event);
+        },
+        error: (err) => {
+          console.error("Event search by performance failed", err);
+        },
+      });
+    }
 
     this.performanceService.getPerformancesOfEvent(id).subscribe({
       next: (performances) => {
         this.performances = performances;
+        if (performances.length > 0) {
+          this.choosenPerformance = performances[0];
+        }
       },
       error: (err) => {
         console.error("Artist search failed", err);
       },
     });
+  }
+
+  choosePerformance(performance: PerformanceDto) {
+    this.choosenPerformance = performance;
+
+    this.eve.getEventByPerformanceId(performance.id).subscribe({
+      next: (event) => {
+        this.currentChoosenEvent = event;
+        this.cdr.detectChanges();
+        this.scrollToFilterStart();
+        console.log("scrollllingggggg");
+      },
+      error: (err) => {
+        console.error("Event search by performance failed", err);
+      },
+    });
+  }
+
+  scrollToFilterStart(): void {
+    const pixels = window.innerHeight * 1; // 200vh = 2 * 100vh = 2 * Fensterhöhe in px
+    window.scrollTo({ top: pixels, behavior: "smooth" });
+    console.log("Gesrollt um 200vh nach unten");
+  }
+
+  switchToFilter() {
+    this.showOverview = false;
+    this.showPerformances = false;
+    this.showEvents = false;
+    this.initialClick = false;
+    this.events = [];
+    this.performances = [];
+    this.artists = [];
+    this.venues = [];
+    this.currentChoosenEvent = null;
+    this.choosenPerformance = null;
   }
 }

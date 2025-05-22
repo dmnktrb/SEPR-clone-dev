@@ -55,8 +55,22 @@ public interface EventMapper {
     @Mapping(source = "startDate", target = "beginDate", qualifiedByName = "toStringDate")
     @Mapping(source = "endDate", target = "endDate", qualifiedByName = "toStringDate")
     @Mapping(source = "category", target = "categoryName", qualifiedByName = "mapCategoryToCategoryName")
+    @Mapping(source = "description", target = "description")
+    @Mapping(source = "mediaType", target = "mediaType")
+    @Mapping(source = "image", target = "image", qualifiedByName = "blobToByteArray")
     EventResponseDto eventToEventResponseDto(Event event);
 
+    @Named("blobToByteArray")
+    default byte[] blobToByteArray(Blob blob) {
+        if (blob == null) {
+            return null;
+        }
+        try {
+            return blob.getBytes(1, (int) blob.length());
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to convert Blob to byte[]", e);
+        }
+    }
 
     @Named("toStringDate")
     static String toStringDate(java.time.LocalDateTime date) {

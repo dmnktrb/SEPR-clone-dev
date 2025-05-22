@@ -64,6 +64,7 @@ public class EventDataGenerator {
                     .withImage(imageBlob)
                     .withStartDate(LocalDate.now().plusDays(NUMBER_OF_EVENTS_TO_GENERATE - i))
                     .withEndDate(LocalDate.now().plusDays(NUMBER_OF_EVENTS_TO_GENERATE + i + 1))
+                    .withMediaType("png")
                     .build();
                 LOGGER.debug("saving event {}", event);
                 eventsToSave.add(event);

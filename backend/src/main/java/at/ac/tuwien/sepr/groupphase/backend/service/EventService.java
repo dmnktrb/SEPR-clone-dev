@@ -41,6 +41,11 @@ public interface EventService {
      */
     void create(CreateNewEventDto event) throws ValidationException, IllegalArgumentException, NotFoundException;
 
+
+    EventResponseDto getEventByPerformanceId(Long performanceId);
+
+    EventResponseDto getEventInfoDtoById(Long eventId);
+
     /**
      * Returns all future events where the Artist with the given Id will perform.
      *
@@ -48,5 +53,6 @@ public interface EventService {
      * @return a List of Events where the Artist will play
      */
     List<EventResponseDto> findAllFutureEventsBasedOnArtist(Long artistId);
+
 
 }

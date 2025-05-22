@@ -397,6 +397,7 @@ public class NewsPageEnpointIntegrationTest implements TestData {
         assertEquals(HttpStatus.NOT_FOUND.value(), response.getStatus());
     }
 
+
     @Test
     public void givenOneNewsPage_whenFindByInvalidId_then422() throws Exception {
         newsPageRepository.deleteAll();

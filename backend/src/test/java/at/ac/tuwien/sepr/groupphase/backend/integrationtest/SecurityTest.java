@@ -88,6 +88,7 @@ public class SecurityTest implements TestData {
 
     private NewsPage newsPage;
 
+
     @BeforeEach
     public void beforeEach() {
         applicationUserRepository.deleteAll();
