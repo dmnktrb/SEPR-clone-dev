@@ -285,6 +285,13 @@ public class TicketServiceImpl implements TicketService {
         }
     }
 
+    @Override
+    public void deleteTicketsBasedOrderId(Long orderId) {
+        LOGGER.info("Deleting tickets based order id {}", orderId);
+        Long PerformanceId = ticketRepository.findAllPerformanceIdsByOrderId(orderId);
+        List<Long> SeatIdsToResetToAvailable = ticketRepository.findAllSeatIdsByOrderId(orderId);
+        ticketRepository.changeToCancelledBasedOnOrderId(orderId);
+    }
     /**
      * Retrieves a list of tickets owned by a user filtered by event name, category, and input string.
      *
