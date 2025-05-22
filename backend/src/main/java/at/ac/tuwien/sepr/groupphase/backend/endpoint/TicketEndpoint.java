@@ -57,7 +57,7 @@ public class TicketEndpoint {
     @Secured("ROLE_USER")
     @PostMapping(path = "/buy")
     @Operation(summary = "Creates a new payed ticket with a Dto that contains all needed data")
-    public PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) {
+    public PurchaseTicketResponseDto createPaidTicket(@RequestBody PurchaseTicketDto purchaseTicketDto) {
         try {
             LOGGER.info("POST /api/v1/ticket/buy/{}", purchaseTicketDto);
             return ticketService.createPaidTicket(purchaseTicketDto);
@@ -75,7 +75,7 @@ public class TicketEndpoint {
     @PermitAll
     @PostMapping(path = "/reserve")
     @Operation(summary = "Creates a new reserved Ticket with a Dto that contains all needed data")
-    public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) {
+    public PurchaseTicketResponseDto createReservedTicket(@RequestBody ReserveTicketDto reserveTicketDto) {
         try {
             LOGGER.info("POST /api/v1/ticket/reserve{}", reserveTicketDto);
             return ticketService.createReservedTicket(reserveTicketDto);

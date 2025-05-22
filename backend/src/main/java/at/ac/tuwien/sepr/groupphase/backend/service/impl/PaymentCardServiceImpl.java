@@ -45,7 +45,7 @@ public class PaymentCardServiceImpl implements PaymentCardService {
 
 
     @Override
-    public List<SavedCardDisplayDto> getCardsOfUser() {
+    public List<SavedCardDisplayDto> getCardsOfUser() throws ValidationException {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
         ApplicationUser user = applicationUserRepository.findUserByEmail(email);
@@ -60,6 +60,16 @@ public class PaymentCardServiceImpl implements PaymentCardService {
             .map(paymentCardMapper::mapPaymentCardToSavedCardDisplayDto)
             .toList();
 
+        List<ApplicationUser> validatorList = cardList.stream()
+            .map(PaymentCard::getApplicationUser)
+            .toList();
+
+        for (ApplicationUser applicationUser : validatorList) {
+            if (!applicationUser.getId().equals(user.getId())) {
+                LOGGER.info(applicationUser.getEmail());
+                throw new ValidationException("Validation failed", List.of("Cannot get cards of other user"));
+            }
+        }
 
         return result;
     }

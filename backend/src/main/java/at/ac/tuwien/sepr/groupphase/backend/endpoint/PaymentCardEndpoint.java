@@ -47,6 +47,10 @@ public class PaymentCardEndpoint {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.NOT_FOUND;
             throw new ResponseStatusException(status, e.getMessage(), e);
+        } catch (ValidationException e) {
+            LOGGER.warn(e.getMessage());
+            HttpStatus status = HttpStatus.BAD_REQUEST;
+            throw new ResponseStatusException(status, e.getMessage(), e);
         }
     }
 

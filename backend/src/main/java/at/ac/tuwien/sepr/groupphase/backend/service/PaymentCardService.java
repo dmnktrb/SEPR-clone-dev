@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface PaymentCardService {
 
-    public List<SavedCardDisplayDto> getCardsOfUser();
+    public List<SavedCardDisplayDto> getCardsOfUser() throws ValidationException;
 
     public void saveCard(PaymentCardForPaymentDto paymentCardForPaymentDto) throws ValidationException;
 

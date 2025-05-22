@@ -72,7 +72,7 @@ public class PaymentCardValidator {
         int length = digits.length;
 
         for (int i = 0; i < length; i++) {
-            int digit = digits[i];
+            int digit = digits[length - i - 1];
             if (i % 2 == 1) {
                 digit *= 2;
             }

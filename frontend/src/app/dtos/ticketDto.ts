@@ -14,7 +14,6 @@ export class CreateTicketDto {
   seatSelectionRequired!: boolean;
   seatRow!: number;
   seatColumn!: number;
-  price!: number;
   isReservation!: boolean;
 }
 
@@ -27,7 +26,6 @@ export function mapTicketsToCreateDtos(tickets: ticketDto[], isReservation: bool
       seatSelectionRequired,
       seatRow: ticket.seatRowNumber,
       seatColumn: ticket.seatColNumber,
-      price: ticket.price,
       isReservation
     };
   });
