@@ -11,6 +11,5 @@ public record CreateTicketDto(
     boolean seatSelectionRequired,
     int seatRow,
     int seatColumn,
-    long price,
     boolean isReservation
 ) {}

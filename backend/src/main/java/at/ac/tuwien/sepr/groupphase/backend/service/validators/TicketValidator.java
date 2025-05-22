@@ -85,9 +85,6 @@ public class TicketValidator {
             if (ticket.seatSelectionRequired()) {
                 //TODO: Checken ob sitz reserviert ist
             }
-            if (ticket.price() <= 0) {
-                errors.add("Ticket price must be greater than 0");
-            }
         });
 
         PaymentCardForPaymentDto paymentCardForPaymentDto = purchaseTicketDto.paymentCardForPaymentDto();
@@ -132,15 +129,16 @@ public class TicketValidator {
 
         List<CreateTicketDto> createTicketDtos = reserveTicketDto.createTicketDtos();
 
+        if (createTicketDtos.size() > 4) {
+            errors.add("You cannot reserve more than 4 Seats");
+        }
+
         createTicketDtos.forEach(ticket -> {
             if (!ticket.isReservation()) {
                 errors.add("Tickets are labelled as paid but no payment details given");
             }
             if (ticket.seatSelectionRequired()) {
                 //TODO: Checken ob sitz reserviert ist
-            }
-            if (ticket.price() <= 0) {
-                errors.add("Ticket price must be greater than 0");
             }
         });
 
@@ -170,7 +168,7 @@ public class TicketValidator {
 
             sum += digit > 9 ? digit - 9 : digit;
         }
-
+        LOG.info(String.valueOf(sum));
         return sum % 10 == 0;
     }
 }

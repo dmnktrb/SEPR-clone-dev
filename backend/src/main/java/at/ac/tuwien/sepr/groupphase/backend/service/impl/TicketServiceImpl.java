@@ -39,6 +39,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -105,10 +106,32 @@ public class TicketServiceImpl implements TicketService {
         List<UUID> uuids = new ArrayList<>();
 
         ticketDtoList.forEach(ticketDto -> {
-            Performance performance = performanceRepository.getOne(ticketDto.performanceId());
+            Optional<Performance> performanceOptional = performanceRepository.findById(ticketDto.performanceId());
+
+            Performance performance = performanceOptional.orElse(null);
+
             Seat seat = seatRepository.findByPerformanceIdAndCoordinates(performance.getId(), ticketDto.seatRow(), ticketDto.seatColumn());
             if (seat == null) {
                 throw new NotFoundException("Cannot find given seat");
+            }
+
+            long price = 0;
+
+            switch (seat.getSeatCategory()) {
+                case ECONOMICAL:
+                    price = performance.getEconomicalPrice();
+                    break;
+                case STANDARD:
+                    price = performance.getStandardPrice();
+                    break;
+                case VIP:
+                    price = performance.getVipPrice();
+                    break;
+                case STANDING:
+                    price = performance.getStandingPrice();
+                    break;
+                default:
+                    throw new NotFoundException("Cant find seat category: " + seat.getSeatCategory());
             }
 
             String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -122,7 +145,7 @@ public class TicketServiceImpl implements TicketService {
             Ticket ticket = Ticket.TicketBuilder.aTicket()
                 .withPaymentStatus(PaymentStatus.PAYED)
                 .withPerformance(performance)
-                .withPrice(ticketDto.price())
+                .withPrice(price)
                 .withUser(user)
                 .withSeat(seat)
                 .withSeatCategory(seat.getSeatCategory())
@@ -144,10 +167,32 @@ public class TicketServiceImpl implements TicketService {
         List<UUID> uuids = new ArrayList<>();
 
         ticketDtoList.forEach(ticketDto -> {
-            Performance performance = performanceRepository.getOne(ticketDto.performanceId());
+            Optional<Performance> performanceOptional = performanceRepository.findById(ticketDto.performanceId());
+
+            Performance performance = performanceOptional.orElse(null);
+
             Seat seat = seatRepository.findByPerformanceIdAndCoordinates(performance.getId(), ticketDto.seatRow(), ticketDto.seatColumn());
             if (seat == null) {
                 throw new NotFoundException("Cannot find given seat");
+            }
+
+            long price = 0;
+
+            switch (seat.getSeatCategory()) {
+                case ECONOMICAL:
+                    price = performance.getEconomicalPrice();
+                    break;
+                case STANDARD:
+                    price = performance.getStandardPrice();
+                    break;
+                case VIP:
+                    price = performance.getVipPrice();
+                    break;
+                case STANDING:
+                    price = performance.getStandingPrice();
+                    break;
+                default:
+                    throw new NotFoundException("Cant find seat category: " + seat.getSeatCategory());
             }
 
             String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -157,7 +202,7 @@ public class TicketServiceImpl implements TicketService {
             Ticket ticket = Ticket.TicketBuilder.aTicket()
                 .withPaymentStatus(PaymentStatus.RESERVED)
                 .withPerformance(performance)
-                .withPrice(ticketDto.price())
+                .withPrice(price)
                 .withUser(user)
                 .withSeat(seat)
                 .withSeatCategory(seat.getSeatCategory())

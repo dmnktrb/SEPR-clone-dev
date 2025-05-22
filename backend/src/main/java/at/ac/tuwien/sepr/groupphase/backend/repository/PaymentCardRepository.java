@@ -10,4 +10,6 @@ import java.util.List;
 public interface PaymentCardRepository extends JpaRepository<PaymentCard, Long> {
 
     List<PaymentCard> findAllByApplicationUserId(Long userId);
+
+    PaymentCard findByCardNumber(Long testCardNumber);
 }
