@@ -88,7 +88,7 @@ public class SecurityTest implements TestData {
 
     private NewsPage newsPage;
 
-    /*
+
     @BeforeEach
     public void beforeEach() {
         applicationUserRepository.deleteAll();
@@ -293,5 +293,5 @@ public class SecurityTest implements TestData {
             .andReturn();
 
         assertEquals(HttpStatus.FORBIDDEN.value(), mvcResult.getResponse().getStatus());
-    }*/
+    }
 }
