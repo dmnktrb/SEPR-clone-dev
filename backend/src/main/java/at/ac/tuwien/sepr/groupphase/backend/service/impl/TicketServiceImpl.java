@@ -253,6 +253,7 @@ public class TicketServiceImpl implements TicketService {
     public void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException {
         LOGGER.info("Removing tickets based order id {}", orderId);
         AtomicLong changeInPrice = new AtomicLong(0);
+        PaymentStatus paymentStatus = ticketRepository.getPaymentStatusesByOrderId(orderId).getFirst();
         ticketIds.forEach(ticketId -> {
             try {
                 this.ticketValidator.validateTicketForCancellation(this.ticketRepository.getTicketById(ticketId));
@@ -262,12 +263,22 @@ public class TicketServiceImpl implements TicketService {
             this.ticketRepository.changeCancelledBasedOnOrderAndTicketId(orderId, ticketId);
             changeInPrice.addAndGet(this.ticketRepository.getTicketById(ticketId).getPrice());
         });
-        LOGGER.info("Creating new Order for cancelled Tickets {}", orderId);
-        Order cancelledOrder = this.orderService.createNewOrderForCancellation(orderId, changeInPrice.get());
-        ticketIds.forEach(ticketId -> {
-            this.ticketRepository.changeOrderIdToCancellationOrderId(cancelledOrder, ticketId);
-        });
+        if (paymentStatus == PaymentStatus.RESERVED) {
+            ticketIds.forEach(ticketId -> {
+                Ticket ticket = ticketRepository.getTicketById(ticketId);
+                ticket.setUser(null);
+                ticketRepository.delete(ticket);
+            });
+
+        } else {
+            LOGGER.info("Creating new Order for cancelled Tickets {}", orderId);
+            Order cancelledOrder = this.orderService.createNewOrderForCancellation(orderId, changeInPrice.get(), paymentStatus);
+            ticketIds.forEach(ticketId -> {
+                this.ticketRepository.changeOrderIdToCancellationOrderId(cancelledOrder, ticketId);
+            });
+        }
         LOGGER.info("Checking if Order {} has no Tickets left", orderId);
+        System.out.println(this.ticketRepository.countTicketsByOrderId(orderId));
         if (this.ticketRepository.countTicketsByOrderId(orderId) == 0) {
             this.orderService.deleteOrder(orderId);
         }

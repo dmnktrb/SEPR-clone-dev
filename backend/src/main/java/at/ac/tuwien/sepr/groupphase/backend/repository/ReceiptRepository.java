@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -84,7 +85,6 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
     void deleteReceiptsOlderThanWithoutCancellation(@Param("cutoffDate") LocalDateTime cutoffDate);
 
 
-
     @Query("""
         SELECT r.id FROM Receipt r
         WHERE EXISTS (SELECT 1 FROM CancellationReceipt cr WHERE cr.receipt = r)
@@ -92,8 +92,12 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
         """)
     List<Long> findReceiptIdsWithLatestCancellationOlderThan(@Param("cutoffDate") LocalDateTime cutoffDate);
 
-
     @Modifying
     @Query("DELETE FROM Receipt r WHERE r.id IN :receiptIds")
     int deleteReceiptsByIds(@Param("receiptIds") List<Long> receiptIds);
+
+    @Query("SELECT r FROM Receipt r WHERE r.order.id = :orderId")
+    Receipt findByOrderId(@Param("orderId") Long orderId);
+
+
 }
