@@ -22,6 +22,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.OrderValidator;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.OrderValidator;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
@@ -115,14 +116,37 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public void deleteCompleteORderBasedOnId(Long orderId) {
+    public void changeWholeOrderToCancelled(Long orderId) throws ValidationException {
         LOGGER.info("DELETE /api/v1/orders/{id}");
-        ticketService.deleteTicketsBasedOrderId(orderId);
+        this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(orderId));
+        ticketRepository.changeToCancelledBasedOnOrderId(orderId);
         List<Order> ordersToChangeToCancled = orderRepository.findAllBasedOnId(orderId);
-        for(Order order : ordersToChangeToCancled) {
+        for (Order order : ordersToChangeToCancled) {
             order.setOrderType(OrderType.CANCELLATION);
         }
         orderRepository.saveAll(ordersToChangeToCancled);
+    }
+
+    @Override
+    @Transactional
+    public void deleteOrder(Long orderId) throws ValidationException {
+        LOGGER.info("DELETE /api/v1/orders/{id}");
+        this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(orderId));
+        orderRepository.deleteById(orderId);
+    }
+
+    @Override
+    public Order createNewOrderForCancellation(Long oldOrderId, Long changeInPrice) throws ValidationException {
+        this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(oldOrderId));
+        Optional<Order> oldOrder = this.orderRepository.findById(oldOrderId);
+        Order cancelledOrder = new Order();
+        cancelledOrder.setOrderType(OrderType.CANCELLATION);
+        cancelledOrder.setOrderDate(oldOrder.get().getOrderDate());
+        cancelledOrder.setPrice(oldOrder.get().getPrice() - changeInPrice);
+        cancelledOrder.setUser(oldOrder.get().getUser());
+        orderRepository.save(cancelledOrder);
+        orderRepository.changePriceOfOrder(oldOrderId, (long) (orderRepository.getOrderById(oldOrderId).getPrice() - changeInPrice));
+        return cancelledOrder;
     }
 }
     @Override
@@ -177,4 +201,5 @@ public class OrderServiceImpl implements OrderService {
         this.orderRepository.deleteAll();
     }
 }
+
 

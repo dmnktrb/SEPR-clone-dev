@@ -162,5 +162,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Query("DELETE FROM Ticket t WHERE t.order.id = :orderId")
     void deleteAllTicketsByOrderId(@Param("orderId") Long orderId);
 
+    Ticket getTicketById(Long id);
+
+    @Query("SELECT COUNT(t) FROM Ticket t WHERE t.order.id = :orderId")
+    long countTicketsByOrderId(@Param("orderId") Long orderId);
 
 }

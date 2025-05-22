@@ -26,6 +26,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentCardRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 
@@ -286,12 +287,30 @@ public class TicketServiceImpl implements TicketService {
     }
 
     @Override
-    public void deleteTicketsBasedOrderId(Long orderId) {
-        LOGGER.info("Deleting tickets based order id {}", orderId);
-        Long PerformanceId = ticketRepository.findAllPerformanceIdsByOrderId(orderId);
-        List<Long> SeatIdsToResetToAvailable = ticketRepository.findAllSeatIdsByOrderId(orderId);
-        ticketRepository.changeToCancelledBasedOnOrderId(orderId);
+    @Transactional
+    public void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException {
+        LOGGER.info("Removing tickets based order id {}", orderId);
+        AtomicLong changeInPrice = new AtomicLong(0);
+        ticketIds.forEach(ticketId -> {
+            try {
+                this.ticketValidator.validateTicketForCancellation(this.ticketRepository.getTicketById(ticketId));
+            } catch (ValidationException e) {
+                throw new RuntimeException(e);
+            }
+            this.ticketRepository.changeCancelledBasedOnOrderAndTicketId(orderId, ticketId);
+            changeInPrice.addAndGet(this.ticketRepository.getTicketById(ticketId).getPrice());
+        });
+        LOGGER.info("Creating new Order for cancelled Tickets {}", orderId);
+        Order cancelledOrder = this.orderService.createNewOrderForCancellation(orderId, changeInPrice.get());
+        ticketIds.forEach(ticketId -> {
+            this.ticketRepository.changeOrderIdToCancellationOrderId(cancelledOrder, ticketId);
+        });
+        LOGGER.info("Checking if Order {} has no Tickets left", orderId);
+        if (this.ticketRepository.countTicketsByOrderId(orderId) == 0) {
+            this.orderService.deleteOrder(orderId);
+        }
     }
+
     /**
      * Retrieves a list of tickets owned by a user filtered by event name, category, and input string.
      *
