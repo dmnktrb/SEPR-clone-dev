@@ -73,7 +73,9 @@
                         Actions ▾
                     </button>
                     <div class="dropdown-content">
-                        <button>Cancel Tickets</button>
+                        <button (click)="cancelReservedTicket(ticketcontainer.orderId)">
+                          Cancel Tickets
+                        </button>
                         <button>Edit Seats</button>
                         <button>Buy Tickets</button>
                     </div>

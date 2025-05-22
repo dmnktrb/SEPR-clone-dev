@@ -8,6 +8,7 @@ import { InvoiceDto } from "src/app/dtos/invoiceDto";
 import { OrderService } from "src/app/services/order.service";
 import { InvoiceCancellationDto } from "src/app/dtos/invoiceCancellationDto";
 import { OnInit } from "@angular/core";
+import {TicketService} from "../../../../services/ticket.service";
 
 @Component({
   selector: "app-ticket-container",
@@ -24,7 +25,8 @@ export class TicketContainerComponent {
 
   constructor(
     private pdfService: PdfGeneratorService,
-    private receiptService: ReceiptService
+    private receiptService: ReceiptService,
+    private ticketSerive: TicketService
   ) {}
 
   /**
@@ -51,5 +53,9 @@ export class TicketContainerComponent {
       .subscribe((invoice: InvoiceCancellationDto) => {
         this.pdfService.generateCancellationPDF(invoice);
       });
+  }
+
+  cancelReservedTicket(orderId: number){
+    this.ticketSerive.cancelReservedTicket();
   }
 }
