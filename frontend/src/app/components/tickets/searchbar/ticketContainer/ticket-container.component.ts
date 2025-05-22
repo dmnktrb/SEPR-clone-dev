@@ -79,9 +79,7 @@ export class TicketContainerComponent {
 
     if (confirmed) {
       this.orderService.cancelOrderForAlLReservedTickets(orderId).subscribe({
-        next: () => {
-          this.reloadTicketsRequested.emit();
-        },
+        next: () => console.log("Order cancelled successfully"),
         error: err => console.error("Error cancelling order", err)
       });
     }

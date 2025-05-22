@@ -40,4 +40,5 @@ public interface TicketService {
      * @return a stream of seatsinfos
      */
     public Stream<SeatInfoDto> getSeatingInfoForPerformance(Long performanceId);
+    void deleteTicketsBasedOrderId(Long orderId);
 }
