@@ -108,8 +108,7 @@ public class PerformanceEndpoint {
     }
     )
     public ResponseEntity<List<SeatInfoDto>> getSeatingInfoForPerformance(
-        @Parameter(description = "ID of the performance to get seats for", required = true, example = "123")
-        @PathVariable Long performanceId) {
+        @PathVariable("performanceId") Long performanceId) {
 
         if (performanceId == null || performanceId <= 0) {
             return ResponseEntity.badRequest().build();
