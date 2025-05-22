@@ -1,13 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.annotation.security.PermitAll;
@@ -105,5 +101,12 @@ public class TicketEndpoint {
         LOGGER.info("PUT /api/v1/tickets/{} for order/{}", ticketIds, orderId);
         this.ticketService.removeTicketsFromOrderBasedOnIds(ticketIds, orderId);
     }
+
+    @Secured("ROLE_USER")
+    @GetMapping(path ="/allTickest/fromOrderId/{orderId}")
+    public List<TicketDto> getAllReservedTicketsBasedOnOrderId(@PathVariable(name = "orderId") Long orderId) {
+        return this.ticketService.getAllTicketsBasedOnOrderId(orderId);
+    }
+
 
 }

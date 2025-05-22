@@ -15,9 +15,11 @@ import {searchMyTicketsDto} from "../../../../dtos/searchMyTicketsDto";
 import {AuthService} from "../../../../services/auth.service";
 import {TicketService} from "../../../../services/ticket.service";
 import {PurchaseTicketDto} from "../../../../dtos/ticketDto";
+import {RouterLink} from "@angular/router";
 
 @Component({
   selector: "app-ticket-container",
+  imports: [CommonModule, RouterLink],
   standalone: true,
   imports: [CommonModule],
   templateUrl: "./ticket-container.component.html",
@@ -171,9 +173,5 @@ export class TicketContainerComponent {
   cancelAnyChangesToTickets() {
     this.editOrderId = null;
     this.ticketIdsToRemoveFromOder = [];
-  }
-
-  purchaseReservedTickets(){
-    this.ticketService.buyReservedTicket(new PurchaseTicketDto());
   }
 }

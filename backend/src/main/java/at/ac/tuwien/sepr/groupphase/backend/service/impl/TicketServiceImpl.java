@@ -348,6 +348,20 @@ public class TicketServiceImpl implements TicketService {
     }
 
 
+    @Override
+    public List<TicketDto> getAllTicketsBasedOnOrderId(Long orderId) {
+        List<Ticket> ticketsOfOrder = this.ticketRepository.getAlLTicketsMatchingOrderId(orderId);
+        return ticketsOfOrder.stream()
+            .map(ticket -> new TicketDto(
+                ticket.getId(),
+                ticket.getSeat().getSeatCategory(),
+                ticket.getSeat().getColNr(),
+                ticket.getSeat().getRowNr(),
+                ticket.getPrice()))
+            .toList();
+    }
+
+
     /**
      * Retrieves a list of tickets owned by a user filtered by event name, category, and input string.
      *

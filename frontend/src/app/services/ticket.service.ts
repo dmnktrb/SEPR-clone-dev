@@ -2,7 +2,8 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
-import {PurchaseTicketDto, PurchaseTicketResponseDto, ReserveTicketDto} from "../dtos/ticketDto";
+import {PurchaseTicketDto, PurchaseTicketResponseDto, ticketDto} from "../dtos/ticketDto";
+import {ReserveTicketDto} from "../dtos/ticketDto";
 
 @Injectable({
   providedIn: "root",
@@ -123,4 +124,7 @@ export class TicketService {
     );
   }
 
+  getAlLReservedTicketsOfOrderByOrderId(orderId: number): Observable<ticketDto[]> {
+    return this.httpClient.get<ticketDto[]>(`${this.ticketBaseUri}/allTickest/fromOrderId/${orderId}`);
+  }
 }

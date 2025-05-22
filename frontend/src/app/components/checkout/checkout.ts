@@ -12,7 +12,7 @@ import { TicketService } from "../../services/ticket.service";
 import { ModalService } from '../../services/modal.service';
 import { ToastrService } from "ngx-toastr";
 import { Location } from "@angular/common";
-
+import {ActivatedRoute} from "@angular/router";
 
 @Component({
     selector: 'app-checkout',
@@ -92,6 +92,7 @@ export class Checkout implements OnInit {
         private ticketService: TicketService,
         private authService: AuthService,
         public modalService: ModalService,
+        private route: ActivatedRoute,
         public notification: ToastrService,
         private location: Location
     ) { }
@@ -113,10 +114,19 @@ export class Checkout implements OnInit {
         sessionStorage.removeItem('type');
 
         this.loadCards()
+
+        this.route.queryParams.subscribe(params => {
+          const orderId = params['orderId'];
+          if (orderId) {
+            this.ticketService.getAlLReservedTicketsOfOrderByOrderId(orderId).subscribe(tickets => {
+              this.tickets = tickets;
+            });
+          }
+        });
         this.startSelectionTimer();
     }
 
-    /**
+  /**
      * Submit card to save
      */
     submitCard() {
