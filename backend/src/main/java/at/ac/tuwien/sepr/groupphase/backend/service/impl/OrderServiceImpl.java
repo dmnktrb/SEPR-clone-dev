@@ -14,10 +14,14 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.CancellationReceiptRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.OrderValidator;
+import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.slf4j.Logger;
@@ -35,6 +39,8 @@ import java.util.Optional;
 @Service
 public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
+    private final TicketService ticketService;
+    private final PerformanceService performanceService;
     private final TicketRepository ticketRepository;
     private final OrderValidator orderValidator;
     private final ReceiptRepository receiptRepository;
@@ -43,6 +49,7 @@ public class OrderServiceImpl implements OrderService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     @Autowired
+    public OrderServiceImpl(OrderRepository orderRepository, TicketService ticketService, PerformanceService performanceService) {
     public OrderServiceImpl(
         OrderRepository orderRepository,
         TicketRepository ticketRepository,
@@ -51,6 +58,8 @@ public class OrderServiceImpl implements OrderService {
         CancellationReceiptRepository cancellationReceiptRepository,
         ReceiptRepository receiptRepository) {
         this.orderRepository = orderRepository;
+        this.ticketService = ticketService;
+        this.performanceService = performanceService;
         this.ticketRepository = ticketRepository;
         this.orderValidator = orderValidator;
         this.receiptRepository = receiptRepository;
@@ -100,6 +109,18 @@ public class OrderServiceImpl implements OrderService {
         orderRepository.deleteOrder(orderId);
     }
 
+    @Override
+    @Transactional
+    public void deleteCompleteORderBasedOnId(Long orderId) {
+        LOGGER.info("DELETE /api/v1/orders/{id}");
+        ticketService.deleteTicketsBasedOrderId(orderId);
+        List<Order> ordersToChangeToCancled = orderRepository.findAllBasedOnId(orderId);
+        for(Order order : ordersToChangeToCancled) {
+            order.setOrderType(OrderType.CANCELLATION);
+        }
+        orderRepository.saveAll(ordersToChangeToCancled);
+    }
+}
     @Override
     public Order createNewOrderForCancellation(Long oldOrderId, Long changeInPrice, PaymentStatus paymentStatus) throws ValidationException {
         this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(oldOrderId));
