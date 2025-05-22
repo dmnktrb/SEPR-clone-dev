@@ -20,10 +20,22 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PaymentCard;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentCardRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.TicketMapper;
+import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
@@ -45,6 +57,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Implementation of {@link TicketService} that handles ticket-related business logic.
@@ -57,6 +70,7 @@ public class TicketServiceImpl implements TicketService {
     private final ApplicationUserRepository applicationUserRepository;
     private final PaymentCardRepository paymentCardRepository;
     private final PerformanceRepository performanceRepository;
+    private final OrderService orderService;
     private final SeatRepository seatRepository;
     private final TicketMapper ticketMapper;
     private final SeatMapper seatMapper;
@@ -70,6 +84,8 @@ public class TicketServiceImpl implements TicketService {
                              PerformanceRepository performanceRepository,
                              SeatRepository seatRepository,
                              TicketMapper ticketMapper,
+                             OrderService orderService) {
+                             TicketMapper ticketMapper,
                              SeatMapper seatMapper) {
         this.ticketRepository = ticketRepository;
         this.ticketValidator = ticketValidator;
@@ -79,6 +95,7 @@ public class TicketServiceImpl implements TicketService {
         this.seatRepository = seatRepository;
         this.ticketMapper = ticketMapper;
         this.seatMapper = seatMapper;
+        this.orderService = orderService;
     }
 
     @Override
@@ -232,12 +249,30 @@ public class TicketServiceImpl implements TicketService {
         ticketRepository.changeToCancelledBasedOnOrderId(orderId);
     }
     @Override
-    public void deleteTicketsBasedOrderId(Long orderId) {
-        LOGGER.info("Deleting tickets based order id {}", orderId);
-        Long PerformanceId = ticketRepository.findAllPerformanceIdsByOrderId(orderId);
-        List<Long> SeatIdsToResetToAvailable = ticketRepository.findAllSeatIdsByOrderId(orderId);
-        ticketRepository.changeToCancelledBasedOnOrderId(orderId);
+    @Transactional
+    public void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException {
+        LOGGER.info("Removing tickets based order id {}", orderId);
+        AtomicLong changeInPrice = new AtomicLong(0);
+        ticketIds.forEach(ticketId -> {
+            try {
+                this.ticketValidator.validateTicketForCancellation(this.ticketRepository.getTicketById(ticketId));
+            } catch (ValidationException e) {
+                throw new RuntimeException(e);
+            }
+            this.ticketRepository.changeCancelledBasedOnOrderAndTicketId(orderId, ticketId);
+            changeInPrice.addAndGet(this.ticketRepository.getTicketById(ticketId).getPrice());
+        });
+        LOGGER.info("Creating new Order for cancelled Tickets {}", orderId);
+        Order cancelledOrder = this.orderService.createNewOrderForCancellation(orderId, changeInPrice.get());
+        ticketIds.forEach(ticketId -> {
+            this.ticketRepository.changeOrderIdToCancellationOrderId(cancelledOrder, ticketId);
+        });
+        LOGGER.info("Checking if Order {} has no Tickets left", orderId);
+        if (this.ticketRepository.countTicketsByOrderId(orderId) == 0) {
+            this.orderService.deleteOrder(orderId);
+        }
     }
+
     /**
      * Retrieves a list of tickets owned by a user filtered by event name, category, and input string.
      *

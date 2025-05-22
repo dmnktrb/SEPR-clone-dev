@@ -41,4 +41,11 @@ public interface TicketService {
      */
     public Stream<SeatInfoDto> getSeatingInfoForPerformance(Long performanceId);
     void deleteTicketsBasedOrderId(Long orderId);
+    /**
+     * Cancels Tickets based on the id.
+     *
+     * @param ticketIds the ids of the tickets being cancelled.
+     * @param orderId the id of the order to which the tickets belong.
+     */
+    void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException;
 }

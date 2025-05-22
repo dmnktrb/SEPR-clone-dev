@@ -1,8 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -138,15 +141,21 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     void changeToCancelledBasedOnOrderId(@Param("orderId") Long orderId);
 
     @Query("""
-    SELECT t.seat.id FROM Ticket t WHERE t.order.id = :orderId
-    """)
-    List<Long> findAllSeatIdsByOrderId(@Param("orderId") Long orderId);
-
-    @Query("""
     SELECT t.performance.id FROM Ticket t WHERE t.order.id = :orderId
-    """)
+        """)
     Long findAllPerformanceIdsByOrderId(@Param("orderId") Long orderId);
 
+    @Modifying
+    @Query("UPDATE Ticket t SET t.paymentStatus = at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus.CANCELLED WHERE t.order.id = :orderId AND t.id = :ticketId ")
+    void changeCancelledBasedOnOrderAndTicketId(@Param("orderId") Long orderId, @Param("ticketId") Long ticketId);
 
+    @Modifying
+    @Query("UPDATE Ticket t SET t.order = :order WHERE t.id = :ticketId")
+    void changeOrderIdToCancellationOrderId(@Param("order") Order order, @Param("ticketId") Long ticketId);
+
+    Ticket getTicketById(Long id);
+
+    @Query("SELECT COUNT(t) FROM Ticket t WHERE t.order.id = :orderId")
+    long countTicketsByOrderId(@Param("orderId") Long orderId);
 
 }

@@ -1,16 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceCancellationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.lang.invoke.MethodHandles;
 
@@ -25,10 +24,16 @@ public class OrderEndpoint {
         this.orderService = orderService;
     }
 
+    /**
+     * Cancels an entire order.
+     * Sets the order and all tickets in the order to "cancelled".
+     *
+     * @param orderId the id of the order being cancelled
+     */
     @Secured("ROLE_USER")
-    @DeleteMapping(path = "/deleteCompleteOrder/{id}")
+    @PutMapping(path = "/deleteCompleteOrder/{id}")
     public void deleteCompleteOrderBasedOnId(@PathVariable("id") Long orderId) throws ValidationException {
         LOGGER.info("DELETE /api/v1/orders/{id}");
-        this.orderService.deleteCompleteORderBasedOnId(orderId);
+        this.orderService.changeWholeOrderToCancelled(orderId);
     }
 }

@@ -96,4 +96,12 @@ export class TicketService {
         purchaseTicketDto
     );
   }
+
+  removeTicketsFromOrderBasedOnTicketIds(ticketIds: number[], orderId: number): Observable<void> {
+    return this.httpClient.put<void>(
+      `${this.ticketBaseUri}/cancelTicketsBasedOnId/${orderId}`,
+      ticketIds
+    );
+  }
+
 }

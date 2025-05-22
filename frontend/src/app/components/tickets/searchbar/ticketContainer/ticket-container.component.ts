@@ -36,6 +36,8 @@ export class TicketContainerComponent {
     private autService: AuthService
   ) {}
 
+  editOrderId: number | null = null;
+  ticketIdsToRemoveFromOder: number[] = [];
   searchMyTicketsDto: searchMyTicketsDto = {
     email: "",
     input: "",
@@ -79,10 +81,51 @@ export class TicketContainerComponent {
 
     if (confirmed) {
       this.orderService.cancelOrderForAlLReservedTickets(orderId).subscribe({
-        next: () => console.log("Order cancelled successfully"),
+        next: () => {
+          this.reloadTicketsRequested.emit();
+        },
         error: err => console.error("Error cancelling order", err)
       });
     }
+  }
 
+  showSeatEditButtons(orderId: number){
+    this.editOrderId = orderId;
+  }
+
+  addTicketToRemove(ticketId: number){
+    this.ticketIdsToRemoveFromOder.push(ticketId);
+  }
+
+  removeTicketFromRemoved(ticketId: number){
+    this.ticketIdsToRemoveFromOder = this.ticketIdsToRemoveFromOder.filter(id => id !== ticketId);
+  }
+
+  async saveChangesToSeats(orderId: number) {
+    const confirmed = await this.modalService.confirm({
+      message: `Do you really want to cancel these ${this.ticketIdsToRemoveFromOder.length} tickets of this order?`,
+      title: 'Please Confirm',
+      confirmText: 'Confirm',
+      cancelText: 'Go Back',
+      confirmColor: 'bg-blue-600 hover:bg-blue-700'
+    });
+
+    if (confirmed) {
+      this.editOrderId = null;
+      this.ticketSerive.removeTicketsFromOrderBasedOnTicketIds(this.ticketIdsToRemoveFromOder ,orderId).subscribe({
+        next: () => {
+          this.ticketIdsToRemoveFromOder = [];
+          this.reloadTicketsRequested.emit();
+        },
+        error: err => console.error("Error cancelling tickets", err)
+      });
+    } else {
+      this.cancelAnyChangesToTickets();
+    }
+  }
+
+  cancelAnyChangesToTickets(){
+    this.editOrderId = null;
+    this.ticketIdsToRemoveFromOder = [];
   }
 }
