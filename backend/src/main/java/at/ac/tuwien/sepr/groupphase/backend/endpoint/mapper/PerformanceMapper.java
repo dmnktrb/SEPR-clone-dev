@@ -50,6 +50,10 @@ public class PerformanceMapper {
         dto.setEvent(minimalEventInfoDto);
         dto.setVenue(performance.getVenue().getName());
         dto.setFloorplanName(performance.getFloorplan().getName());
+        dto.setEconomicalPrice(performance.getEconomicalPrice());
+        dto.setStandardPrice(performance.getStandardPrice());
+        dto.setVipPrice(performance.getVipPrice());
+        dto.setStandingPrice(performance.getStandingPrice());
 
         return dto;
     }

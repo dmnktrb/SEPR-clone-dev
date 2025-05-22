@@ -86,6 +86,23 @@ public class EventEndpoint {
         return this.eventService.filterForEvents(searchForEventsDto);
     }
 
+    @Secured("ROLE_USER")
+    @Operation(summary = "Get event by performance ID")
+    @GetMapping(path = "/upcoming/{id}")
+    public EventResponseDto getEventByPerformanceId(@PathVariable("id") Long id) {
+        LOGGER.info("Getting event for performance ID: {}", id);
+        return this.eventService.getEventByPerformanceId(id);
+    }
+
+    @Secured("ROLE_USER")
+    @Operation(summary = "Get EventInfoDto by event ID")
+    @GetMapping(path = "/search/{id}")
+    public EventResponseDto getEventInfoDtoById(@PathVariable("id") Long id) {
+        LOGGER.info("Fetching EventInfoDto for event ID: {}", id);
+        return this.eventService.getEventInfoDtoById(id);
+    }
+
+
     @Secured("ROLE_ADMIN")
     @Operation(summary = "Create new event")
     @ApiResponses(value = {

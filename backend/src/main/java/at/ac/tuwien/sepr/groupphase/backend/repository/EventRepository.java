@@ -111,4 +111,15 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     Event getEventByName(String name);
 
     boolean existsByName(String name);
+
+    @Query("""
+            SELECT e FROM Event e
+            JOIN e.performances p
+            WHERE p.id = :performanceId
+            """)
+    Event findByPerformanceId(@Param("performanceId") Long performanceId);
+
+    @Query("SELECT e FROM Event e WHERE e.id = :eventId")
+    Event findByEventId(@Param("eventId") Long eventId);
+
 }

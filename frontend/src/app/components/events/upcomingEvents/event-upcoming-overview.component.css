@@ -23,3 +23,10 @@
 .button:hover {
   background-color: rgba(73, 65, 145, 0.452);
 }
+
+.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}

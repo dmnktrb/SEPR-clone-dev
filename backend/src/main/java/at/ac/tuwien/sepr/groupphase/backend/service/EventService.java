@@ -39,4 +39,8 @@ public interface EventService {
      * @throws NotFoundException if a given entity with id is not found
      */
     void create(CreateNewEventDto event) throws ValidationException, IllegalArgumentException, NotFoundException;
+
+    EventResponseDto getEventByPerformanceId(Long performanceId);
+
+    EventResponseDto getEventInfoDtoById(Long eventId);
 }

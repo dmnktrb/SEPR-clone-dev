@@ -230,5 +230,25 @@ public class EventServiceImpl implements EventService {
         // Save again with performances
         Event finalSavedEvent = eventRepository.save(savedEvent);
     }
+
+    @Override
+    public EventResponseDto getEventByPerformanceId(Long performanceId) {
+        LOGGER.info("Fetching event for performance ID: {}", performanceId);
+
+        Event event = this.eventRepository.findByPerformanceId(performanceId);
+
+        return eventMapper.eventToEventResponseDto(event);
+    }
+
+    @Override
+    public EventResponseDto getEventInfoDtoById(Long eventId) {
+        LOGGER.info("Fetching EventInfoDto for event ID: {}", eventId);
+
+        Event event = this.eventRepository.findByEventId(eventId);
+
+        return eventMapper.eventToEventResponseDto(event);
+    }
+
+
 }
 

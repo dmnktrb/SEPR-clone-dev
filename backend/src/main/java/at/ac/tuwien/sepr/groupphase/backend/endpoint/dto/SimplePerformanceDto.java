@@ -17,6 +17,47 @@ public class SimplePerformanceDto {
 
     private String floorplanName;
 
+    private Long economicalPrice;
+
+    private Long standardPrice;
+
+    private Long vipPrice;
+
+    private Long standingPrice;
+
+    public Long getEconomicalPrice() {
+        return economicalPrice;
+    }
+
+    public void setEconomicalPrice(Long economicalPrice) {
+        this.economicalPrice = economicalPrice;
+    }
+
+    public Long getStandardPrice() {
+        return standardPrice;
+    }
+
+    public void setStandardPrice(Long standardPrice) {
+        this.standardPrice = standardPrice;
+    }
+
+    public Long getVipPrice() {
+        return vipPrice;
+    }
+
+    public void setVipPrice(Long vipPrice) {
+        this.vipPrice = vipPrice;
+    }
+
+    public Long getStandingPrice() {
+        return standingPrice;
+    }
+
+    public void setStandingPrice(Long standingPrice) {
+        this.standingPrice = standingPrice;
+    }
+
+
 
     /**
      * Getter for the ID of the performance.

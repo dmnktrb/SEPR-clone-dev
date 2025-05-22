@@ -1,4 +1,4 @@
-import {Artist} from "./artist";
+import { Artist } from "./artist";
 
 export interface EventDto {
   id?: number;
@@ -9,7 +9,7 @@ export interface EventDto {
   stageName: string;
 }
 
-export interface MinimalEventInfoDto  {
+export interface MinimalEventInfoDto {
   id?: number;
   name: string;
 }
@@ -20,4 +20,7 @@ export interface EventInfoDto {
   beginDate: Date;
   endDate: Date;
   categoryName: string;
+  description: string;
+  image: string;
+  mediaType: string;
 }
