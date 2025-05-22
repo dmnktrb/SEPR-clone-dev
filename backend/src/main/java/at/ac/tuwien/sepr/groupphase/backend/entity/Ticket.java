@@ -271,7 +271,6 @@ public class Ticket {
     public int hashCode() {
         int result = id.hashCode();
         result = 31 * result + seat.hashCode();
-        result = 31 * result + user.hashCode();
         result = 31 * result + performance.hashCode();
         result = 31 * result + price.hashCode();
         result = 31 * result + paymentStatus.hashCode();

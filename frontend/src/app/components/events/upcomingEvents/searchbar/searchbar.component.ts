@@ -191,7 +191,6 @@ export class SearchbarComponent implements OnInit {
       }
     } else if (this.currentIndex === 1) {
       this.artists = [];
-      this.artists = [];
 
       const artistFilter: SearchArtistDto = {
         firstname: this.searchbarArtistComponent?.artist.firstname ?? "",

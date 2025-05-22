@@ -145,4 +145,18 @@ public class EventEndpoint {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
         }
     }
+
+    /**
+     * Retrieves all Events where the artist is performing.
+     *
+     * @param artistId the id of the performing artist.
+     *
+     * @return a List of Events where the artist plays
+     */
+    @PermitAll
+    @GetMapping(path = "/upcoming/search/artist/{id}")
+    public List<EventResponseDto> getUpcomingEventsByArtist(@PathVariable(name = "id") Long artistId) {
+        LOGGER.info("GET /api/v1/events/search/artists/{}", artistId);
+        return this.eventService.findAllFutureEventsBasedOnArtist(artistId);
+    }
 }
