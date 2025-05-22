@@ -1,7 +1,44 @@
+import {PaymentCardForPaymentDto} from "./paymentCard";
+
 export interface ticketDto {
   id?: number;
+  performanceId: number;
   seatCategory: string;
   seatColNumber: number;
   seatRowNumber: number;
   price: number;
+}
+
+export class CreateTicketDto {
+  performanceId!: number;
+  seatSelectionRequired!: boolean;
+  seatRow!: number;
+  seatColumn!: number;
+  price!: number;
+  isReservation!: boolean;
+}
+
+export function mapTicketsToCreateDtos(tickets: ticketDto[], isReservation: boolean): CreateTicketDto[] {
+  return tickets.map(ticket => {
+    const seatSelectionRequired = ticket.seatCategory.toLowerCase() !== 'standing';
+
+    return {
+      performanceId: ticket.performanceId,
+      seatSelectionRequired,
+      seatRow: ticket.seatRowNumber,
+      seatColumn: ticket.seatColNumber,
+      price: ticket.price,
+      isReservation
+    };
+  });
+}
+
+export class PurchaseTicketDto {
+  createTicketDtos!: CreateTicketDto[];
+  paymentCardForPaymentDto!: PaymentCardForPaymentDto;
+  saveCard!: boolean;
+}
+
+export class PurchaseTicketResponseDto {
+  uuids: String[]
 }

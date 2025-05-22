@@ -11,6 +11,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentCardRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.NewsPageService;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import jakarta.persistence.EntityManager;
@@ -48,12 +49,16 @@ public class NewsServiceIntegrationTest {
     @Autowired
     private EventRepository eventRepository;
 
+    @Autowired
+    private PaymentCardRepository paymentCardRepository;
+
     @PersistenceContext
     private EntityManager entityManager;
 
     private void clearDatabase() {
         entityManager.createNativeQuery("DELETE FROM USER_READ_NEWS").executeUpdate();
         newsPageRepository.deleteAll();
+        paymentCardRepository.deleteAll();
         applicationUserRepository.deleteAll();
     }
 

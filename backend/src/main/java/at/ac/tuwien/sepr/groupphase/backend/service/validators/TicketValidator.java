@@ -1,9 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.validators;
 
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
@@ -77,12 +76,7 @@ public class TicketValidator {
 
         List<String> errors = new ArrayList<>();
 
-        if (purchaseTicketDto.userId() == null && purchaseTicketDto.saveCard()) {
-            errors.add("Cannot save Card because user id is null");
-        }
-
-
-        List<CreateTicketDto> createTicketDto = purchaseTicketDto.createTicketDto();
+        List<CreateTicketDto> createTicketDto = purchaseTicketDto.createTicketDtos();
 
         createTicketDto.forEach(ticket -> {
             if (ticket.isReservation() && purchaseTicketDto.paymentCardForPaymentDto() != null) {
@@ -100,13 +94,17 @@ public class TicketValidator {
 
         Long cardNumber = paymentCardForPaymentDto.cardNumber();
 
+        if (paymentCardForPaymentDto.expiryDate().isBefore(LocalDate.now())) {
+            errors.add("Card is experied");
+        }
+
         if (cardNumber == null) {
             errors.add("No card number given");
         }
         if (String.valueOf(cardNumber).length() != 16) {
             errors.add("Invalid card number");
         }
-        if (luhnCheck(cardNumber)) {
+        if (!luhnCheck(cardNumber)) {
             errors.add("Invalid card number");
         }
 
@@ -121,6 +119,30 @@ public class TicketValidator {
         if (paymentCardForPaymentDto.cardHolderName() == null) {
             errors.add("No card holder name given");
         }
+
+        if (errors.isEmpty()) {
+            return true;
+        } else {
+            throw new ValidationException("Validation for creating tickets failed", errors);
+        }
+    }
+
+    public boolean validateReserveTicketDtoForReservation(ReserveTicketDto reserveTicketDto) throws ValidationException {
+        List<String> errors = new ArrayList<>();
+
+        List<CreateTicketDto> createTicketDtos = reserveTicketDto.createTicketDtos();
+
+        createTicketDtos.forEach(ticket -> {
+            if (!ticket.isReservation()) {
+                errors.add("Tickets are labelled as paid but no payment details given");
+            }
+            if (ticket.seatSelectionRequired()) {
+                //TODO: Checken ob sitz reserviert ist
+            }
+            if (ticket.price() <= 0) {
+                errors.add("Ticket price must be greater than 0");
+            }
+        });
 
         if (errors.isEmpty()) {
             return true;
