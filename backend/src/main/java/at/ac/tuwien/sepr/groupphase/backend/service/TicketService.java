@@ -29,6 +29,8 @@ public interface TicketService {
 
     PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException;
 
+    void deleteTicketsBasedOrderId(Long orderId);
+
     public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) throws ValidationException;
 
     /**

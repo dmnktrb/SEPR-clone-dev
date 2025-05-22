@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.stream.Stream;
 import java.util.List;
@@ -36,6 +37,8 @@ public interface PerformanceService {
      * @return a list of all performances
      */
     List<SimplePerformanceDto> getAllPerformancesOfEvent(Long eventId);
+
+    void ResetSeatsAfterOrderCancellation(Long PerformanceId);
 
     /**
      * Retuns the info that will be displayed at the searing page.

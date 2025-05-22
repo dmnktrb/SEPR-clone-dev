@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -130,5 +131,22 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
         @Param("userId") Long userId,
         @Param("status") PaymentStatus status
     );
+
+
+    @Modifying
+    @Query("UPDATE Ticket t SET t.paymentStatus = at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus.CANCELLED WHERE t.order.id = :orderId")
+    void changeToCancelledBasedOnOrderId(@Param("orderId") Long orderId);
+
+    @Query("""
+    SELECT t.seat.id FROM Ticket t WHERE t.order.id = :orderId
+    """)
+    List<Long> findAllSeatIdsByOrderId(@Param("orderId") Long orderId);
+
+    @Query("""
+    SELECT t.performance.id FROM Ticket t WHERE t.order.id = :orderId
+    """)
+    Long findAllPerformanceIdsByOrderId(@Param("orderId") Long orderId);
+
+
 
 }

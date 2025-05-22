@@ -55,4 +55,9 @@ export class OrderService {
   getOrderType(id: number): Observable<string> {
     return this.httpClient.get<string>(`${this.orderBaseUri}/${id}/orderType`);
   }
+
+  cancelOrderForAlLReservedTickets(orderId: number):Observable<void>{
+    console.log("DELETING ORDER WITH ID " + orderId)
+    return this.httpClient.delete<void>(`${this.orderBaseUri}/deleteCompleteOrder/${orderId}`);
+  }
 }

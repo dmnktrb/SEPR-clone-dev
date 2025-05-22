@@ -9,6 +9,7 @@ import { OrderService } from "src/app/services/order.service";
 import { InvoiceCancellationDto } from "src/app/dtos/invoiceCancellationDto";
 import { OnInit } from "@angular/core";
 import {TicketService} from "../../../../services/ticket.service";
+import {ModalService} from "../../../../services/modal.service";
 
 @Component({
   selector: "app-ticket-container",
@@ -26,7 +27,9 @@ export class TicketContainerComponent {
   constructor(
     private pdfService: PdfGeneratorService,
     private receiptService: ReceiptService,
-    private ticketSerive: TicketService
+    private ticketSerive: TicketService,
+    private orderService: OrderService,
+    private modalService: ModalService
   ) {}
 
   /**
@@ -55,7 +58,21 @@ export class TicketContainerComponent {
       });
   }
 
-  cancelReservedTicket(orderId: number){
-    this.ticketSerive.cancelReservedTicket();
+  async cancelOrderForAlLReservedTickets(orderId: number) {
+    const confirmed = await this.modalService.confirm({
+      message: 'Do you really want to cancel all tickets of this order?',
+      title: 'Please Confirm',
+      confirmText: 'Confirm',
+      cancelText: 'Go Back',
+      confirmColor: 'bg-blue-600 hover:bg-blue-700'
+    });
+
+    if (confirmed) {
+      this.orderService.cancelOrderForAlLReservedTickets(orderId).subscribe({
+        next: () => console.log("Order cancelled successfully"),
+        error: err => console.error("Error cancelling order", err)
+      });
+    }
+
   }
 }
