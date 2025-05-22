@@ -13,6 +13,8 @@ import {TicketService} from "../../../../services/ticket.service";
 import {ModalService} from "../../../../services/modal.service";
 import {searchMyTicketsDto} from "../../../../dtos/searchMyTicketsDto";
 import {AuthService} from "../../../../services/auth.service";
+import {TicketService} from "../../../../services/ticket.service";
+import {PurchaseTicketDto} from "../../../../dtos/ticketDto";
 
 @Component({
   selector: "app-ticket-container",
@@ -169,5 +171,9 @@ export class TicketContainerComponent {
   cancelAnyChangesToTickets() {
     this.editOrderId = null;
     this.ticketIdsToRemoveFromOder = [];
+  }
+
+  purchaseReservedTickets(){
+    this.ticketService.buyReservedTicket(new PurchaseTicketDto());
   }
 }

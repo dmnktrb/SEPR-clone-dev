@@ -108,6 +108,14 @@ export class TicketService {
     );
   }
 
+  /**
+   * Sends a request to purchase reserved tickets with payment.
+   * @param purchaseTicketDto  the full purchase DTO including tickets, card, and save option
+   */
+  buyReservedTicket(purchaseTicketDto: PurchaseTicketDto): Observable<PurchaseTicketResponseDto> {
+    return this.httpClient.put<PurchaseTicketResponseDto>(`${this.ticketBaseUri}/buy/reserved`, purchaseTicketDto);
+  }
+
   removeTicketsFromOrderBasedOnTicketIds(ticketIds: number[], orderId: number): Observable<void> {
     return this.httpClient.put<void>(
       `${this.ticketBaseUri}/cancelTicketsBasedOnId/${orderId}`,
