@@ -84,7 +84,6 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
         """)
     void deleteReceiptsOlderThanWithoutCancellation(@Param("cutoffDate") LocalDateTime cutoffDate);
 
-
     @Query("""
         SELECT r.id FROM Receipt r
         WHERE EXISTS (SELECT 1 FROM CancellationReceipt cr WHERE cr.receipt = r)

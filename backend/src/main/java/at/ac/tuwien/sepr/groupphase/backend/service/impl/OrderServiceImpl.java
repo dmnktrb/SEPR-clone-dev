@@ -18,6 +18,9 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.CancellationReceiptRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
@@ -119,12 +122,33 @@ public class OrderServiceImpl implements OrderService {
     public void changeWholeOrderToCancelled(Long orderId) throws ValidationException {
         LOGGER.info("DELETE /api/v1/orders/{id}");
         this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(orderId));
+        PaymentStatus paymentStatus = ticketRepository.getPaymentStatusesByOrderId(orderId).getFirst();
         ticketRepository.changeToCancelledBasedOnOrderId(orderId);
         List<Order> ordersToChangeToCancled = orderRepository.findAllBasedOnId(orderId);
         for (Order order : ordersToChangeToCancled) {
             order.setOrderType(OrderType.CANCELLATION);
         }
-        orderRepository.saveAll(ordersToChangeToCancled);
+        if (paymentStatus == PaymentStatus.PAYED) {
+            orderRepository.saveAll(ordersToChangeToCancled);
+            Receipt receipt;
+            if (receiptRepository.findByOrderId(orderId) == null) {
+                receipt = new Receipt();
+                receipt.setReceiptDate(LocalDateTime.now());
+                receipt.setOrder(orderRepository.findById(orderId).get());
+                receipt.setUser(orderRepository.findById(orderId).get().getUser());
+                receipt.setOrderType(OrderType.TICKET);
+                receiptRepository.save(receipt);
+            } else {
+                receipt = receiptRepository.findByOrderId(orderId);
+            }
+            CancellationReceipt cancellationReceipt = new CancellationReceipt();
+            cancellationReceipt.setReceipt(receipt);
+            cancellationReceipt.setInvoiceCancellationDate(LocalDateTime.now());
+            cancellationReceiptRepository.save(cancellationReceipt);
+        } else {
+            ticketRepository.deleteAllTicketsByOrderId(orderId);
+            orderRepository.delete(ordersToChangeToCancled.getFirst());
+        }
     }
 
     @Override
@@ -136,16 +160,26 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public Order createNewOrderForCancellation(Long oldOrderId, Long changeInPrice) throws ValidationException {
+    public Order createNewOrderForCancellation(Long oldOrderId, Long changeInPrice, PaymentStatus paymentStatus) throws ValidationException {
         this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(oldOrderId));
         Optional<Order> oldOrder = this.orderRepository.findById(oldOrderId);
         Order cancelledOrder = new Order();
         cancelledOrder.setOrderType(OrderType.CANCELLATION);
         cancelledOrder.setOrderDate(oldOrder.get().getOrderDate());
         cancelledOrder.setPrice(oldOrder.get().getPrice() - changeInPrice);
-        cancelledOrder.setUser(oldOrder.get().getUser());
+        ApplicationUser managedUser = applicationUserRepository.findById(oldOrder.get().getUser().getId())
+            .orElseThrow(() -> new NullPointerException("User not found"));
+        cancelledOrder.setUser(managedUser);
         orderRepository.save(cancelledOrder);
         orderRepository.changePriceOfOrder(oldOrderId, (long) (orderRepository.getOrderById(oldOrderId).getPrice() - changeInPrice));
+        if (paymentStatus == PaymentStatus.PAYED) {
+            Receipt receipt = new Receipt();
+            receipt.setReceiptDate(LocalDateTime.now());
+            receipt.setOrder(orderRepository.findById(cancelledOrder.getId()).get());
+            receipt.setUser(cancelledOrder.getUser());
+            receipt.setOrderType(OrderType.TICKET);
+            receiptRepository.save(receipt);
+        }
         return cancelledOrder;
     }
 }
