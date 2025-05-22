@@ -13,7 +13,8 @@ import { AuthService } from "src/app/services/auth.service";
 import { myTicketDto } from "src/app/dtos/myTicketDto";
 import { InvoiceDto } from "src/app/dtos/invoiceDto";
 import { InvoiceCancellationDto } from "src/app/dtos/invoiceCancellationDto";
-import {searchMyTicketsDto} from "../../../../dtos/searchMyTicketsDto";
+import { OnInit } from "@angular/core";
+import {TicketService} from "../../../../services/ticket.service";
 
 @Component({
   selector: "app-ticket-container",
@@ -37,6 +38,7 @@ export class TicketContainerComponent {
 
   constructor(
     private pdfService: PdfGeneratorService,
+    private receiptService: ReceiptService,
     private receiptService: ReceiptService,
     private ticketService: TicketService,
     private orderService: OrderService,
