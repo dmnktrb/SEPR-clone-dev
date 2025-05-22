@@ -1,6 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
@@ -18,6 +23,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -100,12 +113,36 @@ public class TicketEndpoint {
         @RequestBody List<Long> ticketIds) throws ValidationException {
         LOGGER.info("PUT /api/v1/tickets/{} for order/{}", ticketIds, orderId);
         this.ticketService.removeTicketsFromOrderBasedOnIds(ticketIds, orderId);
+
+        @PermitAll
+    @PutMapping(path = "/buy/reserved/{orderId}")
+    public PurchaseTicketResponseDto purchaseReservedTicket(@PathVariable(name = "orderId") Long orderId) {
+        return this.ticketService.purchaseReservedTickets(orderId);
     }
+
 
     @Secured("ROLE_USER")
     @GetMapping(path ="/allTickest/fromOrderId/{orderId}")
     public List<TicketDto> getAllReservedTicketsBasedOnOrderId(@PathVariable(name = "orderId") Long orderId) {
+        LOGGER.info("GET /api/v1/ticket/allTickest/fromOrderId/{}", orderId);
         return this.ticketService.getAllTicketsBasedOnOrderId(orderId);
+    }
+
+
+    /**
+     * Cancels a selection of tickets from a given order.
+     *
+     * @param orderId the id of the order containing the tickets.
+     * @param ticketIds the ids of all Tickets to be cancelled.
+     */
+    @Secured("ROLE_USER")
+    @PutMapping(path = "/cancelTicketsBasedOnId/{orderId}")
+    public void removeTicketsFromOrderBasedOnIds(
+        @PathVariable("orderId") Long orderId,
+        @RequestBody List<Long> ticketIds) throws ValidationException {
+        LOGGER.info("PUT /api/v1/tickets/{} for order/{}", ticketIds, orderId);
+        this.ticketService.removeTicketsFromOrderBasedOnIds(ticketIds, orderId);
+
     }
 
 

@@ -5,6 +5,12 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseD
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 import java.util.stream.Stream;
@@ -48,4 +54,7 @@ public interface TicketService {
      * @param orderId the id of the order to which the tickets belong.
      */
     void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException;
+
+    PurchaseTicketResponseDto purchaseReservedTickets(Long orderId);
+
 }

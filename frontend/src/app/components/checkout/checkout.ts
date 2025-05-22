@@ -72,6 +72,8 @@ export class Checkout implements OnInit {
      * uuids to display when payment finishes
      */
     uuids: String[] | null = null;
+    purchasingReservedTickets: boolean = false;
+    orderId: number = 0;
 
 
     isCardFlipped = false;
@@ -115,14 +117,15 @@ export class Checkout implements OnInit {
 
         this.loadCards()
 
-        this.route.queryParams.subscribe(params => {
-          const orderId = params['orderId'];
-          if (orderId) {
-            this.ticketService.getAlLReservedTicketsOfOrderByOrderId(orderId).subscribe(tickets => {
-              this.tickets = tickets;
-            });
-          }
-        });
+      this.route.queryParams.subscribe(params => {
+        this.orderId = params['orderId'];
+        if (this.orderId) {
+          this.ticketService.getAlLReservedTicketsOfOrderByOrderId(this.orderId).subscribe(tickets => {
+            this.tickets = tickets;
+            this.purchasingReservedTickets = true;
+          });
+        }
+      });
         this.startSelectionTimer();
     }
 
@@ -270,26 +273,43 @@ export class Checkout implements OnInit {
         }
         this.paymentCardService.getCard(this.selectedCardId).subscribe({
             next: (card) => {
-                console.log(card);
-                const ticketsForPayment = mapTicketsToCreateDtos(this.tickets, false)
-                console.log(ticketsForPayment)
+              console.log(card);
+              const ticketsForPayment = mapTicketsToCreateDtos(this.tickets, false)
+              console.log(ticketsForPayment)
+              if (this.purchasingReservedTickets) {
+                this.ticketService.buyReservedTicket(this.orderId).subscribe({
+                  next: () => {
+                    this.router.navigate(["/tickets"]);
+                  },
+                  error: (err) => {
+                    console.error("Failed to purchase reserved ticket:", err);
+                  }
+                });
+              } else {
                 const purchaseTicketsDto: PurchaseTicketDto = {
-                    createTicketDtos: ticketsForPayment,
-                    paymentCardForPaymentDto: card,
-                    saveCard: false
+                  createTicketDtos: ticketsForPayment,
+                  paymentCardForPaymentDto: card,
+                  saveCard: false
                 };
-                console.log(purchaseTicketsDto);
                 this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
                     next: (response) => {
                         this.uuids = response.uuids;
                         this.activeTab = "paymentSuccess"
-                    }
+                    },
+                  error: (err) => {
+                    console.error("Failed to purchase tickets:", err);
+                  }
                 });
-            }
-        })
+              }
+            },
+          error: (err) => {
+            console.error("Failed to retrieve payment card:", err);
+          }
+        });
     }
 
-    /**
+
+  /**
      * Load crads of a user
      */
     loadCards(): void {
@@ -387,16 +407,37 @@ export class Checkout implements OnInit {
      *
      * @param ticket the ticket that should be deleted
      */
-    deleteTicket(ticket: ticketDto) {
-        this.tickets = this.tickets.filter(t =>
+    async deleteTicket(ticket: ticketDto) {
+      const confirmed = await this.modalService.confirm({
+        message: 'Do you really want to delete this ticket? There will be no more chance to reverse your decision',
+        title: 'Please Confirm',
+        confirmText: 'Delete',
+        cancelText: 'Cancel',
+        confirmColor: 'bg-blue-600 hover:bg-blue-700'
+      });
+
+      if (confirmed) {
+        if (this.purchasingReservedTickets) {
+          this.ticketService.removeTicketsFromOrderBasedOnTicketIds([ticket.id], this.orderId).subscribe({
+            next: () => {
+              this.tickets = this.tickets.filter(t => t.id !== ticket.id);
+            },
+            error: err => {
+              console.error('Failed to remove reserved ticket', err);
+            }
+          });
+        } else {
+          this.tickets = this.tickets.filter(t =>
             t.performanceId !== ticket.performanceId ||
             t.seatRowNumber !== ticket.seatRowNumber ||
             t.seatColNumber !== ticket.seatColNumber
         );
-        this.updatePrice();
-        if (this.tickets.length <= 0) {
+          this.updatePrice();
+          if (this.tickets.length <= 0) {
             this.router.navigate(['/'])
+          }
         }
+      }
     }
 
     private startSelectionTimer(): void {
@@ -405,19 +446,19 @@ export class Checkout implements OnInit {
         this.countdownSeconds = this.SELECTION_TIMEOUT_MS / 1000;
 
         this.intervalId = setInterval(() => {
-            this.countdownSeconds--;
-            if (this.countdownSeconds <= 0) {
-                this.clearSelectionTimer();
-                this.openTimeoutModal();
-            }
+          this.countdownSeconds--;
+          if (this.countdownSeconds <= 0) {
+            this.clearSelectionTimer();
+            this.openTimeoutModal();
+          }
         }, 1000);
 
-    }
+      }
 
-    timeoutModalOpen = false;
+      timeoutModalOpen = false;
 
     openTimeoutModal(): void {
-        this.timeoutModalOpen = true;
+      this.timeoutModalOpen = true;
     }
 
     closeTimeoutModal(): void {

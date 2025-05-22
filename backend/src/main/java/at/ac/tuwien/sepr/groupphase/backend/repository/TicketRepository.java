@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
@@ -165,5 +165,29 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     List<Ticket> order(Order order);
 
     @Query("SELECT t FROM Ticket t WHERE t.order.id = :orderId")
-    List<Ticket> getAlLTicketsMatchingOrderId(@Param("orderId") Long orderId);
+    List<Ticket> getAllTicketsMatchingOrderId(@Param("orderId") Long orderId);
+
+    @Modifying
+    @Query("UPDATE Ticket t SET t.paymentStatus = at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus.CANCELLED WHERE t.order.id = :orderId AND t.id = :ticketId ")
+    void changeCancelledBasedOnOrderAndTicketId(@Param("orderId") Long orderId, @Param("ticketId") Long ticketId);
+
+    @Modifying
+    @Query("UPDATE Ticket t SET t.order = :order WHERE t.id = :ticketId")
+    void changeOrderIdToCancellationOrderId(@Param("order") Order order, @Param("ticketId") Long ticketId);
+
+    Ticket getTicketById(Long id);
+
+    @Query("SELECT COUNT(t) FROM Ticket t WHERE t.order.id = :orderId")
+    long countTicketsByOrderId(@Param("orderId") Long orderId);
+
+    @Query("""
+    SELECT t.paymentStatus
+    FROM Ticket t
+    WHERE t.order.id = :orderId
+        """)
+    List<PaymentStatus> getPaymentStatusesByOrderId(@Param("orderId") Long orderId);
+
+    @Query("SELECT t.uuid FROM Ticket t WHERE t.order.id = :orderId")
+    List<UUID> getUuidsByTicketId(@Param("orderId") Long orderId);
+
 }
