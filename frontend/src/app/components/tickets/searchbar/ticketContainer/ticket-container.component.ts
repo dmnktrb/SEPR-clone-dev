@@ -1,6 +1,6 @@
 import { ReceiptService } from "./../../../../services/receipt.service";
 import { myTicketDto } from "./../../../../dtos/myTicketDto";
-import { Component } from "@angular/core";
+import {Component, EventEmitter, Output} from "@angular/core";
 import { Input } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { PdfGeneratorService } from "src/app/services/pdfGenerator.service";
@@ -10,6 +10,8 @@ import { InvoiceCancellationDto } from "src/app/dtos/invoiceCancellationDto";
 import { OnInit } from "@angular/core";
 import {TicketService} from "../../../../services/ticket.service";
 import {ModalService} from "../../../../services/modal.service";
+import {searchMyTicketsDto} from "../../../../dtos/searchMyTicketsDto";
+import {AuthService} from "../../../../services/auth.service";
 
 @Component({
   selector: "app-ticket-container",
@@ -23,14 +25,22 @@ export class TicketContainerComponent {
    * This data can be used to display or manage tickets within the component.
    */
   @Input() myTicketsContainer: myTicketDto[] = [];
+  @Output() reloadTicketsRequested = new EventEmitter<void>();
 
   constructor(
     private pdfService: PdfGeneratorService,
     private receiptService: ReceiptService,
     private ticketSerive: TicketService,
     private orderService: OrderService,
-    private modalService: ModalService
+    private modalService: ModalService,
+    private autService: AuthService
   ) {}
+
+  searchMyTicketsDto: searchMyTicketsDto = {
+    email: "",
+    input: "",
+    category: "",
+  };
 
   /**
    * Generates a PDF invoice for the given order.
@@ -69,7 +79,9 @@ export class TicketContainerComponent {
 
     if (confirmed) {
       this.orderService.cancelOrderForAlLReservedTickets(orderId).subscribe({
-        next: () => console.log("Order cancelled successfully"),
+        next: () => {
+          this.reloadTicketsRequested.emit();
+        },
         error: err => console.error("Error cancelling order", err)
       });
     }
