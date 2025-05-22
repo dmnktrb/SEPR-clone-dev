@@ -1,21 +1,18 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
+import { ReceiptService } from "./../../../../services/receipt.service";
+import { myTicketDto } from "./../../../../dtos/myTicketDto";
 import { CommonModule } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import { ToastrService } from "ngx-toastr";
-
 import { PdfGeneratorService } from "src/app/services/pdfGenerator.service";
-import { ReceiptService } from "src/app/services/receipt.service";
-import { TicketService } from "src/app/services/ticket.service";
 import { OrderService } from "src/app/services/order.service";
-import { ModalService } from "src/app/services/modal.service";
-import { AuthService } from "src/app/services/auth.service";
-
-import { myTicketDto } from "src/app/dtos/myTicketDto";
 import { InvoiceDto } from "src/app/dtos/invoiceDto";
 import { InvoiceCancellationDto } from "src/app/dtos/invoiceCancellationDto";
 import { OnInit } from "@angular/core";
 import {TicketService} from "../../../../services/ticket.service";
 import {ModalService} from "../../../../services/modal.service";
+import {searchMyTicketsDto} from "../../../../dtos/searchMyTicketsDto";
+import {AuthService} from "../../../../services/auth.service";
 
 @Component({
   selector: "app-ticket-container",
@@ -39,7 +36,6 @@ export class TicketContainerComponent {
 
   constructor(
     private pdfService: PdfGeneratorService,
-    private receiptService: ReceiptService,
     private receiptService: ReceiptService,
     private ticketService: TicketService,
     private orderService: OrderService,
