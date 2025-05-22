@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SavedCardDisplayDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.PaymentCardMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PaymentCard;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentCardRepository;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class PaymentCardServiceImpl implements PaymentCardService {
@@ -65,7 +67,6 @@ public class PaymentCardServiceImpl implements PaymentCardService {
     @Transactional
     @Override
     public void saveCard(PaymentCardForPaymentDto paymentCardForPaymentDto) throws ValidationException {
-        LOGGER.info(paymentCardForPaymentDto.cardNumber().toString());
         paymentCardValidator.validatePaymentCardForPaymentDtoForSaving(paymentCardForPaymentDto);
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
@@ -87,12 +88,40 @@ public class PaymentCardServiceImpl implements PaymentCardService {
     }
 
     @Override
-    public void deleteCard(Long id) {
+    public void deleteCard(Long id) throws ValidationException {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
+        ApplicationUser user = applicationUserRepository.findUserByEmail(email);
+
+        if (user == null) {
+            throw new UsernameNotFoundException("User not found");
+        }
+
+        PaymentCard toDelete = paymentCardRepository.findById(id).orElseThrow(() -> new NotFoundException("Card not found"));
+
+        if (!Objects.equals(toDelete.getApplicationUser().getId(), user.getId())) {
+            throw new ValidationException("Validation failed", List.of("Cannot delete card of other user"));
+        }
+
+        paymentCardRepository.delete(toDelete);
     }
 
     @Override
-    public void getCardWithId(Long id) {
+    public PaymentCardForPaymentDto getCardWithId(Long id) throws ValidationException {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
+        ApplicationUser user = applicationUserRepository.findUserByEmail(email);
+
+        if (user == null) {
+            throw new UsernameNotFoundException("User not found");
+        }
+
+        PaymentCard toGet = paymentCardRepository.findById(id).orElseThrow(() -> new NotFoundException("Card not found"));
+
+        if (!Objects.equals(toGet.getApplicationUser().getId(), user.getId())) {
+            throw new ValidationException("Validation failed", List.of("Cannot get card of other user"));
+        }
+
+        return paymentCardMapper.mapPaymentCardToPaymentCardForPaymentDto(toGet);
     }
 }

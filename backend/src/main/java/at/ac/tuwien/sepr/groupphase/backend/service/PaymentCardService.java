@@ -12,7 +12,7 @@ public interface PaymentCardService {
 
     public void saveCard(PaymentCardForPaymentDto paymentCardForPaymentDto) throws ValidationException;
 
-    public void deleteCard(Long id);
+    public void deleteCard(Long id) throws ValidationException;
 
-    public void getCardWithId(Long id);
+    public PaymentCardForPaymentDto getCardWithId(Long id) throws ValidationException;
 }

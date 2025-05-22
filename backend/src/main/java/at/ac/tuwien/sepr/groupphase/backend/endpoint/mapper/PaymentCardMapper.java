@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SavedCardDisplayDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PaymentCard;
 import org.mapstruct.Mapper;
@@ -19,6 +20,12 @@ public interface PaymentCardMapper {
     @Mapping(target = "expiryDate", source = "expiryDate", qualifiedByName = "mapToDate")
     SavedCardDisplayDto mapPaymentCardToSavedCardDisplayDto(PaymentCard paymentCard);
 
+    @Mapping(source = "cardHolderName", target = "cardHolderName")
+    @Mapping(source = "cardNumber", target = "cardNumber")
+    @Mapping(source = "cvvNumber", target = "cvvNumber")
+    @Mapping(source = "expiryDate", target = "expiryDate")
+    PaymentCardForPaymentDto mapPaymentCardToPaymentCardForPaymentDto(PaymentCard paymentCard);
+
     @Named("mapLastFourDigits")
     default String mapLastFourDigits(Long cardNumber) {
         if (cardNumber == null) {
@@ -36,5 +43,7 @@ public interface PaymentCardMapper {
             ? null
             : Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
+
+
 }
 

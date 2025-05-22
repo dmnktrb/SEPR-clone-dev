@@ -23,5 +23,12 @@ export class PaymentCardService {
         return this.httpClient.post(this.paymentCardUri, card);
     }
 
+    deleteCard(id: number) {
+        return this.httpClient.delete<void>(`${this.paymentCardUri}/${id}`);
+    }
+
+    getCard(id: number): Observable<PaymentCardForPaymentDto> {
+        return this.httpClient.get<PaymentCardForPaymentDto>(`${this.paymentCardUri}/${id}`);
+    }
 
 }

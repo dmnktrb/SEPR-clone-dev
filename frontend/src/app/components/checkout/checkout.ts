@@ -6,8 +6,9 @@ import {Router, RouterLink} from "@angular/router";
 import {NewsPageService} from "../../services/news-page.service";
 import {AuthService} from "../../services/auth.service";
 import {PaymentCard, PaymentCardForPaymentDto, SavedPaymentCardForDisplay} from "../../dtos/paymentCard";
-import {PaymentCardService} from "../../services/paymentCard.serive";
-import { ticketDto } from "src/app/dtos/ticketDto";
+import {PaymentCardService} from "../../services/paymentCard.service";
+import {mapTicketsToCreateDtos, PurchaseTicketDto, ticketDto} from "src/app/dtos/ticketDto";
+import {TicketService} from "../../services/ticket.service";
 
 @Component({
     selector: 'app-checkout',
@@ -27,6 +28,12 @@ export class Checkout implements OnInit {
      * Carts of a user that are saved
      */
     paymentCards: SavedPaymentCardForDisplay[] | null = null;
+
+    /**
+     *
+     */
+
+
     activeTab: String = "buyWithCard";
     /**
      * if a new card is added, this is used to sa
@@ -50,6 +57,7 @@ export class Checkout implements OnInit {
     tickets: ticketDto[] =  [
         {
             id: 1,
+            performanceId: 1,
             seatCategory: 'Premium',
             seatColNumber: 5,
             seatRowNumber: 3,
@@ -57,6 +65,7 @@ export class Checkout implements OnInit {
         },
         {
             id: 2,
+            performanceId: 1,
             seatCategory: 'Standard',
             seatColNumber: 8,
             seatRowNumber: 6,
@@ -64,6 +73,7 @@ export class Checkout implements OnInit {
         },
         {
             id: 3,
+            performanceId: 1,
             seatCategory: 'Economy',
             seatColNumber: 2,
             seatRowNumber: 10,
@@ -71,6 +81,7 @@ export class Checkout implements OnInit {
         },
         {
             id: 4,
+            performanceId: 1,
             seatCategory: 'Premium',
             seatColNumber: 1,
             seatRowNumber: 1,
@@ -78,6 +89,7 @@ export class Checkout implements OnInit {
         },
         {
             id: 5,
+            performanceId: 1,
             seatCategory: 'Standard',
             seatColNumber: 6,
             seatRowNumber: 4,
@@ -89,11 +101,17 @@ export class Checkout implements OnInit {
      */
     selectedCardId: number | null = null;
 
+    /**
+     * uuids to display when payment finishes
+     */
+    uuids: String[] | null = null;
+
 
     constructor(
         private newsPageService: NewsPageService,
         private router: Router,
         private paymentCardService: PaymentCardService,
+        private ticketService: TicketService,
         private authService: AuthService,
     ) {}
 
@@ -180,13 +198,33 @@ export class Checkout implements OnInit {
     }
 
     /**
-     * Used to buy tickets, not yet implemented
+     * Used to buy tickets, not yet fully implemented
      */
     submitSelectedCard(): void {
         if (!this.selectedCardId) {
             alert('Please choose a cart first');
             return;
         }
+        this.paymentCardService.getCard(this.selectedCardId).subscribe({
+            next: (card) => {
+                console.log(card);
+                const ticketsForPayment = mapTicketsToCreateDtos(this.tickets,false)
+                console.log(ticketsForPayment)
+                const purchaseTicketsDto: PurchaseTicketDto = {
+                    createTicketDtos: ticketsForPayment,
+                    paymentCardForPaymentDto: card,
+                    saveCard: false
+                };
+                console.log(purchaseTicketsDto);
+                /**
+                 this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
+                    next: (response) => {
+                        this.uuids = response.uuids
+                    }
+                })
+                 */
+            }
+        })
     }
 
     /**
@@ -237,7 +275,10 @@ export class Checkout implements OnInit {
      * @param card the cart that will be deleted
      */
     deleteCard(card: SavedPaymentCardForDisplay){
-        return;
+        this.paymentCardService.deleteCard(card.id).subscribe({ next: () => {
+            this.loadCards();
+            }
+        });
     }
 
     /**
