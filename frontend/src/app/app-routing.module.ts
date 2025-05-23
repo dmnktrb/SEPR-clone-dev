@@ -16,6 +16,7 @@ import { MyTicketsComponent } from "./components/tickets/my-tickets.component";
 import { ProfileComponent } from "./components/profile/profile.component";
 import { EventUpcomingOverviewComponent } from "./components/events/upcomingEvents/event-upcoming-overview.component";
 import {Checkout} from "./components/checkout/checkout";
+import { SeatSelectionComponent } from "./components/seatselection/seatselection.component";
 
 const routes: Routes = [
   { path: "", component: HomeComponent },
@@ -36,6 +37,10 @@ const routes: Routes = [
   {
     path: "tickets",
     component: MyTicketsComponent,
+  },
+  {
+    path: "testseating/:performanceId",
+    component: SeatSelectionComponent,
   },
   {
     path: "profile",
