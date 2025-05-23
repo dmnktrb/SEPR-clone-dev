@@ -38,6 +38,7 @@ public class MainDataGenerator {
     private final VenueRepository venueRepository;
     private final ArtistRepository artistRepository;
     private final FloorplanRepository floorplanRepository;
+    private final PaymentCardDataGenerator paymentCardDataGenerator;
 
     @Autowired
     public MainDataGenerator(VenueDataGenerator venueDataGenerator,
@@ -50,7 +51,8 @@ public class MainDataGenerator {
                              EventRepository eventRepository,
                              VenueRepository venueRepository,
                              ArtistRepository artistRepository,
-                             FloorplanRepository floorplanRepository
+                             FloorplanRepository floorplanRepository,
+                             PaymentCardDataGenerator paymentCardDataGenerator
                              ) {
         this.venueDataGenerator = venueDataGenerator;
         this.eventDataGenerator = eventDataGenerator;
@@ -63,6 +65,7 @@ public class MainDataGenerator {
         this.venueRepository = venueRepository;
         this.artistRepository = artistRepository;
         this.floorplanRepository = floorplanRepository;
+        this.paymentCardDataGenerator = paymentCardDataGenerator;
     }
 
     @PostConstruct
@@ -84,6 +87,7 @@ public class MainDataGenerator {
         eventDataGenerator.generateEvents();
         floorplanDataGenerator.generateFloorplanWithSeats();
         performanceDataGenerator.generatePerformances();
+        paymentCardDataGenerator.generatePaymentCards();
 
 
         LOGGER.info("=== Data generation completed successfully ===");
