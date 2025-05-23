@@ -8,9 +8,16 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.lang.invoke.MethodHandles;
@@ -19,12 +26,23 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+
 /**
  * Class used to validate the search input of the search by Events.
  */
 @Component
 public class TicketValidator {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
+    private TicketRepository ticketRepository;
+
+    private ApplicationUserRepository applicationUserRepository;
+
+    @Autowired
+    public TicketValidator(TicketRepository ticketRepository, ApplicationUserRepository applicationUserRepository) {
+        this.ticketRepository = ticketRepository;
+        this.applicationUserRepository = applicationUserRepository;
+    }
 
     public void validateForSearch(SearchMyTicketsDto searchForEventsDto) throws ValidationException {
         LOG.debug("Validating ticket search filters: {}", searchForEventsDto);
@@ -82,8 +100,9 @@ public class TicketValidator {
             if (ticket.isReservation() && purchaseTicketDto.paymentCardForPaymentDto() != null) {
                 errors.add("Tickets are labelled as Reservations but PaymentCard was given");
             }
-            if (ticket.seatSelectionRequired()) {
-                //TODO: Checken ob sitz reserviert ist
+            List<Ticket> ticketList = ticketRepository.findBySeatPositionAndPerformance(ticket.seatRow(), ticket.seatColumn(), ticket.performanceId());
+            if (!ticketList.isEmpty()) {
+                errors.add("Seat is already reserved");
             }
         });
 
@@ -129,7 +148,11 @@ public class TicketValidator {
 
         List<CreateTicketDto> createTicketDtos = reserveTicketDto.createTicketDtos();
 
-        if (createTicketDtos.size() > 4) {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        ApplicationUser user = applicationUserRepository.findUserByEmail(email);
+
+        if (createTicketDtos.size() > 4 || ticketRepository.countTicketsByUserAndPerformanceAndStatus(createTicketDtos.getFirst().performanceId(), user.getId(), PaymentStatus.RESERVED) > 4) {
             errors.add("You cannot reserve more than 4 Seats");
         }
 
@@ -137,8 +160,9 @@ public class TicketValidator {
             if (!ticket.isReservation()) {
                 errors.add("Tickets are labelled as paid but no payment details given");
             }
-            if (ticket.seatSelectionRequired()) {
-                //TODO: Checken ob sitz reserviert ist
+            List<Ticket> ticketList = ticketRepository.findBySeatPositionAndPerformance(ticket.seatRow(), ticket.seatColumn(), ticket.performanceId());
+            if (!ticketList.isEmpty()) {
+                errors.add("Seat is already reserved");
             }
         });
 
