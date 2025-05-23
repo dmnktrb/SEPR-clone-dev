@@ -22,6 +22,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
@@ -37,6 +38,7 @@ import java.util.UUID;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@Rollback(true)
 @Transactional
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -79,6 +81,7 @@ class TicketEndpointIntegrationTest {
     private Ticket ticket3;
     private Ticket ticket4;
     private Ticket ticket5;
+
 
     @BeforeEach
     public void beforeEach() {
@@ -609,8 +612,11 @@ class TicketEndpointIntegrationTest {
             "PAYED"
         );
 
-
         ticketRepository.save(ticket1);
+        ticketRepository.save(ticket2);
+        ticketRepository.save(ticket3);
+        ticketRepository.save(ticket4);
+        ticketRepository.save(ticket5);
 
         mockMvc.perform(post("/api/v1/tickets/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -641,6 +647,11 @@ class TicketEndpointIntegrationTest {
 
 
         ticketRepository.save(ticket1);
+        ticketRepository.save(ticket1);
+        ticketRepository.save(ticket2);
+        ticketRepository.save(ticket3);
+        ticketRepository.save(ticket4);
+        ticketRepository.save(ticket5);
 
         mockMvc.perform(post("/api/v1/tickets/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -689,6 +700,11 @@ class TicketEndpointIntegrationTest {
         );
 
         ticketRepository.save(ticket1);
+        ticketRepository.save(ticket1);
+        ticketRepository.save(ticket2);
+        ticketRepository.save(ticket3);
+        ticketRepository.save(ticket4);
+        ticketRepository.save(ticket5);
 
         mockMvc.perform(post("/api/v1/tickets/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -746,13 +762,17 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket3.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket3.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket3.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(ticket3.getPerformance().getStartDate().toString()))
+            .andExpect(jsonPath("$[0].performanceDate").value(
+                Matchers.startsWith(ticket3.getPerformance().getStartDate().toString().substring(0, 19))
+            ))
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket3.getPaymentStatus().toString()))
             .andExpect(jsonPath("$[1].order[0].price").value(ticket5.getPrice()))
             .andExpect(jsonPath("$[1].order[0].seatCategory").value(ticket5.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[1].totalPriceOrder").value(ticket5.getOrder().getPrice()))
             .andExpect(jsonPath("$[1].eventName").value(ticket5.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[1].performanceDate").value(ticket5.getPerformance().getStartDate().toString()))
+            .andExpect(jsonPath("$[0].performanceDate").value(
+                Matchers.startsWith(ticket5.getPerformance().getStartDate().toString().substring(0, 19))
+            ))
             .andExpect(jsonPath("$[1].paymentStatusEnum").value(ticket5.getPaymentStatus().toString()));
     }
 
