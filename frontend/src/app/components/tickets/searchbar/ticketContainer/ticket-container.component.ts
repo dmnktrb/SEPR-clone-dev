@@ -27,7 +27,10 @@ export class TicketContainerComponent {
   @Input() myTicketsContainer: myTicketDto[] = [];
   @Output() reloadTicketsRequested = new EventEmitter<void>();
 
-  editOrderId: number | null = null;
+  selectTicketsForQrCode: boolean = false;
+  ticketsForQrCodeGeneration: number[] = [];
+  editOrderId: number = 0;
+  qrCodeUrls: String[] = [];
   ticketIdsToRemoveFromOder: number[] = [];
   inModal = false;
   searchMyTicketsDto: searchMyTicketsDto = {
@@ -171,5 +174,39 @@ export class TicketContainerComponent {
   cancelAnyChangesToTickets() {
     this.editOrderId = null;
     this.ticketIdsToRemoveFromOder = [];
+  }
+
+  switchToSelectingTicketsForQrCode(orderId: number){
+    this.selectTicketsForQrCode = true;
+    this.editOrderId = orderId;
+  }
+
+  selectThisTicketForQrCodeGTeneration(ticketId: number){
+    this.ticketsForQrCodeGeneration.push(ticketId);
+  }
+
+  removeThisTicketForQrCodeGeneration(ticketId: number): void {
+    this.ticketsForQrCodeGeneration = this.ticketsForQrCodeGeneration.filter(id => id !== ticketId);
+  }
+
+  cancelCreatingQrCode(){
+    this.selectTicketsForQrCode = false;
+    this.ticketsForQrCodeGeneration = [];
+    this.editOrderId = -99;
+  }
+
+  generateQrCodesFinalButton(orderId: number): void {
+    this.ticketSerive.generateQrCodeForTickets(this.ticketsForQrCodeGeneration, orderId).subscribe({
+      next: (hashes) => {
+        this.ticketsForQrCodeGeneration = [];
+        this.selectTicketsForQrCode = false;
+        hashes.forEach(async (qrText) => {
+          await this.pdfService.generateQrPdfFromText(`${window.location.origin}/#/qrCode/ofTicket/${qrText}`);
+        });
+      },
+      error: (err) => {
+        console.error("Failed to generate QR codes", err);
+      }
+    });
   }
 }

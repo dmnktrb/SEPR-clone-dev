@@ -5,7 +5,12 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.PaymentCard;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
+import at.ac.tuwien.sepr.groupphase.backend.entity.QrCodeLink;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
@@ -18,6 +23,12 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentCardRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.QrCodeRepository;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
@@ -59,11 +70,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.lang.invoke.MethodHandles;
 
 import java.math.BigDecimal;
+import java.security.MessageDigest;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-
+import java.util.UUID;
+import java.util.ArrayList;
 import java.util.Optional;
+import java.util.Base64;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
@@ -85,6 +98,7 @@ public class TicketServiceImpl implements TicketService {
     private final TicketMapper ticketMapper;
     private final SeatMapper seatMapper;
     private final OrderRepository orderRepository;
+    private final QrCodeRepository qrCodeRepository;
 
 
     @Autowired
@@ -99,6 +113,7 @@ public class TicketServiceImpl implements TicketService {
                              SeatMapper seatMapper,
                              ReceiptRepository receiptRepository,
                              OrderRepository orderRepository) {
+                             QrCodeRepository qrCodeRepository) {
         this.ticketRepository = ticketRepository;
         this.ticketValidator = ticketValidator;
         this.applicationUserRepository = applicationUserRepository;
@@ -110,6 +125,7 @@ public class TicketServiceImpl implements TicketService {
         this.orderService = orderService;
         this.receiptRepository = receiptRepository;
         this.orderRepository = orderRepository;
+        this.qrCodeRepository = qrCodeRepository;
     }
 
     @Override
@@ -387,6 +403,30 @@ public class TicketServiceImpl implements TicketService {
 
 
 
+    @Override
+    public List<String> generateQrCodesForTickets(Long orderId, List<Long> ticketIds) {
+        List<String> qrCodeUrls = new ArrayList<>();
+        for (Long ticketId : ticketIds) {
+            Ticket ticket = ticketRepository.getTicketById(ticketId);
+            QrCodeLink existing = qrCodeRepository.getQrCodeLinkByTicketId(ticketId);
+            if (existing == null) {
+                UUID uuid = UUID.randomUUID();
+
+                String hash = generateQrCodeHash(ticket);
+                QrCodeLink newQr = QrCodeLink.QrCodeLinkBuilder.aQrCodeLink()
+                    .withTicket(ticket)
+                    .withUuid(uuid)
+                    .withUrl(hash + "/" + uuid + "/" + ticket.getUuid())
+                    .build();
+                qrCodeRepository.save(newQr);
+                qrCodeUrls.add(newQr.getUrl());
+            } else {
+                qrCodeUrls.add(existing.getUrl());
+            }
+        }
+        return qrCodeUrls;
+    }
+
     /**
      * Retrieves a list of tickets owned by a user filtered by event name, category, and input string.
      *
@@ -408,7 +448,7 @@ public class TicketServiceImpl implements TicketService {
             orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailAndOptionalInput(searchForEventsDto.email(), searchForEventsDto.input().trim());
         } else {
             orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailCategoryAndEventTitle(
-                searchForEventsDto.email(), status, searchForEventsDto.input().trim());
+                searchForEventsDto.email(), status, searchForEventsDto.input());
         }
 
         List<MyTicketDto> listOfMyTicketDtos = new ArrayList<>();
@@ -453,6 +493,17 @@ public class TicketServiceImpl implements TicketService {
                 List.of(PaymentStatus.RESERVED, PaymentStatus.PAYED))
             .stream()
             .map(seatMapper::ticketToSeatInfoDto);
+    }
+
+    private String generateQrCodeHash(Ticket ticket) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            String input = ticket.getId() + "-" + ticket.getUuid() + "-" + ticket.getPerformance().getId();
+            byte[] hash = digest.digest(input.getBytes());
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
+        } catch (Exception e) {
+            throw new RuntimeException("Could not generate QR code hash", e);
+        }
     }
 
 }

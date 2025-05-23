@@ -59,4 +59,6 @@ public interface TicketService {
      */
     PurchaseTicketResponseDto purchaseReservedTickets(Long orderId) throws ValidationException;
 
+
+    List<String> generateQrCodesForTickets(Long orderId, List<Long> ticketIds);
 }

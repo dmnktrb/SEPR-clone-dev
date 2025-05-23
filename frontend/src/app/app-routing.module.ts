@@ -16,6 +16,7 @@ import { MyTicketsComponent } from "./components/tickets/my-tickets.component";
 import { ProfileComponent } from "./components/profile/profile.component";
 import { EventUpcomingOverviewComponent } from "./components/events/upcomingEvents/event-upcoming-overview.component";
 import {Checkout} from "./components/checkout/checkout";
+import {QrCodeDisplayComponent} from "./components/qr-code-display/qr-code-display.component";
 import { SeatSelectionComponent } from "./components/seatselection/seatselection.component";
 
 const routes: Routes = [
@@ -56,6 +57,10 @@ const routes: Routes = [
     path: "checkout",
     canActivate: mapToCanActivate([AuthGuard]),
     component: Checkout,
+  },
+  {
+    path: "qrCode/ofTicket/:hash/:qrUuid/:ticketUuid",
+    component: QrCodeDisplayComponent,
   }
 ];
 

@@ -87,6 +87,10 @@ export class TicketService {
     );
   }
 
+  generateQrCodeForTickets(ticketIds: number[], orderId: number): Observable<String[]>{
+    return this.httpClient.post<any>(`${this.ticketBaseUri}/qrCode/${orderId}`, ticketIds);
+  }
+
   /**
    * Sends a request to purchase tickets with payment.
    * @param purchaseTicketDto the full purchase DTO including tickets, card, and save option

@@ -3,11 +3,27 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { InvoiceDto } from "../dtos/invoiceDto";
 import { InvoiceCancellationDto } from "../dtos/invoiceCancellationDto";
+import QRCode from 'qrcode';
 
 @Injectable({
   providedIn: "root",
 })
 export class PdfGeneratorService {
+
+  async generateQrPdfFromText(text: String) {
+    const qrDataUrl = await QRCode.toDataURL(text);
+
+    const pdf = new jsPDF();
+
+    const imgWidth = 100;
+    const imgHeight = 100;
+    const x = (210 - imgWidth) / 2;
+    const y = 50;
+
+    pdf.addImage(qrDataUrl, 'PNG', x, y, imgWidth, imgHeight);
+    pdf.save(`qr-${text}.pdf`);
+  }
+
   /**
    * Generates a PDF invoice document based on the provided invoice data.
    * @param InvoiceDto The invoice data
