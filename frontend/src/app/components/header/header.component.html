@@ -18,13 +18,13 @@
         Welcome, admin!
       </div>
 
-      <button *ngIf="authService.isLoggedIn()" id="dropdownUserButton" data-dropdown-toggle="dropdownUserMenu"
+      <button *ngIf="authService.isLoggedIn()" id="dropdownUserButton" data-dropdown-toggle="dropdownUser"
         type="button"
         class="rounded bg-blue-700 px-3 py-2 text-center text-sm font-medium text-white hover:bg-blue-800 hover:rounded-lg inline-flex items-center">
         <span class="material-symbols-outlined">person</span>
       </button>
 
-      <div id="dropdownUserMenu" class="z-10 hidden w-44 divide-y divide-gray-100 rounded bg-[#131733] shadow-sm">
+      <div id="dropdownUser" class="z-10 hidden w-44 divide-y divide-gray-100 rounded bg-[#131733] shadow-sm">
         <ul class="py-2 text-sm text-gray-700 px-2 m-0" aria-labelledby="dropdownUserButton">
           <li>
             <button type="button" routerLink="/profile"
@@ -60,24 +60,24 @@
         </div>
       </div>
 
-      <!-- Button zum Öffnen des Drawers -->
+      <!-- Button to open the drawer -->
       <button *ngIf="!isAdmin()" type="button"
         class="ml-3 rounded bg-blue-700 px-3 py-1 text-center text-sm font-medium text-white hover:bg-blue-800"
         (click)="openDrawer()">
         <span class="material-symbols-outlined">shopping_cart</span>
       </button>
 
-      <!-- Drawer-Komponente -->
+      <!-- Drawer component -->
       <div id="drawer-js-example"
         class="fixed top-0 right-0 z-40 h-screen p-4 bg-[#020D2B] overflow-y-auto transition-transform flex flex-col translate-x-full w-99"
         tabindex="-1" aria-labelledby="drawer-right-label">
-        <!-- Header mit Schließen-Button -->
+        <!-- Header with close button -->
         <div class="flex flex-row justify-between w-full border-b border-gray-200 bg-[#020D2B] py-2 text-white">
           <div class="text-lg font-semibold">Your Cart</div>
           <button (click)="closeDrawer()" class="text-white hover:text-red-500 font-bold text-xl">×</button>
         </div>
 
-        <!-- Inhalt bei leerem Warenkorb -->
+        <!-- Content for empty cart -->
         <div class="flex flex-grow flex-col items-center justify-center text-white">
           <div>
             <span class="material-symbols-outlined" style="font-size: 100px">shopping_cart</span>
@@ -94,24 +94,6 @@
         </div>
       </div>
 
-      <!--
-        <div class="flex flex-col gap-2 mt-4">
-          <div class="flex flex-row justify-between">
-            <div>Item 1</div>
-            <div>Price</div>
-          </div>
-          <div class="flex flex-row justify-between">
-            <div>Item 2</div>
-            <div>Price</div>
-          </div>
-          <div class="flex flex-row justify-between">
-            <div>Item 3</div>
-            <div>Price</div>
-          </div>
-        </div>
-      </div>-->
-      <!-- Button zum Öffnen des Drawers -->
-
       <button data-collapse-toggle="navbar-sticky" type="button"
         class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-blue-700"
         aria-controls="navbar-sticky" aria-expanded="false">
@@ -127,13 +109,13 @@
       <ul
         class="flex flex-col py-0 m-0 md:flex-row md:space-x-8 font-medium md:p-0 md:mt-0 md:border-0 md:bg-transparent">
         <li>
-          <a routerLink="/newspage" class="block px-3 text-white md:text-blue-700 md:p-0">News</a>
+          <a routerLink="/newspage" routerLinkActive="!text-blue-700" class="block px-3 text-white md:hover:text-blue-700 md:p-0">News</a>
         </li>
         <li>
-          <a routerLink="/events" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Events</a>
+          <a routerLink="/events" routerLinkActive="!text-blue-700" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Events</a>
         </li>
         <li>
-          <a routerLink="/merchandise" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Merchandise</a>
+          <a routerLink="/merchandise" routerLinkActive="!text-blue-700" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Merchandise</a>
         </li>
         <li>
           <a routerLink="/login" class="md:hidden block px-3 text-white md:hover:text-blue-700 md:p-0">Sign in</a>
