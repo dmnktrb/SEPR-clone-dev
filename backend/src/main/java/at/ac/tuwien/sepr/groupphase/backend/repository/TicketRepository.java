@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -26,17 +27,17 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
           AND t.paymentStatus  = :category
         """)
     List<Long> findOrderIdsByUserEmailAndTicketStatus(
-        @Param("email")    String email,
+        @Param("email") String email,
         @Param("category") PaymentStatus category
     );
 
     @Query("""
-    SELECT DISTINCT t.order.id FROM Ticket t
-    JOIN t.user u
-    JOIN t.performance e
-    JOIN e.event k
-    WHERE u.email = :email
-    AND (:input IS NULL OR :input = '' OR LOWER(k.name) LIKE LOWER(CONCAT('%', :input, '%')))
+        SELECT DISTINCT t.order.id FROM Ticket t
+        JOIN t.user u
+        JOIN t.performance e
+        JOIN e.event k
+        WHERE u.email = :email
+        AND (:input IS NULL OR :input = '' OR LOWER(k.name) LIKE LOWER(CONCAT('%', :input, '%')))
         """)
     List<Long> findOrderIdsByUserEmailAndOptionalInput(
         @Param("email") String email,
@@ -56,9 +57,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
            AND (:input IS NULL OR :input = '' OR LOWER(e.name) LIKE LOWER(CONCAT('%', :input, '%')))
         """)
     List<Long> findOrderIdsByUserEmailCategoryAndEventTitle(
-        @Param("email")    String email,
+        @Param("email") String email,
         @Param("category") PaymentStatus category,
-        @Param("input")    String input
+        @Param("input") String input
     );
 
     @Query("""
@@ -100,5 +101,31 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     String findEventNameByTicketId(@Param("ticketId") Long ticketId);
 
     List<Ticket> findByPerformanceIdAndPaymentStatusIn(Long performanceId, List<PaymentStatus> statuses);
+
+
+    @Query("""
+            SELECT t
+            FROM Ticket t
+            JOIN t.seat s
+            WHERE s.rowNr = :rowNr
+              AND s.colNr = :colNr
+              AND t.performance.id = :performanceId
+        """)
+    List<Ticket> findBySeatPositionAndPerformance(@Param("rowNr") int rowNr,
+                                                  @Param("colNr") int colNr,
+                                                  @Param("performanceId") Long performanceI);
+
+    @Query("""
+            SELECT COUNT(t)
+            FROM Ticket t
+            WHERE t.performance.id = :performanceId
+              AND t.user.id = :userId
+              AND t.paymentStatus = :status
+        """)
+    long countTicketsByUserAndPerformanceAndStatus(
+        @Param("performanceId") Long performanceId,
+        @Param("userId") Long userId,
+        @Param("status") PaymentStatus status
+    );
 
 }
