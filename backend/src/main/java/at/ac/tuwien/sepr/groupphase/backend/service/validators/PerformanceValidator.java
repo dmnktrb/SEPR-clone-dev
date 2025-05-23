@@ -45,14 +45,14 @@ public class PerformanceValidator {
             errors.add("Max price cannot be negative");
         }
 
-        final Long eventId = filters.eventId();
-        if (eventId != null && eventId <= 0) {
-            errors.add("Event ID must be positive");
+        final String hall = filters.hall();
+        if (hall != null && hall.length() > 100) {
+            errors.add("Hall must be at most 100 characters long");
         }
 
-        final Long venueId = filters.venueId();
-        if (venueId != null && venueId <= 0) {
-            errors.add("Venue ID must be positive");
+        final String title = filters.title();
+        if (title != null && title.length() > 200) {
+            errors.add("Title must be at most 200 characters long");
         }
 
         if (!errors.isEmpty()) {

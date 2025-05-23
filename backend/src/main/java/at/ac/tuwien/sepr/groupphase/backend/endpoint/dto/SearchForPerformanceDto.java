@@ -10,6 +10,6 @@ public record SearchForPerformanceDto(
     LocalDate startDate,
     LocalDate endDate,
     Long price,
-    Long eventId,
-    Long venueId
+    String hall,
+    String title
 ) {}

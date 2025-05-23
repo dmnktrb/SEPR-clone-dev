@@ -13,12 +13,14 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.PerformanceValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
@@ -37,15 +39,25 @@ public class PerformanceServiceImpl implements PerformanceService {
     private final EventMapper eventMapper;
     private final EventRepository eventRepository;
     private final VenueRepository venueRepository;
+    private final FloorplanRepository floorplanRepository;
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    public PerformanceServiceImpl(PerformanceRepository performanceRepository, PerformanceMapper performanceMapper, EventMapper eventMapper, PerformanceValidator validator, EventRepository eventRepository, VenueRepository venueRepository) {
+    @Autowired
+    public PerformanceServiceImpl(
+        PerformanceRepository performanceRepository,
+         PerformanceMapper performanceMapper, EventMapper eventMapper,
+         PerformanceValidator validator, EventRepository eventRepository,
+         VenueRepository venueRepository,
+         FloorplanRepository floorplanRepository
+    ) {
+
         this.performanceRepository = performanceRepository;
         this.performanceMapper = performanceMapper;
         this.validator = validator;
         this.eventMapper = eventMapper;
         this.eventRepository = eventRepository;
         this.venueRepository = venueRepository;
+        this.floorplanRepository = floorplanRepository;
     }
 
     @Override
@@ -73,22 +85,24 @@ public class PerformanceServiceImpl implements PerformanceService {
         LOGGER.info("getPerformanceByFilters {}", filters);
         validator.validateForSearch(filters);
 
-        //to avoid null exceptions
+        //to avoid null exceptions on fields where operations are applied previously
         LocalDateTime startDate = filters.startDate() != null ? filters.startDate().atStartOfDay() : null;
         LocalDateTime endDate = filters.endDate() != null ? filters.endDate().atStartOfDay() : null;
         Long maxPrice = filters.price() != null ? filters.price() + (filters.price() / 100) * 5 : null;
+
+        Long hallId = filters.hall() != null ? floorplanRepository.getFloorplanByName(filters.hall()).getId() : null;
 
         var performances = performanceRepository.findPerformancesByFilters(
             startDate,
             endDate,
             maxPrice,
-            filters.eventId(),
-            filters.venueId()
+            filters.title(),
+            hallId
         );
 
         return performances.stream()
             //performance stream only contains performances that are not sold out, so there is always a lowest price available
-            .map(performance -> performanceMapper.entityToInfoDto(performance, performanceRepository.findMinAvailableSeatPrice(performance.getId())));
+            .map(performance -> performanceMapper.entityToInfoDto(performance));
     }
 
     @Override
