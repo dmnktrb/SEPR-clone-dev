@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -99,4 +98,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
         WHERE t.id = :ticketId
         """)
     String findEventNameByTicketId(@Param("ticketId") Long ticketId);
+
+    List<Ticket> findByPerformanceIdAndPaymentStatusIn(Long performanceId, List<PaymentStatus> statuses);
+
 }
