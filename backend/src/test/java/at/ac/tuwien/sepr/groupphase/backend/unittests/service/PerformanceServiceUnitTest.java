@@ -214,16 +214,13 @@ public class PerformanceServiceUnitTest {
     @Test
     @Transactional
     public void getPerformancesByFilters_withMatchingFilters_returnsCorrectPerformances() throws Exception {
-        Event event = eventRepository.getEventByName(EVENT_NAME);
-        Venue venue = venueRepository.getVenueByName(VENUE_NAME);
-
         // Build filter DTO
         SearchForPerformanceDto filters = new SearchForPerformanceDto(
             LocalDate.now().plusDays(3),
             LocalDate.now().plusDays(6),
             1000L, // max price
-            event.getId(),
-            venue.getId()
+            FLOORPLAN_NAME,
+            EVENT_NAME
         );
 
         // Call service
@@ -234,23 +231,20 @@ public class PerformanceServiceUnitTest {
         assertAll(
             () -> assertEquals(1, resultList.size()),
             () -> assertEquals(performance.getId(), resultList.get(0).performanceId()),
-            () -> assertTrue(resultList.get(0).price() <= 1000L)
+            () -> assertTrue(resultList.get(0).minAvailablePrice() <= 1000L)
         );
     }
 
     @Test
     @Transactional
     public void getPerformancesByFilters_withTooLowMaxPrice_returnsCorrectlyNothing() throws Exception {
-        Event event = eventRepository.getEventByName(EVENT_NAME);
-        Venue venue = venueRepository.getVenueByName(VENUE_NAME);
-
         // Build filter DTO
         SearchForPerformanceDto filters = new SearchForPerformanceDto(
-            LocalDate.now().plusDays(3),
-            LocalDate.now().plusDays(6),
-            800L, // Only economical seats (800L) for this performance, so shouldn't pick performance
-            event.getId(),
-            venue.getId()
+null,
+            null,
+            800L, // Only economical seats (900L) for this performance, so shouldn't pick performance
+            null,
+            null
         );
 
         // Call service

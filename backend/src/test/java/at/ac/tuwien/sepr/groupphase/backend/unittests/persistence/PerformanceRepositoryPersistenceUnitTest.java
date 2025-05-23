@@ -119,19 +119,31 @@ public class PerformanceRepositoryPersistenceUnitTest {
 
     @Test
     @Transactional
-    public void filterPerformances_filtersByDateRangeEventVenue() {
+    public void filterPerformances_filtersBy_Date_Price_Title_hall_returnsCorrectResult() {
         List<Performance> result = performanceRepository.findPerformancesByFilters(
             LocalDate.now().plusDays(1).atStartOfDay(),
             LocalDate.now().plusDays(10).atStartOfDay(),
             Long.MAX_VALUE,
-            event.getId(),
-            venue.getId()
+            event.getName(),
+            floorplan.getId()
         );
 
         assertAll(
             () -> assertFalse(result.isEmpty(), "Result should not be empty"),
             () -> assertTrue(result.contains(performance1), "Should contain performance1"),
-            () -> assertFalse(result.contains(performance2), "Should NOT contain performance2")
+            () -> assertFalse(result.contains(performance2), "Should NOT contain performance2") //fullfills everything else but not in date range
+        );
+    }
+
+    @Test
+    @Transactional
+    public void filterPerformances_withoutFilters_returnsAll() {
+        List<Performance> result = performanceRepository.findPerformancesByFilters(null, null, null, null, null);
+
+        assertAll(
+            () -> assertEquals(result.size(), 2),
+            () -> assertTrue(result.contains(performance1), "Should contain performance1"),
+            () -> assertTrue(result.contains(performance2), "Should contain performance2")
         );
     }
 

@@ -90,7 +90,7 @@ public class PerformanceServiceImpl implements PerformanceService {
         LocalDateTime endDate = filters.endDate() != null ? filters.endDate().atStartOfDay() : null;
         Long maxPrice = filters.price() != null ? filters.price() + (filters.price() / 100) * 5 : null;
 
-        Long hallId = floorplanRepository.getFloorplanByName(filters.hall()).getId();
+        Long hallId = filters.hall() != null ? floorplanRepository.getFloorplanByName(filters.hall()).getId() : null;
 
         var performances = performanceRepository.findPerformancesByFilters(
             startDate,
