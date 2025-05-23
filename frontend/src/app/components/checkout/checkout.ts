@@ -1,14 +1,16 @@
-import { Component, OnInit} from "@angular/core";
+import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import {FormsModule} from "@angular/forms";
-import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
-import {Router, RouterLink} from "@angular/router";
-import {NewsPageService} from "../../services/news-page.service";
-import {AuthService} from "../../services/auth.service";
-import {PaymentCard, PaymentCardForPaymentDto, SavedPaymentCardForDisplay} from "../../dtos/paymentCard";
-import {PaymentCardService} from "../../services/paymentCard.service";
-import {mapTicketsToCreateDtos, PurchaseTicketDto, ticketDto} from "src/app/dtos/ticketDto";
-import {TicketService} from "../../services/ticket.service";
+import { FormsModule } from "@angular/forms";
+import { DatePipe, NgClass, NgForOf, NgIf } from "@angular/common";
+import { Router, RouterLink } from "@angular/router";
+import { NewsPageService } from "../../services/news-page.service";
+import { AuthService } from "../../services/auth.service";
+import { PaymentCard, PaymentCardForPaymentDto, SavedPaymentCardForDisplay } from "../../dtos/paymentCard";
+import { PaymentCardService } from "../../services/paymentCard.service";
+import { mapTicketsToCreateDtos, PurchaseTicketDto, ticketDto } from "src/app/dtos/ticketDto";
+import { TicketService } from "../../services/ticket.service";
+import { ModalService } from '../../services/modal.service';
+
 
 @Component({
     selector: 'app-checkout',
@@ -38,23 +40,27 @@ export class Checkout implements OnInit {
     /**
      * if a new card is added, this is used to sa
      */
-    paymentDetails : PaymentCardForPaymentDto = new PaymentCardForPaymentDto();
+    paymentDetails: PaymentCardForPaymentDto = new PaymentCardForPaymentDto();
     /**
-     * first name of Cardholder, used to build paymentDetails
+     * name of Cardholder, used to build paymentDetails
      */
-    firstName: string = "";
-    /**
-     * last name of Cardholder, used to build paymentDetails
-     */
-    lastName: string = "";
+    name: string = "";
+
     /**
      * Expiry date as a string, used to build paymentDetails
      */
     expiryInput: string = "";
+
+    private selectionTimer: any = null;
+    private SELECTION_TIMEOUT_MS = 20 * 60 * 1000;
+    countdownSeconds: number = this.SELECTION_TIMEOUT_MS / 1000;
+    intervalId: any = null;
+
+
     /**
      * hardcoded tickets to display
      */
-    tickets: ticketDto[] =  [
+    tickets: ticketDto[] = [
         {
             id: 1,
             performanceId: 1,
@@ -107,34 +113,39 @@ export class Checkout implements OnInit {
     uuids: String[] | null = null;
 
 
+    isCardFlipped = false;
+
+
     constructor(
         private newsPageService: NewsPageService,
         private router: Router,
         private paymentCardService: PaymentCardService,
         private ticketService: TicketService,
         private authService: AuthService,
-    ) {}
+        public modalService: ModalService
+    ) { }
 
     ngOnInit() {
-       this.loadCards()
+        this.loadCards()
+        this.startSelectionTimer();
     }
 
     /**
      * Submit card to save
      */
     submitCard() {
-        if (!this.firstName || !this.lastName || !this.expiryInput) {
+        if (!this.name || !this.expiryInput) {
             console.error("Missing required fields");
             return;
         }
 
-        const cardHolder = `${this.firstName.trim()} ${this.lastName.trim()}`;
+        const cardHolder = this.name;
 
         const expiryDate = new Date(this.expiryInput);
 
         this.paymentDetails = {
             cardHolderName: cardHolder,
-            cardNumber: this.paymentDetails.cardNumber,
+            cardNumber: Number(this.cardNumber),
             cvvNumber: this.paymentDetails.cvvNumber,
             expiryDate: expiryDate
         };
@@ -143,8 +154,7 @@ export class Checkout implements OnInit {
             next: () => {
                 console.log("Card saved successfully");
                 this.loadCards();
-                this.firstName = "";
-                this.lastName = "";
+                this.name = "";
                 this.expiryInput = "";
                 this.activeTab = "hasCards";
             },
@@ -160,14 +170,28 @@ export class Checkout implements OnInit {
      * Decides wheter cardNumber is valid
      */
     isCardNumberValid(): boolean {
-        return this.paymentDetails.cardNumber?.toString().length === 16 && this.luhnCheck(this.paymentDetails.cardNumber);
+        // Prüfe hier die reine Ziffernzahl, z.B. 16 Stellen
+        if (this.cardNumber.length !== 16) return false;
+
+        // Luhn Check erwartet number, also parseInt
+        return this.luhnCheck(Number(this.cardNumber));
     }
+
+
 
     /**
      * Decides wheter cvv is valid
      */
     isCvvValid(): boolean {
         return this.paymentDetails.cvvNumber?.toString().length === 3;
+    }
+
+    onCvvFocus(): void {
+        this.isCardFlipped = true;
+    }
+
+    onCvvBlur(): void {
+        this.isCardFlipped = false;
     }
 
     /**
@@ -197,6 +221,44 @@ export class Checkout implements OnInit {
         return sum % 10 === 0;
     }
 
+
+    onKeyDown(event: KeyboardEvent) {
+        const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Tab', 'Delete'];
+        const isPasteShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v';
+
+        if (
+            !allowedKeys.includes(event.key) &&
+            !/^\d$/.test(event.key) &&
+            !isPasteShortcut
+        ) {
+            event.preventDefault();
+        }
+    }
+
+    onPaste(event: ClipboardEvent) {
+        const pastedText = event.clipboardData?.getData('text') ?? '';
+        if (!/^\d+$/.test(pastedText)) {
+            event.preventDefault();
+        }
+    }
+
+    async confirmDelete(card: SavedPaymentCardForDisplay) {
+        const confirmed = await this.modalService.confirm({
+            message: `Are you sure you want to delete the credit card ending with ${card.lastFourDigits}? This action cannot be undone.`,
+            title: 'Please Confirm',
+            confirmText: 'Delete',
+            cancelText: 'Cancel',
+            confirmColor: 'bg-red-600 hover:bg-red-700'
+        });
+
+        if (confirmed) {
+            this.deleteCard(card)
+        }
+    }
+
+
+
+
     /**
      * Used to buy tickets, not yet fully implemented
      */
@@ -208,7 +270,7 @@ export class Checkout implements OnInit {
         this.paymentCardService.getCard(this.selectedCardId).subscribe({
             next: (card) => {
                 console.log(card);
-                const ticketsForPayment = mapTicketsToCreateDtos(this.tickets,false)
+                const ticketsForPayment = mapTicketsToCreateDtos(this.tickets, false)
                 console.log(ticketsForPayment)
                 const purchaseTicketsDto: PurchaseTicketDto = {
                     createTicketDtos: ticketsForPayment,
@@ -236,6 +298,7 @@ export class Checkout implements OnInit {
                 this.paymentCards = cards;
                 if (cards.length > 0) {
                     this.activeTab = "hasCards";
+                    this.selectCard(this.paymentCards[0]);
                 }
             },
             error: (err) => {
@@ -270,13 +333,14 @@ export class Checkout implements OnInit {
     }
 
     /**
-     * Deletes a card, not yet implemented
+     * Deletes a card
      *
      * @param card the cart that will be deleted
      */
-    deleteCard(card: SavedPaymentCardForDisplay){
-        this.paymentCardService.deleteCard(card.id).subscribe({ next: () => {
-            this.loadCards();
+    deleteCard(card: SavedPaymentCardForDisplay) {
+        this.paymentCardService.deleteCard(card.id).subscribe({
+            next: () => {
+                this.loadCards();
             }
         });
     }
@@ -284,9 +348,19 @@ export class Checkout implements OnInit {
     /**
      * Changes tab to form to add card
      */
-    addCard(){
+    addCard() {
         this.activeTab = "addNewCard";
     }
+
+    cancelCardForm() {
+        this.activeTab = 'hasCards';
+        this.name = '';
+        this.cardNumber = '';
+        this.expiryInput = '';
+    }
+
+
+
 
     /**
      * Deletes a ticket from the list
@@ -296,6 +370,80 @@ export class Checkout implements OnInit {
     deleteTicket(ticket: ticketDto) {
         this.tickets = this.tickets.filter(t => t.id !== ticket.id);
     }
+
+    private startSelectionTimer(): void {
+        this.clearSelectionTimer();
+
+        this.countdownSeconds = this.SELECTION_TIMEOUT_MS / 1000;
+
+        this.intervalId = setInterval(() => {
+            this.countdownSeconds--;
+            if (this.countdownSeconds <= 0) {
+                this.clearSelectionTimer();
+                this.openTimeoutModal();
+            }
+        }, 1000);
+
+    }
+
+    timeoutModalOpen = false;
+
+    openTimeoutModal(): void {
+        this.timeoutModalOpen = true;
+    }
+
+    closeTimeoutModal(): void {
+        this.timeoutModalOpen = false;
+    }
+
+    onTimeoutModalClose(): void {
+        this.closeTimeoutModal();
+        this.router.navigate(['/events']);
+    }
+
+    backToPerformance(): void {
+        this.closeTimeoutModal();
+    }
+
+    get countdownMinutes(): string {
+        const minutes = Math.floor(this.countdownSeconds / 60);
+        return minutes.toString().padStart(2, '0');
+    }
+
+    get countdownDisplaySeconds(): string {
+        const seconds = this.countdownSeconds % 60;
+        return seconds.toString().padStart(2, '0');
+    }
+
+
+
+    private clearSelectionTimer(): void {
+        if (this.selectionTimer) {
+            clearTimeout(this.selectionTimer);
+            this.selectionTimer = null;
+        }
+        if (this.intervalId) {
+            clearInterval(this.intervalId);
+            this.intervalId = null;
+        }
+    }
+
+
+    cardNumber: string = '';
+
+    formatCardNumber(raw: string): string {
+        const digitsOnly = raw.replace(/\D/g, '');
+        // Füge alle 4 Ziffern ein '-'
+        return digitsOnly.replace(/(.{4})/g, '$1-').replace(/-$/, '');
+    }
+
+    onCardNumberInput(value: string): void {
+        this.cardNumber = value.replace(/\D/g, '');
+    }
+
+
+
+
 
 
 }
