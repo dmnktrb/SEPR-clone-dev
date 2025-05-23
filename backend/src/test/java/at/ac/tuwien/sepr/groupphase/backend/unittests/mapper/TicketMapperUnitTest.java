@@ -50,3 +50,24 @@ public class TicketMapperUnitTest {
         assertNull(dto.uuids(), "DTO.getUuids() should be null when input was null");
     }
 }
+
+    @Test
+    @DisplayName("Mapping an empty list produces a DTO with an empty list")
+    public void testUuidsToDto_withEmptyList() {
+        List<UUID> input = Collections.emptyList();
+
+        PurchaseTicketResponseDto dto = mapper.uuidsToPurchaseTicketResponseDto(input);
+
+        assertNotNull(dto, "DTO should not be null even for empty input");
+        assertTrue(dto.uuids().isEmpty(), "DTO list should be empty");
+    }
+
+    @Test
+    @DisplayName("Mapping null propagates null into the DTO")
+    public void testUuidsToDto_withNullList() {
+        PurchaseTicketResponseDto dto = mapper.uuidsToPurchaseTicketResponseDto(null);
+
+        assertNotNull(dto, "DTO itself should not be null");
+        assertNull(dto.uuids(), "DTO.getUuids() should be null when input was null");
+    }
+}

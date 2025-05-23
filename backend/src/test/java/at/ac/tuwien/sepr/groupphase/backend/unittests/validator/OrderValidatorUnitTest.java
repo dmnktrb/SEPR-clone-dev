@@ -91,8 +91,8 @@ public class OrderValidatorUnitTest {
 
     @Test
     void validateForCancellation_multipleErrorsAggregated() {
-        order.setOrderDate(LocalDateTime.now().minusDays(10));
-        order.setId(10L);
+        order.setOrderDate(LocalDateTime.now().minusDays(2));
+        order.setId(-5L);
 
         ValidationException ex = assertThrows(
             ValidationException.class,
@@ -105,7 +105,9 @@ public class OrderValidatorUnitTest {
         );
         assertIterableEquals(
             List.of(
-                "Order date is before current date"),
+                "Order date is before current date",
+                "Order id is invalid"
+            ),
             ex.errors()
         );
     }
