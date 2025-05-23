@@ -1,8 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
@@ -71,6 +76,7 @@ import java.lang.invoke.MethodHandles;
 
 import java.math.BigDecimal;
 import java.security.MessageDigest;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -80,6 +86,8 @@ import java.util.Base64;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
+
+import static java.util.UUID.fromString;
 
 /**
  * Implementation of {@link TicketService} that handles ticket-related business logic.
@@ -425,6 +433,47 @@ public class TicketServiceImpl implements TicketService {
             }
         }
         return qrCodeUrls;
+    }
+
+    @Override
+    public String validateTicket(String hash, String ticketUuid, String qrCodeUuid) {
+        UUID qrUuid = fromString(qrCodeUuid);
+        UUID ticketUuidForData = fromString(ticketUuid);
+        QrCodeLink qrCode = this.qrCodeRepository.findByQrCodeUuid(qrUuid);
+        Ticket ticket = this.ticketRepository.findTicketByUuid(ticketUuidForData);
+        if (hash == "oldTicket") {
+            return "Invalid Ticket";
+        } else {
+            if (ticket.getPaymentStatus() == PaymentStatus.RESERVED || ticket.getPaymentStatus() == PaymentStatus.CANCELLED) {
+                return "Invalid Ticket";
+            }
+            if (!ticket.getPerformance().getStartDate().toLocalDate().isEqual(LocalDate.now())) {
+                return "Invalid Ticket";
+            }
+            if (qrCode.getUrl().split("/")[0].equals("oldTicket")) {
+                return "Invalid Ticket";
+            }
+
+            qrCode.setUrl("oldTicket/" + qrUuid + "/" + ticket.getUuid());
+            this.qrCodeRepository.save(qrCode);
+        }
+        return "Valid Ticket";
+    }
+
+    @Override
+    public DetailedTicketDto getTicketByUuid(String ticketUuid) {
+        UUID ticketUuidForData = fromString(ticketUuid);
+        Ticket ticket = this.ticketRepository.findTicketByUuid(ticketUuidForData);
+        String nameOfEvent = this.ticketRepository.findEventNameByTicketId(ticket.getId());
+        return new DetailedTicketDto(
+            ticket.getId(),
+            ticket.getPerformance().getId(),
+            ticket.getSeat().getSeatCategory(),
+            ticket.getSeat().getColNr(),
+            ticket.getSeat().getRowNr(),
+            ticket.getPrice(),
+            nameOfEvent,
+            ticket.getPerformance().getStartDate());
     }
 
     /**

@@ -30,7 +30,6 @@ export class TicketContainerComponent {
   selectTicketsForQrCode: boolean = false;
   ticketsForQrCodeGeneration: number[] = [];
   editOrderId: number = 0;
-  qrCodeUrls: String[] = [];
   ticketIdsToRemoveFromOder: number[] = [];
   inModal = false;
   searchMyTicketsDto: searchMyTicketsDto = {
@@ -196,12 +195,22 @@ export class TicketContainerComponent {
   }
 
   generateQrCodesFinalButton(orderId: number): void {
-    this.ticketSerive.generateQrCodeForTickets(this.ticketsForQrCodeGeneration, orderId).subscribe({
+    this.ticketService.generateQrCodeForTickets(this.ticketsForQrCodeGeneration, orderId).subscribe({
       next: (hashes) => {
         this.ticketsForQrCodeGeneration = [];
         this.selectTicketsForQrCode = false;
-        hashes.forEach(async (qrText) => {
-          await this.pdfService.generateQrPdfFromText(`${window.location.origin}/#/qrCode/ofTicket/${qrText}`);
+
+        hashes.forEach((qrText) => {
+          const parts = qrText.split('/');
+          this.ticketService.getTicketBasedOnUuid(parts[2]).subscribe({
+            next: (ticket) => {
+              const qrUrl = `${window.location.origin}/#/qrCode/ofTicket/${qrText}`;
+              this.pdfService.generateQrPdfFromText(qrUrl, ticket);
+            },
+            error: () => {
+              console.error(`Failed to fetch ticket for UUID: ${parts[2]}`);
+            }
+          });
         });
       },
       error: (err) => {
@@ -209,4 +218,5 @@ export class TicketContainerComponent {
       }
     });
   }
+
 }

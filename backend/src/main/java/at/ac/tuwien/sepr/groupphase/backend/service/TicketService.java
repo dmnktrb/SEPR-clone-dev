@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
@@ -10,6 +12,10 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 import java.util.stream.Stream;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+
 
 import java.util.List;
 
@@ -61,4 +67,8 @@ public interface TicketService {
 
 
     List<String> generateQrCodesForTickets(Long orderId, List<Long> ticketIds);
+
+    String validateTicket(String hash, String ticketUuid, String qrCodeUuid);
+
+    DetailedTicketDto getTicketByUuid(String ticketUuid);
 }

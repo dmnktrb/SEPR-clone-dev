@@ -4,6 +4,7 @@ import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
 import {PurchaseTicketDto, PurchaseTicketResponseDto, ticketDto} from "../dtos/ticketDto";
 import {ReserveTicketDto} from "../dtos/ticketDto";
+import {detailedTicketDto, PurchaseTicketDto, PurchaseTicketResponseDto, ticketDto} from "../dtos/ticketDto";
 
 @Injectable({
   providedIn: "root",
@@ -89,6 +90,16 @@ export class TicketService {
 
   generateQrCodeForTickets(ticketIds: number[], orderId: number): Observable<String[]>{
     return this.httpClient.post<any>(`${this.ticketBaseUri}/qrCode/${orderId}`, ticketIds);
+  }
+
+  validateTickets(link: string): Observable<any> {
+    return this.httpClient.put(`${this.ticketBaseUri}/validate/ticket/${link}`, {}, {
+      responseType: 'text' as 'json'
+    });
+  }
+
+  getTicketBasedOnUuid(uuid: String): Observable<detailedTicketDto> {
+    return this.httpClient.get<detailedTicketDto>(`${this.ticketBaseUri}/ticket/basedOn/uuid/${uuid}`);
   }
 
   /**

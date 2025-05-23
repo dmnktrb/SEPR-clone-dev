@@ -148,6 +148,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Query("SELECT t FROM Ticket t WHERE t.id = :id")
     Ticket getTicketById(@Param("id") Long id);
 
+    @Query("SELECT t FROM Ticket t WHERE t.uuid = :ticketUuidForData")
+    Ticket findTicketByUuid(@Param("ticketUuidForData") UUID ticketUuidForData);
+
     @Query("SELECT COUNT(t) FROM Ticket t WHERE t.order.id = :orderId")
     long countTicketsByOrderId(@Param("orderId") Long orderId);
 

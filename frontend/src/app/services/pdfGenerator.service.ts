@@ -4,25 +4,93 @@ import autoTable from "jspdf-autotable";
 import { InvoiceDto } from "../dtos/invoiceDto";
 import { InvoiceCancellationDto } from "../dtos/invoiceCancellationDto";
 import QRCode from 'qrcode';
+import {detailedTicketDto} from "../dtos/ticketDto";
+import {formatDate} from "@angular/common";
+import 'svg2pdf.js';
 
 @Injectable({
   providedIn: "root",
 })
 export class PdfGeneratorService {
 
-  async generateQrPdfFromText(text: String) {
+  async generateQrPdfFromText(text: string, ticketInfo: detailedTicketDto) {
     const qrDataUrl = await QRCode.toDataURL(text);
-
     const pdf = new jsPDF();
 
-    const imgWidth = 100;
-    const imgHeight = 100;
-    const x = (210 - imgWidth) / 2;
-    const y = 50;
+    const logoSvgXml = `<svg width="46" height="31" viewBox="0 0 46 31" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M28.3475 25.2031C28.9992 25.2031 29.5454 25.0625 29.9862 24.7031C30.4271 24.3438 30.6475 23.7344 30.6475 23.2031C30.6475 22.6719 30.4271 22.2266 29.9862 21.8672C29.5454 21.5078 28.9992 21.3281 28.3475 21.3281C27.6958 21.3281 27.1496 21.5078 26.7087 21.8672C26.2679 22.2266 26.0475 22.6719 26.0475 23.2031C26.0475 23.7344 26.2679 24.1797 26.7087 24.5391C27.1496 24.8984 27.6958 25.2031 28.3475 25.2031ZM28.3488 17.5781C29.0005 17.5781 29.5447 17.3984 29.9856 17.0391C30.4264 16.6797 30.6488 16.2344 30.6488 15.7031C30.6488 15.1719 30.4264 14.7266 29.9856 14.3672C29.5447 14.0078 29.0005 13.8281 28.3488 13.8281C27.6972 13.8281 27.1529 14.0078 26.7121 14.3672C26.2713 14.7266 26.0488 15.1719 26.0488 15.7031C26.0488 16.2344 26.2713 16.6797 26.7121 17.0391C27.1529 17.3984 27.6972 17.5781 28.3488 17.5781ZM28.3488 10.0781C29.0005 10.0781 29.5447 9.89844 29.9856 9.53906C30.4264 9.17969 30.6488 8.73438 30.6488 8.20312C30.6488 7.67188 30.4264 7.22656 29.9856 6.86719C29.5447 6.50781 29.0005 6.32812 28.3488 6.32812C27.6972 6.32812 27.1529 6.50781 26.7121 6.86719C26.2713 7.22656 26.0488 7.67188 26.0488 8.20312C26.0488 8.73438 26.2713 9.17969 26.7121 9.53906C27.1529 9.89844 27.6972 10.0781 28.3488 10.0781ZM41.4 30.7031H4.6C3.335 30.7031 2.25208 30.3359 1.35125 29.6016C0.450417 28.8672 0 27.9844 0 26.9531V19.4531C1.265 19.4531 2.34792 19.0859 3.24875 18.3516C4.14958 17.6172 4.6 16.7344 4.6 15.7031C4.6 14.6719 4.14958 13.7891 3.24875 13.0547C2.34792 12.3203 1.265 11.9531 0 11.9531V4.45312C0 3.42188 0.450417 2.53906 1.35125 1.80469C2.25208 1.07031 3.335 0.703125 4.6 0.703125H41.4C42.665 0.703125 43.7479 1.07031 44.6488 1.80469C45.5496 2.53906 46 3.42188 46 4.45312V11.9531C44.735 11.9531 43.6521 12.3203 42.7512 13.0547C41.8504 13.7891 41.4 14.6719 41.4 15.7031C41.4 16.7344 41.8504 17.6172 42.7512 18.3516C43.6521 19.0859 44.735 19.4531 46 19.4531V26.9531C46 27.9844 45.5496 28.8672 44.6488 29.6016C43.7479 30.3359 42.665 30.7031 41.4 30.7031ZM41.4 26.9531V22.1719C39.9817 21.4844 38.8604 20.5703 38.0363 19.4297C37.2121 18.2891 36.8 17.0469 36.8 15.7031C36.8 14.3594 37.2121 13.1172 38.0363 11.9766C38.8604 10.8359 39.9817 9.92188 41.4 9.23438V4.45312H4.6V9.23438C6.01833 9.92188 7.13958 10.8359 7.96375 11.9766C8.78792 13.1172 9.2 14.3594 9.2 15.7031C9.2 17.0469 8.78792 18.2891 7.96375 19.4297C7.13958 20.5703 6.01833 21.4844 4.6 22.1719V26.9531H41.4Z" fill="#2C3E50" /></svg>`;
 
-    pdf.addImage(qrDataUrl, 'PNG', x, y, imgWidth, imgHeight);
-    pdf.save(`qr-${text}.pdf`);
+    const marginLeft = 14;
+    let currentY = 10;
+
+    const div = document.createElement('div');
+    div.innerHTML = logoSvgXml;
+    const svgElement = div.firstElementChild as SVGElement | null;
+
+    if (!svgElement) {
+      console.error("Failed to create SVG element from string for the logo.");
+    } else {
+      const logoOriginalWidth = 46;
+      const logoOriginalHeight = 31;
+      const logoDisplayHeight = 15;
+      const logoDisplayWidth = (logoOriginalWidth / logoOriginalHeight) * logoDisplayHeight;
+
+      await (pdf as any).svg(svgElement, {
+        x: marginLeft,
+        y: currentY,
+        width: logoDisplayWidth,
+        height: logoDisplayHeight,
+      });
+      currentY += logoDisplayHeight + 10;
+    }
+
+    pdf.setFontSize(18);
+    pdf.setFont("helvetica", "bold");
+    pdf.setTextColor(44, 62, 80);
+    pdf.text("Ticket Confirmation", marginLeft, currentY);
+
+    currentY += 15;
+
+    pdf.setFontSize(11);
+    pdf.setFont("helvetica", "normal");
+    pdf.setTextColor(0, 0, 0); // Black
+
+    const formattedDate = formatDate(ticketInfo.startDateOfPerformance, 'medium', 'en-US');
+    const lineSpacing = 8;
+
+    pdf.text(`Event: ${ticketInfo.nameOfEvent}`, marginLeft, currentY);
+    currentY += lineSpacing;
+    pdf.text(`Date: ${formattedDate}`, marginLeft, currentY);
+    currentY += lineSpacing;
+    pdf.text(`Seat: Row ${ticketInfo.seatRowNumber}, Seat ${ticketInfo.seatColNumber}`, marginLeft, currentY);
+    currentY += lineSpacing;
+    pdf.text(`Category: ${ticketInfo.seatCategory}`, marginLeft, currentY);
+    currentY += lineSpacing;
+    pdf.text(`Price: € ${(ticketInfo.price / 100).toFixed(2)}`, marginLeft, currentY);
+
+    currentY += lineSpacing + 2;
+    pdf.line(marginLeft, currentY, 200, currentY);
+
+    currentY += 10;
+
+    const qrSize = 80;
+    const pageWidthPoints = pdf.internal.pageSize.getWidth();
+    const qrX = (pageWidthPoints - qrSize) / 2;
+    pdf.addImage(qrDataUrl, 'PNG', qrX, currentY, qrSize, qrSize);
+
+    currentY += qrSize + 10;
+
+    pdf.setFontSize(9);
+    pdf.setFont("helvetica", "italic");
+    pdf.text(
+      "Please bring this ticket and a valid ID to the venue. Entry only permitted on event day.",
+      marginLeft,
+      currentY,
+      { maxWidth: pageWidthPoints - (2 * marginLeft) }
+    );
+
+    pdf.save(`ticket-${ticketInfo.nameOfEvent.replace(/\s+/g, '_')}.pdf`);
   }
+
 
   /**
    * Generates a PDF invoice document based on the provided invoice data.

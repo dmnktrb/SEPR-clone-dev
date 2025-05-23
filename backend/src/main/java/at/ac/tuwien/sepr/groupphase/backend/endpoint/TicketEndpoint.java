@@ -1,11 +1,18 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
@@ -23,6 +30,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -176,10 +184,26 @@ public class TicketEndpoint {
     }
 
     @PermitAll
-    @PostMapping("/qrCode/{orderId}")
+    @PostMapping(path = "/qrCode/{orderId}")
     public List<String> generateQrCodes(@PathVariable("orderId") Long orderId, @RequestBody List<Long> ticketIds) {
         return ticketService.generateQrCodesForTickets(orderId, ticketIds);
     }
+
+    @Secured("ROLE_ADMIN")
+    @PutMapping(path = "/validate/ticket/{hash}/{qrCodeUuid}/{ticketUuid}")
+    public String validateTicket(
+        @PathVariable(name = "hash") String hash,
+        @PathVariable(name = "qrCodeUuid") String qrCodeUuid,
+        @PathVariable(name = "ticketUuid") String ticketUuid) {
+        return this.ticketService.validateTicket(hash, ticketUuid, qrCodeUuid);
+    }
+
+    @PermitAll
+    @GetMapping(path = "/ticket/basedOn/uuid/{uuid}")
+    public DetailedTicketDto getTicketBasedOnUuid(@PathVariable("uuid") String uuid) {
+        return this.ticketService.getTicketByUuid(uuid);
+    }
+
 
 
 
