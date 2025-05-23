@@ -92,8 +92,7 @@ export class HeaderComponent implements OnInit, AfterViewInit {
         bodyScrolling: false,
         edge: false,
         edgeOffset: "",
-        backdropClasses:
-          "bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-30",
+        backdropClasses: "fixed inset-0 z-30", // Removed the gray background classes
         onHide: () => console.log("drawer is hidden"),
         onShow: () => console.log("drawer is shown"),
         onToggle: () => console.log("drawer has been toggled"),
