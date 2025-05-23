@@ -10,6 +10,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
@@ -29,13 +30,21 @@ public class PerformanceMapper {
     private final VenueRepository venueRepository;
     private final ArtistRepository artistRepository;
     private final FloorplanRepository floorplanRepository;
+    private final EventRepository eventRepository;
 
     @Autowired
-    public PerformanceMapper(PerformanceRepository performanceRepository, VenueRepository venueRepository, ArtistRepository artistRepository, FloorplanRepository floorplanRepository) {
+    public PerformanceMapper(
+        PerformanceRepository performanceRepository,
+        VenueRepository venueRepository,
+        ArtistRepository artistRepository,
+        FloorplanRepository floorplanRepository,
+        EventRepository eventRepository) {
+
         this.performanceRepository = performanceRepository;
         this.venueRepository = venueRepository;
         this.artistRepository = artistRepository;
         this.floorplanRepository = floorplanRepository;
+        this.eventRepository = eventRepository;
     }
 
 
@@ -62,10 +71,9 @@ public class PerformanceMapper {
      * Converts a {@Link Performance} entity into a {@Link PerformanceInfoDto}.
      *
      * @param performance the performance entity to convert
-     * @param minPriceAvailable minimum of available seats prices
      * @return the converted {@Link PerformanceInfoDto}
      */
-    public PerformanceInfoDto entityToInfoDto(Performance performance, Long minPriceAvailable) {
+    public PerformanceInfoDto entityToInfoDto(Performance performance) {
         LOG.trace("entityToInfoDto({})", performance);
         if (performance == null) {
             return null;
@@ -73,12 +81,16 @@ public class PerformanceMapper {
 
         return new PerformanceInfoDto(
             performance.getId(),
+            performance.getEvent().getName(),
             performance.getStartDate(),
             performance.getEndDate(),
-            minPriceAvailable,
-            performance.getEvent().getId(),
-            performance.getVenue().getId(),
-            performance.toString()
+            performanceRepository.findMinAvailableSeatPrice(performance.getId()),
+            performance.getVenue().getName(),
+            performance.getFloorplan().getName(),
+            performance.getEconomicalPrice(),
+            performance.getStandardPrice(),
+            performance.getVipPrice(),
+            performance.getStandingPrice()
         );
     }
 
