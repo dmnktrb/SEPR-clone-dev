@@ -48,7 +48,6 @@ public class TicketEndpoint {
     public ResponseEntity<List<MyTicketDto>> getTicketsOfUserByNameAndCategoryAndInput(@RequestBody SearchMyTicketsDto searchForEventsDto) throws ValidationException {
         LOGGER.info("POST /api/v1/tickets/search/{}", searchForEventsDto);
         LOGGER.debug("request parameters: {}", searchForEventsDto);
-
         List<MyTicketDto> myTickets = ticketService.getTicketsOfUserByNameAndCategory(searchForEventsDto);
         return ResponseEntity.ok(myTickets);
     }

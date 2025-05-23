@@ -222,7 +222,6 @@ public class TicketServiceImpl implements TicketService {
      * @param searchForEventsDto DTO containing search parameters like user email, category, and input text
      * @return a list of {@link MyTicketDto} representing the user's matching tickets
      * @throws ValidationException if the search criteria fail validation rules
-     * @throws NotFoundException   if no matching tickets or orders are found
      */
     public List<MyTicketDto> getTicketsOfUserByNameAndCategory(SearchMyTicketsDto searchForEventsDto) throws ValidationException {
 
@@ -236,10 +235,10 @@ public class TicketServiceImpl implements TicketService {
 
 
         if ("ALL".equalsIgnoreCase(searchForEventsDto.category().trim())) {
-            orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailAndOptionalInput(searchForEventsDto.email(), searchForEventsDto.input());
+            orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailAndOptionalInput(searchForEventsDto.email(), searchForEventsDto.input().trim());
         } else {
             orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailCategoryAndEventTitle(
-                searchForEventsDto.email(), status, searchForEventsDto.input());
+                searchForEventsDto.email(), status, searchForEventsDto.input().trim());
         }
 
         List<MyTicketDto> listOfMyTicketDtos = new ArrayList<>();
