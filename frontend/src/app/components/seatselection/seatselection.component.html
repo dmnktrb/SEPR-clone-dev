@@ -293,9 +293,9 @@
           >
             <div class="flex flex-col items-start mb-2 justify-center">
               <span class="text-sm text-yellow-300 font-semibold"
-              >{{ seat.split(" ")[0] }} €</span
+              >{{ seat.type }}€</span
               >
-              <span>{{ seat }}</span>
+              <span>Row {{ seat.row }}, Seat {{seat.col}}</span>
             </div>
 
             <button

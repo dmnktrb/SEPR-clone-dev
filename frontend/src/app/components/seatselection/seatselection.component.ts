@@ -14,7 +14,7 @@ import {ActivatedRoute, Router} from "@angular/router";
   imports: [CommonModule]
 })
 export class SeatSelectionComponent implements OnInit, AfterViewInit {
-  public selectedSeats: string[] = [];
+  public selectedSeats: SeatDto[] = [];
   showSeats: boolean = false;
 
   private seatPrices: { [key: string]: number } = {
@@ -40,16 +40,15 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
   constructor(public authService: AuthService, public performanceService: PerformanceService, public router: Router,  private route: ActivatedRoute) { }
 
 
-  removeSeat(seatLabel: string): void {
+  removeSeat(selectedSeat: SeatDto): void {
     // Seat aus selectedSeats entfernen
-    this.selectedSeats = this.selectedSeats.filter(s => s !== seatLabel);
+    this.selectedSeats = this.selectedSeats.filter(s => s !== selectedSeat);
 
     // Auch im seats-Array den Status zurücksetzen
     for (let row of this.seats) {
       for (let seat of row) {
         if (!seat) continue;
-        const label = `${seat.type} Row ${seat.row + 1}, Seat ${seat.col + 1}`;
-        if (label === seatLabel) {
+        if (seat === selectedSeat) {
           seat.selected = false;
         }
       }
@@ -123,6 +122,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       }
     });
   }
+  
 
   ngAfterViewInit(): void {
     this.seatContainer = document.getElementById('seat-container');
@@ -149,27 +149,20 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     seat.selected = !seat.selected;
 
     // String z.B. "VIP Row 1, Seat 2"
-    const seatLabel = `${seat.type} Row ${seat.row + 1}, Seat ${seat.col + 1}`;
 
     if (seat.selected) {
       // Hinzufügen, wenn noch nicht vorhanden
-      if (!this.selectedSeats.includes(seatLabel)) {
-        this.selectedSeats.push(seatLabel);
+      if (!this.selectedSeats.includes(seat)) {
+        this.selectedSeats.push(seat);
       }
     } else {
       // Entfernen, falls vorhanden
-      this.selectedSeats = this.selectedSeats.filter(s => s !== seatLabel);
+      this.selectedSeats = this.selectedSeats.filter(s => s !== seat);
     }
 
     this.renderSeats();
   }
 
-  calculateTotal(): number {
-    return this.selectedSeats.reduce((total, seat) => {
-      const seatType = seat.split(' ')[0];
-      return total + (this.seatPrices[seatType] || 0);
-    }, 0);
-  }
 
   private renderSeats(): void {
     if (!this.seatContainer) return;
