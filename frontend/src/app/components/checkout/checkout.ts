@@ -439,6 +439,8 @@ export class Checkout implements OnInit {
 
     onCardNumberInput(value: string): void {
         this.cardNumber = value.replace(/\D/g, '');
+        console.log(this.cardNumber);
+        console.log(this.isCardNumberValid());
     }
 
 
