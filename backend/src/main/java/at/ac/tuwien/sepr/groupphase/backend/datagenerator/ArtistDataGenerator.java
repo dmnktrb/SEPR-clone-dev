@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Component
@@ -21,10 +22,47 @@ import java.util.List;
 public class ArtistDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_ARTISTS_TO_GENERATE = 20;
-    private static final String TEST_FIRST_NAME_PREFIX = "First";
-    private static final String TEST_LAST_NAME_PREFIX = "Last";
-    private static final String TEST_ARTIST_NAME_PREFIX = "Artist";
+
+    private static final List<String> firstNames = Arrays.asList(
+        "Shawn",
+        "Stefani",
+        "Aubrey",
+        "Robyn",
+        "Marshall",
+        "Adele",
+        "Abel",
+        "Elizabeth",
+        "Peter",
+        "Onika"
+    );
+
+    private static final List<String> lastNames = Arrays.asList(
+        "Carter",
+        "Germanotta",
+        "Graham",
+        "Fenty",
+        "Mathers",
+        "Adkins",
+        "Tesfaye",
+        "Grant",
+        "Hernandez",
+        "Maraj"
+    );
+
+    private static final List<String> artistNames = Arrays.asList(
+        "Jay-Z",
+        "Lady Gaga",
+        "Drake",
+        "Rihanna",
+        "Eminem",
+        "Adele",
+        "The Weeknd",
+        "Lana Del Rey",
+        "Bruno Mars",
+        "Nicki Minaj"
+    );
+
+    private static int NUMBER_OF_ARTISTS_TO_GENERATE = firstNames.size();
 
     private final ArtistRepository artistRepository;
 
@@ -43,14 +81,13 @@ public class ArtistDataGenerator {
         } else {
             LOGGER.info("generating {} artists entries", NUMBER_OF_ARTISTS_TO_GENERATE);
 
-            // Generate solo artists
-            for (long i = 0; i < NUMBER_OF_ARTISTS_TO_GENERATE / 2; i++) {
-                String firstName = TEST_FIRST_NAME_PREFIX + " " + i;
-                String lastName = TEST_LAST_NAME_PREFIX + " " + i;
-                String artistName = firstName + " " + lastName;
+            // Artists with first, last and artist name
+            for (int i = 0; i < NUMBER_OF_ARTISTS_TO_GENERATE / 2; i++) {
+                String firstName = firstNames.get(i);
+                String lastName = lastNames.get(i);
+                String artistName = artistNames.get(i);
 
                 Artist artist = Artist.ArtistBuilder.anArtist()
-                    //.withId(i * (-1) - 1) // start from -1 downwards
                     .withFirstName(firstName)
                     .withLastName(lastName)
                     .withArtistName(artistName)
@@ -59,12 +96,11 @@ public class ArtistDataGenerator {
                 var artist1 = artistsToSave.add(artist);
             }
 
-            // Generate band artists
-            for (long i = NUMBER_OF_ARTISTS_TO_GENERATE / 2; i < NUMBER_OF_ARTISTS_TO_GENERATE; i++) {
-                String artistName = TEST_ARTIST_NAME_PREFIX + " " + i;
+            // Artists with only artistName
+            for (int i = NUMBER_OF_ARTISTS_TO_GENERATE / 2; i < NUMBER_OF_ARTISTS_TO_GENERATE; i++) {
+                String artistName = artistNames.get(i);
 
                 Artist artist = Artist.ArtistBuilder.anArtist()
-                    //.withId(i * (-1) - 1) // continue from solo artists
                     .withArtistName(artistName)
                     .build();
 

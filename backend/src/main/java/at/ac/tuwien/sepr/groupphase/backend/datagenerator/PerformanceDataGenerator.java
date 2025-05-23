@@ -23,6 +23,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Component
@@ -30,13 +31,14 @@ import java.util.concurrent.ThreadLocalRandom;
 public class PerformanceDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_PERFORMANCES = 200;
+
 
     private final PerformanceRepository performanceRepository;
     private final VenueRepository venueRepository;
     private final EventRepository eventRepository;
     private final FloorplanRepository floorplanRepository;
     private final ArtistRepository artistRepository;
+    private static final Random random = new Random();
 
     @Autowired
     public PerformanceDataGenerator(
@@ -62,8 +64,8 @@ public class PerformanceDataGenerator {
             return;
         }
 
-        List<Venue> venues = venueRepository.findAll().stream().limit(10).toList();
-        List<Event> events = eventRepository.findAll().stream().limit(10).toList();
+        List<Venue> venues = venueRepository.findAll();
+        List<Event> events = eventRepository.findAll();
         List<Floorplan> floorplans = floorplanRepository.findAll();
         List<Artist> artists = artistRepository.findAll();
 
@@ -73,9 +75,9 @@ public class PerformanceDataGenerator {
         }
 
         List<Performance> performancesToSave = new ArrayList<>();
-        LOGGER.info("Generating {} performance entries", NUMBER_OF_PERFORMANCES);
+        LOGGER.info("Generating {} performance entries", eventRepository.count() * 2);
 
-        for (long i = 0; i < NUMBER_OF_PERFORMANCES; i++) {
+        for (long i = 0; i < eventRepository.count() * 2; i++) { //so every event gets 2 performances
             Long randomSaleFigures = ThreadLocalRandom.current().nextLong(50, 10000);
 
             List<Artist> assignedArtists = new ArrayList<>();
@@ -90,10 +92,10 @@ public class PerformanceDataGenerator {
                 .withEvent(events.get((int) i % events.size()))
                 .withVenue(venues.get((int) i % venues.size()))
                 .withSaleFigures(randomSaleFigures)
-                .withEconomicalPrice(3000L)
-                .withStandardPrice(1000L)
-                .withStandingPrice(100L)
-                .withVipPrice(10000L)
+                .withEconomicalPrice(getRandomStepNumber(2000, 3000, 100))
+                .withStandardPrice(getRandomStepNumber(900, 1900, 100))
+                .withStandingPrice(getRandomStepNumber(50, 150, 10))
+                .withVipPrice(getRandomStepNumber(4000, 5200, 100))
                 .withFloorplan(floorplans.get((int) i % floorplans.size()))
                 .withArtists(assignedArtists)
                 .build();
@@ -104,5 +106,11 @@ public class PerformanceDataGenerator {
 
         performanceRepository.saveAll(performancesToSave);
         performanceRepository.flush();
+    }
+
+    public static Long getRandomStepNumber(int start, int end, int step) {
+        int steps = ((end - start) / step) + 1; // Number of valid values
+        int randomStep =  random.nextInt(steps); // random int from 0 to steps
+        return (long) (start + (randomStep * step));
     }
 }

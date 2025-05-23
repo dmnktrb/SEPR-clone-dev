@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
@@ -36,6 +37,8 @@ public class MainDataGenerator {
     private final EventRepository eventRepository;
     private final VenueRepository venueRepository;
     private final ArtistRepository artistRepository;
+    private final FloorplanRepository floorplanRepository;
+    private final PaymentCardDataGenerator paymentCardDataGenerator;
 
     @Autowired
     public MainDataGenerator(VenueDataGenerator venueDataGenerator,
@@ -47,7 +50,9 @@ public class MainDataGenerator {
                              PerformanceRepository performanceRepository,
                              EventRepository eventRepository,
                              VenueRepository venueRepository,
-                             ArtistRepository artistRepository
+                             ArtistRepository artistRepository,
+                             FloorplanRepository floorplanRepository,
+                             PaymentCardDataGenerator paymentCardDataGenerator
                              ) {
         this.venueDataGenerator = venueDataGenerator;
         this.eventDataGenerator = eventDataGenerator;
@@ -59,6 +64,8 @@ public class MainDataGenerator {
         this.eventRepository = eventRepository;
         this.venueRepository = venueRepository;
         this.artistRepository = artistRepository;
+        this.floorplanRepository = floorplanRepository;
+        this.paymentCardDataGenerator = paymentCardDataGenerator;
     }
 
     @PostConstruct
@@ -66,12 +73,21 @@ public class MainDataGenerator {
     public void generateAllData() {
         LOGGER.info("=== Starting complete data generation ===");
 
+        performanceRepository.deleteAll();
+        seatRepository.deleteAll();
+        floorplanRepository.deleteAll();
+        eventRepository.deleteAll();
+        artistRepository.deleteAll();
+        venueRepository.deleteAll();
+
+
         // Generate in correct order
         artistDataGenerator.generateArtists();
         venueDataGenerator.generateVenues();
         eventDataGenerator.generateEvents();
         floorplanDataGenerator.generateFloorplanWithSeats();
         performanceDataGenerator.generatePerformances();
+        paymentCardDataGenerator.generatePaymentCards();
 
 
         LOGGER.info("=== Data generation completed successfully ===");
