@@ -140,11 +140,6 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Query("UPDATE Ticket t SET t.paymentStatus = at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus.CANCELLED WHERE t.order.id = :orderId")
     void changeToCancelledBasedOnOrderId(@Param("orderId") Long orderId);
 
-    @Query("""
-    SELECT t.performance.id FROM Ticket t WHERE t.order.id = :orderId
-        """)
-    Long findAllPerformanceIdsByOrderId(@Param("orderId") Long orderId);
-
     @Modifying
     @Query("UPDATE Ticket t SET t.paymentStatus = at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus.CANCELLED WHERE t.order.id = :orderId AND t.id = :ticketId ")
     void changeCancelledBasedOnOrderAndTicketId(@Param("orderId") Long orderId, @Param("ticketId") Long ticketId);

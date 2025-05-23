@@ -133,12 +133,12 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public Order getOrderById(Long orderId){
+    public Order getOrderById(Long orderId) {
         return this.orderRepository.getOrderById(orderId);
     }
 
     @Override
-    public void saveOrder(Order order){
+    public void saveOrder(Order order) {
         this.orderRepository.save(order);
     }
 }

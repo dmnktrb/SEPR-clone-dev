@@ -1,5 +1,20 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests.persistence;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.*;
+import at.ac.tuwien.sepr.groupphase.backend.type.*;
+import at.ac.tuwien.sepr.groupphase.backend.repository.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
@@ -30,6 +45,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+@ExtendWith(SpringExtension.class)
+@DataJpaTest
+@ActiveProfiles("test")
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -38,6 +58,156 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DataJpaTest
 @ActiveProfiles("test")
 public class TicketRepositoryPersistenceUnitTest {
+
+    @Autowired private ApplicationUserRepository userRepository;
+    @Autowired private VenueRepository venueRepository;
+    @Autowired private EventRepository eventRepository;
+    @Autowired private FloorplanRepository floorplanRepository;
+    @Autowired private PerformanceRepository performanceRepository;
+    @Autowired private SeatRepository seatRepository;
+    @Autowired private OrderRepository orderRepository;
+    @Autowired private TicketRepository ticketRepository;
+
+    private ApplicationUser user;
+    private Venue venue;
+    private Event event;
+    private Floorplan floorplan;
+    private Performance performance;
+    private Seat seat;
+
+    @BeforeEach
+    void setUp() {
+        ticketRepository.deleteAll();
+        orderRepository.deleteAll();
+        seatRepository.deleteAll();
+        performanceRepository.deleteAll();
+        floorplanRepository.deleteAll();
+        eventRepository.deleteAll();
+        venueRepository.deleteAll();
+        userRepository.deleteAll();
+
+        user = new ApplicationUser.Builder()
+            .withFirstName("Test")
+            .withLastName("User")
+            .withEmail("u@example.com")
+            .withPassword("pw")
+            .build();
+        user = userRepository.save(user);
+
+        venue = new Venue();
+        venue.setName("Stub Venue");
+        venue.setCity("City");
+        venue.setCountry("Country");
+        venue.setStreet("Street");
+        venue.setZipCode("12345");
+        venue = venueRepository.save(venue);
+
+        event = new Event();
+        event.setName("Stub Event");
+        event.setDescription("desc");
+        event.setCategory(Category.CONCERT);
+        event.setStartDate(LocalDate.now().now().minusDays(1));
+        event.setEndDate(LocalDate.now().plusDays(1));
+        event = eventRepository.save(event);
+
+        floorplan = new Floorplan();
+        floorplan.setName("Stub Plan");
+        floorplan = floorplanRepository.save(floorplan);
+
+        performance = new Performance();
+        performance.setEvent(event);
+        performance.setVenue(venue);
+        performance.setFloorplan(floorplan);
+        performance.setStartDate(LocalDateTime.now().plusDays(1));
+        performance.setEndDate(LocalDateTime.now().plusDays(1).plusHours(2));
+        performance.setStandardPrice(10L);
+        performance.setStandingPrice(10L);
+        performance.setEconomicalPrice(10L);
+        performance.setVipPrice(10L);
+        performance = performanceRepository.save(performance);
+
+        seat = new Seat();
+        seat.setFloorplan(floorplan);
+        seat.setRowNr(1);
+        seat.setColNr(1);
+        seat.setSeatCategory(SeatCategory.STANDARD);
+        seat = seatRepository.save(seat);
+    }
+
+    @Test
+    void givenTicketsWithSameOrder_whenCountTicketsByOrderId_thenReturnCorrectCount() {
+        Order order = new Order();
+        order.setUser(user);
+        order.setPrice(100L);
+        order.setOrderDate(LocalDateTime.now());
+        order.setOrderType(OrderType.TICKET);
+        order = orderRepository.save(order);
+
+        Ticket t1 = new Ticket();
+        t1.setOrder(order);
+        t1.setUser(user);
+        t1.setPerformance(performance);
+        t1.setSeat(seat);
+        t1.setPrice(50L);
+        t1.setPaymentStatus(PaymentStatus.PAYED);
+        t1.setUuid(UUID.randomUUID());
+        ticketRepository.save(t1);
+
+        Ticket t2 = new Ticket();
+        t2.setOrder(order);
+        t2.setUser(user);
+        t2.setPerformance(performance);
+        t2.setSeat(seat);
+        t2.setPrice(75L);
+        t2.setPaymentStatus(PaymentStatus.RESERVED);
+        t2.setUuid(UUID.randomUUID());
+        ticketRepository.save(t2);
+
+        long count = ticketRepository.countTicketsByOrderId(order.getId());
+
+        assertAll(
+            () -> assertEquals(2L, count)
+        );
+    }
+
+    @Test
+    void givenTicketsWithDifferentStatuses_whenGetPaymentStatusesByOrderId_thenReturnAllStatusesInInsertionOrder() {
+        Order order = new Order();
+        order.setUser(user);
+        order.setPrice(200L);
+        order.setOrderDate(LocalDateTime.now());
+        order.setOrderType(OrderType.TICKET);
+        order = orderRepository.save(order);
+
+        Ticket t1 = new Ticket();
+        t1.setOrder(order);
+        t1.setUser(user);
+        t1.setPerformance(performance);
+        t1.setSeat(seat);
+        t1.setPrice(100L);
+        t1.setPaymentStatus(PaymentStatus.PAYED);
+        t1.setUuid(UUID.randomUUID());
+        ticketRepository.save(t1);
+
+        Ticket t2 = new Ticket();
+        t2.setOrder(order);
+        t2.setUser(user);
+        t2.setPerformance(performance);
+        t2.setSeat(seat);
+        t2.setPrice(50L);
+        t2.setPaymentStatus(PaymentStatus.CANCELLED);
+        t2.setUuid(UUID.randomUUID());
+        ticketRepository.save(t2);
+
+        List<PaymentStatus> statuses = ticketRepository.getPaymentStatusesByOrderId(order.getId());
+
+        assertAll(
+            () -> assertNotNull(statuses),
+            () -> assertEquals(2, statuses.size()),
+            () -> assertEquals(PaymentStatus.PAYED, statuses.get(0)),
+            () -> assertEquals(PaymentStatus.CANCELLED, statuses.get(1))
+        );
+    }
 
     @Autowired
     TicketRepository ticketRepository;

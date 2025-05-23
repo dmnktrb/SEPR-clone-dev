@@ -40,7 +40,27 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.TicketServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.*;
+import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
+import java.util.LinkedList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -53,6 +73,65 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest
 @ActiveProfiles("test")
 public class TicketServiceUnitTest {
+
+    @Mock private TicketRepository ticketRepository;
+    @Mock private TicketValidator ticketValidator;
+    @Mock private OrderService orderService;
+
+    @InjectMocks private TicketServiceImpl service;
+
+    @Test
+    void removeTicketsFromOrderBasedOnIds_reserved_deletesAndUpdatesOrder() throws ValidationException {
+        long orderId = 10L;
+        LinkedList<PaymentStatus> statuses = new LinkedList<>();
+        statuses.add(PaymentStatus.RESERVED);
+        when(ticketRepository.getPaymentStatusesByOrderId(orderId)).thenReturn(statuses);
+
+        Ticket t = new Ticket();
+        t.setPrice(20L);
+        when(ticketRepository.getTicketById(1L)).thenReturn(t);
+        doNothing().when(ticketValidator).validateTicketForCancellation(t);
+        when(ticketRepository.countTicketsByOrderId(orderId)).thenReturn(0L);
+
+        Order existing = new Order();
+        existing.setPrice(100L);
+        when(orderService.getOrderById(orderId)).thenReturn(existing);
+
+        service.removeTicketsFromOrderBasedOnIds(List.of(1L), orderId);
+
+        assertAll(
+            () -> verify(ticketRepository).changeCancelledBasedOnOrderAndTicketId(orderId, 1L),
+            () -> verify(ticketRepository).delete(t),
+            () -> verify(orderService).saveOrder(existing),
+            () -> verify(orderService).deleteOrder(orderId)
+        );
+    }
+
+    @Test
+    void removeTicketsFromOrderBasedOnIds_payed_createsCancellationOrder() throws ValidationException {
+        long orderId = 20L;
+        LinkedList<PaymentStatus> statuses = new LinkedList<>();
+        statuses.add(PaymentStatus.PAYED);
+        when(ticketRepository.getPaymentStatusesByOrderId(orderId)).thenReturn(statuses);
+
+        Ticket t = new Ticket();
+        t.setPrice(30L);
+        when(ticketRepository.getTicketById(2L)).thenReturn(t);
+        doNothing().when(ticketValidator).validateTicketForCancellation(t);
+        when(ticketRepository.countTicketsByOrderId(orderId)).thenReturn(2L);
+
+        Order cancelledOrder = new Order();
+        when(orderService.createNewOrderForCancellation(orderId, 30L, PaymentStatus.PAYED))
+            .thenReturn(cancelledOrder);
+
+        service.removeTicketsFromOrderBasedOnIds(List.of(2L), orderId);
+
+        assertAll(
+            () -> verify(orderService).createNewOrderForCancellation(orderId, 30L, PaymentStatus.PAYED),
+            () -> verify(ticketRepository).changeOrderIdToCancellationOrderId(cancelledOrder, 2L),
+            () -> verify(orderService, never()).deleteOrder(orderId)
+        );
+    }
 
     /*
     @Autowired

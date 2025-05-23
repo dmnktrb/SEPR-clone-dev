@@ -1,5 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests.validator;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
@@ -13,9 +20,83 @@ import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
 @SpringBootTest
 @ActiveProfiles("test")
 public class TicketValidatorUnitTest {
+
+    private final TicketValidator validator = new TicketValidator();
+
+    @Test
+    void validateTicketForCancellation_noErrors() {
+        Performance performance = new Performance();
+        performance.setStartDate(LocalDateTime.now().plusDays(2));
+        performance.setEndDate(LocalDateTime.now().plusDays(2).plusHours(3));
+        Ticket ticket = new Ticket();
+        ticket.setPerformance(performance);
+        ticket.setPaymentStatus(PaymentStatus.PAYED);
+
+        assertAll(
+            () -> assertDoesNotThrow(() -> validator.validateTicketForCancellation(ticket))
+        );
+    }
+
+    @Test
+    void validateTicketForCancellation_pastStartDate_throwsValidationException() {
+        Performance performance = new Performance();
+        performance.setStartDate(LocalDateTime.now().minusDays(2));
+        performance.setEndDate(LocalDateTime.now().minusDays(2).plusHours(3));
+        Ticket ticket = new Ticket();
+        ticket.setPerformance(performance);
+        ticket.setPaymentStatus(PaymentStatus.PAYED);
+
+        ValidationException ex = assertThrows(
+            ValidationException.class,
+            () -> validator.validateTicketForCancellation(ticket)
+        );
+
+
+        assertEquals("Validation for cancelling tickets failed. Failed validations: Ticket lies in the past and cannot be canceled.", ex.getMessage());
+
+    }
+
+    @Test
+    void validateTicketForCancellation_within24hAfterStart_throwsValidationException() {
+        Performance performance = new Performance();
+        performance.setStartDate(LocalDateTime.now().minusHours(12));
+        performance.setEndDate(LocalDateTime.now().minusHours(1));
+        Ticket ticket = new Ticket();
+        ticket.setPerformance(performance);
+        ticket.setPaymentStatus(PaymentStatus.PAYED);
+
+        ValidationException ex = assertThrows(
+            ValidationException.class,
+            () -> validator.validateTicketForCancellation(ticket)
+        );
+
+        assertEquals("Validation for cancelling tickets failed. Failed validations: Ticket lies in the past and cannot be canceled, Tickets can at the latest be cancelled 24h before the Start of the Event.", ex.getMessage());
+    }
+
+    @Test
+    void validateTicketForCancellation_alreadyCancelled_throwsValidationException() {
+        Performance performance = new Performance();
+        performance.setStartDate(LocalDateTime.now().plusDays(1));
+        performance.setEndDate(LocalDateTime.now().plusDays(1).plusHours(2));
+        Ticket ticket = new Ticket();
+        ticket.setPerformance(performance);
+        ticket.setPaymentStatus(PaymentStatus.CANCELLED);
+
+        ValidationException ex = assertThrows(
+            ValidationException.class,
+            () -> validator.validateTicketForCancellation(ticket)
+        );
+
+        assertEquals("Validation for cancelling tickets failed. Failed validations: Ticket is already cancelled.", ex.getMessage());
+    }
 
     private final TicketValidator validator;
 
