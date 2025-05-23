@@ -269,6 +269,9 @@ public class TicketServiceImpl implements TicketService {
                 ticket.setUser(null);
                 ticketRepository.delete(ticket);
             });
+            Order oldOder = this.orderService.getOrderById(orderId);
+            oldOder.setPrice(oldOder.getPrice() - changeInPrice.get());
+            this.orderService.saveOrder(oldOder);
 
         } else {
             LOGGER.info("Creating new Order for cancelled Tickets {}", orderId);

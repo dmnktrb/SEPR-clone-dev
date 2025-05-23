@@ -22,9 +22,7 @@ public interface OrderService {
      *
      * @param orderId the id of the order being deleted.
      */
-    @Modifying
-    @Query("DELETE FROM Order o WHERE o.id = :orderId")
-    void deleteOrder(@Param("orderId") Long orderId) throws ValidationException;
+    void deleteOrder(Long orderId) throws ValidationException;
 
     /**
      * Creates a new Order for the partial cancellation of another order.
@@ -34,4 +32,8 @@ public interface OrderService {
      * @return the new Order containing the cancellation.
      */
     Order createNewOrderForCancellation(Long oldOrderId, Long changeInPrice, PaymentStatus paymentStatus) throws ValidationException;
+
+    Order getOrderById(Long orderId) throws ValidationException;
+
+    void saveOrder(Order order) throws ValidationException;
 }

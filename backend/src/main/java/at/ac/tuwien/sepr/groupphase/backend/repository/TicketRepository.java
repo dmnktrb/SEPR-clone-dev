@@ -153,7 +153,8 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Query("UPDATE Ticket t SET t.order = :order WHERE t.id = :ticketId")
     void changeOrderIdToCancellationOrderId(@Param("order") Order order, @Param("ticketId") Long ticketId);
 
-    Ticket getTicketById(Long id);
+    @Query("SELECT t FROM Ticket t WHERE t.id = :id")
+    Ticket getTicketById(@Param("id") Long id);
 
     @Query("SELECT COUNT(t) FROM Ticket t WHERE t.order.id = :orderId")
     long countTicketsByOrderId(@Param("orderId") Long orderId);
