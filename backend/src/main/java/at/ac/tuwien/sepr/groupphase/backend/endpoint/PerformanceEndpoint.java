@@ -117,10 +117,6 @@ public class PerformanceEndpoint {
         List<SeatInfoDto> seats = ticketService.getSeatingInfoForPerformance(performanceId)
             .collect(Collectors.toList());
 
-        if (seats.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(seats);
     }
 }
