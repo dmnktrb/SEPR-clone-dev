@@ -156,7 +156,7 @@ public class OrderServiceImpl implements OrderService {
     public void deleteOrder(Long orderId) throws ValidationException {
         LOGGER.info("DELETE /api/v1/orders/{id}");
         this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(orderId));
-        orderRepository.deleteById(orderId);
+        orderRepository.deleteOrder(orderId);
     }
 
     @Override
@@ -191,6 +191,15 @@ public class OrderServiceImpl implements OrderService {
         return cancelledOrder;
     }
 
+    @Override
+    public Order getOrderById(Long orderId){
+        return this.orderRepository.getOrderById(orderId);
+    }
+
+    @Override
+    public void saveOrder(Order order){
+        this.orderRepository.save(order);
+    }
 }
     @Override
     public Order createNewOrderForCancellation(Long oldOrderId, Long changeInPrice, PaymentStatus paymentStatus) throws ValidationException {
