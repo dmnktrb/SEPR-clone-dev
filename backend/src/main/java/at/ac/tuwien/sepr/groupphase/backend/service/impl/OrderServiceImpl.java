@@ -103,25 +103,34 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Order createNewOrderForCancellation(Long oldOrderId, Long changeInPrice, PaymentStatus paymentStatus) throws ValidationException {
         this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(oldOrderId));
-        Optional<Order> oldOrder = this.orderRepository.findById(oldOrderId);
+        Optional<Order> oldOrderOpt = this.orderRepository.findById(oldOrderId);
+
+        Order oldOrder = oldOrderOpt.get();
+        long newOldPrice = (long) (oldOrder.getPrice() - changeInPrice);
+        oldOrder.setPrice(newOldPrice);
+
         Order cancelledOrder = new Order();
         cancelledOrder.setOrderType(OrderType.CANCELLATION);
-        cancelledOrder.setOrderDate(oldOrder.get().getOrderDate());
-        cancelledOrder.setPrice(oldOrder.get().getPrice() - changeInPrice);
-        ApplicationUser managedUser = applicationUserRepository.findById(oldOrder.get().getUser().getId())
+        cancelledOrder.setOrderDate(oldOrder.getOrderDate());
+        cancelledOrder.setPrice(changeInPrice);
+        ApplicationUser managedUser = applicationUserRepository.findById(oldOrder.getUser().getId())
             .orElseThrow(() -> new NullPointerException("User not found"));
         cancelledOrder.setUser(managedUser);
+
+        orderRepository.save(oldOrder);
         orderRepository.save(cancelledOrder);
-        orderRepository.changePriceOfOrder(oldOrderId, (long) (orderRepository.getOrderById(oldOrderId).getPrice() - changeInPrice));
+
         if (paymentStatus == PaymentStatus.PAYED) {
             Receipt receipt = new Receipt();
             receipt.setReceiptDate(LocalDateTime.now());
-            receipt.setOrder(orderRepository.findById(cancelledOrder.getId()).get());
+            receipt.setOrder(cancelledOrder);
             receipt.setUser(cancelledOrder.getUser());
             receipt.setOrderType(OrderType.TICKET);
             receiptRepository.save(receipt);
         }
+
         return cancelledOrder;
     }
+
 }
 
