@@ -10,6 +10,7 @@ import { SearchVenueDto } from 'src/app/dtos/searchVenueDto';
 import { PerformanceCreateDto } from 'src/app/dtos/performanceCreateDto';
 import { VenueMinimalDto } from 'src/app/dtos/venueMinimalDto';
 import { EventService } from 'src/app/services/event.service';
+import { FloorplanService } from 'src/app/services/floorplan.service';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { errorFormatterService } from 'src/app/services/errorFormatterService';
@@ -30,7 +31,7 @@ export class CreateEventPageComponent implements OnInit {
   currentPerformanceIndex: number | null = null;
   performanceForm: FormGroup;
   categories = ['Theater', 'Concert', 'Festival', 'Opera'];
-  hallPlans = ['Stage0', 'Stage1', 'Stage2'];
+  hallPlans: string[] = [];
   selectedFile: File | null = null;
   fileName = 'No file chosen';
   performances: PerformanceCreateDto[] = [];
@@ -46,7 +47,15 @@ export class CreateEventPageComponent implements OnInit {
   ignoreNextVenueSearch = false;
 
 
-  constructor(private fb: FormBuilder, private authService: AuthService, private venueService: VenueService, private eventService: EventService,  private router: Router, private notification: ToastrService, private errorFormatter: errorFormatterService) {
+  constructor(private fb: FormBuilder,
+    private authService: AuthService,
+    private venueService: VenueService,
+    private eventService: EventService,
+    private router: Router, 
+    private notification: ToastrService,
+    private errorFormatter: errorFormatterService,
+    private floorplanService: FloorplanService
+  ) {
     this.eventForm = this.fb.group({
       title: ['', Validators.required],
       details: ['', Validators.required],
@@ -69,6 +78,18 @@ export class CreateEventPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.floorplanService.getAllFloorplans().subscribe({
+      next: (floorplans) => {
+        this.hallPlans = floorplans.map(fp => fp.name);
+      },
+      error: (error) => {
+        console.error('Error loading floorplans:', error);
+        this.notification.error('Failed to load hall plans', 'Error');
+        // Fallback to hardcoded values if API fails
+        this.hallPlans = ['Stage0', 'Stage1', 'Stage2'];
+      }
+    });
+
     this.performanceForm.get('venue')?.valueChanges
     .pipe(
       debounceTime(300),
