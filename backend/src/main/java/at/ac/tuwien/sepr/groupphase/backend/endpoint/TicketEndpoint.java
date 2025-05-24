@@ -88,12 +88,14 @@ public class TicketEndpoint {
             throw new ResponseStatusException(status, e.getMessage(), e);
         }
     }
+
     /**
      * Cancels a selection of tickets from a given order.
      *
      * @param orderId the id of the order containing the tickets.
      * @param ticketIds the ids of all Tickets to be cancelled.
      */
+
     @Secured("ROLE_USER")
     @PutMapping(path = "/cancelTicketsBasedOnId/{orderId}")
     public void removeTicketsFromOrderBasedOnIds(
@@ -101,7 +103,6 @@ public class TicketEndpoint {
         @RequestBody List<Long> ticketIds) throws ValidationException {
         LOGGER.info("PUT /api/v1/tickets/{} for order/{}", ticketIds, orderId);
         this.ticketService.removeTicketsFromOrderBasedOnIds(ticketIds, orderId);
-
     }
 
 

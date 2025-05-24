@@ -81,11 +81,10 @@
 
                     </div>
 
-
                 </div>
 
                 <div *ngIf="ticketcontainer.paymentStatusEnum === 'PAYED'" class="dropdown">
-                    <button class="dropdown-button">
+                    <button *ngIf="!inModal" class="dropdown-button">
                         Actions ▾
                     </button>
                     <div class="dropdown-content">
@@ -100,7 +99,7 @@
                 </div>
 
                 <div *ngIf="ticketcontainer.paymentStatusEnum === 'RESERVED'" class="dropdown">
-                    <button class="dropdown-button">
+                    <button *ngIf="!inModal" class="dropdown-button">
                         Actions ▾
                     </button>
                     <div class="dropdown-content">
@@ -115,7 +114,7 @@
                 </div>
 
                 <div *ngIf="ticketcontainer.paymentStatusEnum === 'CANCELLED'" class="dropdown">
-                    <button class="dropdown-button">
+                    <button *ngIf="!inModal" class="dropdown-button">
                         Actions ▾
                     </button>
                     <div class="dropdown-content">

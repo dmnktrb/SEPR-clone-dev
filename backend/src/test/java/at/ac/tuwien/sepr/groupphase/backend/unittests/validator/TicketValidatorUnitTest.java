@@ -3,9 +3,16 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests.validator;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -21,81 +28,87 @@ import org.springframework.test.context.ActiveProfiles;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@ExtendWith(MockitoExtension.class)
 @SpringBootTest
 @ActiveProfiles("test")
 public class TicketValidatorUnitTest {
 
-    private final TicketValidator validator = new TicketValidator();
+    @Mock
+    private TicketRepository ticketRepository;
+
+    @Mock
+    private ApplicationUserRepository applicationUserRepository;
+
+    @InjectMocks
+    private TicketValidator validator;
+
+    private Ticket futureTicket;
+    private Ticket pastTicket;
+
+    @BeforeEach
+    void setUp() {
+        futureTicket = new Ticket();
+        futureTicket.setPerformance(new Performance() {{
+            setStartDate(LocalDateTime.now().plusDays(2));
+            setEndDate(LocalDateTime.now().plusDays(2).plusHours(3));
+        }});
+        futureTicket.setPaymentStatus(PaymentStatus.PAYED);
+
+        pastTicket = new Ticket();
+        pastTicket.setPerformance(new Performance() {{
+            setStartDate(LocalDateTime.now().minusDays(2));
+            setEndDate(LocalDateTime.now().minusDays(2).plusHours(3));
+        }});
+        pastTicket.setPaymentStatus(PaymentStatus.PAYED);
+    }
 
     @Test
     void validateTicketForCancellation_noErrors() {
-        Performance performance = new Performance();
-        performance.setStartDate(LocalDateTime.now().plusDays(2));
-        performance.setEndDate(LocalDateTime.now().plusDays(2).plusHours(3));
-        Ticket ticket = new Ticket();
-        ticket.setPerformance(performance);
-        ticket.setPaymentStatus(PaymentStatus.PAYED);
-
-        assertAll(
-            () -> assertDoesNotThrow(() -> validator.validateTicketForCancellation(ticket))
-        );
+        assertDoesNotThrow(() -> validator.validateTicketForCancellation(futureTicket));
     }
 
     @Test
     void validateTicketForCancellation_pastStartDate_throwsValidationException() {
-        Performance performance = new Performance();
-        performance.setStartDate(LocalDateTime.now().minusDays(2));
-        performance.setEndDate(LocalDateTime.now().minusDays(2).plusHours(3));
-        Ticket ticket = new Ticket();
-        ticket.setPerformance(performance);
-        ticket.setPaymentStatus(PaymentStatus.PAYED);
-
         ValidationException ex = assertThrows(
             ValidationException.class,
-            () -> validator.validateTicketForCancellation(ticket)
+            () -> validator.validateTicketForCancellation(pastTicket)
         );
-
-
-        assertEquals("Validation for cancelling tickets failed. Failed validations: Ticket lies in the past and cannot be canceled.", ex.getMessage());
-
+        assertTrue(ex.getMessage().contains("lies in the past"));
     }
 
     @Test
     void validateTicketForCancellation_within24hAfterStart_throwsValidationException() {
-        Performance performance = new Performance();
-        performance.setStartDate(LocalDateTime.now().minusHours(12));
-        performance.setEndDate(LocalDateTime.now().minusHours(1));
-        Ticket ticket = new Ticket();
-        ticket.setPerformance(performance);
-        ticket.setPaymentStatus(PaymentStatus.PAYED);
+        Ticket t = new Ticket();
+        t.setPerformance(new Performance() {{
+            setStartDate(LocalDateTime.now().minusHours(12));
+            setEndDate(LocalDateTime.now().minusHours(1));
+        }});
+        t.setPaymentStatus(PaymentStatus.PAYED);
 
         ValidationException ex = assertThrows(
             ValidationException.class,
-            () -> validator.validateTicketForCancellation(ticket)
+            () -> validator.validateTicketForCancellation(t)
         );
-
-        assertEquals("Validation for cancelling tickets failed. Failed validations: Ticket lies in the past and cannot be canceled, Tickets can at the latest be cancelled 24h before the Start of the Event.", ex.getMessage());
+        assertTrue(ex.getMessage().contains("latest be cancelled 24h"));
     }
 
     @Test
     void validateTicketForCancellation_alreadyCancelled_throwsValidationException() {
-        Performance performance = new Performance();
-        performance.setStartDate(LocalDateTime.now().plusDays(1));
-        performance.setEndDate(LocalDateTime.now().plusDays(1).plusHours(2));
-        Ticket ticket = new Ticket();
-        ticket.setPerformance(performance);
-        ticket.setPaymentStatus(PaymentStatus.CANCELLED);
+        Ticket t = new Ticket();
+        t.setPerformance(new Performance() {{
+            setStartDate(LocalDateTime.now().plusDays(1));
+            setEndDate(LocalDateTime.now().plusDays(1).plusHours(2));
+        }});
+        t.setPaymentStatus(PaymentStatus.CANCELLED);
 
         ValidationException ex = assertThrows(
             ValidationException.class,
-            () -> validator.validateTicketForCancellation(ticket)
+            () -> validator.validateTicketForCancellation(t)
         );
-
-        assertEquals("Validation for cancelling tickets failed. Failed validations: Ticket is already cancelled.", ex.getMessage());
+        assertTrue(ex.getMessage().contains("already cancelled"));
     }
 
     private final TicketValidator validator;

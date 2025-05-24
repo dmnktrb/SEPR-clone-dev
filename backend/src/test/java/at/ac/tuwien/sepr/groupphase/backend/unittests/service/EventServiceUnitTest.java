@@ -197,13 +197,12 @@ public class EventServiceUnitTest {
 
     @Test
     @Transactional
-    public void createEvent_withDuplicateNames_throwsInvalidArgumentException() throws ValidationException {
-        // Setup test data
+    public void createEvent_withDuplicateNames_throwsIllegalArgumentException() throws ValidationException {
+        // Setup test data (duplicate name == EVENT_NAME already in setup)
         Venue venue = createAndSaveVenue("Example1", "Austria", "Vienna", "Example Street 2", "1020");
         Artist artist = createAndSaveArtist("Example Name1", "Example Name1", "artistName1");
         Floorplan floorplan = createAndSaveFloorplan("Stage Test1");
 
-        // Create DTOs
         CreateNewPerformanceDto performanceDto = new CreateNewPerformanceDto(
             LocalDateTime.now(),
             LocalDateTime.now().plusDays(2),
@@ -217,7 +216,7 @@ public class EventServiceUnitTest {
         );
 
         CreateNewEventDto eventDto = new CreateNewEventDto(
-            EVENT_NAME, //which is duplicate to the event in setup
+            EVENT_NAME, // same as the one created in @BeforeEach
             CONCERT,
             "Lorem",
             List.of(performanceDto),
@@ -225,17 +224,10 @@ public class EventServiceUnitTest {
             null
         );
 
-        // Execute
-
-        // Verify
-        Event createdEvent = eventRepository.findByName("Create");
-        List<Performance> eventPerformances = performanceRepository.findByEvent(createdEvent);
-        Performance createdPerformance = eventPerformances.get(0);
-
-        Assertions.assertThrows(IllegalArgumentException.class, () -> {
-            eventService.create(eventDto);
-        });
+        // just assert the duplicate‐name call throws
+        assertThrows(IllegalArgumentException.class, () -> eventService.create(eventDto));
     }
+
 
 
     private Venue createAndSaveVenue(String name, String country, String city, String street, String zipCode) {

@@ -83,8 +83,7 @@ public class TicketServiceImpl implements TicketService {
                              PerformanceRepository performanceRepository,
                              SeatRepository seatRepository,
                              TicketMapper ticketMapper,
-                             OrderService orderService) {
-                             TicketMapper ticketMapper,
+                             OrderService orderService,
                              SeatMapper seatMapper) {
         this.ticketRepository = ticketRepository;
         this.ticketValidator = ticketValidator;
@@ -243,15 +242,15 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public void deleteTicketsBasedOrderId(Long orderId) {
         LOGGER.info("Deleting tickets based order id {}", orderId);
-        Long PerformanceId = ticketRepository.findAllPerformanceIdsByOrderId(orderId);
-        List<Long> SeatIdsToResetToAvailable = ticketRepository.findAllSeatIdsByOrderId(orderId);
         ticketRepository.changeToCancelledBasedOnOrderId(orderId);
     }
+
     @Override
     @Transactional
     public void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException {
         LOGGER.info("Removing tickets based order id {}", orderId);
         AtomicLong changeInPrice = new AtomicLong(0);
+        this.orderService.validateOrder(orderId);
         PaymentStatus paymentStatus = ticketRepository.getPaymentStatusesByOrderId(orderId).getFirst();
         ticketIds.forEach(ticketId -> {
             try {

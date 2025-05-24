@@ -141,5 +141,15 @@ public class OrderServiceImpl implements OrderService {
     public void saveOrder(Order order) {
         this.orderRepository.save(order);
     }
+
+    @Override
+    public void validateOrder(Long orderId) throws ValidationException {
+        this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(orderId));
+    }
+
+    @Override
+    public void deleteAll() {
+        this.orderRepository.deleteAll();
+    }
 }
 

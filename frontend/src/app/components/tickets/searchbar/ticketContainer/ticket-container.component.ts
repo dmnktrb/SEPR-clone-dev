@@ -1,48 +1,60 @@
-import { ReceiptService } from "./../../../../services/receipt.service";
-import { myTicketDto } from "./../../../../dtos/myTicketDto";
-import {Component, EventEmitter, Output} from "@angular/core";
-import { Input } from "@angular/core";
+import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { CommonModule } from "@angular/common";
+import { HttpErrorResponse } from "@angular/common/http";
+import { ToastrService } from "ngx-toastr";
+
 import { PdfGeneratorService } from "src/app/services/pdfGenerator.service";
-import { InvoiceDto } from "src/app/dtos/invoiceDto";
+import { ReceiptService } from "src/app/services/receipt.service";
+import { TicketService } from "src/app/services/ticket.service";
 import { OrderService } from "src/app/services/order.service";
+import { ModalService } from "src/app/services/modal.service";
+import { AuthService } from "src/app/services/auth.service";
+
+import { myTicketDto } from "src/app/dtos/myTicketDto";
+import { InvoiceDto } from "src/app/dtos/invoiceDto";
 import { InvoiceCancellationDto } from "src/app/dtos/invoiceCancellationDto";
-import { OnInit } from "@angular/core";
-import {TicketService} from "../../../../services/ticket.service";
-import {ModalService} from "../../../../services/modal.service";
 import {searchMyTicketsDto} from "../../../../dtos/searchMyTicketsDto";
-import {AuthService} from "../../../../services/auth.service";
 
 @Component({
   selector: "app-ticket-container",
+  standalone: true,
   imports: [CommonModule],
   templateUrl: "./ticket-container.component.html",
-  styleUrl: "./ticket-container.component.css",
+  styleUrls: ["./ticket-container.component.css"],
 })
 export class TicketContainerComponent {
-  /**
-   * Input property that holds an array of ticket data for the current user.
-   * This data can be used to display or manage tickets within the component.
-   */
   @Input() myTicketsContainer: myTicketDto[] = [];
   @Output() reloadTicketsRequested = new EventEmitter<void>();
 
-  constructor(
-    private pdfService: PdfGeneratorService,
-    private receiptService: ReceiptService,
-    private ticketSerive: TicketService,
-    private orderService: OrderService,
-    private modalService: ModalService,
-    private autService: AuthService
-  ) {}
-
   editOrderId: number | null = null;
   ticketIdsToRemoveFromOder: number[] = [];
+  inModal = false;
   searchMyTicketsDto: searchMyTicketsDto = {
     email: "",
     input: "",
     category: "",
   };
+
+  constructor(
+    private pdfService: PdfGeneratorService,
+    private receiptService: ReceiptService,
+    private ticketService: TicketService,
+    private orderService: OrderService,
+    private modalService: ModalService,
+    private authService: AuthService,
+    private toastr: ToastrService
+  ) {}
+
+  private showErrors(err: HttpErrorResponse) {
+    const validationErrors: string[] = err.error?.errors;
+    if (validationErrors?.length) {
+      validationErrors.forEach(msg =>
+        this.toastr.error(msg, "Validation Error")
+      );
+    } else {
+      this.toastr.error("An unexpected error occurred");
+    }
+  }
 
   /**
    * Generates a PDF invoice for the given order.
@@ -50,27 +62,36 @@ export class TicketContainerComponent {
    * @param orderId - The ID of the order for which the invoice should be generated.
    */
   generateInvoicePDF(orderId: number) {
-    this.receiptService
-      .fetchCreateInvoiceByOrderId(orderId)
-      .subscribe((invoice: InvoiceDto) => {
+    this.receiptService.fetchCreateInvoiceByOrderId(orderId).subscribe({
+      next: (invoice: InvoiceDto) => {
         this.pdfService.generateInvoicePDF(invoice);
-      });
+        this.toastr.success("Invoice generated");
+      },
+      error: err => {
+        console.error(err);
+        this.ticketIdsToRemoveFromOder = [];
+        this.showErrors(err);
+      }
+    });
   }
 
-  /**
-   * Generates a PDF cancellation invoice for the given order.
-   *
-   * @param orderId - The ID of the order for which the cancellation invoice should be generated.
-   */
   generateCancellationPDF(orderId: number) {
-    this.receiptService
-      .fetchCreateInvoiceCancellationByOrderId(orderId)
-      .subscribe((invoice: InvoiceCancellationDto) => {
+    this.receiptService.fetchCreateInvoiceCancellationByOrderId(orderId).subscribe({
+      next: (invoice: InvoiceCancellationDto) => {
         this.pdfService.generateCancellationPDF(invoice);
-      });
+        this.toastr.success("Cancellation invoice generated");
+      },
+      error: err => {
+        console.error(err);
+        this.ticketIdsToRemoveFromOder = [];
+        this.showErrors(err);
+      }
+    });
   }
 
   async cancelOrderForAlLReservedTickets(orderId: number) {
+    this.cancelAnyChangesToTickets();
+    this.inModal = true;
     const confirmed = await this.modalService.confirm({
       message: 'Do you really want to cancel all tickets of this order?',
       title: 'Please Confirm',
@@ -78,53 +99,75 @@ export class TicketContainerComponent {
       cancelText: 'Go Back',
       confirmColor: 'bg-blue-600 hover:bg-blue-700'
     });
+    this.inModal = false;
 
     if (confirmed) {
       this.orderService.cancelOrderForAlLReservedTickets(orderId).subscribe({
         next: () => {
+          this.toastr.success("All tickets cancelled successfully");
           this.reloadTicketsRequested.emit();
         },
-        error: err => console.error("Error cancelling order", err)
+        error: err => {
+          console.error(err);
+          this.ticketIdsToRemoveFromOder = [];
+          this.showErrors(err);
+        }
       });
     }
   }
 
-  showSeatEditButtons(orderId: number){
+  showSeatEditButtons(orderId: number) {
     this.editOrderId = orderId;
   }
 
-  addTicketToRemove(ticketId: number){
+  addTicketToRemove(ticketId: number) {
     this.ticketIdsToRemoveFromOder.push(ticketId);
   }
 
-  removeTicketFromRemoved(ticketId: number){
-    this.ticketIdsToRemoveFromOder = this.ticketIdsToRemoveFromOder.filter(id => id !== ticketId);
+  removeTicketFromRemoved(ticketId: number) {
+    this.ticketIdsToRemoveFromOder = this.ticketIdsToRemoveFromOder.filter(
+      id => id !== ticketId
+    );
   }
 
   async saveChangesToSeats(orderId: number) {
-    const confirmed = await this.modalService.confirm({
-      message: `Do you really want to cancel these ${this.ticketIdsToRemoveFromOder.length} tickets of this order?`,
-      title: 'Please Confirm',
-      confirmText: 'Confirm',
-      cancelText: 'Go Back',
-      confirmColor: 'bg-blue-600 hover:bg-blue-700'
-    });
+    let confirmed = false;
+    const ids = this.ticketIdsToRemoveFromOder;
+    if (ids.length > 0) {
+      this.inModal = true;
+      const plural = ids.length > 1 ? `${ids.length} tickets` : `this ticket`;
+      confirmed = await this.modalService.confirm({
+        message: `Do you really want to cancel ${plural}?`,
+        title: 'Please Confirm',
+        confirmText: 'Confirm',
+        cancelText: 'Go Back',
+        confirmColor: 'bg-blue-600 hover:bg-blue-700'
+      });
+      this.inModal = false;
+    }
 
     if (confirmed) {
       this.editOrderId = null;
-      this.ticketSerive.removeTicketsFromOrderBasedOnTicketIds(this.ticketIdsToRemoveFromOder ,orderId).subscribe({
+      this.ticketService.removeTicketsFromOrderBasedOnTicketIds(ids, orderId).subscribe({
         next: () => {
+          this.toastr.success(
+            `${ids.length} ticket${ids.length > 1 ? 's' : ''} cancelled successfully`
+          );
           this.ticketIdsToRemoveFromOder = [];
           this.reloadTicketsRequested.emit();
         },
-        error: err => console.error("Error cancelling tickets", err)
+        error: err => {
+          console.error(err);
+          this.ticketIdsToRemoveFromOder = [];
+          this.showErrors(err);
+        }
       });
     } else {
       this.cancelAnyChangesToTickets();
     }
   }
 
-  cancelAnyChangesToTickets(){
+  cancelAnyChangesToTickets() {
     this.editOrderId = null;
     this.ticketIdsToRemoveFromOder = [];
   }

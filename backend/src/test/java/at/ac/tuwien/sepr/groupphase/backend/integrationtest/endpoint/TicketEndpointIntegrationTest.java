@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.*;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.*;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
@@ -27,14 +28,20 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import static org.hamcrest.Matchers.startsWith;import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+
+
 
 import javax.sql.rowset.serial.SerialBlob;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -76,6 +83,14 @@ class TicketEndpointIntegrationTest {
     @Autowired
     private VenueRepository venueRepository;
 
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    void searchTickets_noTicketsFound_returnsEmptyList200() throws Exception {
+        SearchMyTicketsDto searchDto = new SearchMyTicketsDto(
+            "user@example.com",
+            "Something good in the old bad days",
+            "ALL"
+        );
     private Ticket ticket1;
     private Ticket ticket2;
     private Ticket ticket3;
@@ -710,6 +725,10 @@ class TicketEndpointIntegrationTest {
         ticketRepository.save(ticket4);
         ticketRepository.save(ticket5);
 
+        LocalDateTime start = ticket.getPerformance().getStartDate();
+        String expectedPrefix = start.truncatedTo(ChronoUnit.MINUTES)
+            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
+
         mockMvc.perform(post("/api/v1/tickets/search")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(searchDto)))
@@ -778,6 +797,16 @@ class TicketEndpointIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].order[0].price").value(ticket.getPrice()))
+            .andExpect(jsonPath("$[0].order[0].seatCategory")
+                .value(ticket.getSeat().getSeatCategory().toString()))
+            .andExpect(jsonPath("$[0].totalPriceOrder")
+                .value(ticket.getOrder().getPrice()))
+            .andExpect(jsonPath("$[0].eventName")
+                .value(ticket.getPerformance().getEvent().getName()))
+            .andExpect(jsonPath("$[0].performanceDate", startsWith(expectedPrefix)))
+            .andExpect(jsonPath("$[0].paymentStatusEnum")
+                .value(ticket.getPaymentStatus().toString()));
             .andExpect(jsonPath("$[0].order[0].price").value(ticket5.getPrice()))
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket5.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket5.getOrder().getPrice()))
@@ -1111,6 +1140,153 @@ class TicketEndpointIntegrationTest {
         mockMvc.perform(post("/api/v1/tickets/search")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(searchDto)))
+            .andExpect(status().isUnprocessableEntity());
+    }
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    void cancelTickets_ValidInput_returns200_andTicketsDetached() throws Exception {
+        ApplicationUser user = applicationUserRepository.save(
+            ApplicationUser.Builder.anApplicationUser()
+                .withFirstName("Foo")
+                .withLastName("Bar")
+                .withEmail("user@example.com")
+                .withPassword("pw")
+                .build()
+        );
+
+        Order order = orderRepository.save(
+            Order.OrderBuilder.anOrder()
+                .withUser(user)
+                .withPrice(300f)
+                .withOrderDate(LocalDateTime.now().plusDays(2))
+                .withOrderType(OrderType.TICKET)
+                .build()
+        );
+
+        Venue venue = venueRepository.save(
+            Venue.VenueBuilder.aVenue()
+                .withName("Hall")
+                .withStreet("Street")
+                .withCity("City")
+                .withZipCode("12345")
+                .withCountry("Austria")
+                .build()
+        );
+        Event event = eventRepository.save(
+            Event.EventBuilder.anEvent()
+                .withName("Gig")
+                .withCategory(Category.CONCERT)
+                .withDescription("Desc")
+                .withImage(null)
+                .withStartDate(LocalDate.now())
+                .withEndDate(LocalDate.now())
+                .build()
+        );
+        Floorplan fp = floorplanRepository.save(
+            Floorplan.FloorplanBuilder.aFloorplan()
+                .withName("FP")
+                .build()
+        );
+        Performance perf = performanceRepository.save(
+            Performance.PerformanceBuilder.aPerformance()
+                .withEvent(event)
+                .withVenue(venue)
+                .withFloorplan(fp)
+                .withStartDate(LocalDateTime.now().plusDays(2))
+                .withEndDate(LocalDateTime.now().plusDays(4))
+                .withEconomicalPrice(100L)
+                .withStandardPrice(200L)
+                .withStandingPrice(50L)
+                .withVipPrice(500L)
+                .withSaleFigures(0L)
+                .build()
+        );
+        Seat seatA = seatRepository.save(
+            Seat.SeatBuilder.aSeat()
+                .withFloorplan(fp)
+                .withSeatCategory(SeatCategory.STANDARD)
+                .withRowNr(1)
+                .withColNr(1)
+                .build()
+        );
+        Seat seatB = seatRepository.save(
+            Seat.SeatBuilder.aSeat()
+                .withFloorplan(fp)
+                .withSeatCategory(SeatCategory.STANDARD)
+                .withRowNr(1)
+                .withColNr(2)
+                .build()
+        );
+        Ticket ticket1 = ticketRepository.save(
+            Ticket.TicketBuilder.aTicket()
+                .withUser(user)
+                .withOrder(order)
+                .withPerformance(perf)
+                .withSeat(seatA)
+                .withPrice(200L)
+                .withPaymentStatus(PaymentStatus.RESERVED)
+                .build()
+        );
+        Ticket ticket2 = ticketRepository.save(
+            Ticket.TicketBuilder.aTicket()
+                .withUser(user)
+                .withOrder(order)
+                .withPerformance(perf)
+                .withSeat(seatB)
+                .withPrice(200L)
+                .withPaymentStatus(PaymentStatus.RESERVED)
+                .build()
+        );
+
+        List<Long> toCancel = List.of(ticket1.getId());
+        mockMvc.perform(put("/api/v1/tickets/cancelTicketsBasedOnId/{orderId}", order.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(toCancel)))
+            .andExpect(status().isOk());
+
+        Ticket reloaded2 = ticketRepository.findById(ticket2.getId()).orElseThrow();
+
+        assertEquals(order.getId(), reloaded2.getOrder().getId(), "ticket2 should still belong to the order");
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    void cancelTickets_InvalidOrderId_returns422() throws Exception {
+        List<Long> someIds = List.of(1L, 2L);
+
+        mockMvc.perform(put("/api/v1/tickets/cancelTicketsBasedOnId/{orderId}", -99L)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(someIds)))
+            .andExpect(status().isUnprocessableEntity());
+    }
+
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    void cancelTickets_InvalidTicketIds_returns422() throws Exception {
+        ApplicationUser user = applicationUserRepository.save(
+            ApplicationUser.Builder.anApplicationUser()
+                .withFirstName("X")
+                .withLastName("Y")
+                .withEmail("user@example.com")
+                .withPassword("pw")
+                .build()
+        );
+        Order order = orderRepository.save(
+            Order.OrderBuilder.anOrder()
+                .withUser(user)
+                .withPrice(0f)
+                .withOrderDate(LocalDateTime.now())
+                .withOrderType(OrderType.MERCH)
+                .build()
+        );
+
+        List<Long> bogusIds = List.of(42L, 43L);
+        mockMvc.perform(put("/api/v1/tickets/cancelTicketsBasedOnId/{orderId}", order.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(bogusIds)))
             .andExpect(status().isUnprocessableEntity());
     }
 

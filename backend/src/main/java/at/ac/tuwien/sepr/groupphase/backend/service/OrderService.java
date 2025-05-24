@@ -36,4 +36,8 @@ public interface OrderService {
     Order getOrderById(Long orderId) throws ValidationException;
 
     void saveOrder(Order order) throws ValidationException;
+
+    void validateOrder(Long orderId) throws ValidationException;
+
+    void deleteAll();
 }
