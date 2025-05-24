@@ -86,15 +86,16 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     return `${seat.rowNr}-${seat.colNr}`;
   }
 
-  ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('performanceId'));
-    if (!id) {
-      this.router.navigate(['/']);
-      return;
-    }
+  private resetComponentState(): void {
+    this.selectedSeats = [];
+    this.showSeats = false;
+    this.performanceInfo = null;
+    this.seats = [];
+    this.seatSet = new Set<string>();
+    this.price = 0;
+  }
 
-    this.performanceId = id;
-
+  private loadPerformanceData(): void {
     this.performanceService.getPerformanceSeatingSelectionInformation(this.performanceId).subscribe({
       next: (data: PerformanceSeatingSelectionInfoDto) => {
         if (data) {
@@ -120,6 +121,22 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
         console.error('Error loading performance seating selection information', error);
         this.router.navigate(['/']);
       }
+    });
+  }
+
+  ngOnInit(): void {
+    this.route.paramMap.subscribe(params => {
+      const id = Number(params.get('performanceId'));
+      if (!id) {
+        this.router.navigate(['/']);
+        return;
+      }
+      
+      // Reset component state
+      this.resetComponentState();
+      
+      this.performanceId = id;
+      this.loadPerformanceData();
     });
   }
 
