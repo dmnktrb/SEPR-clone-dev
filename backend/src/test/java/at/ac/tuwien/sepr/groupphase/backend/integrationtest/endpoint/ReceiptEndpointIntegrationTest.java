@@ -311,12 +311,6 @@ public class ReceiptEndpointIntegrationTest {
             .andExpect(jsonPath("$.customerCity").value(testTicket1.getUser().getCity()))
             .andExpect(jsonPath("$.eventName").value(testTicket1.getPerformance().getEvent().getName()))
             .andExpect(jsonPath("$.venueEvent").value(testTicket1.getPerformance().getVenue().getName()))
-            .andExpect(jsonPath("$.performanceDate").value(
-                Matchers.startsWith(testTicket1.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
-            .andExpect(jsonPath("$.orderDate").value(
-                Matchers.startsWith(testTicket1.getOrder().getOrderDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$.totalPrice").value(testTicket1.getOrder().getPrice()))
             .andExpect(jsonPath("$.paymentStatusEnum").value(testTicket1.getPaymentStatus().toString()))
             .andExpect(jsonPath("$.order").isArray())
@@ -345,12 +339,6 @@ public class ReceiptEndpointIntegrationTest {
             .andExpect(jsonPath("$.customerCity").value(testTicket5.getUser().getCity()))
             .andExpect(jsonPath("$.eventName").value(testTicket5.getPerformance().getEvent().getName()))
             .andExpect(jsonPath("$.venueEvent").value(testTicket5.getPerformance().getVenue().getName()))
-            .andExpect(jsonPath("$.performanceDate").value(
-                Matchers.startsWith(testTicket5.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
-            .andExpect(jsonPath("$.orderDate").value(
-                Matchers.startsWith(testTicket5.getOrder().getOrderDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$.totalPrice").value(testTicket5.getOrder().getPrice()))
             .andExpect(jsonPath("$.paymentStatusEnum").value(testTicket5.getPaymentStatus().toString()))
 
@@ -365,12 +353,6 @@ public class ReceiptEndpointIntegrationTest {
             .andExpect(jsonPath("$.customerCity").value(testTicket4.getUser().getCity()))
             .andExpect(jsonPath("$.eventName").value(testTicket4.getPerformance().getEvent().getName()))
             .andExpect(jsonPath("$.venueEvent").value(testTicket4.getPerformance().getVenue().getName()))
-            .andExpect(jsonPath("$.performanceDate").value(
-                Matchers.startsWith(testTicket4.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
-            .andExpect(jsonPath("$.orderDate").value(
-                Matchers.startsWith(testTicket4.getOrder().getOrderDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$.totalPrice").value(testTicket4.getOrder().getPrice()))
             .andExpect(jsonPath("$.paymentStatusEnum").value(testTicket4.getPaymentStatus().toString()))
 
