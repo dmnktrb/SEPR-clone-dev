@@ -351,7 +351,6 @@ public class TicketRepositoryPersistenceIntegrationTest {
 
     }
 
-
     @Test
     void testFindOrderIdsByUserEmailAndOptionalInput() {
         List<Long> result = ticketRepository.findOrderIdsByUserEmailAndOptionalInput("user@example.com", "rockconcert1");

@@ -19,13 +19,10 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Query("""
         SELECT DISTINCT t.order.id FROM Ticket t
         JOIN t.user u
-<<<<<<< HEAD
         JOIN t.performance e
         JOIN e.event k
         WHERE u.email = :email
           AND (:input IS NULL OR LOWER(REPLACE(k.name, ' ', '')) LIKE LOWER(CONCAT('%', REPLACE(:input, ' ', ''), '%')))
-=======
-        WHERE u.email          = :email
           AND t.paymentStatus  = :category
         """)
     List<Long> findOrderIdsByUserEmailAndTicketStatus(
@@ -39,8 +36,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
         JOIN t.performance e
         JOIN e.event k
         WHERE u.email = :email
-        AND (:input IS NULL OR :input = '' OR LOWER(k.name) LIKE LOWER(CONCAT('%', :input, '%')))
->>>>>>> dev
+            AND (:input IS NULL OR LOWER(REPLACE(k.name, ' ', '')) LIKE LOWER(CONCAT('%', REPLACE(:input, ' ', ''), '%')))
         """)
     List<Long> findOrderIdsByUserEmailAndOptionalInput(
         @Param("email") String email,
