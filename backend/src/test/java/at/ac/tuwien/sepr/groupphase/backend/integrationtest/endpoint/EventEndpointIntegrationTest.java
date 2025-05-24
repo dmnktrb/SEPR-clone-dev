@@ -192,7 +192,7 @@ public class EventEndpointIntegrationTest {
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withName(EVENT_NAME)
+            .withName(EVENT_NAME+"djdjjdjjd")
             .build());
 
 
