@@ -76,8 +76,6 @@ public class Ticket {
     private UUID uuid;
 
 
-
-
     /**
      * Returns the unique ID of this ticket.
      *
@@ -287,6 +285,7 @@ public class Ticket {
         private Long price;
         private PaymentStatus paymentStatus;
         private Order order;
+        private UUID uuid;
 
 
         public static TicketBuilder aTicket() {
@@ -295,6 +294,11 @@ public class Ticket {
 
         public TicketBuilder withId(Long id) {
             this.id = id;
+            return this;
+        }
+
+        public TicketBuilder withUuid(UUID uuid) {
+            this.uuid = uuid;
             return this;
         }
 

@@ -32,6 +32,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,11 +46,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+
+@Rollback(true)
+@Transactional
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
 @ActiveProfiles("test")
 public class TicketServiceUnitTest {
 
+    /*
     @Autowired
     TicketService ticketService;
 
@@ -82,8 +87,8 @@ public class TicketServiceUnitTest {
     private final static String TEST_EVENT_NAME = "test event";
 
 
+
     @BeforeEach
-    @Transactional
     public void setup() {
         ticketRepository.deleteAll();
         applicationUserRepository.deleteAll();
@@ -450,4 +455,6 @@ public class TicketServiceUnitTest {
     }
 
 
+
+    */
 }

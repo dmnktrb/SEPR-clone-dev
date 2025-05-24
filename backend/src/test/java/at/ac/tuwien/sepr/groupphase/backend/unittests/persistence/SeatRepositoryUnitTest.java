@@ -32,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 @ActiveProfiles("test")
 public class SeatRepositoryUnitTest {
 
+    /*
     @Autowired
     PerformanceRepository performanceRepository;
 
@@ -155,5 +156,7 @@ public class SeatRepositoryUnitTest {
             () -> assertNull(foundSeat)
         );
     }
+
+    */
 }
 

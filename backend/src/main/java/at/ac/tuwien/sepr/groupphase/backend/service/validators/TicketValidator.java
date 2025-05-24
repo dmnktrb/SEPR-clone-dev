@@ -73,11 +73,18 @@ public class TicketValidator {
             errors.add("Email must not be longer than 255 characters.");
         }
 
-        String emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$";
-        if (searchForEventsDto.email() != null && !searchForEventsDto.email().matches(emailRegex)) {
-            errors.add("Email format is invalid.");
+        String email = searchForEventsDto.email();
+        String emailRegex = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
+        if (email != null) {
+            if (!email.matches(emailRegex)) {
+                errors.add("Email format is invalid.");
+            } else {
+                String[] parts = email.split("@");
+                if (parts.length != 2 || parts[0].contains("..") || parts[1].contains("..")) {
+                    errors.add("Email format is invalid.");
+                }
+            }
         }
-
 
         if (!errors.isEmpty()) {
             throw new ValidationException("Validation failed due to the following errors:", errors);

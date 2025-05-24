@@ -58,4 +58,33 @@ public class CancellationReceipt {
         this.receipt = receipt;
     }
 
+    public static final class CancellationReceiptBuilder {
+        private LocalDateTime invoiceCancellationDate;
+        private Receipt receipt;
+
+        private CancellationReceiptBuilder() {
+        }
+
+        public static CancellationReceiptBuilder aCancellationReceipt() {
+            return new CancellationReceiptBuilder();
+        }
+
+        public CancellationReceiptBuilder withInvoiceCancellationDate(LocalDateTime invoiceCancellationDate) {
+            this.invoiceCancellationDate = invoiceCancellationDate;
+            return this;
+        }
+
+        public CancellationReceiptBuilder withReceipt(Receipt receipt) {
+            this.receipt = receipt;
+            return this;
+        }
+
+        public CancellationReceipt build() {
+            CancellationReceipt cancellationReceipt = new CancellationReceipt();
+            cancellationReceipt.setInvoiceCancellationDate(invoiceCancellationDate);
+            cancellationReceipt.setReceipt(receipt);
+            return cancellationReceipt;
+        }
+    }
+
 }

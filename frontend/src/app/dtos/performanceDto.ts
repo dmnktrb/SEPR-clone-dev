@@ -4,6 +4,7 @@ export interface PerformanceDto {
   id?: number;
   title: string;
   date: Date;
+  endDate?: Date;
   venue: string;
   floorplanName: string;
   economicalPrice: number;

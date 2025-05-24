@@ -15,14 +15,14 @@ import java.util.List;
 @Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
-    @Query("SELECT t FROM Ticket t WHERE t.id < 0 ORDER BY t.id")
-    List<Ticket> findAllTestTickets();
 
     @Query("""
-        SELECT DISTINCT t.order.id
-        FROM Ticket t
+        SELECT DISTINCT t.order.id FROM Ticket t
         JOIN t.user u
-        WHERE u.email          = :email
+        JOIN t.performance e
+        JOIN e.event k
+        WHERE u.email = :email
+          AND (:input IS NULL OR LOWER(REPLACE(k.name, ' ', '')) LIKE LOWER(CONCAT('%', REPLACE(:input, ' ', ''), '%')))
           AND t.paymentStatus  = :category
         """)
     List<Long> findOrderIdsByUserEmailAndTicketStatus(
@@ -36,12 +36,14 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
         JOIN t.performance e
         JOIN e.event k
         WHERE u.email = :email
-        AND (:input IS NULL OR :input = '' OR LOWER(k.name) LIKE LOWER(CONCAT('%', :input, '%')))
+            AND (:input IS NULL OR LOWER(REPLACE(k.name, ' ', '')) LIKE LOWER(CONCAT('%', REPLACE(:input, ' ', ''), '%')))
         """)
     List<Long> findOrderIdsByUserEmailAndOptionalInput(
         @Param("email") String email,
         @Param("input") String input
     );
+
+
 
 
     @Query("""
@@ -50,11 +52,13 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
         JOIN t.user u
         JOIN t.performance p
         JOIN p.event e
-        WHERE u.email         = :email
+        WHERE u.email = :email
           AND t.paymentStatus = :category
-          AND LOWER(e.name)  LIKE LOWER(CONCAT('%', :input, '%'))
-           AND (:input IS NULL OR :input = '' OR LOWER(e.name) LIKE LOWER(CONCAT('%', :input, '%')))
-        """)
+          AND (
+            :input IS NULL OR :input = '' OR
+            LOWER(e.name) LIKE LOWER(CONCAT('%', :input, '%'))
+          )
+         """)
     List<Long> findOrderIdsByUserEmailCategoryAndEventTitle(
         @Param("email") String email,
         @Param("category") PaymentStatus category,
