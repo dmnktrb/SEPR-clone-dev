@@ -66,6 +66,7 @@ public class PerformanceServiceUnitTest {
     private final static String FLOORPLAN_NAME = "Floorplan";
 
     private Performance performance;
+
     @BeforeEach
     public void setup() {
         floorplanRepository.deleteAll();

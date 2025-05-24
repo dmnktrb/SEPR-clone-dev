@@ -83,7 +83,6 @@ public class TicketServiceUnitTest {
 
 
     @BeforeEach
-    @Transactional
     public void setup() {
         ticketRepository.deleteAll();
         applicationUserRepository.deleteAll();
