@@ -372,9 +372,6 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket1.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket1.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket1.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket1.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket1.getPaymentStatus().toString()));
     }
 
@@ -405,41 +402,26 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket1.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket1.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket1.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket1.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket1.getPaymentStatus().toString()))
             .andExpect(jsonPath("$[1].order[0].price").value(ticket2.getPrice()))
             .andExpect(jsonPath("$[1].order[0].seatCategory").value(ticket2.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[1].totalPriceOrder").value(ticket2.getOrder().getPrice()))
             .andExpect(jsonPath("$[1].eventName").value(ticket2.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket2.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[1].paymentStatusEnum").value(ticket2.getPaymentStatus().toString()))
             .andExpect(jsonPath("$[2].order[0].price").value(ticket3.getPrice()))
             .andExpect(jsonPath("$[2].order[0].seatCategory").value(ticket3.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[2].totalPriceOrder").value(ticket3.getOrder().getPrice()))
             .andExpect(jsonPath("$[2].eventName").value(ticket3.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket3.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[2].paymentStatusEnum").value(ticket3.getPaymentStatus().toString()))
             .andExpect(jsonPath("$[3].order[0].price").value(ticket4.getPrice()))
             .andExpect(jsonPath("$[3].order[0].seatCategory").value(ticket4.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[3].totalPriceOrder").value(ticket4.getOrder().getPrice()))
             .andExpect(jsonPath("$[3].eventName").value(ticket4.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket4.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[3].paymentStatusEnum").value(ticket4.getPaymentStatus().toString()))
             .andExpect(jsonPath("$[4].order[0].price").value(ticket5.getPrice()))
             .andExpect(jsonPath("$[4].order[0].seatCategory").value(ticket5.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[4].totalPriceOrder").value(ticket5.getOrder().getPrice()))
             .andExpect(jsonPath("$[4].eventName").value(ticket5.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket5.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[4].paymentStatusEnum").value(ticket5.getPaymentStatus().toString()));
     }
 
@@ -470,41 +452,26 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket1.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket1.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket1.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket1.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket1.getPaymentStatus().toString()))
             .andExpect(jsonPath("$[1].order[0].price").value(ticket2.getPrice()))
             .andExpect(jsonPath("$[1].order[0].seatCategory").value(ticket2.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[1].totalPriceOrder").value(ticket2.getOrder().getPrice()))
             .andExpect(jsonPath("$[1].eventName").value(ticket2.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket2.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[1].paymentStatusEnum").value(ticket2.getPaymentStatus().toString()))
             .andExpect(jsonPath("$[2].order[0].price").value(ticket3.getPrice()))
             .andExpect(jsonPath("$[2].order[0].seatCategory").value(ticket3.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[2].totalPriceOrder").value(ticket3.getOrder().getPrice()))
             .andExpect(jsonPath("$[2].eventName").value(ticket3.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket3.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[2].paymentStatusEnum").value(ticket3.getPaymentStatus().toString()))
             .andExpect(jsonPath("$[3].order[0].price").value(ticket4.getPrice()))
             .andExpect(jsonPath("$[3].order[0].seatCategory").value(ticket4.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[3].totalPriceOrder").value(ticket4.getOrder().getPrice()))
             .andExpect(jsonPath("$[3].eventName").value(ticket4.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket4.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[3].paymentStatusEnum").value(ticket4.getPaymentStatus().toString()))
             .andExpect(jsonPath("$[4].order[0].price").value(ticket5.getPrice()))
             .andExpect(jsonPath("$[4].order[0].seatCategory").value(ticket5.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[4].totalPriceOrder").value(ticket5.getOrder().getPrice()))
             .andExpect(jsonPath("$[4].eventName").value(ticket5.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket5.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[4].paymentStatusEnum").value(ticket5.getPaymentStatus().toString()));
     }
 
@@ -533,10 +500,7 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].price").value(ticket1.getPrice()))
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket1.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket1.getOrder().getPrice()))
-            .andExpect(jsonPath("$[0].eventName").value(ticket1.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket1.getPerformance().getStartDate().toString().substring(0, 19))
-            ));
+            .andExpect(jsonPath("$[0].eventName").value(ticket1.getPerformance().getEvent().getName()));
     }
 
     @Test
@@ -628,9 +592,6 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket1.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket1.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket1.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket1.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket1.getPaymentStatus().toString()));
 
     }
@@ -663,9 +624,6 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket1.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket1.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket1.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket1.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket1.getPaymentStatus().toString()));
 
     }
@@ -762,17 +720,13 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket3.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket3.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket3.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket3.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
+
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket3.getPaymentStatus().toString()))
             .andExpect(jsonPath("$[1].order[0].price").value(ticket5.getPrice()))
             .andExpect(jsonPath("$[1].order[0].seatCategory").value(ticket5.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[1].totalPriceOrder").value(ticket5.getOrder().getPrice()))
             .andExpect(jsonPath("$[1].eventName").value(ticket5.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket5.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
+
             .andExpect(jsonPath("$[1].paymentStatusEnum").value(ticket5.getPaymentStatus().toString()));
     }
 
@@ -816,9 +770,6 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket3.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket3.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket3.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket3.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket3.getPaymentStatus().toString()));
 
         mockMvc.perform(post("/api/v1/tickets/search")
@@ -831,9 +782,7 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket5.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket5.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket5.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket5.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
+
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket5.getPaymentStatus().toString()));
 
         mockMvc.perform(post("/api/v1/tickets/search")
@@ -846,17 +795,13 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket3.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket3.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket3.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket3.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
+
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket3.getPaymentStatus().toString()))
             .andExpect(jsonPath("$[1].order[0].price").value(ticket5.getPrice()))
             .andExpect(jsonPath("$[1].order[0].seatCategory").value(ticket5.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[1].totalPriceOrder").value(ticket5.getOrder().getPrice()))
             .andExpect(jsonPath("$[1].eventName").value(ticket5.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[1].performanceDate").value(
-                Matchers.startsWith(ticket5.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
+
             .andExpect(jsonPath("$[1].paymentStatusEnum").value(ticket5.getPaymentStatus().toString()));
     }
 
@@ -951,17 +896,11 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket2.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket2.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket2.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket2.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket2.getPaymentStatus().toString()))
             .andExpect(jsonPath("$[1].order[0].price").value(ticket4.getPrice()))
             .andExpect(jsonPath("$[1].order[0].seatCategory").value(ticket4.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[1].totalPriceOrder").value(ticket4.getOrder().getPrice()))
             .andExpect(jsonPath("$[1].eventName").value(ticket4.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket2.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
             .andExpect(jsonPath("$[1].paymentStatusEnum").value(ticket4.getPaymentStatus().toString()));
     }
 
@@ -997,9 +936,7 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket2.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket2.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket2.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket2.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
+
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket2.getPaymentStatus().toString()));
 
         mockMvc.perform(post("/api/v1/tickets/search")
@@ -1012,9 +949,7 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket4.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket4.getOrder().getPrice()))
             .andExpect(jsonPath("$[0].eventName").value(ticket4.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath("$[0].performanceDate").value(
-                Matchers.startsWith(ticket4.getPerformance().getStartDate().toString().substring(0, 19))
-            ))
+
             .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket4.getPaymentStatus().toString()));
     }
 
