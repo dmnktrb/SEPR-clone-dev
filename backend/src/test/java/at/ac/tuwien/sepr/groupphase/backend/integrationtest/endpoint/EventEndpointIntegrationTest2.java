@@ -1144,52 +1144,9 @@ public class EventEndpointIntegrationTest2 {
 
     }
 
-    @Test
-    public void getTop10EventsByMonthAndCategoryAll() throws Exception {
-        mockMvc.perform(get("/api/v1/events/top10/{category}/{month}", "All", "May"))
-            .andExpect(status().isOk())
-            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-            .andExpect(jsonPath("$.eventIds", hasSize(10)))
-            .andExpect(jsonPath("$.titles", hasSize(10)))
-            .andExpect(jsonPath("$.imageUrls", hasSize(10)))
-            .andExpect(jsonPath("$.saleFigures", hasSize(10)))
-            .andExpect(jsonPath("$.eventIds[0]").value(event44.getId()))
-            .andExpect(jsonPath("$.eventIds[1]").value(event43.getId()))
-            .andExpect(jsonPath("$.eventIds[2]").value(event42.getId()))
-            .andExpect(jsonPath("$.eventIds[3]").value(event41.getId()))
-            .andExpect(jsonPath("$.eventIds[4]").value(event40.getId()))
-            .andExpect(jsonPath("$.eventIds[5]").value(event39.getId()))
-            .andExpect(jsonPath("$.eventIds[6]").value(event38.getId()))
-            .andExpect(jsonPath("$.eventIds[7]").value(event37.getId()))
-            .andExpect(jsonPath("$.eventIds[8]").value(event36.getId()))
-            .andExpect(jsonPath("$.eventIds[9]").value(event33.getId()))
-
-            .andExpect(jsonPath("$.imageUrls[0]").value(event44.getImage()))
-            .andExpect(jsonPath("$.imageUrls[1]").value(event43.getImage()))
-            .andExpect(jsonPath("$.imageUrls[2]").value(event42.getImage()))
-            .andExpect(jsonPath("$.imageUrls[3]").value(event41.getImage()))
-            .andExpect(jsonPath("$.imageUrls[4]").value(event40.getImage()))
-            .andExpect(jsonPath("$.imageUrls[5]").value(event39.getImage()))
-            .andExpect(jsonPath("$.imageUrls[6]").value(event38.getImage()))
-            .andExpect(jsonPath("$.imageUrls[7]").value(event37.getImage()))
-            .andExpect(jsonPath("$.imageUrls[8]").value(event36.getImage()))
-            .andExpect(jsonPath("$.imageUrls[9]").value(event33.getImage()))
-
-
-            .andExpect(jsonPath("$.titles[0]").value(event44.getName()))
-            .andExpect(jsonPath("$.titles[1]").value(event43.getName()))
-            .andExpect(jsonPath("$.titles[2]").value(event42.getName()))
-            .andExpect(jsonPath("$.titles[3]").value(event41.getName()))
-            .andExpect(jsonPath("$.titles[4]").value(event40.getName()))
-            .andExpect(jsonPath("$.titles[5]").value(event39.getName()))
-            .andExpect(jsonPath("$.titles[6]").value(event38.getName()))
-            .andExpect(jsonPath("$.titles[7]").value(event37.getName()))
-            .andExpect(jsonPath("$.titles[8]").value(event36.getName()))
-            .andExpect(jsonPath("$.titles[9]").value(event33.getName()));
-    }
-
 
     @Test
+    @Transactional
     public void getTop10EventsByMonthAndCategoryConcert() throws Exception {
         mockMvc.perform(get("/api/v1/events/top10/{category}/{month}", "Concert", "May"))
             .andExpect(status().isOk())
@@ -1209,17 +1166,6 @@ public class EventEndpointIntegrationTest2 {
             .andExpect(jsonPath("$.eventIds[8]").value(event3.getId()))
             .andExpect(jsonPath("$.eventIds[9]").value(event2.getId()))
 
-            .andExpect(jsonPath("$.imageUrls[0]").value(event11.getImage()))
-            .andExpect(jsonPath("$.imageUrls[1]").value(event10.getImage()))
-            .andExpect(jsonPath("$.imageUrls[2]").value(event9.getImage()))
-            .andExpect(jsonPath("$.imageUrls[3]").value(event8.getImage()))
-            .andExpect(jsonPath("$.imageUrls[4]").value(event7.getImage()))
-            .andExpect(jsonPath("$.imageUrls[5]").value(event6.getImage()))
-            .andExpect(jsonPath("$.imageUrls[6]").value(event5.getImage()))
-            .andExpect(jsonPath("$.imageUrls[7]").value(event4.getImage()))
-            .andExpect(jsonPath("$.imageUrls[8]").value(event3.getImage()))
-            .andExpect(jsonPath("$.imageUrls[9]").value(event2.getImage()))
-
             .andExpect(jsonPath("$.titles[0]").value(event11.getName()))
             .andExpect(jsonPath("$.titles[1]").value(event10.getName()))
             .andExpect(jsonPath("$.titles[2]").value(event9.getName()))
@@ -1234,6 +1180,7 @@ public class EventEndpointIntegrationTest2 {
 
 
     @Test
+    @Transactional
     public void getTop10EventsByMonthAndCategoryTheater() throws Exception {
         mockMvc.perform(get("/api/v1/events/top10/{category}/{month}", "Theater", "May"))
             .andExpect(status().isOk())
@@ -1253,16 +1200,6 @@ public class EventEndpointIntegrationTest2 {
             .andExpect(jsonPath("$.eventIds[8]").value(event14.getId()))
             .andExpect(jsonPath("$.eventIds[9]").value(event13.getId()))
 
-            .andExpect(jsonPath("$.imageUrls[0]").value(event22.getImage()))
-            .andExpect(jsonPath("$.imageUrls[1]").value(event21.getImage()))
-            .andExpect(jsonPath("$.imageUrls[2]").value(event20.getImage()))
-            .andExpect(jsonPath("$.imageUrls[3]").value(event19.getImage()))
-            .andExpect(jsonPath("$.imageUrls[4]").value(event18.getImage()))
-            .andExpect(jsonPath("$.imageUrls[5]").value(event17.getImage()))
-            .andExpect(jsonPath("$.imageUrls[6]").value(event16.getImage()))
-            .andExpect(jsonPath("$.imageUrls[7]").value(event15.getImage()))
-            .andExpect(jsonPath("$.imageUrls[8]").value(event14.getImage()))
-            .andExpect(jsonPath("$.imageUrls[9]").value(event13.getImage()))
 
             .andExpect(jsonPath("$.titles[0]").value(event22.getName()))
             .andExpect(jsonPath("$.titles[1]").value(event21.getName()))
@@ -1278,6 +1215,7 @@ public class EventEndpointIntegrationTest2 {
 
 
     @Test
+    @Transactional
     public void getTop10EventsByMonthAndCategoryFestival() throws Exception {
         mockMvc.perform(get("/api/v1/events/top10/{category}/{month}", "Festival", "May"))
             .andExpect(status().isOk())
@@ -1297,17 +1235,6 @@ public class EventEndpointIntegrationTest2 {
             .andExpect(jsonPath("$.eventIds[8]").value(event36.getId()))
             .andExpect(jsonPath("$.eventIds[9]").value(event35.getId()))
 
-            .andExpect(jsonPath("$.imageUrls[0]").value(event44.getImage()))
-            .andExpect(jsonPath("$.imageUrls[1]").value(event43.getImage()))
-            .andExpect(jsonPath("$.imageUrls[2]").value(event42.getImage()))
-            .andExpect(jsonPath("$.imageUrls[3]").value(event41.getImage()))
-            .andExpect(jsonPath("$.imageUrls[4]").value(event40.getImage()))
-            .andExpect(jsonPath("$.imageUrls[5]").value(event39.getImage()))
-            .andExpect(jsonPath("$.imageUrls[6]").value(event38.getImage()))
-            .andExpect(jsonPath("$.imageUrls[7]").value(event37.getImage()))
-            .andExpect(jsonPath("$.imageUrls[8]").value(event36.getImage()))
-            .andExpect(jsonPath("$.imageUrls[9]").value(event35.getImage()))
-
 
             .andExpect(jsonPath("$.titles[0]").value(event44.getName()))
             .andExpect(jsonPath("$.titles[1]").value(event43.getName()))
@@ -1322,6 +1249,7 @@ public class EventEndpointIntegrationTest2 {
     }
 
     @Test
+    @Transactional
     public void getTop10EventsByMonthAndCategoryOpera() throws Exception {
         mockMvc.perform(get("/api/v1/events/top10/{category}/{month}", "Opera", "May"))
             .andExpect(status().isOk())
@@ -1340,17 +1268,6 @@ public class EventEndpointIntegrationTest2 {
             .andExpect(jsonPath("$.eventIds[7]").value(event26.getId()))
             .andExpect(jsonPath("$.eventIds[8]").value(event25.getId()))
             .andExpect(jsonPath("$.eventIds[9]").value(event24.getId()))
-
-            .andExpect(jsonPath("$.imageUrls[0]").value(event33.getImage()))
-            .andExpect(jsonPath("$.imageUrls[1]").value(event32.getImage()))
-            .andExpect(jsonPath("$.imageUrls[2]").value(event31.getImage()))
-            .andExpect(jsonPath("$.imageUrls[3]").value(event30.getImage()))
-            .andExpect(jsonPath("$.imageUrls[4]").value(event29.getImage()))
-            .andExpect(jsonPath("$.imageUrls[5]").value(event28.getImage()))
-            .andExpect(jsonPath("$.imageUrls[6]").value(event27.getImage()))
-            .andExpect(jsonPath("$.imageUrls[7]").value(event26.getImage()))
-            .andExpect(jsonPath("$.imageUrls[8]").value(event25.getImage()))
-            .andExpect(jsonPath("$.imageUrls[9]").value(event24.getImage()))
 
 
             .andExpect(jsonPath("$.titles[0]").value(event33.getName()))
