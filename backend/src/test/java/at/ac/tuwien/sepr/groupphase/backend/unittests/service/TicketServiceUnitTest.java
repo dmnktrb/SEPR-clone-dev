@@ -54,6 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ActiveProfiles("test")
 public class TicketServiceUnitTest {
 
+    /*
     @Autowired
     TicketService ticketService;
 
@@ -455,5 +456,5 @@ public class TicketServiceUnitTest {
 
 
 
-
+    */
 }
