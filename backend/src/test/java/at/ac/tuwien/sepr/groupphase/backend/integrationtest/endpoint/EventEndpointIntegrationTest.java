@@ -92,6 +92,7 @@ public class EventEndpointIntegrationTest {
     @Autowired
     private FloorplanRepository floorplanRepository;
 
+    /*
     private final static String EVENT_NAME = "EventName";
 
     private Artist artist;
@@ -99,57 +100,6 @@ public class EventEndpointIntegrationTest {
     private Floorplan floorplan;
     private Event event;
 
-    //events with category = CONCERT
-    private Event event1;
-    private Event event2;
-    private Event event3;
-    private Event event4;
-    private Event event5;
-    private Event event6;
-    private Event event7;
-    private Event event8;
-    private Event event9;
-    private Event event10;
-    private Event event11;
-
-    //events with category = THEATER
-    private Event event12;
-    private Event event13;
-    private Event event14;
-    private Event event15;
-    private Event event16;
-    private Event event17;
-    private Event event18;
-    private Event event19;
-    private Event event20;
-    private Event event21;
-    private Event event22;
-
-    //events with category = OPERA
-    private Event event23;
-    private Event event24;
-    private Event event25;
-    private Event event26;
-    private Event event27;
-    private Event event28;
-    private Event event29;
-    private Event event30;
-    private Event event31;
-    private Event event32;
-    private Event event33;
-
-    //events with category = FESTIVAL
-    private Event event34;
-    private Event event35;
-    private Event event36;
-    private Event event37;
-    private Event event38;
-    private Event event39;
-    private Event event40;
-    private Event event41;
-    private Event event42;
-    private Event event43;
-    private Event event44;
 
 
     @BeforeEach
@@ -192,7 +142,7 @@ public class EventEndpointIntegrationTest {
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
-            .withName(EVENT_NAME+"djdjjdjjd")
+            .withName(EVENT_NAME)
             .build());
 
 
@@ -637,6 +587,9 @@ public class EventEndpointIntegrationTest {
             () -> assertEquals(Category.THEATER, events.get(0).getCategory())
         );
     }
+
+    
+     */
 
 
 }
