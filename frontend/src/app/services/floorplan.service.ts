@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
+import { FloorplanListDto } from '../dtos/floorplanListDto';
 
 
 @Injectable({
@@ -39,5 +40,12 @@ export class FloorplanService {
    */
   setLocationName(id: number, locationName: string): Observable<void> {
     return this.httpClient.put<void>(`${this.floorplanBaseUri}/${id}/locationName`, locationName);
+  }
+
+  /**
+    * Loads all floorplans from the backend.
+  */
+  getAllFloorplans() {
+    return this.httpClient.get<FloorplanListDto[]>(this.floorplanBaseUri);  
   }
 }
