@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewPerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MinimalEventInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceSeatingPlanDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
@@ -94,6 +95,12 @@ public class PerformanceMapper {
         );
     }
 
+    /**
+     * Converts a {@Link CreateNewPerformanceDto} Dto into a {@Link Performace}.
+     *
+     * @param dto the dto which should be converted into the entity
+     * @return the converted {@Link Performance}
+     */
     public Performance createNewPerformanceDtoToPerformance(CreateNewPerformanceDto dto) throws IllegalArgumentException, NotFoundException {
         if (dto == null) {
             return null;
@@ -136,5 +143,29 @@ public class PerformanceMapper {
         }
 
         return performance;
+    }
+
+    /**
+     * Converts a {@Link Performance} entity into a {@Link PerformanceSeatingPlanDto}.
+     *
+     * @param p the performance entity to convert
+     * @param numCols the number of cols the floor of the performance has
+     * @param numRows the number of rows the floor of the performance has
+     * @return the converted {@Link PerformanceSeatingPlanDto}
+     */
+    public PerformanceSeatingPlanDto performanceToPerformanceSeatingPlanDto(Performance p, int numCols, int numRows) {
+        return new PerformanceSeatingPlanDto(
+            p.getEvent().getName(),
+            p.getStartDate(),
+            p.getEndDate(),
+            p.getVenue().toString(),
+            p.getFloorplan().getName(),
+            p.getEconomicalPrice(),
+            p.getStandardPrice(),
+            p.getVipPrice(),
+            p.getStandingPrice(),
+            numCols,
+            numRows
+        );
     }
 }

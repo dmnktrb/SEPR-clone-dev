@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MinimalEventInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceSeatingPlanDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.PerformanceMapper;
@@ -15,6 +16,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.PerformanceValidator;
@@ -27,6 +29,7 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 @Service
@@ -40,15 +43,17 @@ public class PerformanceServiceImpl implements PerformanceService {
     private final EventRepository eventRepository;
     private final VenueRepository venueRepository;
     private final FloorplanRepository floorplanRepository;
+    private final SeatRepository seatRepository;
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     @Autowired
     public PerformanceServiceImpl(
         PerformanceRepository performanceRepository,
-         PerformanceMapper performanceMapper, EventMapper eventMapper,
-         PerformanceValidator validator, EventRepository eventRepository,
-         VenueRepository venueRepository,
-         FloorplanRepository floorplanRepository
+        PerformanceMapper performanceMapper, EventMapper eventMapper,
+        PerformanceValidator validator, EventRepository eventRepository,
+        VenueRepository venueRepository,
+        FloorplanRepository floorplanRepository,
+        SeatRepository seatRepository
     ) {
 
         this.performanceRepository = performanceRepository;
@@ -58,6 +63,7 @@ public class PerformanceServiceImpl implements PerformanceService {
         this.eventRepository = eventRepository;
         this.venueRepository = venueRepository;
         this.floorplanRepository = floorplanRepository;
+        this.seatRepository = seatRepository;
     }
 
     @Override
@@ -119,4 +125,16 @@ public class PerformanceServiceImpl implements PerformanceService {
         return result;
     }
 
+    @Override
+    public PerformanceSeatingPlanDto getPerformanceSeatSelectionInfos(Long performanceId) throws NotFoundException {
+        Performance performance = performanceRepository.findById(performanceId).orElseThrow(
+            () -> new NotFoundException("Performance not found")
+        );
+        Long floorplanId = performance.getFloorplan().getId();
+
+        int nrOfRows = seatRepository.findMaxRowNrByFloorplanId(floorplanId);
+        int nrOfCols = seatRepository.findMaxColNrByFloorplanId(floorplanId);
+
+        return performanceMapper.performanceToPerformanceSeatingPlanDto(performance, nrOfCols, nrOfRows);
+    }
 }

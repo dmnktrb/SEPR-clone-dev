@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceSeatingPlanDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
@@ -91,8 +92,8 @@ public class PerformanceEndpoint {
     @PermitAll
     @GetMapping("/{performanceId}/seats")
     @Operation(
-        summary = "Get seating information for a performance",
-        description = "Retrieves all seat information (row, column, status) for a specific performance"
+        summary = "Get seating information for a performance (which seats are already booked/reserved)",
+        description = "Retrieves all seat information (row, column, status) for already gone seats (booked/reserved) for a specific performance"
     )
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200",  description = "Successfully retrieved seat information",
@@ -119,4 +120,16 @@ public class PerformanceEndpoint {
 
         return ResponseEntity.ok(seats);
     }
+
+    @PermitAll
+    @GetMapping("/{performanceId}/seatinfo")
+    @Operation(
+        summary = "Get information for a performance (name, prices, ...)",
+        description = "Retreives all the neccesary information about a performance, this is the infos that will be displayed on the seat selection page"
+    )
+    public ResponseEntity<PerformanceSeatingPlanDto> getPerformanceSeatSelectionInfos(
+        @PathVariable("performanceId") Long performanceId) {
+        return ResponseEntity.ok(performanceService.getPerformanceSeatSelectionInfos(performanceId));
+    }
+
 }
