@@ -290,6 +290,7 @@ public class TicketServiceImpl implements TicketService {
     public void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException {
         LOGGER.info("Removing tickets based order id {}", orderId);
         AtomicLong changeInPrice = new AtomicLong(0);
+        this.orderService.validateOrder(orderId);
         PaymentStatus paymentStatus = ticketRepository.getPaymentStatusesByOrderId(orderId).getFirst();
         ticketIds.forEach(ticketId -> {
             try {

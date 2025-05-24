@@ -729,6 +729,10 @@ class TicketEndpointIntegrationTest {
         String expectedPrefix = start.truncatedTo(ChronoUnit.MINUTES)
             .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
 
+        LocalDateTime start = ticket.getPerformance().getStartDate();
+        String expectedPrefix = start.truncatedTo(ChronoUnit.MINUTES)
+            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
+
         mockMvc.perform(post("/api/v1/tickets/search")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(searchDto)))
@@ -798,6 +802,15 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$.length()").value(1))
             .andExpect(jsonPath("$[0].order[0].price").value(ticket.getPrice()))
+            .andExpect(jsonPath("$[0].order[0].seatCategory")
+                .value(ticket.getSeat().getSeatCategory().toString()))
+            .andExpect(jsonPath("$[0].totalPriceOrder")
+                .value(ticket.getOrder().getPrice()))
+            .andExpect(jsonPath("$[0].eventName")
+                .value(ticket.getPerformance().getEvent().getName()))
+            .andExpect(jsonPath("$[0].performanceDate", startsWith(expectedPrefix)))
+            .andExpect(jsonPath("$[0].paymentStatusEnum")
+                .value(ticket.getPaymentStatus().toString()));
             .andExpect(jsonPath("$[0].order[0].seatCategory")
                 .value(ticket.getSeat().getSeatCategory().toString()))
             .andExpect(jsonPath("$[0].totalPriceOrder")
@@ -1093,8 +1106,7 @@ class TicketEndpointIntegrationTest {
     @ParameterizedTest
     @ValueSource(strings = {"ALL", "PAYED", "CANCELLED", "RESERVED"})
     @WithMockUser(username = "user@example.com", roles = {"USER"})
-    @Transactional
-    void searchTickets_DatabaseNotFilledValidCategory_returns200(String category) throws Exception {
+    void searchTickets_ValidCategory_returns200(String category) throws Exception {
         SearchMyTicketsDto searchDto = new SearchMyTicketsDto(
             "user@example.com",
             "Testing",
