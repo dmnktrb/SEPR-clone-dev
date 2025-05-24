@@ -5,6 +5,7 @@ import {SeatDto, SeatInfoDto} from 'src/app/dtos/SeatDto';
 import {PerformanceService} from "../../services/performance.service";
 import {userDataDto} from "../../dtos/userDataDto";
 import {ActivatedRoute, Router} from "@angular/router";
+import {CreateTicketDto, ticketDto} from "../../dtos/ticketDto";
 
 @Component({
   selector: 'app-seatselection',
@@ -19,7 +20,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
   private seatPrices: { [key: string]: number } = {
     'VIP': 330,
-    'Sta': 220,
+    'STANDARD': 220,
     'Eco': 110,
     'Standing': 30,
   };
@@ -108,7 +109,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
               col: realCol,
               selected: false,
               occupied: this.seatSet.has(`${row+1}-${realCol+1}`),
-              type: row < 3 ? 'VIP' : row < 7 ? 'Sta' : 'Eco',
+              type: row < 3 ? 'VIP' : row < 7 ? 'STANDARD' : 'Eco',
             };
           })
         );
@@ -159,7 +160,6 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       // Entfernen, falls vorhanden
       this.selectedSeats = this.selectedSeats.filter(s => s !== seat);
     }
-
     this.renderSeats();
   }
 
@@ -202,7 +202,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
             case 'VIP':
               seatDiv.classList.add('bg-[#FFD700]', 'hover:bg-purple-300', 'cursor-pointer');
               break;
-            case 'Sta':
+            case 'STANDARD':
               seatDiv.classList.add('bg-green-300', 'hover:bg-purple-300', 'cursor-pointer');
               break;
             case 'Eco':
@@ -276,5 +276,29 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
       this.seatContainer!.appendChild(rowDiv);
     });
+  }
+
+  onBuyTickets(){
+    if(this.selectedSeats.length > 0){
+      let toCreate: ticketDto[] = []
+
+      this.selectedSeats.forEach(seat => {
+
+          const seatAsTicket: ticketDto = {
+            performanceId: Number(this.route.snapshot.paramMap.get('performanceId')),
+            seatRowNumber: seat.row,
+            seatColNumber: seat.col,
+            seatCategory: seat.type,
+            price: this.seatPrices[seat.type]
+          };
+          toCreate.push(seatAsTicket);
+      });
+      if (toCreate.length == 0) {
+        console.log("Error, creating tickets failed")
+      } else {
+        sessionStorage.setItem('tickets', JSON.stringify(toCreate));
+        this.router.navigate(['/checkout']);
+      }
+    }
   }
 }

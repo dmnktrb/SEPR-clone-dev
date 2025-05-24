@@ -60,48 +60,7 @@ export class Checkout implements OnInit {
     /**
      * hardcoded tickets to display
      */
-    tickets: ticketDto[] = [
-        {
-            id: 1,
-            performanceId: 1,
-            seatCategory: 'Premium',
-            seatColNumber: 5,
-            seatRowNumber: 3,
-            price: 4999
-        },
-        {
-            id: 2,
-            performanceId: 1,
-            seatCategory: 'Standard',
-            seatColNumber: 8,
-            seatRowNumber: 6,
-            price: 2999
-        },
-        {
-            id: 3,
-            performanceId: 1,
-            seatCategory: 'Economy',
-            seatColNumber: 2,
-            seatRowNumber: 10,
-            price: 1999
-        },
-        {
-            id: 4,
-            performanceId: 1,
-            seatCategory: 'Premium',
-            seatColNumber: 1,
-            seatRowNumber: 1,
-            price: 5999
-        },
-        {
-            id: 5,
-            performanceId: 1,
-            seatCategory: 'Standard',
-            seatColNumber: 6,
-            seatRowNumber: 4,
-            price: 2499
-        }
-    ];
+    tickets: ticketDto[] = []
     /**
      * Card currenctly selected
      */
@@ -126,6 +85,11 @@ export class Checkout implements OnInit {
     ) { }
 
     ngOnInit() {
+        const raw = sessionStorage.getItem('tickets');
+        console.log(raw)
+        this.tickets = raw ? JSON.parse(raw) : [];
+        sessionStorage.removeItem('tickets');
+
         this.loadCards()
         this.startSelectionTimer();
     }
@@ -262,7 +226,7 @@ export class Checkout implements OnInit {
     /**
      * Used to buy tickets, not yet fully implemented
      */
-    submitSelectedCard(): void {
+    buyTickets(): void {
         if (!this.selectedCardId) {
             alert('Please choose a cart first');
             return;
@@ -278,13 +242,11 @@ export class Checkout implements OnInit {
                     saveCard: false
                 };
                 console.log(purchaseTicketsDto);
-                /**
                  this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
                     next: (response) => {
                         this.uuids = response.uuids
                     }
-                })
-                 */
+                });
             }
         })
     }
