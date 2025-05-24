@@ -42,7 +42,6 @@ public class CancellationReceiptServiceImpl implements CancellationReceiptServic
         cancellationReceipt.setInvoiceCancellationDate(LocalDateTime.now());
         this.receiptCancellationRepository.save(cancellationReceipt);
 
-        System.out.println("help1");
         List<TicketDto> orders = this.receiptRepository.findTicketDtosByOrderId(orderId);
         InvoiceProjection invoice = this.receiptRepository.findInvoiceByOrderId(orderId);
 
@@ -80,14 +79,6 @@ public class CancellationReceiptServiceImpl implements CancellationReceiptServic
         LocalDateTime cutoffDate = LocalDateTime.now().minusYears(3);
 
         receiptRepository.deleteReceiptsOlderThanWithoutCancellation(cutoffDate);
-
-        List<Long> receiptIdsToDelete = receiptRepository.findReceiptIdsWithLatestCancellationOlderThan(cutoffDate);
-
-        if (!receiptIdsToDelete.isEmpty()) {
-            receiptCancellationRepository.deleteCancellationReceiptsByReceiptIds(receiptIdsToDelete);
-            receiptRepository.deleteReceiptsByIds(receiptIdsToDelete);
-        }
-
-        receiptCancellationRepository.deleteOldCancellationReceiptsExceptLatest(cutoffDate);
+        receiptCancellationRepository.deleteOldCancellationReceipts(cutoffDate);
     }
 }

@@ -6,6 +6,7 @@ import {PerformanceService} from "../../services/performance.service";
 import {userDataDto} from "../../dtos/userDataDto";
 import {ActivatedRoute, Router} from "@angular/router";
 import { PerformanceSeatingSelectionInfoDto } from 'src/app/dtos/performanceSeatingSelectionInfoDto';
+import {CreateTicketDto, ticketDto} from "../../dtos/ticketDto";
 
 @Component({
   selector: 'app-seatselection',
@@ -22,7 +23,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
   private seatPrices: { [key: string]: number } = {
     'VIP': 330,
-    'Sta': 220,
+    'STANDARD': 220,
     'Eco': 110,
     'Standing': 30,
   };
@@ -205,7 +206,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     if (row < rowThird) {
       return 'VIP';
     } else if (row < rowThird * 2) {
-      return 'Sta';
+      return 'STANDARD';
     } else {
       return 'Eco';
     }
@@ -252,7 +253,6 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       this.selectedSeats = this.selectedSeats.filter(s => s !== seat);
       this.price -= this.seatPrices[seat.type];
     }
-
     this.renderSeats();
   }
 
@@ -279,7 +279,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
   private setupSeatPrices(info: PerformanceSeatingSelectionInfoDto): void {
     this.seatPrices = {
       'VIP': info.vipPrice / 100,
-      'Sta': info.standardPrice / 100,
+      'STANDARD': info.standardPrice / 100,
       'Eco': info.economicalPrice / 100,
       'Standing': info.standingPrice / 100,
     };
@@ -323,7 +323,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
             case 'VIP':
               seatDiv.classList.add('bg-[#FFD700]', 'hover:bg-purple-300', 'cursor-pointer');
               break;
-            case 'Sta':
+            case 'STANDARD':
               seatDiv.classList.add('bg-green-300', 'hover:bg-purple-300', 'cursor-pointer');
               break;
             case 'Eco':
@@ -398,5 +398,29 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       this.seatContainer!.appendChild(rowDiv);
     });
 
+  }
+
+  onBuyTickets(){
+    if(this.selectedSeats.length > 0){
+      let toCreate: ticketDto[] = []
+
+      this.selectedSeats.forEach(seat => {
+
+          const seatAsTicket: ticketDto = {
+            performanceId: Number(this.route.snapshot.paramMap.get('performanceId')),
+            seatRowNumber: seat.row,
+            seatColNumber: seat.col,
+            seatCategory: seat.type,
+            price: this.seatPrices[seat.type]
+          };
+          toCreate.push(seatAsTicket);
+      });
+      if (toCreate.length == 0) {
+        console.log("Error, creating tickets failed")
+      } else {
+        sessionStorage.setItem('tickets', JSON.stringify(toCreate));
+        this.router.navigate(['/checkout']);
+      }
+    }
   }
 }

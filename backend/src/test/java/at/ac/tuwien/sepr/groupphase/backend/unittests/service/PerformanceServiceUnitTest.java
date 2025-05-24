@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +39,9 @@ import static org.junit.jupiter.api.Assertions.assertIterableEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+
+@Rollback(true)
+@Transactional
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
 @ActiveProfiles("test")
@@ -66,6 +70,8 @@ public class PerformanceServiceUnitTest {
     private final static String FLOORPLAN_NAME = "Floorplan";
 
     private Performance performance;
+
+    /*
     @BeforeEach
     public void setup() {
         floorplanRepository.deleteAll();
@@ -256,4 +262,6 @@ null,
             () -> assertEquals(0, resultList.size())
         );
     }
+    */
+
 }

@@ -73,13 +73,16 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
     @Query("SELECT o.user FROM Order o WHERE o.id = :orderId")
     ApplicationUser findUserByOrderId(@Param("orderId") Long orderId);
 
-    @Modifying
+    @Modifying(clearAutomatically = true)
     @Query("""
         DELETE FROM Receipt r
         WHERE r.invoiceDate < :cutoffDate
-        AND r.id NOT IN (SELECT cr.receipt.id FROM CancellationReceipt cr)
+        AND NOT EXISTS (
+            SELECT 1 FROM CancellationReceipt cr WHERE cr.receipt.id = r.id
+        )
         """)
-     void deleteReceiptsOlderThanWithoutCancellation(@Param("cutoffDate") LocalDateTime cutoffDate);
+    void deleteReceiptsOlderThanWithoutCancellation(@Param("cutoffDate") LocalDateTime cutoffDate);
+
 
 
     @Query("""

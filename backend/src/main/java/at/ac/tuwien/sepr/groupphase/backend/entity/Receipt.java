@@ -186,6 +186,7 @@ public class Receipt {
         private ApplicationUser user;
         private Order order;
         private OrderType orderType;
+        private LocalDateTime invoiceDate;
 
         private ReceiptBuilder() {
         }
@@ -196,6 +197,12 @@ public class Receipt {
 
         public ReceiptBuilder withReceiptId(Long receiptId) {
             this.receiptId = receiptId;
+            return this;
+        }
+
+
+        public ReceiptBuilder withInvoiceDate(LocalDateTime invoiceDate) {
+            this.invoiceDate = invoiceDate;
             return this;
         }
 
@@ -220,6 +227,7 @@ public class Receipt {
             receipt.setId(receiptId);
             receipt.setUser(user);
             receipt.setOrder(order);
+            receipt.setReceiptDate(invoiceDate);
             receipt.setOrderType(orderType);
             return receipt;
         }
