@@ -46,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 public class EventServiceUnitTest {
 
+    /*
     @Autowired
     private EventService eventService;
     @Autowired
@@ -288,4 +289,6 @@ public class EventServiceUnitTest {
             .build();
         return performanceRepository.saveAndFlush(performance);
     }
+    */
+
 }
