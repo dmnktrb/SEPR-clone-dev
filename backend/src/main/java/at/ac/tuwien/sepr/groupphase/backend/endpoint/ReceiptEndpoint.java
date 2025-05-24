@@ -30,8 +30,7 @@ public class ReceiptEndpoint {
         this.receiptCancelService = receiptCancelService;
     }
 
-    //@Secured("ROLE_USER")
-    @PermitAll
+    @Secured("ROLE_USER")
     @PostMapping("/invoice/{orderId}")
     @Operation(summary = "Get list of newsPage without details", security = @SecurityRequirement(name = "apiKey"))
     public ResponseEntity<InvoiceDto> fetchCreateInvoiceByOrderId(@PathVariable("orderId") Long orderId) {
@@ -39,8 +38,7 @@ public class ReceiptEndpoint {
         return ResponseEntity.ok(invoiceDto);
     }
 
-    //@Secured("ROLE_USER")
-    @PermitAll
+    @Secured("ROLE_USER")
     @PostMapping("/invoice/cancellation/{orderId}")
     public ResponseEntity<InvoiceCancellationDto> fetchCreateInvoiceCancellationByOrderId(@PathVariable("orderId") Long orderId) {
         InvoiceCancellationDto invoiceCancellationDto = this.receiptCancelService.fetchCreateInvoiceCancellationByOrderId(orderId);

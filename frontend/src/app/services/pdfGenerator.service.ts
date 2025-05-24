@@ -144,6 +144,7 @@ export class PdfGeneratorService {
 
     doc.setFont("helvetica", "normal");
     let taxY = finalY + 24;
+
     Object.entries(taxByPrice).forEach(([price, tax]) => {
       doc.text(`USt. 20% (${Number(price).toFixed(2)} €):`, 163, taxY, {
         align: "right",
@@ -153,8 +154,8 @@ export class PdfGeneratorService {
     });
 
     doc.setFont("helvetica", "bold");
-    doc.text("Total:", 163, finalY + 30, { align: "right" });
-    doc.text(`€ ${InvoiceDto?.totalPrice}`, 185, finalY + 30, {
+    doc.text("Total:", 163, taxY, { align: "right" });
+    doc.text(`€ ${InvoiceDto?.totalPrice}`, 185, taxY, {
       align: "right",
     });
 
@@ -328,8 +329,8 @@ export class PdfGeneratorService {
     });
 
     doc.setFont("helvetica", "bold");
-    doc.text("Total:", 163, finalY + 30, { align: "right" });
-    doc.text(`- € ${InvoiceCancellationDto?.totalPrice}`, 185, finalY + 30, {
+    doc.text("Total:", 163, taxY, { align: "right" });
+    doc.text(`- € ${InvoiceCancellationDto?.totalPrice}`, 185, taxY, {
       align: "right",
     });
 

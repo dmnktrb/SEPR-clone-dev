@@ -4,15 +4,12 @@ import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewEventDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewPerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import at.ac.tuwien.sepr.groupphase.backend.entity.*;
 import at.ac.tuwien.sepr.groupphase.backend.repository.*;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 
 import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.EVENT_BASE_URI;
-import static at.ac.tuwien.sepr.groupphase.backend.type.Category.THEATER;
+import static at.ac.tuwien.sepr.groupphase.backend.type.Category.*;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
@@ -34,12 +31,15 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 
+import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -47,12 +47,13 @@ import java.util.List;
 import java.time.LocalDate;
 import java.util.stream.Collectors;
 
-import static at.ac.tuwien.sepr.groupphase.backend.type.Category.CONCERT;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@Rollback(true)
+@Transactional
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -98,6 +99,59 @@ public class EventEndpointIntegrationTest {
     private Floorplan floorplan;
     private Event event;
 
+    //events with category = CONCERT
+    private Event event1;
+    private Event event2;
+    private Event event3;
+    private Event event4;
+    private Event event5;
+    private Event event6;
+    private Event event7;
+    private Event event8;
+    private Event event9;
+    private Event event10;
+    private Event event11;
+
+    //events with category = THEATER
+    private Event event12;
+    private Event event13;
+    private Event event14;
+    private Event event15;
+    private Event event16;
+    private Event event17;
+    private Event event18;
+    private Event event19;
+    private Event event20;
+    private Event event21;
+    private Event event22;
+
+    //events with category = OPERA
+    private Event event23;
+    private Event event24;
+    private Event event25;
+    private Event event26;
+    private Event event27;
+    private Event event28;
+    private Event event29;
+    private Event event30;
+    private Event event31;
+    private Event event32;
+    private Event event33;
+
+    //events with category = FESTIVAL
+    private Event event34;
+    private Event event35;
+    private Event event36;
+    private Event event37;
+    private Event event38;
+    private Event event39;
+    private Event event40;
+    private Event event41;
+    private Event event42;
+    private Event event43;
+    private Event event44;
+
+
     @BeforeEach
     public void setup() {
         applicationUserRepository.deleteAll();
@@ -132,18 +186,21 @@ public class EventEndpointIntegrationTest {
             .build()
         );
 
-        event = Event.EventBuilder.anEvent()
+
+        event = eventRepository.save( Event.EventBuilder.anEvent()
             .withCategory(CONCERT)
             .withDescription("Example Description")
             .withStartDate(LocalDate.now().minusMonths(2))
             .withEndDate(LocalDate.now().plusMonths(2))
             .withName(EVENT_NAME)
-            .build();
+            .build());
 
-        event = eventRepository.save(event);
+
     }
 
+
     @Test
+    @Transactional
     public void givenValidEvents_whenFilteringWithNoParams_givesBackAllEvents() throws Exception {
         Venue venue1 = Venue.VenueBuilder.aVenue()
             .withName("Example1")
@@ -202,6 +259,7 @@ public class EventEndpointIntegrationTest {
     }
 
     @Test
+    @Transactional
     public void givenValidEvents_whenFilteringWithParams_givesBackFittingEvents() throws Exception {
         Venue venue1 = Venue.VenueBuilder.aVenue()
             .withName("Example1")
@@ -237,7 +295,7 @@ public class EventEndpointIntegrationTest {
         event1 = eventRepository.save(event1);
 
         MvcResult mvcResult = mockMvc.perform(get(EVENT_BASE_URI + "/upcoming/search/events")
-            .param("type", "Theater")
+                .param("type", "Theater")
             )
             .andExpect(status().isOk())
             .andReturn();
@@ -263,6 +321,7 @@ public class EventEndpointIntegrationTest {
     }
 
     @Test
+    @Transactional
     public void givenValidEvents_whenFilteringForEventsWithParamsThatDontFitAnyEvent_givesBackEmptyList() throws Exception {
         MvcResult mvcResult = mockMvc.perform(get(EVENT_BASE_URI + "/upcoming/search/events")
                 .param("duration", "-100")
@@ -301,6 +360,7 @@ public class EventEndpointIntegrationTest {
             () -> assertTrue(responseList.isEmpty())
         );
     }
+
     @Test
     public void givenAdminUser_whenCreatingValidEvent_thenEventIsCreated() throws Exception {
         //For event creation, the db should be fresh so @beforeeach has to be reset
@@ -356,7 +416,7 @@ public class EventEndpointIntegrationTest {
                 .file(imageFile)
                 .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken("admin@email.com", roles))
                 .contentType(MediaType.MULTIPART_FORM_DATA))
-                .andExpect(status().isNoContent());
+            .andExpect(status().isNoContent());
 
         List<Event> events = eventRepository.findAll();
         assertAll(
@@ -368,6 +428,7 @@ public class EventEndpointIntegrationTest {
     }
 
     @Test
+    @Transactional
     public void givenNonAdminUser_whenCreatingEvent_thenAccessDenied() throws Exception {
 
         //For event creation, the db should be fresh so @beforeeach has to be reset
@@ -421,6 +482,7 @@ public class EventEndpointIntegrationTest {
     }
 
     @Test
+    @Transactional
     public void givenNoAuthentication_whenCreatingEvent_thenUnauthorized() throws Exception {
 
         //For event creation, the db should be fresh so @beforeeach has to be reset
@@ -470,6 +532,7 @@ public class EventEndpointIntegrationTest {
     }
 
     @Test
+    @Transactional
     public void givenInvalidEventData_whenCreatingEvent_thenBadRequest() throws Exception {
 
         //For event creation, the db should be fresh so @beforeeach has to be reset
@@ -510,6 +573,7 @@ public class EventEndpointIntegrationTest {
     }
 
     @Test
+    @Transactional
     public void givenEventWithImage_whenCreatingEvent_thenEventIsCreatedWithImage() throws Exception {
         //for event creation, the db should be fresh so @beforeeach has to be reset
         eventRepository.deleteAll();
