@@ -12,11 +12,14 @@ import java.time.LocalDateTime;
  */
 public record PerformanceInfoDto(
     @NotNull Long performanceId,
-    @NotNull LocalDateTime startDate,
+    @NotNull String title,
+    @NotNull LocalDateTime date, //startDate
     @NotNull LocalDateTime endDate,
-    @Min(0) Long price,
-    @NotNull Long eventId,
-    @NotNull Long venueId,
-    @NotBlank String fullText
-
+    @Min(0) Long minAvailablePrice,
+    @NotNull String venue,
+    @NotNull String floorplanName,
+    @NotNull Long economicalPrice,
+    @NotNull Long standardPrice,
+    @NotNull Long vipPrice,
+    @NotNull Long standingPrice
 ) {}

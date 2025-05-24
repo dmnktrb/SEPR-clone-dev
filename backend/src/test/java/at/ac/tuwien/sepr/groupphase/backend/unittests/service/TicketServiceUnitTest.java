@@ -367,4 +367,87 @@ public class TicketServiceUnitTest {
         assertThrows(NotFoundException.class, () -> ticketService.createReservedTicket(toReserve));
     }
 
+    @Test
+    @Transactional
+    public void createPaidTicket_forAlreadyReservedSeat_throwsValidationException() throws ValidationException {
+        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName(TEST_EVENT_NAME)).getFirst();
+
+        CreateTicketDto createTicketDto1 = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            1,
+            false
+        );
+
+        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
+            "Test Test",
+            5555555555554444L,
+            123L,
+            LocalDate.now().plusYears(2)
+        );
+
+        PurchaseTicketDto toPurchase1 = new PurchaseTicketDto(
+            List.of(createTicketDto1),
+            paymentCardForPaymentDto,
+            false
+        );
+
+        ticketService.createPaidTicket(toPurchase1);
+
+        CreateTicketDto createTicketDto2 = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            1,
+            false
+        );
+
+
+        PurchaseTicketDto toPurchase2 = new PurchaseTicketDto(
+            List.of(createTicketDto2),
+            paymentCardForPaymentDto,
+            false
+        );
+
+        assertThrows(ValidationException.class, () -> ticketService.createPaidTicket(toPurchase2));
+    }
+
+    @Test
+    @Transactional
+    public void createReservedTicket_forAlreadyReservedSeat_throwsValidationException() throws ValidationException {
+        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName(TEST_EVENT_NAME)).getFirst();
+
+        CreateTicketDto createTicketDto1 = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            1,
+            true
+        );
+
+
+        ReserveTicketDto toReserve1 = new ReserveTicketDto(
+            List.of(createTicketDto1)
+        );
+
+        ticketService.createReservedTicket(toReserve1);
+
+        CreateTicketDto createTicketDto2 = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            1,
+            true
+        );
+
+
+        ReserveTicketDto toReserve2 = new ReserveTicketDto(
+            List.of(createTicketDto1)
+        );
+
+        assertThrows(ValidationException.class, () -> ticketService.createReservedTicket(toReserve2));
+    }
+
+
 }

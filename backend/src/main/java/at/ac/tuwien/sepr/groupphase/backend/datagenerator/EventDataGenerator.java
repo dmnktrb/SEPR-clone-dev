@@ -25,9 +25,34 @@ import java.util.List;
 public class EventDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_EVENTS_TO_GENERATE = 32;
-    private static final String TEST_EVENT_NAME = "Test Event";
-    private static final String TEST_DESCRIPTION = "This is a test event description";
+
+    private static final List<String> eventNames = Arrays.asList(
+        "Summer Sound Festival",
+        "Art Basel",
+        "CineNights Open Air",
+        "Jazz in the Park",
+        "Winter Lights",
+        "Food & Wine Weekend",
+        "Urban Poetry Slam",
+        "Global Beats",
+        "Street Art Days",
+        "Mountain Echo Fest"
+    );
+
+    private static final List<String> eventDescriptions = Arrays.asList(
+        "Live music under the stars.",
+        "Contemporary art showcase.",
+        "Outdoor film screenings.",
+        "Smooth tunes and cool vibes.",
+        "Light installations and music.",
+        "Culinary delights and tastings.",
+        "Spoken word and rhythm.",
+        "World music celebration.",
+        "Graffiti and mural tours.",
+        "Alpine music and nature."
+    );
+
+    private static final int NUMBER_OF_EVENTS_TO_GENERATE = eventDescriptions.size();
 
     private final EventRepository eventRepository;
 
@@ -45,7 +70,7 @@ public class EventDataGenerator {
         } else {
             LOGGER.debug("generating {} event entries", NUMBER_OF_EVENTS_TO_GENERATE);
 
-            for (long i = 0; i < NUMBER_OF_EVENTS_TO_GENERATE; i++) {
+            for (int i = 0; i < NUMBER_OF_EVENTS_TO_GENERATE; i++) {
 
                 String imageFileName = "event" + (i + 1) + ".png";
                 byte[] imageBytes = loadImageBytesFromClasspath(imageFileName);
@@ -58,9 +83,9 @@ public class EventDataGenerator {
 
 
                 Event event = Event.EventBuilder.anEvent()
-                    .withName(TEST_EVENT_NAME + " " + i)
+                    .withName(eventNames.get(i))
                     .withCategory(Category.values()[(int) i % Category.values().length])
-                    .withDescription(TEST_DESCRIPTION + " " + i)
+                    .withDescription(eventDescriptions.get(i))
                     .withImage(imageBlob)
                     .withStartDate(LocalDate.now().plusDays(NUMBER_OF_EVENTS_TO_GENERATE - i))
                     .withEndDate(LocalDate.now().plusDays(NUMBER_OF_EVENTS_TO_GENERATE + i + 1))

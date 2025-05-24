@@ -90,7 +90,7 @@ public class PaymentCardEndpoint {
         }
     }
 
-    @Secured("Role_USER")
+    @Secured(value = "ROLE_USER")
     @GetMapping(path = "/{id}")
     @Operation(summary = "Gets a card with a given id")
     public PaymentCardForPaymentDto getCardWithId(@PathVariable("id") Long id) {

@@ -25,37 +25,38 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @param startDate lower bound for the date
      * @param endDate   upper bound for the date
      * @param maxPrice  maximum price the user wants to pay
-     * @param eventId   id of the event the performance should be part of
-     * @param venueId   id of the venue the performance should take place at
+     * @param title     title of the corresponding event
+     * @param hallId    id of the floorplan the performance is taking place at
      * @return all events that match filters
      */
-    @Query("SELECT p from Performance p "
+    @Query
+        ("SELECT p from Performance p "
         + "JOIN p.event e "
         + "JOIN p.venue v "
         + "WHERE (:startDate IS NULL OR p.startDate >= :startDate) "
         + "AND (:endDate IS NULL OR p.endDate <= :endDate) "
-        + "AND (:eventId IS NULL OR e.id = :eventId) "
-        + "AND (:venueId IS NULL OR v.id = :venueId) "
+        + "AND (:title IS NULL OR e.name = :title) "
+        + "AND (:hallId IS NULL OR p.floorplan.id = :hallId) "
         + "AND ("
         + "  ("
         + "    (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDARD) > "
         + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDARD)"
-        + "    AND p.standardPrice <= :maxPrice"
+        + "    AND (:maxPrice IS NULL OR p.standardPrice <= :maxPrice)"
         + "  ) OR "
         + "  ("
         + "    (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP) > "
         + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.VIP)"
-        + "    AND p.vipPrice <= :maxPrice"
+        + "    AND (:maxPrice IS NULL OR p.vipPrice <= :maxPrice)"
         + "  ) OR "
         + "  ("
         + "    (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.ECONOMICAL) > "
         + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.ECONOMICAL)"
-        + "    AND p.economicalPrice <= :maxPrice"
+        + "    AND (:maxPrice IS NULL OR p.economicalPrice <= :maxPrice)"
         + "  ) OR "
         + "  ("
         + "    (SELECT COUNT(s) FROM Seat s WHERE s.floorplan = p.floorplan AND s.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDING) > "
         + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDING)"
-        + "    AND p.standingPrice <= :maxPrice"
+        + "    AND (:maxPrice IS NULL OR p.standingPrice <= :maxPrice)"
         + "  ) "
         + ")"
     )
@@ -63,8 +64,8 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
         @Param("startDate") LocalDateTime startDate,
         @Param("endDate") LocalDateTime endDate,
         @Param("maxPrice") Long maxPrice,
-        @Param("eventId") Long eventId,
-        @Param("venueId") Long venueId
+        @Param("title") String title,
+        @Param("hallId") Long hallId
     );
 
     /**

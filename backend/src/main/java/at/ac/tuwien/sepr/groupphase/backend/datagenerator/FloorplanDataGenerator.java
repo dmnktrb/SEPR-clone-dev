@@ -21,15 +21,27 @@ import org.springframework.transaction.annotation.Transactional;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 @Component
 @DependsOn({"performanceDataGenerator", "venueDataGenerator", "eventDataGenerator"})
 public class FloorplanDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int SEATS_PER_ROW = 20;
-    private static final int ROWS_PER_FLOORPLAN = 10;
-    private static final int AMOUNT_OF_FLOORPLANS = 4;
+
+    private static final List<String> stageNames = List.of(
+        "Stadthalle A",
+        "Stadthalle B",
+        "Festhalle 1",
+        "Festhalle 2",
+        "Konzerthaus West",
+        "Konzerthaus Ost",
+        "Bühne Nord",
+        "Bühne Süd",
+        "Arena Mitte",
+        "Kulturpalast"
+    );
+    private static final int AMOUNT_OF_FLOORPLANS = stageNames.size();
 
     private final SeatRepository seatRepository;
     private final PerformanceRepository performanceRepository;
@@ -59,7 +71,7 @@ public class FloorplanDataGenerator {
 
         for (int i = 0; i < AMOUNT_OF_FLOORPLANS; i++) {
             Floorplan floorplan = Floorplan.FloorplanBuilder.aFloorplan()
-                .withName("Stage" + i)
+                .withName(stageNames.get(i))
                 .build();
 
             floorplanRepository.save(floorplan);
@@ -95,8 +107,14 @@ public class FloorplanDataGenerator {
         LOGGER.debug("Creating seats for floorplan: {}", floorplan.getId());
         List<Seat> seatsToSave = new ArrayList<>();
 
-        for (int row = 1; row <= ROWS_PER_FLOORPLAN; row++) {
-            for (int col = 1; col <= SEATS_PER_ROW; col++) {
+        Random random = new Random();
+        int max = 15;
+        int min = 8;
+        int numRows = random.nextInt((max - min) + 1) + min;
+        int numCols = random.nextInt((max - min) + 1) + min;
+
+        for (int row = 1; row <= numRows; row++) {
+            for (int col = 1; col <= numCols; col++) {
                 SeatCategory category = determineCategory(row);
 
                 Seat seat = Seat.SeatBuilder.aSeat()

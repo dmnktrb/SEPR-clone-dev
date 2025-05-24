@@ -8,6 +8,7 @@ import { RegisterUserDto } from "../dtos/RegisterUserDto";
 import { AuthRequest } from "../dtos/auth-request";
 import { jwtDecode } from "jwt-decode";
 import { PerformanceDto } from "../dtos/performanceDto";
+import {SeatInfoDto} from "../dtos/SeatDto";
 
 @Injectable({
   providedIn: "root",
@@ -42,6 +43,12 @@ export class PerformanceService {
       {
         params,
       }
+    );
+  }
+
+  getPerformanceSeatingInformation(performanceId: number): Observable<SeatInfoDto[]> {
+    return this.httpClient.get<SeatInfoDto[]>(
+      `${this.performanceBaseUri}/${performanceId}/seats`,
     );
   }
 }

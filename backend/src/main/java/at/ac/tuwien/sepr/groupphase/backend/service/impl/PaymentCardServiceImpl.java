@@ -44,6 +44,7 @@ public class PaymentCardServiceImpl implements PaymentCardService {
     }
 
 
+
     @Override
     public List<SavedCardDisplayDto> getCardsOfUser() throws ValidationException {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();

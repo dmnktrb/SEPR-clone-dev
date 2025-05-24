@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Component
@@ -19,14 +20,48 @@ import java.util.List;
 public class VenueDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_VENUES_TO_GENERATE = 5;
-    private static final String TEST_LOCATION_NAME = "Test Venue";
-    private static final String TEST_VENUE_STREET = "Test STREET";
-    private static final String TEST_VENUE_CITY = "Test CITY";
-    private static final long TEST_VENUE_ZIP = 0L;
-    private static final String TEST_VENUE_COUNTRY = "TEST COUNTY";
 
+    private static final List<String> TEST_LOCATION_NAMES = Arrays.asList(
+        "Sydney Opera House",
+        "Royal Albert Hall",
+        "Madison Square Garden",
+        "Wembley Stadium",
+        "Red Rocks Amphitheatre"
+    );
 
+    private static final List<String> TEST_VENUE_STREETS = Arrays.asList(
+        "Bennelong Point",
+        "Kensington Gore",
+        "4 Pennsylvania Plaza",
+        "London HA9 0WS",
+        "18300 W Alameda Pkwy"
+    );
+
+    private static final List<String> TEST_VENUE_CITIES = Arrays.asList(
+        "Sydney",
+        "London",
+        "New York",
+        "London",
+        "Morrison"
+    );
+
+    private static final List<String> TEST_VENUE_ZIP_CODES = Arrays.asList(
+        "2000",
+        "SW7 2AP",
+        "10001",
+        "HA9 0WS",
+        "80465"
+    );
+
+    private static final List<String> TEST_VENUE_COUNTRIES = Arrays.asList(
+        "Australia",
+        "United Kingdom",
+        "United States",
+        "United Kingdom",
+        "United States"
+    );
+
+    private static final int NUMBER_OF_VENUES_TO_GENERATE = TEST_VENUE_COUNTRIES.size();
 
     private final VenueRepository venueRepository;
 
@@ -43,14 +78,14 @@ public class VenueDataGenerator {
             LOGGER.debug("venues already generated");
         } else {
             LOGGER.debug("generating {} venue entries", NUMBER_OF_VENUES_TO_GENERATE);
-            for (long i = 0; i < NUMBER_OF_VENUES_TO_GENERATE; i++) {
+            for (int i = 0; i < NUMBER_OF_VENUES_TO_GENERATE; i++) {
                 Venue venue = Venue.VenueBuilder.aVenue()
                     //.withId(i * (-1) - 1) //start from -1 downwards
-                    .withName(TEST_LOCATION_NAME + " " + i)
-                    .withStreet(TEST_VENUE_STREET + " " + i)
-                    .withCity(TEST_VENUE_CITY + " " + i)
-                    .withZipCode("0" + i)
-                    .withCountry(TEST_VENUE_COUNTRY + " " + i)
+                    .withName(TEST_LOCATION_NAMES.get(i))
+                    .withStreet(TEST_VENUE_STREETS.get(i))
+                    .withCity(TEST_VENUE_CITIES.get(i))
+                    .withZipCode(TEST_VENUE_ZIP_CODES.get(i))
+                    .withCountry(TEST_VENUE_COUNTRIES.get(i))
                     .build();
 
                 LOGGER.debug("saving venue {}", venue);

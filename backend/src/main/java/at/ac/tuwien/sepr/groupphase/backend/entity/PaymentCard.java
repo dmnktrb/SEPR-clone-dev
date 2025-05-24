@@ -52,7 +52,7 @@ public class PaymentCard {
     /**
      * The application user that has this card saved.
      */
-    @ManyToOne(optional = false, cascade = CascadeType.ALL)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "application_user_id")
     private ApplicationUser applicationUser;
 
