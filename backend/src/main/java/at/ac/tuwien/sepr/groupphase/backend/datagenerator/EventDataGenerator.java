@@ -28,40 +28,91 @@ public class EventDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     private static final List<String> eventNames = Arrays.asList(
-        "Summer Sound Festival", "Art Basel", "CineNights Open Air", "Jazz in the Park",
-        "Winter Lights", "Food & Wine Weekend", "Urban Poetry Slam", "Global Beats",
-        "Street Art Days", "Mountain Echo Fest", "Digital Dreams Expo", "BookVerse Fair",
-        "Folk Rhythms Night", "Moonlight Markets", "Oceanic Film Week", "Indie Game Summit",
-        "Nature Photography Camp", "Tech Futures Conference", "DIY Maker Fest", "Vintage Vibes",
-        "Fire & Ice Gala", "Dance Horizons", "Green Earth Gathering", "Robot Rumble",
-        "Midnight Theater", "Historical Reenactment Day", "Astronomy Picnic", "Craft Beer Carnival",
-        "Neon Jungle Night", "Wellness in the Wild", "Carnival of Cultures", "Sculpture by the River",
-        "Sustainable Living Expo", "Fashion Forward Runway", "Experimental Soundscapes",
-        "Island Beats Bash", "The Grand Masquerade", "Legends Comic Con", "Zen & Tea Retreat",
-        "Lights & Shadows Fest"
+        // Block 1
+        "The Rolling Stones Tour", "The Lion King (Musical)", "La Traviata (Vienna State Opera)", "Glastonbury Festival",
+        // Block 2
+        "Taylor Swift: The Eras Tour", "Hamilton", "The Magic Flute (Met Opera)", "Coachella",
+        // Block 3
+        "Beyoncé Renaissance World Tour", "Wicked", "Carmen (Royal Opera House)", "Tomorrowland",
+        // Block 4
+        "Ed Sheeran +-=÷× Tour", "Les Misérables", "Aida (La Scala)", "Oktoberfest",
+        // Block 5
+        "Coldplay: Music of the Spheres", "The Phantom of the Opera", "Tosca (Royal Opera House)", "Cannes Film Festival",
+        // Block 6
+        "U2: Las Vegas Residency", "Moulin Rouge! The Musical", "Madama Butterfly (Met Opera)", "Sziget Festival",
+        // Block 7
+        "Harry Styles: Love On Tour", "Chicago", "Don Giovanni (Vienna State Opera)", "Burning Man",
+        // Block 8
+        "Metallica M72 World Tour", "Aladdin (Musical)", "The Barber of Seville (Met Opera)", "Venice Biennale",
+        // Block 9
+        "Elton John Farewell Tour", "Book of Mormon", "Turandot (Arena di Verona)", "Roskilde Festival",
+        // Block 10
+        "Paul McCartney Got Back Tour", "Cats", "Rigoletto (La Scala)", "Montreux Jazz Festival"
     );
 
+
     private static final List<String> eventDescriptions = Arrays.asList(
-        "Live music under the stars.", "Contemporary art showcase.", "Outdoor film screenings.",
-        "Smooth tunes and cool vibes.", "Light installations and music.",
-        "Culinary delights and tastings.", "Spoken word and rhythm.", "World music celebration.",
-        "Graffiti and mural tours.", "Alpine music and nature.", "Technology meets creativity.",
-        "A haven for book lovers.", "Folk music from around the world.",
-        "Night shopping and street food.", "Films with oceanic themes.",
-        "Celebrating indie game developers.", "Workshops in scenic landscapes.",
-        "Talks on the future of tech.", "Innovation and crafts collide.",
-        "Retro fashion and classic hits.", "A fiery winter spectacle.",
-        "Dance styles from every corner.", "Eco-ideas and sustainable fun.",
-        "Battle of bots!", "Late-night theater performances.",
-        "Live-action history brought to life.", "Stargazing and space talks.",
-        "Tasting local craft beers.", "A vibrant night in neon colors.",
-        "Yoga, spa, and nature.", "Parade of global traditions.",
-        "Sculptures along scenic trails.", "Green ideas for everyday life.",
-        "Avant-garde fashion displays.", "Immersive musical experiments.",
-        "Island rhythms and sea breeze.", "A night of elegance and mystery.",
-        "Pop culture celebration weekend.", "Peaceful tea ceremonies and meditation.",
-        "A dance of light and shadow."
+        // Block 1
+        "Legendary rock band performing their greatest hits",
+        "Disney's award-winning musical based on the animated classic",
+        "Verdi's timeless opera about love and sacrifice",
+        "The world's most famous greenfield music festival in England",
+
+        // Block 2
+        "Taylor Swift's career-spanning concert experience",
+        "Lin-Manuel Miranda's revolutionary hip-hop musical about Alexander Hamilton",
+        "Mozart's beloved opera in a spectacular production",
+        "Iconic music and arts festival in the California desert",
+
+        // Block 3
+        "Beyoncé's critically acclaimed Renaissance world tour",
+        "The untold story of the witches of Oz, Broadway's biggest hit",
+        "Bizet's passionate opera set in Spain",
+        "The largest electronic dance music festival in the world",
+
+        // Block 4
+        "Ed Sheeran's stadium tour with innovative production",
+        "Classic musical based on Victor Hugo's novel, running since 1985",
+        "Verdi's grand Egyptian epic with stunning sets",
+        "The world's largest Volksfest with beer, food, and music",
+
+        // Block 5
+        "Coldplay's eco-friendly world tour with stunning visuals",
+        "Andrew Lloyd Webber's iconic musical about the Paris Opera House",
+        "Puccini's dramatic opera set in Rome",
+        "Prestigious international film festival on the French Riviera",
+
+        // Block 6
+        "U2's groundbreaking residency at The Sphere in Las Vegas",
+        "Broadway musical based on the 2001 film featuring pop hits",
+        "Puccini's heartbreaking tale of love and loss",
+        "One of Europe's largest music and cultural festivals",
+
+        // Block 7
+        "Harry Styles' global tour featuring his latest album",
+        "Long-running Broadway musical about murder and show business",
+        "Mozart's brilliant dramma giocoso",
+        "The unique community experience in Nevada's Black Rock Desert",
+
+        // Block 8
+        "Metallica's two-night concert experience in each city",
+        "Disney's magical musical based on the animated classic",
+        "Rossini's comic opera masterpiece",
+        "International art exhibition held every two years in Venice",
+
+        // Block 9
+        "Elton John's final tour after 50+ years of performing",
+        "Irreverent musical comedy from South Park creators",
+        "Puccini's final opera featuring 'Nessun dorma'",
+        "One of the largest music festivals in Northern Europe",
+
+        // Block 10
+        "Paul McCartney performing Beatles classics and solo hits",
+        "Andrew Lloyd Webber's musical based on T.S. Eliot's poems",
+        "Verdi's tragic opera about a cursed jester",
+        "Legendary music festival on the shores of Lake Geneva"
     );
+
 
     private static final int NUMBER_OF_EVENTS_TO_GENERATE = eventDescriptions.size();
 
