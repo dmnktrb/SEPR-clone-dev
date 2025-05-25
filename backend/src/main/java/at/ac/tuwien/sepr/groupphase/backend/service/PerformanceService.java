@@ -38,8 +38,6 @@ public interface PerformanceService {
      */
     List<SimplePerformanceDto> getAllPerformancesOfEvent(Long eventId);
 
-    void ResetSeatsAfterOrderCancellation(Long PerformanceId);
-
     /**
      * Retuns the info that will be displayed at the searing page.
      *

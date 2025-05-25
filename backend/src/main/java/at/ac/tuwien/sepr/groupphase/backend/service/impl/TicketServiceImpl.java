@@ -7,7 +7,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
-import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
@@ -27,6 +26,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentCardRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
@@ -69,6 +69,7 @@ public class TicketServiceImpl implements TicketService {
     private final ApplicationUserRepository applicationUserRepository;
     private final PaymentCardRepository paymentCardRepository;
     private final PerformanceRepository performanceRepository;
+    private final ReceiptRepository receiptRepository;
     private final OrderService orderService;
     private final SeatRepository seatRepository;
     private final TicketMapper ticketMapper;
@@ -84,7 +85,8 @@ public class TicketServiceImpl implements TicketService {
                              SeatRepository seatRepository,
                              TicketMapper ticketMapper,
                              OrderService orderService,
-                             SeatMapper seatMapper) {
+                             SeatMapper seatMapper,
+                             ReceiptRepository receiptRepository) {
         this.ticketRepository = ticketRepository;
         this.ticketValidator = ticketValidator;
         this.applicationUserRepository = applicationUserRepository;
@@ -93,6 +95,8 @@ public class TicketServiceImpl implements TicketService {
         this.seatRepository = seatRepository;
         this.ticketMapper = ticketMapper;
         this.seatMapper = seatMapper;
+        this.orderService = orderService;
+        this.receiptRepository = receiptRepository;
     }
 
     @Override
@@ -279,50 +283,11 @@ public class TicketServiceImpl implements TicketService {
         }
         LOGGER.info("Checking if Order {} has no Tickets left", orderId);
         System.out.println(this.ticketRepository.countTicketsByOrderId(orderId));
-        if (this.ticketRepository.countTicketsByOrderId(orderId) == 0) {
+        if (this.ticketRepository.countTicketsByOrderId(orderId) == 0 && !(PaymentStatus.PAYED.equals(paymentStatus))) {
             this.orderService.deleteOrder(orderId);
         }
     }
 
-    @Override
-    @Transactional
-    public void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException {
-        LOGGER.info("Removing tickets based order id {}", orderId);
-        AtomicLong changeInPrice = new AtomicLong(0);
-        this.orderService.validateOrder(orderId);
-        PaymentStatus paymentStatus = ticketRepository.getPaymentStatusesByOrderId(orderId).getFirst();
-        ticketIds.forEach(ticketId -> {
-            try {
-                this.ticketValidator.validateTicketForCancellation(this.ticketRepository.getTicketById(ticketId));
-            } catch (ValidationException e) {
-                throw new RuntimeException(e);
-            }
-            this.ticketRepository.changeCancelledBasedOnOrderAndTicketId(orderId, ticketId);
-            changeInPrice.addAndGet(this.ticketRepository.getTicketById(ticketId).getPrice());
-        });
-        if (paymentStatus == PaymentStatus.RESERVED) {
-            ticketIds.forEach(ticketId -> {
-                Ticket ticket = ticketRepository.getTicketById(ticketId);
-                ticket.setUser(null);
-                ticketRepository.delete(ticket);
-            });
-            Order oldOder = this.orderService.getOrderById(orderId);
-            oldOder.setPrice(oldOder.getPrice() - changeInPrice.get());
-            this.orderService.saveOrder(oldOder);
-
-        } else {
-            LOGGER.info("Creating new Order for cancelled Tickets {}", orderId);
-            Order cancelledOrder = this.orderService.createNewOrderForCancellation(orderId, changeInPrice.get(), paymentStatus);
-            ticketIds.forEach(ticketId -> {
-                this.ticketRepository.changeOrderIdToCancellationOrderId(cancelledOrder, ticketId);
-            });
-        }
-        LOGGER.info("Checking if Order {} has no Tickets left", orderId);
-        System.out.println(this.ticketRepository.countTicketsByOrderId(orderId));
-        if (this.ticketRepository.countTicketsByOrderId(orderId) == 0) {
-            this.orderService.deleteOrder(orderId);
-        }
-    }
 
     /**
      * Retrieves a list of tickets owned by a user filtered by event name, category, and input string.

@@ -111,8 +111,6 @@ public class TicketValidatorUnitTest {
         assertTrue(ex.getMessage().contains("already cancelled"));
     }
 
-    private final TicketValidator validator;
-
     @Autowired
     public TicketValidatorUnitTest(TicketValidator validator) {
         this.validator = validator;

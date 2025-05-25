@@ -47,8 +47,6 @@ import java.util.Optional;
 @Service
 public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
-    private final TicketService ticketService;
-    private final PerformanceService performanceService;
     private final TicketRepository ticketRepository;
     private final OrderValidator orderValidator;
     private final ReceiptRepository receiptRepository;
@@ -57,7 +55,6 @@ public class OrderServiceImpl implements OrderService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     @Autowired
-    public OrderServiceImpl(OrderRepository orderRepository, TicketService ticketService, PerformanceService performanceService) {
     public OrderServiceImpl(
         OrderRepository orderRepository,
         TicketRepository ticketRepository,
@@ -66,8 +63,6 @@ public class OrderServiceImpl implements OrderService {
         CancellationReceiptRepository cancellationReceiptRepository,
         ReceiptRepository receiptRepository) {
         this.orderRepository = orderRepository;
-        this.ticketService = ticketService;
-        this.performanceService = performanceService;
         this.ticketRepository = ticketRepository;
         this.orderValidator = orderValidator;
         this.receiptRepository = receiptRepository;
@@ -117,95 +112,6 @@ public class OrderServiceImpl implements OrderService {
         orderRepository.deleteOrder(orderId);
     }
 
-    @Override
-    @Transactional
-    public void changeWholeOrderToCancelled(Long orderId) throws ValidationException {
-        LOGGER.info("DELETE /api/v1/orders/{id}");
-        this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(orderId));
-        PaymentStatus paymentStatus = ticketRepository.getPaymentStatusesByOrderId(orderId).getFirst();
-        ticketRepository.changeToCancelledBasedOnOrderId(orderId);
-        List<Order> ordersToChangeToCancled = orderRepository.findAllBasedOnId(orderId);
-        for (Order order : ordersToChangeToCancled) {
-            order.setOrderType(OrderType.CANCELLATION);
-        }
-        if (paymentStatus == PaymentStatus.PAYED) {
-            orderRepository.saveAll(ordersToChangeToCancled);
-            Receipt receipt;
-            if (receiptRepository.findByOrderId(orderId) == null) {
-                receipt = new Receipt();
-                receipt.setReceiptDate(LocalDateTime.now());
-                receipt.setOrder(orderRepository.findById(orderId).get());
-                receipt.setUser(orderRepository.findById(orderId).get().getUser());
-                receipt.setOrderType(OrderType.TICKET);
-                receiptRepository.save(receipt);
-            } else {
-                receipt = receiptRepository.findByOrderId(orderId);
-            }
-            CancellationReceipt cancellationReceipt = new CancellationReceipt();
-            cancellationReceipt.setReceipt(receipt);
-            cancellationReceipt.setInvoiceCancellationDate(LocalDateTime.now());
-            cancellationReceiptRepository.save(cancellationReceipt);
-        } else {
-            ticketRepository.deleteAllTicketsByOrderId(orderId);
-            orderRepository.delete(ordersToChangeToCancled.getFirst());
-        }
-    }
-
-    @Override
-    @Transactional
-    public void deleteOrder(Long orderId) throws ValidationException {
-        LOGGER.info("DELETE /api/v1/orders/{id}");
-        this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(orderId));
-        orderRepository.deleteOrder(orderId);
-    }
-
-    @Override
-    public Order createNewOrderForCancellation(Long oldOrderId, Long changeInPrice, PaymentStatus paymentStatus) throws ValidationException {
-        this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(oldOrderId));
-        Optional<Order> oldOrderOpt = this.orderRepository.findById(oldOrderId);
-
-        Order oldOrder = oldOrderOpt.get();
-        long newOldPrice = (long) (oldOrder.getPrice() - changeInPrice);
-        oldOrder.setPrice(newOldPrice);
-
-        Order cancelledOrder = new Order();
-        cancelledOrder.setOrderType(OrderType.CANCELLATION);
-        cancelledOrder.setOrderDate(oldOrder.getOrderDate());
-        cancelledOrder.setPrice(changeInPrice);
-        ApplicationUser managedUser = applicationUserRepository.findById(oldOrder.getUser().getId())
-            .orElseThrow(() -> new NullPointerException("User not found"));
-        cancelledOrder.setUser(managedUser);
-
-        orderRepository.save(oldOrder);
-        orderRepository.save(cancelledOrder);
-
-        if (paymentStatus == PaymentStatus.PAYED) {
-            Receipt receipt = new Receipt();
-            receipt.setReceiptDate(LocalDateTime.now());
-            receipt.setOrder(cancelledOrder);
-            receipt.setUser(cancelledOrder.getUser());
-            receipt.setOrderType(OrderType.TICKET);
-            receiptRepository.save(receipt);
-        }
-
-        return cancelledOrder;
-    }
-
-    @Override
-    public Order getOrderById(Long orderId) {
-        return this.orderRepository.getOrderById(orderId);
-    }
-
-    @Override
-    public void saveOrder(Order order) {
-        this.orderRepository.save(order);
-    }
-
-    @Override
-    public void validateOrder(Long orderId) throws ValidationException {
-        this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(orderId));
-    }
-}
     @Override
     public Order createNewOrderForCancellation(Long oldOrderId, Long changeInPrice, PaymentStatus paymentStatus) throws ValidationException {
         this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(oldOrderId));
@@ -258,5 +164,4 @@ public class OrderServiceImpl implements OrderService {
         this.orderRepository.deleteAll();
     }
 }
-
 

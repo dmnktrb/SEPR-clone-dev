@@ -63,6 +63,7 @@ public class OrderValidatorUnitTest {
         );
         assertIterableEquals(
             List.of(
+                "Tickets may only be cancelled at the latest 24 hours before the Start of the Event",
                 "Order date is before current date",
                 "Tickets may only be cancelled at the latest 24 hours before the Start of the Event"
             ),
