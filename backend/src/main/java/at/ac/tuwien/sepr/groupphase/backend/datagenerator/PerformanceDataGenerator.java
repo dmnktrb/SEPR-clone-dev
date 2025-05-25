@@ -78,7 +78,7 @@ public class PerformanceDataGenerator {
         LOGGER.info("Generating {} performance entries", eventRepository.count() * 2);
 
         for (long i = 0; i < eventRepository.count() * 2; i++) { //so every event gets 2 performances
-            Long randomSaleFigures = ThreadLocalRandom.current().nextLong(50, 10000);
+            Long randomSaleFigures = (long) (random.nextInt(10000 - 1000 + 1) + 1000);
 
             List<Artist> assignedArtists = new ArrayList<>();
             assignedArtists.add(artists.get((int) i % artists.size()));
