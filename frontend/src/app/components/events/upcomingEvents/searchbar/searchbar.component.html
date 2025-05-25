@@ -283,10 +283,11 @@
       [ngClass]="{ 'selected-performance': choosenPerformance === performance }">
 
 
-      <button (click)="choosePerformance(performance)" [routerLink]="['/tickets']" class="result-item2">
+      <button (click)="choosePerformance(performance)" [routerLink]="['/seatselection', performance.id]" class="result-item2">
 
 
-        <div class="firstRowDate">
+
+      <div class="firstRowDate">
           <div class="equalEvent2">
             <i class="fas fa-calendar-alt"></i>
             <div class="thin">

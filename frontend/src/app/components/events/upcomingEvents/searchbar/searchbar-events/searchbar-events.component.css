@@ -92,7 +92,6 @@
   box-sizing: border-box;
   margin-top: 0.5rem;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
-  resize: vertical;
   font-family: inherit;
   overflow-y: auto;
   line-height: 1.4;
@@ -102,6 +101,7 @@
   border-color: #5c5ca0;
   outline: none;
   box-shadow: 0 0 8px 2px #5c5ca0;
+
 }
 
 .formWrapper {

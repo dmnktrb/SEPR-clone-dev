@@ -13,7 +13,8 @@ import { NgForm } from "@angular/forms";
 import { EventUpcomingOverviewComponent } from "../upcomingEvents/event-upcoming-overview.component";
 import { ChangeDetectorRef } from "@angular/core";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
-import { Router } from "@angular/router";
+import {Router, RouterModule} from "@angular/router";
+import {AuthService} from "../../../services/auth.service";
 
 @Component({
   selector: "app-event-popular-overview",
@@ -27,6 +28,7 @@ import { Router } from "@angular/router";
     ChartComponente,
     ImageComponent,
     MatProgressSpinnerModule,
+    RouterModule
   ],
   templateUrl: "./eventPopularOverview.component.html",
   styleUrls: ["./eventPopularOverview.component.css"],
@@ -38,7 +40,8 @@ export class EventPopularOverviewComponent implements OnInit {
     private location: Location,
     private service: EventService,
     private cdr: ChangeDetectorRef,
-    private router: Router
+    private router: Router,
+    private authService: AuthService
   ) {}
 
   // Category filter buttons (e.g., All, Concert, Theater, etc.)
@@ -119,6 +122,17 @@ export class EventPopularOverviewComponent implements OnInit {
       this.fetchData(selectedMonth); // Refetch data for new month
     }
   }
+
+  /**
+   * Checks if the current user is an admin.
+   *
+   * @return true if user has admin role
+   */
+  isAdmin(): boolean {
+    console.log(this.authService.getUserRole());
+    return this.authService.getUserRole() === "ADMIN" && this.authService.isLoggedIn();;
+  }
+
 
   // Validates whether the selected month is one of the predefined valid months
   validateInput(selectedMonth: any): boolean {
