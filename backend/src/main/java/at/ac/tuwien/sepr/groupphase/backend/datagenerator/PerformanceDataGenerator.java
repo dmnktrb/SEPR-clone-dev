@@ -78,7 +78,7 @@ public class PerformanceDataGenerator {
         LOGGER.info("Generating {} performance entries", eventRepository.count() * 2);
 
         for (long i = 0; i < eventRepository.count() * 2; i++) { //so every event gets 2 performances
-            Long randomSaleFigures = ThreadLocalRandom.current().nextLong(50, 10000);
+            Long randomSaleFigures = (long) (random.nextInt(10000 - 1000 + 1) + 1000);
 
             List<Artist> assignedArtists = new ArrayList<>();
             assignedArtists.add(artists.get((int) i % artists.size()));
@@ -86,9 +86,10 @@ public class PerformanceDataGenerator {
                 assignedArtists.add(artists.get((int) (i * 2) % artists.size()));
             }
 
+
             Performance performance = Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().plusDays(i).plusMonths(i).truncatedTo(ChronoUnit.HOURS))
-                .withEndDate(LocalDateTime.now().plusDays(i).plusMonths((i + 1)).plusHours(i + 1).truncatedTo(ChronoUnit.HOURS))
+                .withStartDate(LocalDateTime.now().plusHours((long) (random.nextInt(12 - 0 + 1) + 0)).truncatedTo(ChronoUnit.HOURS))
+                .withEndDate(LocalDateTime.now().plusHours((long) (random.nextInt(24 - 13 + 1) + 13)).truncatedTo(ChronoUnit.HOURS))
                 .withEvent(events.get((int) i % events.size()))
                 .withVenue(venues.get((int) i % venues.size()))
                 .withSaleFigures(randomSaleFigures)

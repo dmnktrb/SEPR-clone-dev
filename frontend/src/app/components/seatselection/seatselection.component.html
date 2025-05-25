@@ -97,8 +97,8 @@
   </nav>
 
   <div class="mb-2">
-    <h1 class="text-2 font-bold">Hamilton: The Musical in Vienna</h1>
-    <h5 class="text-2 font-bold">August 5, 2025 · 8:00 PM · Grand Theater</h5>
+    <h1 class="text-2 font-bold">{{ performanceInfo?.title }}</h1>
+    <h5 class="text-2 font-bold">{{ performanceInfo ? formatPerformanceDateTime(performanceInfo.date, performanceInfo.floorplanName) : '' }}</h5>
   </div>
 
   <div
@@ -259,7 +259,7 @@
             <div class="mb-2 text-xl font-bold">SCENE</div>
             <div class="h-1 w-full rounded-full border-t-2 border-white"></div>
           </div>
-          <body class="p-6 bg-black-100 w-max">
+          <body class="p-6 bg-black-100 w-max overflow-y-auto">
           <div
             id="seat-container"
             class="space-y-2 min-full overflow-x-auto"
@@ -293,9 +293,9 @@
           >
             <div class="flex flex-col items-start mb-2 justify-center">
               <span class="text-sm text-yellow-300 font-semibold"
-              >{{ seat.type }}€</span
+              >{{ seat.type }}, {{seatPrices[seat.type]}}€</span
               >
-              <span>Row {{ seat.row }}, Seat {{seat.col}}</span>
+              <span>Row {{ seat.row}}, Seat {{seat.col}}</span>
             </div>
 
             <button
@@ -314,7 +314,7 @@
           class="flex justify-between items-center text-white font-semibold text-base mb-4"
         >
           <span>Total</span>
-          <span>€ 300</span>
+          <span>€ {{ price }}</span>
         </div>
         <button
           class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2"
@@ -340,7 +340,7 @@
       class="flex justify-start items-center text-white font-semibold text-base gap-2"
     >
       <span>Total</span>
-      <span>€ 300</span>
+      <span>€{{ price }}</span>
     </div>
 
     <!-- Main Buttons -->
