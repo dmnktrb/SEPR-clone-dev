@@ -224,7 +224,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       return 'VIP';
     } else if (row <= this.performanceInfo!.endStandardRow) {
       return 'STANDARD';
-    } else if (row < rowThird * 2.5) {
+    } else if (row <= this.performanceInfo!.endEconomicalRow) {
       return 'Eco';
     } else {
       return 'STANDING';
