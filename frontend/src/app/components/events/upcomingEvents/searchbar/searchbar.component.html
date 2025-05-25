@@ -74,11 +74,11 @@
           </div>
         </div>
 
-        <img *ngIf="currentChoosenEvent?.mediaType && currentChoosenEvent?.image"
+        <img *ngIf="currentChoosenEvent?.image"
           [src]="'data:' + currentChoosenEvent.mediaType + ';base64,' + currentChoosenEvent.image" alt="Event Image"
           class="image imageDescriptionContainer" />
 
-        <div *ngIf="!currentChoosenEvent?.mediaType || !currentChoosenEvent?.image" class="center2">
+        <div *ngIf="!currentChoosenEvent?.image" class="center2">
           <i class="fa-solid fa-image" style="font-size: 30px; margin-left:2.6rem; color: gray;"></i>
           <div style="margin-top: 5px;">No image available</div>
         </div>
