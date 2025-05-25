@@ -219,28 +219,6 @@ export class EventService {
   }
 
   /**
-   * Gets performances based on date search criteria
-   * @param searchDateDto The DTO containing the search criteria
-   * @returns An observable containing an array of performances
-   */
-  getPerformancesByDate(searchDateDto: any): Observable<any[]> {
-    const params = {
-      date: searchDateDto.date,
-      price: searchDateDto.price,
-      hall: searchDateDto.hall,
-      title: searchDateDto.title,
-    };
-
-    console.log("Api call for the Date with the following params: ", params);
-    return this.httpClient.get<any[]>(
-      `${this.eventBaseUri}/upcoming/search/date`,
-      {
-        params,
-      }
-    );
-  }
-
-  /**
    * Gets events based on venue ID
    * @param venueId The ID of the venue
    * @returns An observable containing an array of events that have this venue ID

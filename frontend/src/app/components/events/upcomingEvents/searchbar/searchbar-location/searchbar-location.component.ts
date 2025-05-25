@@ -5,8 +5,8 @@ import { Router } from "@angular/router";
 
 import { SearchVenueDto } from "src/app/dtos/searchVenueDto";
 import { EventService } from "src/app/services/event.service";
-import {VenueService} from "../../../../../services/venue.service";
-import {PerformanceService} from "../../../../../services/performance.service";
+import { VenueService } from "../../../../../services/venue.service";
+import { PerformanceService } from "../../../../../services/performance.service";
 
 @Component({
   selector: "app-searchbar-location",
@@ -34,7 +34,12 @@ export class SearchbarLocationComponent implements OnInit {
   // Indicates if the country input field is currently focused
   countryInputFocused = false;
 
-  constructor(private router: Router, private eventService: EventService, private venueService: VenueService, private performanceService: PerformanceService) {}
+  constructor(
+    private router: Router,
+    private eventService: EventService,
+    private venueService: VenueService,
+    private performanceService: PerformanceService
+  ) {}
 
   /**
    * On component initialization, fetch available countries for suggestions
@@ -150,5 +155,15 @@ export class SearchbarLocationComponent implements OnInit {
       ? Array.isArray(this.countrySuggestions) &&
           this.countrySuggestions.includes(this.searchVenueDto.country)
       : true;
+  }
+
+  reset() {
+    this.searchVenueDto = {
+      name: "",
+      street: "",
+      city: "",
+      country: "",
+      zipCode: "",
+    };
   }
 }

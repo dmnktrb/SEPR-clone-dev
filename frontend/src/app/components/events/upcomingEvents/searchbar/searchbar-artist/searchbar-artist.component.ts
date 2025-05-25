@@ -75,4 +75,12 @@ export class SearchbarArtistComponent {
   onFocusInputLastname() {
     this.artist.lastname = "";
   }
+
+  reset() {
+    this.artist = {
+      firstname: "",
+      lastname: "",
+      artistname: "",
+    };
+  }
 }

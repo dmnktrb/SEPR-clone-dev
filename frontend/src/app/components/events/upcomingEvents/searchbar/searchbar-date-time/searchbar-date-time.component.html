@@ -4,15 +4,16 @@
 
         <div class="input-field">
             <h1 class="field-label">Date & Time</h1>
-            <input type="datetime-local" [(ngModel)]="searchDateDto.date" class="input input-primary custom-datetime"
-                (focus)="onFocusInputDate()" [value]="searchDateDto.date | date:'yyyy-MM-ddTHH:mm'" />
+            <input type="datetime-local" [(ngModel)]="searchDateDto.startDate"
+                class="input input-primary custom-datetime" (focus)="onFocusInputDate()"
+                [value]="searchDateDto.startDate | date:'yyyy-MM-ddTHH:mm'" />
         </div>
 
 
         <div class="input-field">
             <h1 class="field-label">Price</h1>
             <input [(ngModel)]="searchDateDto.price" type="number" class="input input-primary"
-                (focus)="onFocusInputPrice()" [ngClass]="{'invalid': !isPriceValid()}" />
+                (focus)="onFocusInputPrice()" [ngClass]="{'invalid': !isPriceValid()}" placeholder="120" />
         </div>
     </div>
 
@@ -38,7 +39,7 @@
         <div class="input-field">
             <h1 class="field-label">Title</h1>
             <input type="text" [(ngModel)]="searchDateDto.title" class="input input-primary"
-                (focus)="onFocusInputTitle()" />
+                (focus)="onFocusInputTitle()" placeholder="The Hamilton" />
         </div>
     </div>
 </div>
