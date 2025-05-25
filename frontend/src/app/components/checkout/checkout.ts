@@ -330,7 +330,11 @@ export class Checkout implements OnInit {
      * @param ticket the ticket that should be deleted
      */
     deleteTicket(ticket: ticketDto) {
-        this.tickets = this.tickets.filter(t => t.id !== ticket.id);
+        this.tickets = this.tickets.filter(t =>
+            t.performanceId !== ticket.performanceId ||
+            t.seatRowNumber !== ticket.seatRowNumber ||
+            t.seatColNumber !== ticket.seatColNumber
+        );
     }
 
     private startSelectionTimer(): void {

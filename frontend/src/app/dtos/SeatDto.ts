@@ -3,7 +3,7 @@ export interface SeatDto {
   col: number;
   selected: boolean;
   occupied: boolean;
-  type: 'VIP' | 'STANDARD' | 'Eco' | 'Standing';
+  type: 'VIP' | 'STANDARD' | 'Eco' | 'STANDING';
 }
 
 export interface SeatInfoDto {

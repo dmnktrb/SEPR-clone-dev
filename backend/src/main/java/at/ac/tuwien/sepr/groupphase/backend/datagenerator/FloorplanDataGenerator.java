@@ -143,6 +143,10 @@ public class FloorplanDataGenerator {
             return SeatCategory.ECONOMICAL;
         }
 
+        if (row <= 8) {
+            return SeatCategory.STANDING;
+        }
+
         return SeatCategory.STANDING;
     }
 }
