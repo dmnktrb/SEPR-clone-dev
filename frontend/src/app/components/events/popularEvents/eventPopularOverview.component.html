@@ -25,6 +25,18 @@
           (click)="switchVisualization(i)" class="w-29 hover:opacity-90 font-bold py-2 rounded">
           {{ button.name }}
         </button>
+        <button
+          *ngIf="isAdmin() "
+          [routerLink]="['/event/create']"
+          class="w-max p-2 hover:opacity-90 font-bold rounded bg-[#5249D0] text-white ml-2 cursor-pointer"
+        >
+          <div class="flex items-center gap-2 justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Create Event</span>
+          </div>
+        </button>
       </div>
     </div>
 

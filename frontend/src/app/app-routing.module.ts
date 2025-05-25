@@ -39,7 +39,7 @@ const routes: Routes = [
     component: MyTicketsComponent,
   },
   {
-    path: "testseating/:performanceId",
+    path: "seatselection/:performanceId",
     component: SeatSelectionComponent,
   },
   {

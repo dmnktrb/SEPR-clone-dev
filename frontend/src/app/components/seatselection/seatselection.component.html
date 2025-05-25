@@ -119,19 +119,19 @@
               <span
                 class="w-3 h-3 bg-[#FFD700] rounded-full inline-block"
               ></span>
-              VIP
+              VIP {{seatPrices["VIP"]}}€
             </div>
             <div class="flex items-center gap-2">
               <span
                 class="w-3 h-3 bg-green-300 rounded-full inline-block"
               ></span>
-              Standard
+              Standard {{seatPrices["STANDARD"]}}€
             </div>
             <div class="flex items-center gap-2">
               <span
                 class="w-3 h-3 bg-blue-300 rounded-full inline-block"
               ></span>
-              Economical
+              Economical {{seatPrices["Eco"]}}€
             </div>
           </div>
           <div class="relative w-28 h-28 mx-auto mt-6">
@@ -255,11 +255,10 @@
       <!-- Scene -->
       <div class="mx-auto order-1 md:order-2 flex-grow">
         <div class="flex flex-col items-center p-6 text-white h-full">
-          <div class="mb-6 w-full text-center">
-            <div class="mb-2 text-xl font-bold">SCENE</div>
-            <div class="h-1 w-full rounded-full border-t-2 border-white"></div>
+          <div class="w-full text-center">
+            <div class="text-xl mb-1 font-bold">SCENE</div>
           </div>
-          <body class="p-6 bg-black-100 w-max overflow-y-auto">
+          <body class="px-6  bg-black-100 w-max overflow-y-auto">
           <div
             id="seat-container"
             class="space-y-2 min-full overflow-x-auto"

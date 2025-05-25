@@ -22,10 +22,10 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
 
   seatPrices: { [key: string]: number } = {
-    'VIP': 330,
-    'STANDARD': 220,
-    'Eco': 110,
-    'Standing': 30,
+    'VIP': null,
+    'STANDARD': null,
+    'Eco': null,
+    'Standing': null,
   };
 
   rows = 0;
@@ -44,6 +44,8 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
   availablePercentage: number = 0;
 
   constructor(public authService: AuthService, public performanceService: PerformanceService, public router: Router,  private route: ActivatedRoute) { }
+
+
 
 
   removeSeat(selectedSeat: SeatDto): void {
@@ -101,17 +103,17 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       next: (data: PerformanceSeatingSelectionInfoDto) => {
         if (data) {
           this.performanceInfo = data;
-      
+
           this.rows = this.performanceInfo.numberOfRows;
           this.cols = this.performanceInfo.numberOfCols;
           this.aisleCols = this.calculateAislePositions(this.cols);
-      
+
           this.setupSeatPrices(this.performanceInfo);
-      
+
           console.log('Performance Info:', this.performanceInfo);
           console.log(`Dynamic layout: ${this.rows} rows x ${this.cols} cols`);
           console.log('Aisle positions:', this.aisleCols);
-      
+
           this.loadSeatInformation();
         } else {
           console.error('No performance seating selection information found');
@@ -132,10 +134,10 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
         this.router.navigate(['/']);
         return;
       }
-      
+
       // Reset component state
       this.resetComponentState();
-      
+
       this.performanceId = id;
       this.loadPerformanceData();
     });
@@ -157,7 +159,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
         this.seats = Array.from({ length: this.rows }, (_, row: number) =>
           Array.from({ length: this.cols + this.aisleCols.length }, (_, col: number): SeatDto | null => {
             if (this.aisleCols.includes(col)) return null; // Aisle position
-            
+
             const offset = this.aisleCols.filter(aisleCol => aisleCol < col).length;
             const realCol = col - offset;
 
@@ -187,22 +189,22 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
   private calculateAislePositions(totalCols: number): number[] {
     const sideSize = Math.floor(totalCols / 3);  // Size of left and right sections
     const middleSize = totalCols - (2 * sideSize);  // Middle gets the remainder
-    
+
     // Aisle positions in the visual grid (0-based)
     const firstAisle = sideSize;  // After left section
     const secondAisle = sideSize + 1 + middleSize;  // After middle section (+1 for first aisle)
-    
+
     console.log(`Sections: Left=${sideSize}, Middle=${middleSize}, Right=${sideSize}`);
     console.log(`Aisles at positions: ${firstAisle}, ${secondAisle}`);
-    
+
     return [firstAisle, secondAisle];
   }
-  
+
 
   private determineSeatType(row: number): SeatDto['type'] {
     // Determine seat type based on row position
     const rowThird = Math.floor(this.rows / 3);
-    
+
     if (row < rowThird) {
       return 'VIP';
     } else if (row < rowThird * 2) {
@@ -211,7 +213,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       return 'Eco';
     }
   }
-  
+
 
   ngAfterViewInit(): void {
     this.seatContainer = document.getElementById('seat-container');
@@ -258,21 +260,21 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
   formatPerformanceDateTime(date: Date | string, venueName: string): string {
     const dateObj = typeof date === 'string' ? new Date(date) : date;
-  
+
     const dateOptions: Intl.DateTimeFormatOptions = {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
     };
     const formattedDate = dateObj.toLocaleDateString('en-US', dateOptions);
-  
+
     const timeOptions: Intl.DateTimeFormatOptions = {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true
     };
     const formattedTime = dateObj.toLocaleTimeString('en-US', timeOptions);
-  
+
     return `${formattedDate} · ${formattedTime} · ${venueName}`;
   }
 
@@ -288,6 +290,10 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
   private renderSeats(): void {
     if (!this.seatContainer) return;
     this.seatContainer.innerHTML = '';
+
+    const topBorder = document.createElement('div');
+    topBorder.className = 'border-t-2 border-white w-full mb-4';
+    this.seatContainer.appendChild(topBorder);
 
     this.seats.forEach((row, rowIndex) => {
       const rowDiv: HTMLDivElement = document.createElement('div');

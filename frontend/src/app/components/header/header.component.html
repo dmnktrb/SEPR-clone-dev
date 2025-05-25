@@ -14,7 +14,7 @@
         class="hidden md:block h-full rounded bg-blue-700 px-4 py-2 text-center text-sm font-medium text-white hover:bg-blue-800">
         Sign in
       </button>
-      <div *ngIf="isAdmin()" class="hidden lg:block text-white text-sm font-medium">
+      <div *ngIf="isAdmin() && authService.isLoggedIn()" class="hidden lg:block text-white text-sm font-medium">
         Welcome, admin!
       </div>
 
@@ -109,15 +109,15 @@
       <ul
         class="flex flex-col py-0 m-0 md:flex-row md:space-x-8 font-medium md:p-0 md:mt-0 md:border-0 md:bg-transparent">
         <li>
-          <a routerLink="/newspage" routerLinkActive="!text-blue-700" class="block px-3 text-white md:hover:text-blue-700 md:p-0">News</a>
+          <a routerLink="/newspage" routerLinkActive="!text-blue-500" class="block px-3 text-white md:hover:text-blue-700 md:p-0">News</a>
         </li>
         <li>
-          <a routerLink="/events" routerLinkActive="!text-blue-700" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Events</a>
+          <a routerLink="/events" routerLinkActive="!text-blue-500" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Events</a>
         </li>
         <li>
-          <a routerLink="/merchandise" routerLinkActive="!text-blue-700" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Merchandise</a>
+          <a routerLink="/merchandise" routerLinkActive="!text-blue-500" class="block px-3 text-white md:hover:text-blue-700 md:p-0">Merchandise</a>
         </li>
-        <li>
+        <li *ngIf="!authService.isLoggedIn()">
           <a routerLink="/login" class="md:hidden block px-3 text-white md:hover:text-blue-700 md:p-0">Sign in</a>
         </li>
       </ul>
