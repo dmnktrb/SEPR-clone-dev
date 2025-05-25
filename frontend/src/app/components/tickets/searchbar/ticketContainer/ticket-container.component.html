@@ -4,7 +4,21 @@
 
         <div *ngFor="let ticketcontainer of myTicketsContainer; index as idx" class="ticket-card">
             <div class="event-header">
+              <div class="flex items-center justify-between w-full">
                 <h2 class="event-title">{{ticketcontainer.eventName}}</h2>
+                <div class="flex gap-2">
+                  <button *ngIf="editOrderId === ticketcontainer.orderId"
+                          (click)="cancelAnyChangesToTickets()"
+                          class="bg-red-600 hover:bg-red-700 text-white rounded flex items-center justify-center px-0.5 py-0.5">
+                    <span class="material-symbols-outlined text-base leading-none">cancel</span>
+                  </button>
+                  <button *ngIf="editOrderId === ticketcontainer.orderId"
+                          (click)="saveChangesToSeats(ticketcontainer.orderId)"
+                          class="bg-green-600 hover:bg-green-700 text-white rounded flex items-center justify-center px-0.5 py-0.5">
+                    <span class="material-symbols-outlined text-base leading-none">save</span>
+                  </button>
+                </div>
+              </div>
                 <h1 class="performance-date">
                     {{ ticketcontainer.performanceDate | date:'dd MMM HH:mm' }}
                 </h1>
@@ -27,8 +41,22 @@
                         </div>
 
                     </div>
-                    <div class="seat-info equal">Row {{ ticket.seatRowNumber }}, Seat {{ ticket.seatColNumber }}</div>
-                    <div class="price">€ {{ ticket.price }}</div>
+                    <div class="seat-info equal"
+                         [ngClass]="{ 'line-through': ticketIdsToRemoveFromOder.includes(ticket.id) }"
+                    >Row {{ ticket.seatRowNumber }}, Seat {{ ticket.seatColNumber }}</div>
+                    <div class="price"
+                         [ngClass]="{ 'line-through': ticketIdsToRemoveFromOder.includes(ticket.id) }"
+                    >€ {{ ticket.price }}</div>
+                    <button *ngIf="editOrderId === ticketcontainer.orderId && !(this.ticketIdsToRemoveFromOder.includes(ticket.id))"
+                            (click)="addTicketToRemove(ticket.id)"
+                            class="bg-red-600 hover:bg-red-700 text-white rounded flex items-center justify-center">
+                      <span class="material-symbols-outlined text-base leading-none">delete</span>
+                    </button>
+                   <button  *ngIf="editOrderId === ticketcontainer.orderId && (this.ticketIdsToRemoveFromOder.includes(ticket.id))"
+                            (click)="removeTicketFromRemoved(ticket.id)"
+                            class="bg-yellow-500 hover:bg-yellow-600 text-white rounded flex items-center justify-center">
+                     <span class="material-symbols-outlined text-base leading-none">refresh</span>
+                   </button>
                 </div>
             </div>
 
@@ -53,34 +81,40 @@
 
                     </div>
 
-
                 </div>
 
                 <div *ngIf="ticketcontainer.paymentStatusEnum === 'PAYED'" class="dropdown">
-                    <button class="dropdown-button">
+                    <button *ngIf="!inModal" class="dropdown-button">
                         Actions ▾
                     </button>
                     <div class="dropdown-content">
-                        <button>Cancel Tickets</button>
-                        <button>Edit Seats</button>
-
+                        <button
+                          (click)="cancelOrderForAlLReservedTickets(ticketcontainer.orderId)"
+                        >Cancel Tickets</button>
+                        <button
+                          (click)="showSeatEditButtons(ticketcontainer.orderId)"
+                        >Edit Seats</button>
                         <button (click)="generateInvoicePDF(ticketcontainer.orderId)">Generate Invoice</button>
                     </div>
                 </div>
 
                 <div *ngIf="ticketcontainer.paymentStatusEnum === 'RESERVED'" class="dropdown">
-                    <button class="dropdown-button">
+                    <button *ngIf="!inModal" class="dropdown-button">
                         Actions ▾
                     </button>
                     <div class="dropdown-content">
-                        <button>Cancel Tickets</button>
-                        <button>Edit Seats</button>
+                        <button (click)="cancelOrderForAlLReservedTickets(ticketcontainer.orderId)">
+                          Cancel Tickets
+                        </button>
+                        <button
+                        (click)="showSeatEditButtons(ticketcontainer.orderId)"
+                        >Edit Seats</button>
                         <button>Buy Tickets</button>
                     </div>
                 </div>
 
                 <div *ngIf="ticketcontainer.paymentStatusEnum === 'CANCELLED'" class="dropdown">
-                    <button class="dropdown-button">
+                    <button *ngIf="!inModal" class="dropdown-button">
                         Actions ▾
                     </button>
                     <div class="dropdown-content">

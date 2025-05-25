@@ -6,28 +6,23 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.TicketMapper;
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import at.ac.tuwien.sepr.groupphase.backend.entity.*;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
-import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
-import at.ac.tuwien.sepr.groupphase.backend.type.Category;
+import at.ac.tuwien.sepr.groupphase.backend.repository.*;
+import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.TicketServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.mockito.Mock;
+import org.mockito.InjectMocks;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -39,13 +34,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @Rollback(true)
 @Transactional
@@ -54,407 +46,269 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ActiveProfiles("test")
 public class TicketServiceUnitTest {
 
-    /*
-    @Autowired
-    TicketService ticketService;
+    @Mock private TicketRepository          ticketRepository;
+    @Mock private PerformanceRepository     performanceRepository;
+    @Mock private SeatRepository            seatRepository;
+    @Mock private ApplicationUserRepository userRepository;
+    @Mock private TicketValidator           ticketValidator;
+    @Mock private OrderService              orderService;
+    @Mock private TicketMapper              ticketMapper;
+    @Mock private PaymentCardRepository     paymentCardRepository;
 
-    @Autowired
-    TicketRepository ticketRepository;
+    @InjectMocks private TicketServiceImpl service;
 
-    @Autowired
-    TicketMapper ticketMapper;
-
-    @Autowired
-    ApplicationUserRepository applicationUserRepository;
-
-    @Autowired
-    PerformanceRepository performanceRepository;
-
-    @Autowired
-    EventRepository eventRepository;
-
-    @Autowired
-    SeatRepository seatRepository;
-
-    @Autowired
-    FloorplanRepository floorplanRepository;
-
-    @Autowired
-    VenueRepository venueRepository;
-
-    private final static String TEST_EMAIL = "test@test.com";
-
-    private final static String TEST_EVENT_NAME = "test event";
-
-
+    private ApplicationUser testUser;
+    private Performance testPerf;
+    private Seat testSeat;
 
     @BeforeEach
-    public void setup() {
-        ticketRepository.deleteAll();
-        applicationUserRepository.deleteAll();
-        performanceRepository.deleteAll();
-        eventRepository.deleteAll();
-        seatRepository.deleteAll();
-        floorplanRepository.deleteAll();
-
-        ApplicationUser applicationUser = applicationUserRepository.save(
-            ApplicationUser.Builder.anApplicationUser()
-                .withFirstName("Test")
-                .withLastName("Test")
-                .withEmail(TEST_EMAIL)
-                .withPassword("123456789")
-                .withBanned(false)
-                .withLoyaltyPoints(0)
-                .withAdmin(false)
-                .withReadNews(List.of())
-                .withCountry("Austria")
-                .withCity("Vienna")
-                .withStreet("Example Street")
-                .withHouseNr("1/a")
-                .withZipCode(1010)
-                .withFailedLoginAttempts(0)
-                .build()
-        );
-
-        Venue venue = Venue.VenueBuilder.aVenue()
-            .withName("Test name")
-            .withCountry("Austria")
-            .withCity("Vienna")
-            .withStreet("Example Street 1")
-            .withZipCode("1010")
+    void init() {
+        // authenticate
+        testUser = ApplicationUser.Builder.anApplicationUser()
+            .withEmail("test@test.com")
+            .withPassword("pw")
             .build();
-
-        venueRepository.save(venue);
-
-        Floorplan floorplan = Floorplan.FloorplanBuilder.aFloorplan()
-            .withName("test floorplan")
-            .build();
-
-        floorplan = floorplanRepository.saveAndFlush(floorplan);
-
-        for (int i = 0; i < 2; i++) {
-            for (int j = 0; j < 2; j++) {
-                Seat seat = Seat.SeatBuilder.aSeat()
-                    .withColNr(i)
-                    .withRowNr(j)
-                    .withSeatCategory(SeatCategory.ECONOMICAL)
-                    .withFloorplan(floorplan)
-                    .build();
-
-                seatRepository.save(seat);
-            }
-        }
-
-        Event event = Event.EventBuilder.anEvent()
-            .withName(TEST_EVENT_NAME)
-            .withDescription("An evening of smooth jazz.")
-            .withCategory(Category.CONCERT)
-            .withStartDate(LocalDate.now().plusDays(10))
-            .withEndDate(LocalDate.now().plusDays(10))
-            .withPerformances(List.of())
-            .build();
-
-        event = eventRepository.save(event);
-
-        Performance performance = Performance.PerformanceBuilder.aPerformance()
-            .withStartDate(LocalDateTime.MIN)
-            .withEndDate(LocalDateTime.MAX)
-            .withEvent(event)
-            .withVenue(venue)
-            .withFloorplan(floorplan)
-            .withSaleFigures(1L)
-            .withStandardPrice(1000L)
-            .withEconomicalPrice(900L)
-            .withVipPrice(2000L)
-            .withArtists(null)
-            .withStandingPrice(800L)
-            .build();
-
-        performanceRepository.save(performance);
-
         SecurityContextHolder.getContext().setAuthentication(
-            new UsernamePasswordAuthenticationToken(TEST_EMAIL, applicationUser.getPassword())
+            new UsernamePasswordAuthenticationToken(testUser.getEmail(), null)
+        );
+        // lenient stub for user lookup
+        lenient().when(userRepository.findUserByEmail(testUser.getEmail()))
+            .thenReturn(testUser);
+
+        // prepare a dummy performance and seat
+        testPerf = Performance.PerformanceBuilder.aPerformance()
+            .withId(42L)
+            .withStartDate(LocalDateTime.now().plusDays(1))
+            .withEndDate(LocalDateTime.now().plusDays(1).plusHours(2))
+            .withEconomicalPrice(50L)
+            .withStandardPrice(80L)
+            .withVipPrice(120L)
+            .withStandingPrice(40L)
+            .build();
+        testSeat = Seat.SeatBuilder.aSeat()
+            .withId(99L)
+            .withSeatCategory(SeatCategory.STANDARD)
+            .build();
+    }
+
+    // --- removeTicketsFromOrderBasedOnIds ---
+
+    @Test
+    void removeReserved_deletesAndUpdatesOrder() throws ValidationException {
+        long orderId = 10L;
+        when(ticketRepository.getPaymentStatusesByOrderId(orderId))
+            .thenReturn(List.of(PaymentStatus.RESERVED));
+        Ticket t = new Ticket(); t.setPrice(20L);
+        when(ticketRepository.getTicketById(1L)).thenReturn(t);
+        doNothing().when(ticketValidator).validateTicketForCancellation(t);
+        when(ticketRepository.countTicketsByOrderId(orderId)).thenReturn(0L);
+        Order existing = new Order(); existing.setPrice(100L);
+        when(orderService.getOrderById(orderId)).thenReturn(existing);
+
+        service.removeTicketsFromOrderBasedOnIds(List.of(1L), orderId);
+
+        verify(ticketRepository).changeCancelledBasedOnOrderAndTicketId(orderId, 1L);
+        verify(ticketRepository).delete(t);
+        verify(orderService).saveOrder(existing);
+        verify(orderService).deleteOrder(orderId);
+    }
+
+    @Test
+    void removePayed_createsCancellationOrder() throws ValidationException {
+        long orderId = 20L;
+        when(ticketRepository.getPaymentStatusesByOrderId(orderId))
+            .thenReturn(List.of(PaymentStatus.PAYED));
+        Ticket t = new Ticket(); t.setPrice(30L);
+        when(ticketRepository.getTicketById(2L)).thenReturn(t);
+        doNothing().when(ticketValidator).validateTicketForCancellation(t);
+        when(ticketRepository.countTicketsByOrderId(orderId)).thenReturn(2L);
+        Order cancelOrder = new Order();
+        when(orderService.createNewOrderForCancellation(orderId, 30L, PaymentStatus.PAYED))
+            .thenReturn(cancelOrder);
+
+        service.removeTicketsFromOrderBasedOnIds(List.of(2L), orderId);
+
+        verify(orderService).createNewOrderForCancellation(orderId, 30L, PaymentStatus.PAYED);
+        verify(ticketRepository).changeOrderIdToCancellationOrderId(cancelOrder, 2L);
+        verify(orderService, never()).deleteOrder(orderId);
+    }
+
+    // --- createPaidTicket ---
+
+    @Test
+    void createPaidTicket_valid_createsTicket() throws ValidationException {
+        CreateTicketDto dto = new CreateTicketDto(42L, true, 1, 1, false);
+        PaymentCardForPaymentDto cardDto = new PaymentCardForPaymentDto(
+            "Holder", 4111_1111_1111_1111L, 123L, LocalDate.now().plusYears(2)
+        );
+        PurchaseTicketDto purchaseDto = new PurchaseTicketDto(
+            List.of(dto), cardDto, false
+        );
+
+        when(ticketValidator.validateTicketPurchaseDtoForPurchase(purchaseDto))
+            .thenReturn(true);
+
+        when(performanceRepository.findById(42L)).thenReturn(Optional.of(testPerf));
+        when(seatRepository.findByPerformanceIdAndCoordinates(42L, 1, 1))
+            .thenReturn(testSeat);
+
+        UUID uuid = UUID.randomUUID();
+        when(ticketMapper.uuidsToPurchaseTicketResponseDto(anyList()))
+            .thenReturn(new PurchaseTicketResponseDto(List.of(uuid)));
+
+        PurchaseTicketResponseDto resp = service.createPaidTicket(purchaseDto);
+
+        assertEquals(1, resp.uuids().size());
+        verify(ticketRepository).save(argThat(t ->
+            t.getPerformance().equals(testPerf) &&
+                t.getSeat().equals(testSeat) &&
+                t.getUser().equals(testUser) &&
+                t.getPaymentStatus() == PaymentStatus.PAYED
+        ));
+    }
+
+    @Test
+    void createPaidTicket_invalidUser_throws() {
+        // make performance & seat valid so user-check is reached
+        when(performanceRepository.findById(anyLong())).thenReturn(Optional.of(testPerf));
+        when(seatRepository.findByPerformanceIdAndCoordinates(anyLong(), anyInt(), anyInt()))
+            .thenReturn(testSeat);
+        when(userRepository.findUserByEmail(anyString())).thenReturn(null);
+
+        PurchaseTicketDto p = new PurchaseTicketDto(
+            List.of(new CreateTicketDto(42L,true,1,1,false)),
+            new PaymentCardForPaymentDto("X",1L,1L,LocalDate.now().plusDays(1)),
+            false
+        );
+
+        assertThrows(UsernameNotFoundException.class,
+            () -> service.createPaidTicket(p)
         );
     }
 
     @Test
-    @Transactional
-    public void createPaidTicket_withValidPurchaseTicketDto_createsCorrectTickets() throws ValidationException {
-        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName(TEST_EVENT_NAME)).getFirst();
-
-        CreateTicketDto createTicketDto = new CreateTicketDto(
-            p.getId(),
-            true,
-            1,
-            1,
+    void createPaidTicket_invalidDto_throws() throws ValidationException {
+        PurchaseTicketDto p = new PurchaseTicketDto(
+            List.of(new CreateTicketDto(42L,true,1,1,false)),
+            new PaymentCardForPaymentDto("X",1L,1L,LocalDate.now().minusYears(1)),
             false
         );
 
-        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
-            "Test Test",
-            5555555555554444L,
-            123L,
-            LocalDate.now().plusYears(2)
-        );
+        doThrow(new ValidationException("bad", List.of("invalid")))
+            .when(ticketValidator).validateTicketPurchaseDtoForPurchase(p);
 
-        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
-            List.of(createTicketDto),
-            paymentCardForPaymentDto,
-            false
-        );
-
-        PurchaseTicketResponseDto result = ticketService.createPaidTicket(toPurchase);
-
-        assertAll(
-            () -> assertFalse(result.uuids().isEmpty()),
-            () -> assertTrue(ticketRepository.count() > 0)
+        assertThrows(ValidationException.class,
+            () -> service.createPaidTicket(p)
         );
     }
 
     @Test
-    @Transactional
-    public void createPaidTicket_withNotValidUser_throwsUsernameNotFoundException() throws ValidationException {
-        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName(TEST_EVENT_NAME)).getFirst();
-
-
-        CreateTicketDto createTicketDto = new CreateTicketDto(
-            p.getId(),
-            true,
-            1,
-            1,
+    void createPaidTicket_badSeat_throws() {
+        CreateTicketDto dto = new CreateTicketDto(42L, true, 9, 9, false);
+        PurchaseTicketDto p = new PurchaseTicketDto(
+            List.of(dto),
+            new PaymentCardForPaymentDto("X",1L,1L,LocalDate.now().plusDays(1)),
             false
         );
 
-        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
-            "Test Test",
-            5555555555554444L,
-            123L,
-            LocalDate.now().plusYears(2)
-        );
+        when(performanceRepository.findById(42L)).thenReturn(Optional.of(testPerf));
+        when(seatRepository.findByPerformanceIdAndCoordinates(42L,9,9))
+            .thenReturn(null);
 
-        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
-            List.of(createTicketDto),
-            paymentCardForPaymentDto,
-            false
-        );
-
-        SecurityContextHolder.getContext().setAuthentication(
-            new UsernamePasswordAuthenticationToken("INVALID", 123)
-        );
-
-        assertThrows(
-            UsernameNotFoundException.class, () -> ticketService.createPaidTicket(toPurchase)
+        assertThrows(NotFoundException.class,
+            () -> service.createPaidTicket(p)
         );
     }
 
     @Test
-    @Transactional
-    public void createPaidTicket_withNotValidPurchaseTicketDto_throwsValidationException() throws ValidationException {
-        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName(TEST_EVENT_NAME)).getFirst();
-
-
-        CreateTicketDto createTicketDto = new CreateTicketDto(
-            p.getId(),
-            true,
-            1,
-            1,
+    void createPaidTicket_alreadyReserved_throws() throws ValidationException {
+        CreateTicketDto dto = new CreateTicketDto(42L,true,1,1,false);
+        PurchaseTicketDto p = new PurchaseTicketDto(
+            List.of(dto),
+            new PaymentCardForPaymentDto("X",1L,1L,LocalDate.now().plusDays(1)),
             false
         );
 
-        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
-            "Test Test",
-            11111111111111111L,
-            13L,
-            LocalDate.now().minusYears(2)
+        when(performanceRepository.findById(42L)).thenReturn(Optional.of(testPerf));
+        when(seatRepository.findByPerformanceIdAndCoordinates(42L,1,1))
+            .thenReturn(testSeat);
+        doThrow(new ValidationException("taken", List.of("invalid")))
+            .when(ticketValidator).validateTicketPurchaseDtoForPurchase(any());
+
+        assertThrows(ValidationException.class,
+            () -> service.createPaidTicket(p)
         );
+    }
 
-        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
-            List.of(createTicketDto),
-            paymentCardForPaymentDto,
-            false
+    // --- createReservedTicket ---
+
+    @Test
+    void createReservedTicket_valid_createsTicket() throws ValidationException {
+        CreateTicketDto dto = new CreateTicketDto(42L, true, 2, 2, true);
+        ReserveTicketDto r = new ReserveTicketDto(List.of(dto));
+
+        when(ticketValidator.validateReserveTicketDtoForReservation(r))
+            .thenReturn(true);
+
+        when(performanceRepository.findById(42L))
+            .thenReturn(Optional.of(testPerf));
+        when(seatRepository.findByPerformanceIdAndCoordinates(42L, 2, 2))
+            .thenReturn(testSeat);
+
+        UUID uuid = UUID.randomUUID();
+        when(ticketMapper.uuidsToPurchaseTicketResponseDto(anyList()))
+            .thenReturn(new PurchaseTicketResponseDto(List.of(uuid)));
+
+        PurchaseTicketResponseDto resp = service.createReservedTicket(r);
+
+        assertEquals(1, resp.uuids().size());
+        verify(ticketRepository).save(argThat(t ->
+            t.getPaymentStatus() == PaymentStatus.RESERVED &&
+                t.getSeat().getSeatCategory() == testSeat.getSeatCategory()
+        ));
+    }
+
+
+    @Test
+    void createReservedTicket_invalidDto_throws() throws ValidationException {
+        ReserveTicketDto r = new ReserveTicketDto(
+            List.of(new CreateTicketDto(42L,true,2,2,false))
         );
+        doThrow(new ValidationException("must reserve", List.of("invalid")))
+            .when(ticketValidator).validateReserveTicketDtoForReservation(r);
 
-
-        assertThrows(
-            ValidationException.class, () -> ticketService.createPaidTicket(toPurchase)
+        assertThrows(ValidationException.class,
+            () -> service.createReservedTicket(r)
         );
     }
 
     @Test
-    @Transactional
-    public void createPaidTicket_withNotValidSeat_throwsNotFoundException() throws ValidationException {
-        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName(TEST_EVENT_NAME)).getFirst();
+    void createReservedTicket_badSeat_throws() {
+        CreateTicketDto dto = new CreateTicketDto(42L,true,5,5,true);
+        ReserveTicketDto r = new ReserveTicketDto(List.of(dto));
 
+        when(performanceRepository.findById(42L)).thenReturn(Optional.of(testPerf));
+        when(seatRepository.findByPerformanceIdAndCoordinates(42L,5,5))
+            .thenReturn(null);
 
-        CreateTicketDto createTicketDto = new CreateTicketDto(
-            p.getId(),
-            true,
-            -1,
-            -1,
-            false
-        );
-
-        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
-            "Test Test",
-            5555555555554444L,
-            123L,
-            LocalDate.now().plusYears(2)
-        );
-
-        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
-            List.of(createTicketDto),
-            paymentCardForPaymentDto,
-            false
-        );
-
-
-        assertThrows(
-            NotFoundException.class, () -> ticketService.createPaidTicket(toPurchase)
+        assertThrows(NotFoundException.class,
+            () -> service.createReservedTicket(r)
         );
     }
 
     @Test
-    @Transactional
-    public void createReservedTicket_withValidReserveTicketDto_createsReservedTicket() throws ValidationException {
-        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName(TEST_EVENT_NAME)).getFirst();
+    void createReservedTicket_alreadyReserved_throws() throws ValidationException {
+        CreateTicketDto dto = new CreateTicketDto(42L,true,3,3,true);
+        ReserveTicketDto r = new ReserveTicketDto(List.of(dto));
 
-        CreateTicketDto createTicketDto = new CreateTicketDto(
-            p.getId(),
-            true,
-            1,
-            1,
-            true
-        );
+        when(performanceRepository.findById(42L)).thenReturn(Optional.of(testPerf));
+        when(seatRepository.findByPerformanceIdAndCoordinates(42L,3,3))
+            .thenReturn(testSeat);
+        doThrow(new ValidationException("taken", List.of("invalid")))
+            .when(ticketValidator).validateReserveTicketDtoForReservation(r);
 
-        ReserveTicketDto toReserve = new ReserveTicketDto(List.of(createTicketDto));
-
-        PurchaseTicketResponseDto result = ticketService.createReservedTicket(toReserve);
-
-        assertAll(
-            () -> assertFalse(result.uuids().isEmpty()),
-            () -> assertTrue(ticketRepository.count() > 0)
+        assertThrows(ValidationException.class,
+            () -> service.createReservedTicket(r)
         );
     }
-
-    @Test
-    @Transactional
-    public void createReservedTicket_withNotValidReserveTicketDto_throwsValidationException() throws ValidationException {
-        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName(TEST_EVENT_NAME)).getFirst();
-
-        CreateTicketDto createTicketDto = new CreateTicketDto(
-            p.getId(),
-            true,
-            1,
-            1,
-            false
-        );
-
-        ReserveTicketDto toReserve = new ReserveTicketDto(List.of(createTicketDto));
-
-        assertThrows(ValidationException.class, () -> ticketService.createReservedTicket(toReserve));
-    }
-
-    @Test
-    @Transactional
-    public void createReservedTicket_withNotValidSeat_throwsNotFoundException() throws ValidationException {
-        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName(TEST_EVENT_NAME)).getFirst();
-
-        CreateTicketDto createTicketDto = new CreateTicketDto(
-            p.getId(),
-            true,
-            -1,
-            -1,
-            true
-        );
-
-        ReserveTicketDto toReserve = new ReserveTicketDto(List.of(createTicketDto));
-
-        assertThrows(NotFoundException.class, () -> ticketService.createReservedTicket(toReserve));
-    }
-
-    @Test
-    @Transactional
-    public void createPaidTicket_forAlreadyReservedSeat_throwsValidationException() throws ValidationException {
-        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName(TEST_EVENT_NAME)).getFirst();
-
-        CreateTicketDto createTicketDto1 = new CreateTicketDto(
-            p.getId(),
-            true,
-            1,
-            1,
-            false
-        );
-
-        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
-            "Test Test",
-            5555555555554444L,
-            123L,
-            LocalDate.now().plusYears(2)
-        );
-
-        PurchaseTicketDto toPurchase1 = new PurchaseTicketDto(
-            List.of(createTicketDto1),
-            paymentCardForPaymentDto,
-            false
-        );
-
-        ticketService.createPaidTicket(toPurchase1);
-
-        CreateTicketDto createTicketDto2 = new CreateTicketDto(
-            p.getId(),
-            true,
-            1,
-            1,
-            false
-        );
-
-
-        PurchaseTicketDto toPurchase2 = new PurchaseTicketDto(
-            List.of(createTicketDto2),
-            paymentCardForPaymentDto,
-            false
-        );
-
-        assertThrows(ValidationException.class, () -> ticketService.createPaidTicket(toPurchase2));
-    }
-
-    @Test
-    @Transactional
-    public void createReservedTicket_forAlreadyReservedSeat_throwsValidationException() throws ValidationException {
-        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName(TEST_EVENT_NAME)).getFirst();
-
-        CreateTicketDto createTicketDto1 = new CreateTicketDto(
-            p.getId(),
-            true,
-            1,
-            1,
-            true
-        );
-
-
-        ReserveTicketDto toReserve1 = new ReserveTicketDto(
-            List.of(createTicketDto1)
-        );
-
-        ticketService.createReservedTicket(toReserve1);
-
-        CreateTicketDto createTicketDto2 = new CreateTicketDto(
-            p.getId(),
-            true,
-            1,
-            1,
-            true
-        );
-
-
-        ReserveTicketDto toReserve2 = new ReserveTicketDto(
-            List.of(createTicketDto1)
-        );
-
-        assertThrows(ValidationException.class, () -> ticketService.createReservedTicket(toReserve2));
-    }
-
-
-
-    */
 }

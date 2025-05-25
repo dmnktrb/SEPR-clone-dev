@@ -1,9 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -19,10 +23,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Query("""
         SELECT DISTINCT t.order.id FROM Ticket t
         JOIN t.user u
-        JOIN t.performance e
-        JOIN e.event k
-        WHERE u.email = :email
-          AND (:input IS NULL OR LOWER(REPLACE(k.name, ' ', '')) LIKE LOWER(CONCAT('%', REPLACE(:input, ' ', ''), '%')))
+        WHERE u.email          = :email
           AND t.paymentStatus  = :category
         """)
     List<Long> findOrderIdsByUserEmailAndTicketStatus(
@@ -130,5 +131,35 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
         @Param("userId") Long userId,
         @Param("status") PaymentStatus status
     );
+
+
+    @Modifying
+    @Query("UPDATE Ticket t SET t.paymentStatus = at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus.CANCELLED WHERE t.order.id = :orderId")
+    void changeToCancelledBasedOnOrderId(@Param("orderId") Long orderId);
+
+    @Modifying
+    @Query("UPDATE Ticket t SET t.paymentStatus = at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus.CANCELLED WHERE t.order.id = :orderId AND t.id = :ticketId ")
+    void changeCancelledBasedOnOrderAndTicketId(@Param("orderId") Long orderId, @Param("ticketId") Long ticketId);
+
+    @Modifying
+    @Query("UPDATE Ticket t SET t.order = :order WHERE t.id = :ticketId")
+    void changeOrderIdToCancellationOrderId(@Param("order") Order order, @Param("ticketId") Long ticketId);
+
+    @Query("SELECT t FROM Ticket t WHERE t.id = :id")
+    Ticket getTicketById(@Param("id") Long id);
+
+    @Query("SELECT COUNT(t) FROM Ticket t WHERE t.order.id = :orderId")
+    long countTicketsByOrderId(@Param("orderId") Long orderId);
+
+    @Query("""
+    SELECT t.paymentStatus
+    FROM Ticket t
+    WHERE t.order.id = :orderId
+        """)
+    List<PaymentStatus> getPaymentStatusesByOrderId(@Param("orderId") Long orderId);
+
+    @Modifying
+    @Query("DELETE FROM Ticket t WHERE t.order.id = :orderId")
+    void deleteAllTicketsByOrderId(@Param("orderId") Long orderId);
 
 }

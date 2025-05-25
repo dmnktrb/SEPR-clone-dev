@@ -18,11 +18,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PostMapping;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 
@@ -86,4 +88,22 @@ public class TicketEndpoint {
             throw new ResponseStatusException(status, e.getMessage(), e);
         }
     }
+
+    /**
+     * Cancels a selection of tickets from a given order.
+     *
+     * @param orderId the id of the order containing the tickets.
+     * @param ticketIds the ids of all Tickets to be cancelled.
+     */
+
+    @Secured("ROLE_USER")
+    @PutMapping(path = "/cancelTicketsBasedOnId/{orderId}")
+    public void removeTicketsFromOrderBasedOnIds(
+        @PathVariable("orderId") Long orderId,
+        @RequestBody List<Long> ticketIds) throws ValidationException {
+        LOGGER.info("PUT /api/v1/tickets/{} for order/{}", ticketIds, orderId);
+        this.ticketService.removeTicketsFromOrderBasedOnIds(ticketIds, orderId);
+    }
+
+
 }

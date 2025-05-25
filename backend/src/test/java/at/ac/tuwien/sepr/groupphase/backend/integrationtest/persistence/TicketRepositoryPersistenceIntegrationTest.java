@@ -1,5 +1,29 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.persistence;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.*;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
+import at.ac.tuwien.sepr.groupphase.backend.type.Category;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
+import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.*;
 import at.ac.tuwien.sepr.groupphase.backend.repository.*;
@@ -25,8 +49,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
 
 @Rollback(true)
 @Transactional
@@ -34,6 +58,109 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 public class TicketRepositoryPersistenceIntegrationTest {
+
+    @Autowired private TicketRepository ticketRepo;
+    @Autowired private OrderRepository orderRepo;
+    @Autowired private ApplicationUserRepository userRepo;
+    @Autowired private EventRepository eventRepo;
+    @Autowired private VenueRepository venueRepo;
+    @Autowired private FloorplanRepository floorplanRepo;
+    @Autowired private PerformanceRepository perfRepo;
+    @Autowired private SeatRepository seatRepo;
+
+    private ApplicationUser user;
+    private Event event;
+    private Venue venue;
+    private Floorplan floorplan;
+    private Performance performance;
+
+    @BeforeEach
+    void init() {
+        user = userRepo.save(ApplicationUser.Builder.anApplicationUser()
+            .withFirstName("Test").withLastName("User")
+            .withEmail("u@example.com").withPassword("pw").build());
+        event = eventRepo.save(Event.EventBuilder.anEvent()
+            .withName("E").withCategory(Category.CONCERT)
+            .withDescription("d").withImage(null)
+            .withStartDate(LocalDate.now()).withEndDate(LocalDate.now()).build());
+        venue = venueRepo.save(Venue.VenueBuilder.aVenue()
+            .withName("V").withStreet("S").withCity("C").withZipCode("Z").withCountry("X").build());
+        floorplan = floorplanRepo.save(Floorplan.FloorplanBuilder.aFloorplan().withName("FP").build());
+        performance = perfRepo.save(Performance.PerformanceBuilder.aPerformance()
+            .withEvent(event).withVenue(venue).withFloorplan(floorplan)
+            .withStartDate(LocalDateTime.now()).withEndDate(LocalDateTime.now()).withSaleFigures(0L)
+            .withEconomicalPrice(10L).withStandardPrice(20L).withStandingPrice(5L).withVipPrice(50L).build());
+    }
+
+    @Test
+    void testChangeToCancelledBasedOnOrderId() {
+        Order order = orderRepo.save(Order.OrderBuilder.anOrder()
+            .withUser(user).withPrice(100f)
+            .withOrderDate(LocalDateTime.now())
+            .withOrderType(OrderType.TICKET).build());
+        Seat seat = seatRepo.save(Seat.SeatBuilder.aSeat()
+            .withFloorplan(floorplan).withSeatCategory(SeatCategory.STANDARD)
+            .withRowNr(1).withColNr(1).build());
+        Ticket t1 = ticketRepo.save(Ticket.TicketBuilder.aTicket()
+            .withUser(user).withOrder(order).withPerformance(performance)
+            .withSeat(seat).withPrice(30L).withPaymentStatus(PaymentStatus.PAYED).build());
+
+        Ticket t2 = ticketRepo.save(Ticket.TicketBuilder.aTicket()
+            .withUser(user).withOrder(order).withPerformance(performance)
+            .withSeat(seat).withPrice(40L).withPaymentStatus(PaymentStatus.RESERVED).build());
+
+        ticketRepo.changeToCancelledBasedOnOrderId(order.getId());
+        List<PaymentStatus> statuses = ticketRepo.getPaymentStatusesByOrderId(order.getId());
+        assertEquals(2, statuses.size());
+        assertTrue(statuses.stream().allMatch(s -> s == PaymentStatus.CANCELLED));
+    }
+
+    @Test
+    void testChangeOrderIdToCancellationOrderId() {
+        Order order = orderRepo.save(Order.OrderBuilder.anOrder()
+            .withUser(user).withPrice(80f)
+            .withOrderDate(LocalDateTime.now())
+            .withOrderType(OrderType.TICKET).build());
+        order.setOrderDate(LocalDateTime.now().plusDays(1));
+        Order cancel = new Order();
+        cancel.setUser(user);
+        cancel.setOrderDate(LocalDateTime.now());
+        cancel.setOrderType(OrderType.CANCELLATION);
+        cancel.setPrice(0f);
+        cancel = orderRepo.save(cancel);
+
+        Seat seat = seatRepo.save(Seat.SeatBuilder.aSeat()
+            .withFloorplan(floorplan).withSeatCategory(SeatCategory.STANDARD)
+            .withRowNr(1).withColNr(1).build());
+        Ticket t = ticketRepo.save(Ticket.TicketBuilder.aTicket()
+            .withUser(user).withOrder(order).withPerformance(performance)
+            .withSeat(seat).withPrice(60L).withPaymentStatus(PaymentStatus.PAYED).build());
+
+        ticketRepo.changeOrderIdToCancellationOrderId(cancel, t.getId());
+        Ticket reloaded = ticketRepo.getTicketById(t.getId());
+        assertEquals(PaymentStatus.PAYED, reloaded.getPaymentStatus());
+    }
+
+    @Test
+    void testDeleteAllTicketsByOrderId() {
+        Order order = orderRepo.save(Order.OrderBuilder.anOrder()
+            .withUser(user).withPrice(50f)
+            .withOrderDate(LocalDateTime.now())
+            .withOrderType(OrderType.TICKET).build());
+        Seat seat = seatRepo.save(Seat.SeatBuilder.aSeat()
+            .withFloorplan(floorplan).withSeatCategory(SeatCategory.STANDARD)
+            .withRowNr(1).withColNr(1).build());
+        ticketRepo.save(Ticket.TicketBuilder.aTicket()
+            .withUser(user).withOrder(order).withPerformance(performance)
+            .withSeat(seat).withPrice(20L).withPaymentStatus(PaymentStatus.RESERVED).build());
+        ticketRepo.save(Ticket.TicketBuilder.aTicket()
+            .withUser(user).withOrder(order).withPerformance(performance)
+            .withSeat(seat).withPrice(30L).withPaymentStatus(PaymentStatus.RESERVED).build());
+
+        assertEquals(2, ticketRepo.countTicketsByOrderId(order.getId()));
+        ticketRepo.deleteAllTicketsByOrderId(order.getId());
+        assertEquals(0, ticketRepo.countTicketsByOrderId(order.getId()));
+    }
 
     @Autowired
     private TicketRepository ticketRepository;

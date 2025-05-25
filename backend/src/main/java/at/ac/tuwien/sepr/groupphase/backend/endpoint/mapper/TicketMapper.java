@@ -9,7 +9,6 @@ import java.util.UUID;
 @Mapper(componentModel = "spring")
 public interface TicketMapper {
 
-
     default PurchaseTicketResponseDto uuidsToPurchaseTicketResponseDto(List<UUID> uuidList) {
         return new PurchaseTicketResponseDto(uuidList);
     }

@@ -29,6 +29,8 @@ public interface TicketService {
 
     PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException;
 
+    void deleteTicketsBasedOrderId(Long orderId);
+
     public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) throws ValidationException;
 
     /**
@@ -38,4 +40,12 @@ public interface TicketService {
      * @return a stream of seatsinfos
      */
     public Stream<SeatInfoDto> getSeatingInfoForPerformance(Long performanceId);
+
+    /**
+     * Cancels Tickets based on the id.
+     *
+     * @param ticketIds the ids of the tickets being cancelled.
+     * @param orderId the id of the order to which the tickets belong.
+     */
+    void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException;
 }

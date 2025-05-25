@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.validators;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
@@ -14,6 +15,8 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +25,9 @@ import org.springframework.stereotype.Component;
 
 import java.lang.invoke.MethodHandles;
 
+import java.time.LocalDateTime;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -201,5 +206,32 @@ public class TicketValidator {
         }
         LOG.info(String.valueOf(sum));
         return sum % 10 == 0;
+    }
+
+    /**
+     * Validates a Ticket for cancellation.
+     *
+     * @param ticket the ticket being cancelled.
+     * @throws ValidationException if there are problems while cancelling.
+     */
+    public void validateTicketForCancellation(Ticket ticket) throws ValidationException {
+        LOG.info("Validating Ticket for Cancellation {}", ticket);
+        List<String> errors = new ArrayList<>();
+
+        if (ticket.getPerformance().getStartDate().isBefore(LocalDateTime.now())) {
+            errors.add("Ticket lies in the past and cannot be canceled");
+        }
+
+        if (ticket.getPerformance().getStartDate().isAfter(LocalDateTime.now().minusDays(1)) && ticket.getPerformance().getEndDate().isBefore(LocalDateTime.now())) {
+            errors.add("Tickets can at the latest be cancelled 24h before the Start of the Event");
+        }
+
+        if (ticket.getPaymentStatus().equals(PaymentStatus.CANCELLED)) {
+            errors.add("Ticket is already cancelled");
+        }
+
+        if (!errors.isEmpty()) {
+            throw new ValidationException("Validation for cancelling tickets failed", errors);
+        }
     }
 }

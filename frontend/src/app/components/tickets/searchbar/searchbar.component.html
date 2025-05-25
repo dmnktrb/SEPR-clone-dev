@@ -44,5 +44,5 @@
 </div>
 
 <div class="center1">
-    <app-ticket-container class="center" [myTicketsContainer]=" myTicketsContainer"></app-ticket-container>
+    <app-ticket-container class="center" [myTicketsContainer]=" myTicketsContainer" (reloadTicketsRequested)="fetchTickets()"></app-ticket-container>
 </div>

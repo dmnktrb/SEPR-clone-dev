@@ -128,7 +128,7 @@ export class ProfileComponent implements OnInit {
       country: this.user.country || undefined,
       zipCode: this.user.zipCode ?? undefined
     };
-      
+
       this.service.updateUserProfile(userUpdateDto).subscribe({
         next: () => {
           setTimeout(() => {
@@ -139,7 +139,7 @@ export class ProfileComponent implements OnInit {
         },
         error: err => {
           setTimeout(() => {
-            
+
           this.isSubmitting = false;
           this.showResult(false);
           console.error('Error updating user:', err);
