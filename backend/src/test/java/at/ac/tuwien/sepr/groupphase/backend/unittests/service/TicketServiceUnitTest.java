@@ -16,7 +16,20 @@ import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TicketServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.TicketServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
+import at.ac.tuwien.sepr.groupphase.backend.type.Category;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
+import net.bytebuddy.asm.Advice;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,6 +38,9 @@ import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -38,6 +54,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Stream;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -384,5 +403,55 @@ public class TicketServiceUnitTest {
         // Then
         assertEquals(0, result.count());
         verify(seatMapper, never()).ticketToSeatInfoDto(any());
+    }
+
+    @Mock
+    private TicketRepository ticketRepo;
+
+    @Mock
+    private TicketValidator ticketValidator;
+
+    @InjectMocks
+    private TicketServiceImpl ticketSer;
+
+    @Test
+    @Transactional
+    public void purchaseReservedTickets_validOrder_updatesPaymentStatusAndReturnsUuids() throws ValidationException {
+
+        Long orderId = 42L;
+        Ticket ticket = new Ticket();
+        ticket.setPaymentStatus(PaymentStatus.RESERVED);
+        List<Ticket> tickets = List.of(ticket);
+        List<UUID> expectedUuids = List.of(UUID.randomUUID());
+
+        when(ticketRepo.getAllTicketsMatchingOrderId(orderId)).thenReturn(tickets);
+        when(ticketRepo.saveAll(tickets)).thenReturn(tickets);
+        when(ticketRepo.getUuidsByTicketId(orderId)).thenReturn(expectedUuids);
+
+        PurchaseTicketResponseDto response = ticketSer.purchaseReservedTickets(orderId);
+
+        assertEquals(expectedUuids, response.uuids(), "The returned UUIDs should match those from the repository");
+        assertEquals(PaymentStatus.PAYED, ticket.getPaymentStatus(), "Ticket paymentStatus must be set to PAYED");
+        verify(ticketRepo).getAllTicketsMatchingOrderId(orderId);
+        verify(ticketRepo).saveAll(tickets);
+        verify(ticketRepo).getUuidsByTicketId(orderId);
+        verifyNoMoreInteractions(ticketRepo);
+    }
+
+    @Test
+    @Transactional
+    public void purchaseReservedTickets_noMatchingTickets_returnsEmptyList() throws ValidationException {
+        Long orderId = 99L;
+        when(ticketRepo.getAllTicketsMatchingOrderId(orderId)).thenReturn(Collections.emptyList());
+        when(ticketRepo.getUuidsByTicketId(orderId)).thenReturn(Collections.emptyList());
+
+        PurchaseTicketResponseDto response = ticketSer.purchaseReservedTickets(orderId);
+
+        assertNotNull(response.uuids(), "UUID list should never be null");
+        assertTrue(response.uuids().isEmpty(), "UUID list should be empty when there are no matching tickets");
+        verify(ticketRepo).getAllTicketsMatchingOrderId(orderId);
+        verify(ticketRepo).saveAll(Collections.emptyList());
+        verify(ticketRepo).getUuidsByTicketId(orderId);
+        verifyNoMoreInteractions(ticketRepo);
     }
 }

@@ -377,8 +377,9 @@ public class TicketServiceImpl implements TicketService {
 
     @Override
     @Transactional
-    public PurchaseTicketResponseDto purchaseReservedTickets(Long orderId) {
+    public PurchaseTicketResponseDto purchaseReservedTickets(Long orderId) throws ValidationException {
         LOGGER.info("Getting Tickets based on order id {}", orderId);
+        this.ticketValidator.validateReservedTicketsForPurchase(orderId);
         List<Ticket> matchingTickets = this.ticketRepository.getAllTicketsMatchingOrderId(orderId);
         matchingTickets.forEach(ticket -> ticket.setPaymentStatus(PaymentStatus.PAYED));
         ticketRepository.saveAll(matchingTickets);

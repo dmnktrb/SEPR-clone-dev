@@ -55,6 +55,12 @@ public interface TicketService {
      */
     void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException;
 
-    PurchaseTicketResponseDto purchaseReservedTickets(Long orderId);
+    /**
+     * Purchases all tickets form a reserved order.
+     *
+     * @param orderId the id of the order.
+     * @return information about the purchased tickets, in particular the uuid.
+     */
+    PurchaseTicketResponseDto purchaseReservedTickets(Long orderId) throws ValidationException;
 
 }

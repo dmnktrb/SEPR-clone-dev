@@ -22,13 +22,17 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.*;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.TicketServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-
-import static org.junit.jupiter.api.Assertions.*;
-
-import java.time.LocalDateTime;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -177,5 +181,25 @@ public class TicketValidatorUnitTest {
     void invalidEmailFormatShouldFail(String invalidEmail) {
         SearchMyTicketsDto dto = new SearchMyTicketsDto(invalidEmail, "concert", "ALL");
         assertThrows(ValidationException.class, () -> validator.validateForSearch(dto));
+    }
+}
+
+    @Test
+    public void validateReservedTicketsForPurchase_negativeOrderId_throwsValidationException() {
+        ValidationException ex = assertThrows(
+            ValidationException.class,
+            () -> validator.validateReservedTicketsForPurchase(-5L),
+            "Expected a ValidationException for negative orderId"
+        );
+        assertTrue(ex.errors().contains("OrderId must not be negative"),
+            "Error list should mention that orderId must not be negative");
+    }
+
+    @Test
+    public void validateReservedTicketsForPurchase_positiveOrderId_noException() {
+        assertDoesNotThrow(
+            () -> validator.validateReservedTicketsForPurchase(123L),
+            "No exception should be thrown for a valid (positive) orderId"
+        );
     }
 }

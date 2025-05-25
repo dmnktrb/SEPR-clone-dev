@@ -100,6 +100,18 @@ public class TicketEndpoint {
     }
 
     /**
+     * Purchases all tickets from a reserved order.
+     *
+     * @param orderId the id of the order.
+     * @return information about the Tickets, in particular the uuid.
+     */
+    @PermitAll
+    @PutMapping(path = "/buy/reserved/{orderId}")
+    public PurchaseTicketResponseDto purchaseReservedTicket(@PathVariable(name = "orderId") Long orderId) throws ValidationException {
+        return this.ticketService.purchaseReservedTickets(orderId);
+    }
+
+    /**
      * Cancels a selection of tickets from a given order.
      *
      * @param orderId the id of the order containing the tickets.
@@ -114,11 +126,6 @@ public class TicketEndpoint {
         LOGGER.info("PUT /api/v1/tickets/{} for order/{}", ticketIds, orderId);
         this.ticketService.removeTicketsFromOrderBasedOnIds(ticketIds, orderId);
 
-        @PermitAll
-    @PutMapping(path = "/buy/reserved/{orderId}")
-    public PurchaseTicketResponseDto purchaseReservedTicket(@PathVariable(name = "orderId") Long orderId) {
-        return this.ticketService.purchaseReservedTickets(orderId);
-    }
 
 
     @Secured("ROLE_USER")

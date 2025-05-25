@@ -157,6 +157,24 @@ public class TicketValidator {
         }
     }
 
+    public void validateReservedTicketsForPurchase(Long orderId) throws ValidationException {
+        LOG.info("Validating the purchaseTicketDto for purchasing ticket");
+        List<String> errors = new ArrayList<>();
+
+        if (orderId == null) {
+            errors.add("OrderId must not be null");
+        } else {
+            if (orderId < 0) {
+                errors.add("OrderId must not be negative");
+            }
+        }
+
+        if (!errors.isEmpty()) {
+            throw new ValidationException("Failed to purchase ticket! ", errors);
+        }
+    }
+
+
     public boolean validateReserveTicketDtoForReservation(ReserveTicketDto reserveTicketDto) throws ValidationException {
         List<String> errors = new ArrayList<>();
 

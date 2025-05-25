@@ -56,6 +56,10 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ExtendWith(SpringExtension.class)
@@ -228,6 +232,24 @@ class TicketEndpointIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$.length()").value(0));
+            .andDo(result -> {
+                System.out.println(">>> RESPONSE: " + result.getResponse().getContentAsString());
+                System.out.println(ticket.getPrice());
+            })
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].order[0].price").value(ticket.getPrice()))
+            .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket.getSeat().getSeatCategory().toString()))
+            .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket.getOrder().getPrice()))
+            .andExpect(jsonPath("$[0].eventName").value(ticket.getPerformance().getEvent().getName()))
+            .andExpect(jsonPath(
+                "$[0].performanceDate",
+                startsWith(ticket.getPerformance().getStartDate()
+                    .toLocalDate()
+                    .toString())
+            ))
+            .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket.getPaymentStatus().toString()));
+
+
     }
 
     @Test
@@ -679,4 +701,124 @@ class TicketEndpointIntegrationTest {
             .andExpect(status().isBadRequest())
             .andReturn();
     }
+    }
+
+    @Test
+    @WithMockUser
+    void purchaseReserved_validOrder_updatesStatusAndReturnsUuid() throws Exception {
+        applicationUserRepository.deleteAll();
+        orderRepository.deleteAll();
+        ticketRepository.deleteAll();
+        performanceRepository.deleteAll();
+
+        Event event = eventRepository.save(
+            Event.EventBuilder.anEvent()
+                .withName("Rock Concert")
+                .withCategory(Category.CONCERT)
+                .withDescription("Look")
+                .withImage(null)
+                .withStartDate(LocalDate.now())
+                .withEndDate(LocalDate.now())
+                .build()
+        );
+
+        Venue venue = venueRepository.save(
+            Venue.VenueBuilder.aVenue()
+                .withName("Somewhere")
+                .withStreet("Gartengasse")
+                .withCity("Vienna")
+                .withZipCode("0")
+                .withCountry("Austria")
+                .build()
+        );
+
+        Floorplan floorplan = floorplanRepository.save(
+            Floorplan.FloorplanBuilder.aFloorplan()
+                .withName("Stage M")
+                .build()
+        );
+
+
+
+        Performance performance = performanceRepository.save(
+            Performance.PerformanceBuilder.aPerformance()
+                .withStartDate(LocalDateTime.now())
+                .withEndDate(LocalDateTime.now())
+                .withEvent(event)
+                .withVenue(venue)
+                .withSaleFigures(222L)
+                .withEconomicalPrice(3000L)
+                .withStandardPrice(1000L)
+                .withStandingPrice(100L)
+                .withVipPrice(10000L)
+                .withFloorplan(floorplan)
+                .build()
+        );
+
+        ApplicationUser applicationUser = applicationUserRepository.save(
+            ApplicationUser.Builder.anApplicationUser()
+                .withFirstName("Lorem")
+                .withLastName("Ipsum")
+                .withEmail("user@example.com")
+                .withPassword("123")
+                .build()
+        );
+        Order order = orderRepository.save(
+            Order.OrderBuilder.anOrder()
+                .withUser(applicationUser)
+                .withOrderDate(LocalDateTime.now())
+                .withOrderType(OrderType.TICKET)
+                .withPrice(123.45f)
+                .build()
+        );
+
+        Seat seat = seatRepository.save(
+            Seat.SeatBuilder.aSeat()
+                .withRowNr(1)
+                .withColNr(1)
+                .withSeatCategory(SeatCategory.STANDARD)
+                .withFloorplan(floorplan)
+                .build()
+        );
+
+        Ticket ticket = ticketRepository.save(
+            Ticket.TicketBuilder.aTicket()
+                .withUser(applicationUser)
+                .withPerformance(performance)
+                .withSeat(seat)
+                .withOrder(order)
+                .withPaymentStatus(PaymentStatus.RESERVED)
+                .withPrice(1234L)
+                .build()
+        );
+
+        mockMvc.perform(put("/api/v1/tickets/buy/reserved/{orderId}", order.getId())
+                .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.uuids", Matchers.hasSize(1)))
+            .andExpect(jsonPath("$.uuids[0]").value(ticket.getUuid().toString()));
+
+        Ticket updated = ticketRepository.findById(ticket.getId()).get();
+        assertThat(updated.getPaymentStatus()).isEqualTo(PaymentStatus.PAYED);
+    }
+
+    @Test
+    @WithMockUser
+    void purchaseReserved_noTickets_returnsEmptyUuidList() throws Exception {
+        mockMvc.perform(put("/api/v1/tickets/buy/reserved/{orderId}", 9999L)
+                .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.uuids", Matchers.hasSize(0)));
+    }
+
+    @Test
+    @WithMockUser
+    void purchaseReserved_negativeOrderId_returns422() throws Exception {
+        mockMvc.perform(put("/api/v1/tickets/buy/reserved/{orderId}", -1)
+                .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isUnprocessableEntity());
+    }
+
+
 }
