@@ -93,7 +93,6 @@ public class TicketServiceImpl implements TicketService {
         this.seatRepository = seatRepository;
         this.ticketMapper = ticketMapper;
         this.seatMapper = seatMapper;
-        this.orderService = orderService;
     }
 
     @Override

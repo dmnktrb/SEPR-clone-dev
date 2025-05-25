@@ -139,6 +139,7 @@
             <a
               *ngFor="let event of linkedEvents"
               [routerLink]="['/events']"
+              [queryParams]="{ id: event.id }"
               class="mb-1 flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-sm font-medium text-white transition-colors duration-300 hover:bg-emerald-700"
             >
               <span class="material-symbols-outlined">open_in_new</span>
