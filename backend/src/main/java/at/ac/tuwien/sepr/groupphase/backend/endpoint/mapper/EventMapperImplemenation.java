@@ -50,16 +50,18 @@ public class EventMapperImplemenation {
         List<Long> eventIds = new ArrayList<>();
         List<String> titles = new ArrayList<>();
         List<byte[]> imageUrls = new ArrayList<>();
+        List<String> mediaType = new ArrayList<>();
         List<Long> saleFigures = new ArrayList<>();
 
         for (EventTop10SingleDto event : singleDtos) {
             eventIds.add(event.eventId());
             titles.add(event.title());
             imageUrls.add(event.image());
+            mediaType.add(event.mediaType());
             saleFigures.add(event.saleFigures());
         }
 
-        return new EventTop10Dto(eventIds, titles, imageUrls, saleFigures);
+        return new EventTop10Dto(eventIds, titles, imageUrls, mediaType, saleFigures);
     }
 
 

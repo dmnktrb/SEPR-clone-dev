@@ -30,6 +30,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
                 e.name,
                 e.description,
                 e.image,
+                e.media_type,
                 e.category,
                 e.start_date,
                 e.end_date,
@@ -39,7 +40,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
             WHERE TO_CHAR(p.start_date, 'MM') = :month
               AND (:category IS NULL OR :category = 'All' OR e.category = :category)
             GROUP BY
-                e.id, e.name, e.description, e.image, e.category,
+                e.id, e.name, e.description, e.image,  e.media_type, e.category,
                 e.start_date, e.end_date
             ORDER BY totalSales DESC
             LIMIT 10

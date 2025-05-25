@@ -14,6 +14,8 @@ public interface EventSalesProjection {
 
     String getVenue();
 
+    String getMediaType();
+
     String getStageName();
 
     String getCategory();

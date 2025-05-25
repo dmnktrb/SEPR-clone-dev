@@ -13,5 +13,6 @@ public record EventTop10Dto(
     List<Long> eventIds,
     List<String> titles,
     List<byte[]> imageUrls,
+    List<String> mediaType,
     List<Long> saleFigures) {
 }

@@ -9,6 +9,7 @@ public record EventTop10SingleDto(
     Long eventId,
     String title,
     byte[] image,
+    String mediaType,
     Long saleFigures
 ) {}
 
