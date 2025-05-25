@@ -41,7 +41,7 @@ export class SearchbarEventsComponent {
    * @returns Observable of events retrieved from the EventService.
    */
   searchEvents() {
-    this.router.navigate([], {
+    /*this.router.navigate([], {
       queryParams: {
         searchEvents: true,
         searchFilter: "events",
@@ -51,7 +51,7 @@ export class SearchbarEventsComponent {
         content: this.searchEventDto.content,
       },
       queryParamsHandling: "merge", // Retain other query parameters if needed
-    });
+    });*/
 
     return this.service.getEventsByEvent(this.searchEventDto);
   }

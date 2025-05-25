@@ -124,7 +124,7 @@ export class SearchbarDateTimeComponent {
    * @returns The API service call result
    */
   searchPerformances() {
-    this.router.navigate([], {
+    /*this.router.navigate([], {
       queryParams: {
         searchEvents: true,
         searchFilter: "date",
@@ -134,7 +134,7 @@ export class SearchbarDateTimeComponent {
         title: this.searchDateDto.title,
       },
       queryParamsHandling: "merge", // Preserve other query parameters if needed
-    });
+    });*/
 
     return this.service.getPerformancesByDate(this.searchDateDto);
   }

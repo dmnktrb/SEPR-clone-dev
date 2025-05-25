@@ -13,6 +13,7 @@ import { NgForm } from "@angular/forms";
 import { EventUpcomingOverviewComponent } from "../upcomingEvents/event-upcoming-overview.component";
 import { ChangeDetectorRef } from "@angular/core";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+import { Router } from "@angular/router";
 
 @Component({
   selector: "app-event-popular-overview",
@@ -36,7 +37,8 @@ export class EventPopularOverviewComponent implements OnInit {
   constructor(
     private location: Location,
     private service: EventService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private router: Router
   ) {}
 
   // Category filter buttons (e.g., All, Concert, Theater, etc.)
@@ -88,6 +90,10 @@ export class EventPopularOverviewComponent implements OnInit {
     "November",
     "December",
   ];
+
+  goToHomepage() {
+    this.router.navigate(["/"]);
+  }
 
   // Lifecycle method runs once after component is initialized
   ngOnInit() {
