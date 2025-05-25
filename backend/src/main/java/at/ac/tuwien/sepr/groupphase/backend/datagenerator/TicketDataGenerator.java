@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Random;
 
 @Component
-@DependsOn({"performanceDataGenerator", "seatDataGenerator", "applicationUserDataGenerator"})
 public class TicketDataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());

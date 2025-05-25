@@ -80,15 +80,6 @@ public class MainDataGenerator {
     public void generateAllData() {
         LOGGER.info("=== Starting complete data generation ===");
 
-        performanceRepository.deleteAll();
-        seatRepository.deleteAll();
-        floorplanRepository.deleteAll();
-        eventRepository.deleteAll();
-        artistRepository.deleteAll();
-        venueRepository.deleteAll();
-        ticketRepository.deleteAll();
-
-
         // Generate in correct order
         artistDataGenerator.generateArtists();
         venueDataGenerator.generateVenues();
