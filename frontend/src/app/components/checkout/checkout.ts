@@ -15,17 +15,17 @@ import { Location } from "@angular/common";
 import {ActivatedRoute} from "@angular/router";
 
 @Component({
-    selector: 'app-checkout',
-    templateUrl: './checkout.html',
-    imports: [
-        FormsModule,
-        NgForOf,
-        NgIf,
-        NgClass,
-        RouterLink,
-        DatePipe,
-        CommonModule
-    ]
+  selector: 'app-checkout',
+  templateUrl: './checkout.html',
+  imports: [
+    FormsModule,
+    NgForOf,
+    NgIf,
+    NgClass,
+    RouterLink,
+    DatePipe,
+    CommonModule
+  ]
 })
 export class Checkout implements OnInit {
     /**
@@ -96,7 +96,8 @@ export class Checkout implements OnInit {
         public modalService: ModalService,
         private route: ActivatedRoute,
         public notification: ToastrService,
-        private location: Location
+        private location: Location,
+        private toastr: ToastrService
     ) { }
 
     ngOnInit() {
@@ -104,6 +105,7 @@ export class Checkout implements OnInit {
         console.log(raw)
         this.tickets = raw ? JSON.parse(raw) : [];
         sessionStorage.removeItem('tickets');
+        this.startSelectionTimer();
 
         this.updatePrice();
 
@@ -117,76 +119,80 @@ export class Checkout implements OnInit {
 
         this.loadCards()
 
-      this.route.queryParams.subscribe(params => {
-        this.orderId = params['orderId'];
-        if (this.orderId) {
-          this.ticketService.getAlLReservedTicketsOfOrderByOrderId(this.orderId).subscribe(tickets => {
-            this.tickets = tickets;
-            this.purchasingReservedTickets = true;
-          });
+      this.route.queryParams.subscribe({
+        next: params => {
+          this.orderId = params['orderId'];
+          if (this.orderId) {
+            this.ticketService
+              .getAlLReservedTicketsOfOrderByOrderId(this.orderId)
+              .subscribe({
+                next: tickets => {
+                  this.tickets = tickets;
+                  this.purchasingReservedTickets = true;
+                },
+                error: err => {
+                  console.error("Failed to load reserved tickets", err);
+                  this.toastr.error("Failed to load reserved tickets");
+                }
+              });
+          }
+        },
+        error: err => {
+          console.error("Failed to read route params", err);
+          this.toastr.error("Routing error");
         }
       });
-        this.startSelectionTimer();
     }
 
   /**
      * Submit card to save
      */
-    submitCard() {
-        if (!this.name || !this.expiryInput) {
-            console.error("Missing required fields");
-            this.notification.error("Missing required fields");
-            return;
-        }
-
-        const cardHolder = this.name;
-
-        const expiryDate = new Date(this.expiryInput);
-
-        this.paymentDetails = {
-            cardHolderName: cardHolder,
-            cardNumber: Number(this.cardNumber),
-            cvvNumber: this.paymentDetails.cvvNumber,
-            expiryDate: expiryDate
-        };
-
-        this.paymentCardService.saveCard(this.paymentDetails).subscribe({
-            next: () => {
-                console.log("Card saved successfully");
-                this.notification.success("Payment saved successfully");
-                this.loadCards();
-                this.name = "";
-                this.expiryInput = "";
-                this.activeTab = "hasCards";
-            },
-            error: (err) => {
-                console.error("Failed to save card", err);
-            }
-        });
-
-        this.paymentDetails = new PaymentCardForPaymentDto();
-        this.isInAddCreditCard = false;
+  submitCard() {
+    if (!this.name || !this.expiryInput) {
+      console.error("Missing required fields");
+      this.notification.error("Missing required fields");
+      return;
     }
 
-    /**
-     * Decides wheter cardNumber is valid
-     */
-    isCardNumberValid(): boolean {
-        // Prüfe hier die reine Ziffernzahl, z.B. 16 Stellen
-        if (this.cardNumber.length !== 16) return false;
+    const cardHolder = this.name;
 
-        // Luhn Check erwartet number, also parseInt
-        return this.luhnCheck(Number(this.cardNumber));
-    }
+    const expiryDate = new Date(this.expiryInput);
 
+    this.paymentDetails = {
+      cardHolderName: cardHolder,
+      cardNumber: Number(this.cardNumber),
+      cvvNumber: this.paymentDetails.cvvNumber,
+      expiryDate: expiryDate
+    };
 
+    this.paymentCardService.saveCard(this.paymentDetails).subscribe({
+      next: () => {
+        console.log("Card saved successfully");
+        this.notification.success("Payment saved successfully");
+        this.loadCards();
+        this.name = "";
+        this.expiryInput = "";
+        this.activeTab = "hasCards";
+      },
+      error: (err) => {
+        console.error("Failed to save card", err);
+      }
+    });
 
-    /**
-     * Decides wheter cvv is valid
-     */
-    isCvvValid(): boolean {
-        return this.paymentDetails.cvvNumber?.toString().length === 3;
-    }
+    this.paymentDetails = new PaymentCardForPaymentDto();
+    this.isInAddCreditCard = false;
+  }
+
+  isCardNumberValid(): boolean {
+    return (
+      this.paymentDetails.cardNumber?.toString().length === 16 &&
+      this.luhnCheck(this.paymentDetails.cardNumber)
+    );
+  }
+
+  isCvvValid(): boolean {
+    return this.paymentDetails.cvvNumber?.toString().length === 3;
+  }
 
     onCvvFocus(): void {
         this.isCardFlipped = true;
@@ -260,6 +266,62 @@ export class Checkout implements OnInit {
         this.isModalOpen = false;
     }
 
+  submitSelectedCard(): void {
+    if (!this.selectedCardId) {
+      this.toastr.error('Please choose a card first');
+      return;
+    }
+
+    this.paymentCardService.getCard(this.selectedCardId).subscribe({
+      next: card => {
+        this.toastr.success('Card details retrieved');
+        const ticketsForPayment = mapTicketsToCreateDtos(
+          this.tickets,
+          false
+        );
+
+        if (this.purchasingReservedTickets) {
+          this.ticketService.buyReservedTicket(this.orderId).subscribe({
+            next: () => {
+              this.toastr.success(
+                'Reserved tickets purchased successfully'
+              );
+              this.router.navigate(['/tickets']);
+            },
+            error: err => {
+              console.error("Failed to purchase reserved tickets", err);
+              this.toastr.error('Failed to purchase reserved tickets');
+            }
+          });
+        } else {
+          const purchaseTicketsDto: PurchaseTicketDto = {
+            createTicketDtos: ticketsForPayment,
+            paymentCardForPaymentDto: card,
+            saveCard: false
+          };
+          // if buyTickets were implemented:
+          // this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
+          //   next: response => {
+          //     this.uuids = response.uuids;
+          //     this.toastr.success('Tickets purchased successfully');
+          //   },
+          //   error: err => {
+          //     console.error('Failed to purchase tickets', err);
+          //     this.toastr.error('Failed to purchase tickets');
+          //   }
+          // });
+          this.toastr.info(
+            'Purchase flow not yet implemented (see console)'
+          );
+        }
+      },
+      error: err => {
+        console.error('Failed to retrieve card', err);
+        this.toastr.error('Failed to retrieve card details');
+      }
+    });
+  }
+
 
 
 
@@ -267,66 +329,70 @@ export class Checkout implements OnInit {
      * Used to buy tickets, not yet fully implemented
      */
     buyTickets(): void {
-        if (!this.selectedCardId) {
-            alert('Please choose a card first');
-            return;
-        }
-        this.paymentCardService.getCard(this.selectedCardId).subscribe({
-            next: (card) => {
-              console.log(card);
-              const ticketsForPayment = mapTicketsToCreateDtos(this.tickets, false)
-              console.log(ticketsForPayment)
-              if (this.purchasingReservedTickets) {
-                this.ticketService.buyReservedTicket(this.orderId).subscribe({
-                  next: () => {
-                    this.router.navigate(["/tickets"]);
-                  },
-                  error: (err) => {
-                    console.error("Failed to purchase reserved ticket:", err);
-                  }
-                });
-              } else {
-                const purchaseTicketsDto: PurchaseTicketDto = {
-                  createTicketDtos: ticketsForPayment,
-                  paymentCardForPaymentDto: card,
-                  saveCard: false
-                };
-                this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
-                    next: (response) => {
-                        this.uuids = response.uuids;
-                        this.activeTab = "paymentSuccess"
-                    },
-                  error: (err) => {
-                    console.error("Failed to purchase tickets:", err);
-                  }
-                });
+      if (!this.selectedCardId) {
+        alert('Please choose a card first');
+        return;
+      }
+
+      this.paymentCardService.getCard(this.selectedCardId).subscribe({
+        next: (card) => {
+          console.log(card);
+          const ticketsForPayment = mapTicketsToCreateDtos(this.tickets, false);
+          console.log(ticketsForPayment);
+
+          if (this.purchasingReservedTickets) {
+            this.ticketService.buyReservedTicket(this.orderId).subscribe({
+              next: () => {
+                this.toastr.success(
+                  'Reserved tickets purchased successfully'
+                );
+                this.router.navigate(["/tickets"]);
+              },
+              error: (err) => {
+                console.error("Failed to purchase reserved ticket:", err);
+                this.toastr.error('Failed to purchase reserved tickets');
               }
-            },
-          error: (err) => {
-            console.error("Failed to retrieve payment card:", err);
+            });
+          } else {
+            const purchaseTicketsDto: PurchaseTicketDto = {
+              createTicketDtos: ticketsForPayment,
+              paymentCardForPaymentDto: card,
+              saveCard: false
+            };
+            this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
+              next: (response) => {
+                this.uuids = response.uuids;
+                this.activeTab = "paymentSuccess"
+              },
+              error: (err) => {
+                console.error("Failed to purchase tickets:", err);
+              }
+            });
           }
-        });
+        },
+        error: (err) => {
+          console.error("Failed to retrieve payment card:", err);
+        }
+      });
     }
 
-
-  /**
-     * Load crads of a user
-     */
-    loadCards(): void {
-        this.paymentCardService.getPaymentCardsOfUser().subscribe({
-            next: (cards) => {
-                this.paymentCards = cards;
-                if (cards.length > 0) {
-                    this.activeTab = "hasCards";
-                    this.selectCard(this.paymentCards[0]);
-                }
-            },
-            error: (err) => {
-                console.error("Failed to load cards", err);
-                this.paymentCards = [];
-            }
-        });
-    }
+  loadCards(): void {
+    this.paymentCardService.getPaymentCardsOfUser().subscribe({
+      next: cards => {
+        this.paymentCards = cards;
+        this.toastr.success(`Loaded ${cards.length} saved cards`);
+        if (cards.length > 0) {
+          this.activeTab = "hasCards";
+          this.selectCard(this.paymentCards[0]);
+        }
+      },
+      error: err => {
+        console.error("Failed to load cards", err);
+        this.toastr.error("Failed to load saved cards");
+        this.paymentCards = [];
+      }
+    });
+  }
 
 
     onReserve() {
@@ -353,35 +419,25 @@ export class Checkout implements OnInit {
      * @param card the card that is sleceted
      */
     selectCard(card: SavedPaymentCardForDisplay): void {
-        if (!this.isSelected(card)) {
-            this.selectedCardId = card.id;
-        } else {
-            this.selectedCardId = null;
-        }
-
+      this.selectedCardId = this.isSelected(card) ? null : card.id;
     }
 
-    /**
-     * whether or not a card is selected
-     *
-     * @param card the crad that should be checker
-     */
-    isSelected(card: SavedPaymentCardForDisplay): boolean {
-        return this.selectedCardId === card.id;
-    }
+  isSelected(card: SavedPaymentCardForDisplay): boolean {
+    return this.selectedCardId === card.id;
+  }
 
-    /**
-     * Deletes a card
-     *
-     * @param card the cart that will be deleted
-     */
-    deleteCard(card: SavedPaymentCardForDisplay) {
-        this.paymentCardService.deleteCard(card.id).subscribe({
-            next: () => {
-                this.loadCards();
-            }
-        });
-    }
+  deleteCard(card: SavedPaymentCardForDisplay) {
+    this.paymentCardService.deleteCard(card.id).subscribe({
+      next: () => {
+        this.toastr.success('Card deleted successfully');
+        this.loadCards();
+      },
+      error: err => {
+        console.error('Failed to delete card', err);
+        this.toastr.error('Failed to delete card');
+      }
+    });
+  }
 
     /**
      * Changes tab to form to add card
@@ -399,22 +455,20 @@ export class Checkout implements OnInit {
         this.isInAddCreditCard = false;
     }
 
+  async deleteTicket(ticket: ticketDto) {
+    const confirmed = await this.modalService.confirm({
+      message:
+        'Do you really want to delete this ticket? There will be no more chance to reverse your decision',
+      title: 'Please Confirm',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      confirmColor: 'bg-blue-600 hover:bg-blue-700'
+    });
 
-
-
-    /**
-     * Deletes a ticket from the list
-     *
-     * @param ticket the ticket that should be deleted
-     */
-    async deleteTicket(ticket: ticketDto) {
-      const confirmed = await this.modalService.confirm({
-        message: 'Do you really want to delete this ticket? There will be no more chance to reverse your decision',
-        title: 'Please Confirm',
-        confirmText: 'Delete',
-        cancelText: 'Cancel',
-        confirmColor: 'bg-blue-600 hover:bg-blue-700'
-      });
+    if (!confirmed) {
+      this.toastr.info('Ticket deletion cancelled');
+      return;
+    }
 
       if (confirmed) {
         if (this.purchasingReservedTickets) {
@@ -440,77 +494,77 @@ export class Checkout implements OnInit {
       }
     }
 
-    private startSelectionTimer(): void {
+  private startSelectionTimer(): void {
+    this.clearSelectionTimer();
+
+    this.countdownSeconds = this.SELECTION_TIMEOUT_MS / 1000;
+
+    this.intervalId = setInterval(() => {
+      this.countdownSeconds--;
+      if (this.countdownSeconds <= 0) {
         this.clearSelectionTimer();
-
-        this.countdownSeconds = this.SELECTION_TIMEOUT_MS / 1000;
-
-        this.intervalId = setInterval(() => {
-          this.countdownSeconds--;
-          if (this.countdownSeconds <= 0) {
-            this.clearSelectionTimer();
-            this.openTimeoutModal();
-          }
-        }, 1000);
-
+        this.openTimeoutModal();
       }
+    }, 1000);
 
-      timeoutModalOpen = false;
+  }
 
-    openTimeoutModal(): void {
-      this.timeoutModalOpen = true;
+  timeoutModalOpen = false;
+
+  openTimeoutModal(): void {
+    this.timeoutModalOpen = true;
+  }
+
+  closeTimeoutModal(): void {
+    this.timeoutModalOpen = false;
+  }
+
+  onTimeoutModalClose(): void {
+    this.closeTimeoutModal();
+    this.router.navigate(['/events']);
+  }
+
+  backToPerformance(): void {
+    this.closeTimeoutModal();
+  }
+
+  get countdownMinutes(): string {
+    const minutes = Math.floor(this.countdownSeconds / 60);
+    return minutes.toString().padStart(2, '0');
+  }
+
+  get countdownDisplaySeconds(): string {
+    const seconds = this.countdownSeconds % 60;
+    return seconds.toString().padStart(2, '0');
+  }
+
+
+
+  private clearSelectionTimer(): void {
+    if (this.selectionTimer) {
+      clearTimeout(this.selectionTimer);
+      this.selectionTimer = null;
     }
-
-    closeTimeoutModal(): void {
-        this.timeoutModalOpen = false;
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+      this.intervalId = null;
     }
-
-    onTimeoutModalClose(): void {
-        this.closeTimeoutModal();
-        this.router.navigate(['/events']);
-    }
-
-    backToPerformance(): void {
-        this.closeTimeoutModal();
-    }
-
-    get countdownMinutes(): string {
-        const minutes = Math.floor(this.countdownSeconds / 60);
-        return minutes.toString().padStart(2, '0');
-    }
-
-    get countdownDisplaySeconds(): string {
-        const seconds = this.countdownSeconds % 60;
-        return seconds.toString().padStart(2, '0');
-    }
+  }
 
 
+  cardNumber: string = '';
 
-    private clearSelectionTimer(): void {
-        if (this.selectionTimer) {
-            clearTimeout(this.selectionTimer);
-            this.selectionTimer = null;
-        }
-        if (this.intervalId) {
-            clearInterval(this.intervalId);
-            this.intervalId = null;
-        }
-    }
+  formatCardNumber(raw: string): string {
+    const digitsOnly = raw.replace(/\D/g, '');
+    // Füge alle 4 Ziffern ein '-'
+    return digitsOnly.replace(/(.{4})/g, '$1-').replace(/-$/, '');
+  }
 
-
-    cardNumber: string = '';
-
-    formatCardNumber(raw: string): string {
-        const digitsOnly = raw.replace(/\D/g, '');
-        // Füge alle 4 Ziffern ein '-'
-        return digitsOnly.replace(/(.{4})/g, '$1-').replace(/-$/, '');
-    }
-
-    onCardNumberInput(value: string): void {
-        this.cardNumber = value.replace(/\D/g, '');
-        console.log(this.cardNumber);
-        console.log(this.isCardNumberValid());
-    }
+  onCardNumberInput(value: string): void {
+    this.cardNumber = value.replace(/\D/g, '');
+    console.log(this.cardNumber);
+    console.log(this.isCardNumberValid());
+  }
 
     private updatePrice() {
         this.price = 0;
