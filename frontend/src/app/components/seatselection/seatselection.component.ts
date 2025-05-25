@@ -19,19 +19,20 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
   public selectedSeats: SeatDto[] = [];
   showSeats: boolean = false;
   performanceInfo: PerformanceSeatingSelectionInfoDto | null = null;
-
+  hasStanding: boolean = true;
 
   seatPrices: { [key: string]: number } = {
     'VIP': null,
     'STANDARD': null,
     'Eco': null,
-    'Standing': null,
+    'STANDING': null,
   };
 
   rows = 0;
   cols = 0;
   aisleCols: number[] = []; // Gänge an diesen Spalten
   seats: (SeatDto | null)[][] = [];
+  standingSeats: SeatDto[] = [];
   seatSet: Set<string> = new Set<string>();
   performanceId: number = 0;
   price = 0;
@@ -49,6 +50,13 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
 
   removeSeat(selectedSeat: SeatDto): void {
+    if (selectedSeat.type === "STANDING"){
+      this.selectedSeats = this.selectedSeats.filter(s => s !== selectedSeat);
+      this.standingSeats.push(selectedSeat);
+      this.updateStandingAreaDisplay();
+      this.price -= this.seatPrices[selectedSeat.type];
+      return;
+    }
     // Seat aus selectedSeats entfernen
     this.selectedSeats = this.selectedSeats.filter(s => s !== selectedSeat);
 
@@ -83,6 +91,15 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     });
 
     this.availablePercentage = totalSeats > 0 ? Math.round((availableSeats / totalSeats) * 100) : 0;
+  }
+
+  onStandingClick(): void {
+    if (this.standingSeats.length > 0) {
+      const curr = this.standingSeats.pop();
+      this.selectedSeats.push(curr);
+      this.price += this.seatPrices[curr.type];
+    }
+    this.updateStandingAreaDisplay();
   }
 
   makeSeatKey(seat: SeatInfoDto): string {
@@ -209,8 +226,10 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       return 'VIP';
     } else if (row < rowThird * 2) {
       return 'STANDARD';
-    } else {
+    } else if (row < rowThird * 2.5) {
       return 'Eco';
+    } else {
+      return 'STANDING';
     }
   }
 
@@ -241,7 +260,13 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
     seat.selected = !seat.selected;
 
-    // String z.B. "VIP Row 1, Seat 2"
+    console.log('Selected seat type', seat.type);
+
+    if (seat.type === "STANDING"){
+      this.onStandingClick();
+      return;
+    }
+
 
     if (seat.selected) {
       // Hinzufügen, wenn noch nicht vorhanden
@@ -283,7 +308,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       'VIP': info.vipPrice / 100,
       'STANDARD': info.standardPrice / 100,
       'Eco': info.economicalPrice / 100,
-      'Standing': info.standingPrice / 100,
+      'STANDING': info.standingPrice / 100,
     };
   }
 
@@ -295,7 +320,24 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     topBorder.className = 'border-t-2 border-white w-full mb-4';
     this.seatContainer.appendChild(topBorder);
 
+    // Clear standing seats array before re-rendering
+    this.standingSeats = [];
+
+    // Render regular seats
     this.seats.forEach((row, rowIndex) => {
+      const seatType = this.determineSeatType(rowIndex);
+
+      // Skip individual standing seat rendering - we'll handle them as a block
+      if (seatType === 'STANDING') {
+        // Collect all standing seats
+        row.forEach((seat, seatIndex) => {
+          if (seat && seat.type === 'STANDING' && !seat.occupied) {
+            this.standingSeats.push(seat);
+          }
+        });
+        return;
+      }
+
       const rowDiv: HTMLDivElement = document.createElement('div');
       rowDiv.className = 'flex items-center gap-2 mb-2 w-max overflow-x-auto';
 
@@ -308,14 +350,14 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       seatRow.className = 'flex gap-1 flex-nowrap overflow-x-auto max-w-full';
 
       row.forEach((seat, seatIndex) => {
-        const seatDiv: HTMLDivElement = document.createElement('div');
-
         if (!seat) {
-          seatDiv.className = 'w-6 h-6'; // Gang
+          const seatDiv: HTMLDivElement = document.createElement('div');
+          seatDiv.className = 'w-6 h-6'; // Aisle position
           seatRow.appendChild(seatDiv);
           return;
         }
 
+        const seatDiv: HTMLDivElement = document.createElement('div');
         seatDiv.dataset.row = seat.row.toString();
         seatDiv.dataset.col = seat.col.toString();
         seatDiv.className = 'flex-none h-6 w-6 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400';
@@ -335,19 +377,17 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
             case 'Eco':
               seatDiv.classList.add('bg-blue-300', 'hover:bg-purple-300', 'cursor-pointer');
               break;
-            default:
-              seatDiv.classList.add('bg-white', 'hover:bg-purple-300', 'cursor-pointer');
           }
         }
 
-        if (!seat.occupied) {
+        if (!seat.occupied && seat.type !== 'STANDING') {
           let tooltip: HTMLDivElement | null = null;
 
           seatDiv.addEventListener('mouseenter', (event) => {
             tooltip = document.createElement('div');
             tooltip.className =
-              'fixed bg-white text-gray-800 text-xs px-2 py-1 rounded shadow-md z-50 ' +
-              'whitespace-nowrap pointer-events-none select-none';
+                'fixed bg-white text-gray-800 text-xs px-2 py-1 rounded shadow-md z-50 ' +
+                'whitespace-nowrap pointer-events-none select-none';
             tooltip.innerText = `${seat.type} – Row ${seat.row}, Seat ${seat.col}`;
 
             document.body.appendChild(tooltip);
@@ -379,7 +419,6 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
           seatDiv.addEventListener('click', () => {
             this.selectSeat(rowIndex, seatIndex);
 
-            // Tooltip beim Klick sicher entfernen:
             if (tooltip && tooltip.parentElement) {
               tooltip.parentElement.removeChild(tooltip);
               tooltip = null;
@@ -387,14 +426,10 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
           });
         }
 
-
-
         seatRow.appendChild(seatDiv);
       });
 
       rowDiv.appendChild(seatRow);
-
-
 
       const rightLabel: HTMLDivElement = document.createElement('div');
       rightLabel.className = 'w-4 text-xs text-center select-none';
@@ -404,6 +439,44 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       this.seatContainer!.appendChild(rowDiv);
     });
 
+    // Add standing area as a single block at the bottom
+    if (this.performanceInfo?.standingPrice !== undefined) {
+      const standingBlock = document.createElement('div');
+      standingBlock.className = 'mt-8 mb-4';
+
+      const standingArea = document.createElement('div');
+
+      if (this.standingSeats.length > 0) {
+        standingArea.classList.add('standing-area-block');
+        standingArea.className = 'bg-gray-500 h-12 w-full rounded cursor-pointer flex items-center justify-center text-white';
+        standingArea.textContent = "Standing Area";
+        standingArea.dataset.id = 'standing-area';
+        standingArea.addEventListener('click', () => this.onStandingClick());
+      } else {
+        standingArea.classList.add('standing-area-block');
+        standingArea.className = 'bg-gray-700 h-12 w-full rounded flex items-center justify-center text-white';
+        standingArea.textContent = 'Standing Area Sold out';
+        standingArea.dataset.id = 'standing-area';
+      }
+
+      standingBlock.appendChild(standingArea);
+      this.seatContainer!.appendChild(standingBlock);
+    }
+  }
+
+  private updateStandingAreaDisplay(): void {
+    const standingArea = this.seatContainer?.querySelector('[data-id="standing-area"]') as HTMLElement;
+    console.log(standingArea);
+    if (!standingArea) return;
+
+    if (this.standingSeats.length > 0) {
+      standingArea.className = 'bg-gray-500 h-12 w-full rounded cursor-pointer flex items-center justify-center text-white';
+      standingArea.textContent = `Standing Area`;
+    } else {
+      standingArea.className = 'bg-gray-700 h-12 w-full rounded flex items-center justify-center text-white';
+      standingArea.textContent = 'Standing Area Sold out';
+      standingArea.removeEventListener('click', () => this.onStandingClick());
+    }
   }
 
   onBuyTickets(){
