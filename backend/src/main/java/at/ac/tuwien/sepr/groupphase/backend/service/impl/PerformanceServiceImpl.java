@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceSeatingPlanD
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.PerformanceMapper;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 
@@ -96,7 +97,11 @@ public class PerformanceServiceImpl implements PerformanceService {
         LocalDateTime endDate = filters.endDate() != null ? filters.endDate().atStartOfDay() : null;
         Long maxPrice = filters.price() != null ? filters.price() + (filters.price() / 100) * 5 : null;
 
-        Long hallId = filters.hall() != null ? floorplanRepository.getFloorplanByName(filters.hall()).getId() : null;
+        Long hallId = Optional.ofNullable(filters.hall())
+            .map(floorplanRepository::getFloorplanByName)
+            .map(Floorplan::getId)
+            .orElse(null);
+
 
         var performances = performanceRepository.findPerformancesByFilters(
             startDate,
