@@ -5,6 +5,7 @@ import {SeatDto, SeatInfoDto} from 'src/app/dtos/SeatDto';
 import {PerformanceService} from "../../services/performance.service";
 import {userDataDto} from "../../dtos/userDataDto";
 import {ActivatedRoute, Router} from "@angular/router";
+import { PerformanceSeatingSelectionInfoDto } from 'src/app/dtos/performanceSeatingSelectionInfoDto';
 import {CreateTicketDto, ticketDto} from "../../dtos/ticketDto";
 
 @Component({
@@ -17,6 +18,8 @@ import {CreateTicketDto, ticketDto} from "../../dtos/ticketDto";
 export class SeatSelectionComponent implements OnInit, AfterViewInit {
   public selectedSeats: SeatDto[] = [];
   showSeats: boolean = false;
+  performanceInfo: PerformanceSeatingSelectionInfoDto | null = null;
+
 
   private seatPrices: { [key: string]: number } = {
     'VIP': 330,
@@ -25,11 +28,13 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     'Standing': 30,
   };
 
-  rows = 10;
-  cols = 15;
-  aisleCols = [5, 11]; // Gänge an diesen Spalten
+  rows = 0;
+  cols = 0;
+  aisleCols: number[] = []; // Gänge an diesen Spalten
   seats: (SeatDto | null)[][] = [];
   seatSet: Set<string> = new Set<string>();
+  performanceId: number = 0;
+  price = 0;
 
   private seatContainer: HTMLElement | null = null;
   summaryElement: HTMLElement | null = null;
@@ -54,6 +59,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
         }
       }
     }
+    this.price -= this.seatPrices[selectedSeat.type];
 
     this.renderSeats();
   }
@@ -81,47 +87,129 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     return `${seat.rowNr}-${seat.colNr}`;
   }
 
-  ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('performanceId'));
-    if (!id) {
-      this.router.navigate(['/']);
-      return;
-    }
+  private resetComponentState(): void {
+    this.selectedSeats = [];
+    this.showSeats = false;
+    this.performanceInfo = null;
+    this.seats = [];
+    this.seatSet = new Set<string>();
+    this.price = 0;
+  }
 
-    this.performanceService.getPerformanceSeatingInformation(id).subscribe({
+  private loadPerformanceData(): void {
+    this.performanceService.getPerformanceSeatingSelectionInformation(this.performanceId).subscribe({
+      next: (data: PerformanceSeatingSelectionInfoDto) => {
+        if (data) {
+          this.performanceInfo = data;
+      
+          this.rows = this.performanceInfo.numberOfRows;
+          this.cols = this.performanceInfo.numberOfCols;
+          this.aisleCols = this.calculateAislePositions(this.cols);
+      
+          this.setupSeatPrices(this.performanceInfo);
+      
+          console.log('Performance Info:', this.performanceInfo);
+          console.log(`Dynamic layout: ${this.rows} rows x ${this.cols} cols`);
+          console.log('Aisle positions:', this.aisleCols);
+      
+          this.loadSeatInformation();
+        } else {
+          console.error('No performance seating selection information found');
+          this.router.navigate(['/']);
+        }
+      },
+      error: (error) => {
+        console.error('Error loading performance seating selection information', error);
+        this.router.navigate(['/']);
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.route.paramMap.subscribe(params => {
+      const id = Number(params.get('performanceId'));
+      if (!id) {
+        this.router.navigate(['/']);
+        return;
+      }
+      
+      // Reset component state
+      this.resetComponentState();
+      
+      this.performanceId = id;
+      this.loadPerformanceData();
+    });
+  }
+
+  private loadSeatInformation(): void {
+    this.performanceService.getPerformanceSeatingInformation(this.performanceId).subscribe({
       next: (data: SeatInfoDto[]) => {
         console.log('Received seat data:', data);
 
+        // Build seat set from occupied seats
         for (const seat of data) {
           const seatKey = this.makeSeatKey(seat);
           this.seatSet.add(seatKey);
         }
         console.log('Unique seat keys:', this.seatSet);
 
+        // Create seats array with dynamic dimensions and aisle positions
         this.seats = Array.from({ length: this.rows }, (_, row: number) =>
           Array.from({ length: this.cols + this.aisleCols.length }, (_, col: number): SeatDto | null => {
-            if (this.aisleCols.includes(col)) return null;
+            if (this.aisleCols.includes(col)) return null; // Aisle position
+            
             const offset = this.aisleCols.filter(aisleCol => aisleCol < col).length;
             const realCol = col - offset;
 
+            const oneBasedRow = row + 1;
+            const oneBasedCol = col + 1;
+
             return {
-              row,
-              col: realCol,
+              row: oneBasedRow,
+              col: oneBasedCol,
               selected: false,
-              occupied: this.seatSet.has(`${row+1}-${realCol+1}`),
-              type: row < 3 ? 'VIP' : row < 7 ? 'STANDARD' : 'Eco',
+              occupied: this.seatSet.has(`${oneBasedRow}-${oneBasedCol}`),
+              type: this.determineSeatType(row),
             };
           })
         );
 
-        this.calculateAvailability(); // Optional
-        this.renderSeats(); // Optional
+        this.calculateAvailability();
+        this.renderSeats();
       },
       error: (error) => {
-        console.error('Error loading user data', error);
+        console.error('Error loading seat data', error);
         this.router.navigate(['/']);
       }
     });
+  }
+
+  private calculateAislePositions(totalCols: number): number[] {
+    const sideSize = Math.floor(totalCols / 3);  // Size of left and right sections
+    const middleSize = totalCols - (2 * sideSize);  // Middle gets the remainder
+    
+    // Aisle positions in the visual grid (0-based)
+    const firstAisle = sideSize;  // After left section
+    const secondAisle = sideSize + 1 + middleSize;  // After middle section (+1 for first aisle)
+    
+    console.log(`Sections: Left=${sideSize}, Middle=${middleSize}, Right=${sideSize}`);
+    console.log(`Aisles at positions: ${firstAisle}, ${secondAisle}`);
+    
+    return [firstAisle, secondAisle];
+  }
+  
+
+  private determineSeatType(row: number): SeatDto['type'] {
+    // Determine seat type based on row position
+    const rowThird = Math.floor(this.rows / 3);
+    
+    if (row < rowThird) {
+      return 'VIP';
+    } else if (row < rowThird * 2) {
+      return 'STANDARD';
+    } else {
+      return 'Eco';
+    }
   }
   
 
@@ -130,8 +218,10 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     this.summaryElement = document.querySelector('.text-gray-400.text-sm.mb-6') as HTMLElement;
     this.totalElement = document.querySelector('.text-white.text-lg.mb-4') as HTMLElement;
 
-    this.renderSeats();
-    this.calculateAvailability();
+    if (this.seats.length > 0) {
+      this.renderSeats();
+      this.calculateAvailability();
+    }
   }
 
   //to open modal
@@ -156,13 +246,44 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       if (!this.selectedSeats.includes(seat)) {
         this.selectedSeats.push(seat);
       }
+      this.price += this.seatPrices[seat.type];
+
     } else {
       // Entfernen, falls vorhanden
       this.selectedSeats = this.selectedSeats.filter(s => s !== seat);
+      this.price -= this.seatPrices[seat.type];
     }
     this.renderSeats();
   }
 
+  formatPerformanceDateTime(date: Date | string, venueName: string): string {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+  
+    const dateOptions: Intl.DateTimeFormatOptions = {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    };
+    const formattedDate = dateObj.toLocaleDateString('en-US', dateOptions);
+  
+    const timeOptions: Intl.DateTimeFormatOptions = {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    };
+    const formattedTime = dateObj.toLocaleTimeString('en-US', timeOptions);
+  
+    return `${formattedDate} · ${formattedTime} · ${venueName}`;
+  }
+
+  private setupSeatPrices(info: PerformanceSeatingSelectionInfoDto): void {
+    this.seatPrices = {
+      'VIP': info.vipPrice / 100,
+      'STANDARD': info.standardPrice / 100,
+      'Eco': info.economicalPrice / 100,
+      'Standing': info.standingPrice / 100,
+    };
+  }
 
   private renderSeats(): void {
     if (!this.seatContainer) return;
@@ -221,7 +342,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
             tooltip.className =
               'fixed bg-white text-gray-800 text-xs px-2 py-1 rounded shadow-md z-50 ' +
               'whitespace-nowrap pointer-events-none select-none';
-            tooltip.innerText = `${seat.type} – Row ${seat.row + 1}, Seat ${seat.col + 1}`;
+            tooltip.innerText = `${seat.type} – Row ${seat.row}, Seat ${seat.col}`;
 
             document.body.appendChild(tooltip);
 
@@ -276,6 +397,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
       this.seatContainer!.appendChild(rowDiv);
     });
+
   }
 
   onBuyTickets(){
