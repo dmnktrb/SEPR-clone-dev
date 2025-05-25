@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Component
 
@@ -98,8 +99,8 @@ public class EventDataGenerator {
                     .withCategory(Category.values()[(int) i % Category.values().length])
                     .withDescription(eventDescriptions.get(i))
                     .withImage(imageBlob)
-                    .withStartDate(LocalDate.now().plusDays(NUMBER_OF_EVENTS_TO_GENERATE - i))
-                    .withEndDate(LocalDate.now().plusDays(NUMBER_OF_EVENTS_TO_GENERATE + i + 1))
+                    .withStartDate(LocalDate.now().plusDays(ThreadLocalRandom.current().nextInt(0, 1)))
+                    .withEndDate(LocalDate.now().plusDays(ThreadLocalRandom.current().nextInt(3, 4)))
                     .withMediaType("png")
                     .build();
                 LOGGER.debug("saving event {}", event);
