@@ -274,7 +274,6 @@ export class Checkout implements OnInit {
 
     this.paymentCardService.getCard(this.selectedCardId).subscribe({
       next: card => {
-        this.toastr.success('Card details retrieved');
         const ticketsForPayment = mapTicketsToCreateDtos(
           this.tickets,
           false
@@ -282,7 +281,8 @@ export class Checkout implements OnInit {
 
         if (this.purchasingReservedTickets) {
           this.ticketService.buyReservedTicket(this.orderId).subscribe({
-            next: () => {
+            next: (response) => {
+              this.uuids = response.uuids;
               this.toastr.success(
                 'Reserved tickets purchased successfully'
               );
@@ -380,7 +380,6 @@ export class Checkout implements OnInit {
     this.paymentCardService.getPaymentCardsOfUser().subscribe({
       next: cards => {
         this.paymentCards = cards;
-        this.toastr.success(`Loaded ${cards.length} saved cards`);
         if (cards.length > 0) {
           this.activeTab = "hasCards";
           this.selectCard(this.paymentCards[0]);
