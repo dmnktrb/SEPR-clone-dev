@@ -38,6 +38,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  width: 100%;
 }
 
 .dropdownList {
@@ -75,7 +76,7 @@
 
 .formRow {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   justify-content: flex-start;
   align-items: flex-start;
   gap: 1rem;
@@ -88,8 +89,6 @@
   border-radius: 0.3rem;
   padding: 10px;
   font-size: 0.8rem;
-  width: 100%;
-  min-height: 3rem;
   box-sizing: border-box;
   margin-top: 0.5rem;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;

@@ -96,6 +96,10 @@ export class EventPopularOverviewComponent implements OnInit {
     this.fetchData(this.lastMonth); // Fetch initial data
   }
 
+  setLoadingFalse() {
+    this.isLoading = false; // Method to set loading state to false
+  }
+
   // Sets the current month based on the system date
   setMonth() {
     this.lastMonth = this.validMonths[new Date().getMonth()];

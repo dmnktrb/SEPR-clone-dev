@@ -83,7 +83,7 @@ export class SearchbarComponent implements OnInit {
   initialClick = false;
 
   //The search term used for filtering search results.
-  searchTerm: string = "Eventssearch";
+  searchTerm: string = "Explore Events";
 
   //List of performances to be displayed based on search filters.
   performances: PerformanceDto[] | null = [];
@@ -114,17 +114,11 @@ export class SearchbarComponent implements OnInit {
   ];
 
   ngOnInit() {
-    const flagSearchForSpecificEventsWithId =
-      this.route.snapshot.queryParamMap.get("searchEvents");
     const eventIdParam = this.route.snapshot.queryParamMap.get("id");
 
     const eventId = eventIdParam ? Number(eventIdParam) : null;
 
-    console.log("eventIdParam:", eventIdParam); // String
-    console.log("eventId:", eventId); // number
-    console.log("Hallo1");
-
-    if (flagSearchForSpecificEventsWithId && eventId !== null) {
+    if (eventId !== null) {
       console.log("Hallo2");
       this.showPerformances = true;
       this.showEvents = false;
@@ -154,13 +148,13 @@ export class SearchbarComponent implements OnInit {
     });
 
     if (index === 0) {
-      this.searchTerm = "Eventssearch";
+      this.searchTerm = "Explore Events";
     } else if (index === 1) {
-      this.searchTerm = "Artistsearch";
+      this.searchTerm = "Discover Artists";
     } else if (index === 2) {
-      this.searchTerm = "Date/Timesearch";
+      this.searchTerm = "Pick a Date";
     } else if (index === 3) {
-      this.searchTerm = "Locationsearch";
+      this.searchTerm = "Find Venues";
     }
   }
 
@@ -328,7 +322,9 @@ export class SearchbarComponent implements OnInit {
 
     this.performanceService.getPerformancesOfEvent(id).subscribe({
       next: (performances) => {
+        console.log("ich ifnde etwas");
         this.performances = performances;
+        console.log("Performances", performances);
         if (performances.length > 0) {
           this.choosenPerformance = performances[0];
         }
@@ -372,5 +368,9 @@ export class SearchbarComponent implements OnInit {
     this.venues = [];
     this.currentChoosenEvent = null;
     this.choosenPerformance = null;
+    this.searchbarArtistComponent?.reset();
+    this.searchbarEventComponent?.reset();
+    this.searchbarDateTimeComponent?.reset();
+    this.searchbarLocationComponent?.reset();
   }
 }

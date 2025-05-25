@@ -4,6 +4,7 @@ import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { EventService } from "src/app/services/event.service";
 import { searchDateDto } from "src/app/dtos/searchDateDto";
+import { PerformanceService } from "src/app/services/performance.service";
 
 @Component({
   selector: "app-searchbar-date-time",
@@ -14,10 +15,10 @@ import { searchDateDto } from "src/app/dtos/searchDateDto";
 })
 export class SearchbarDateTimeComponent {
   searchDateDto: searchDateDto = {
-    date: new Date("2025-06-15T14:30:00"),
-    price: 30,
+    startDate: null,
+    price: null,
     hall: "Big Theater",
-    title: "The Hamilton",
+    title: "",
   };
 
   hallSuggestions: string[] = [
@@ -30,7 +31,7 @@ export class SearchbarDateTimeComponent {
   filteredHallSuggestions: string[] = [];
   inputFocused: boolean = false;
 
-  constructor(private router: Router, private service: EventService) {
+  constructor(private router: Router, private service: PerformanceService) {
     this.filteredHallSuggestions = [...this.hallSuggestions];
   }
 
@@ -101,7 +102,7 @@ export class SearchbarDateTimeComponent {
    * Clears the date field when it gains focus
    */
   onFocusInputDate() {
-    this.searchDateDto.date = null;
+    this.searchDateDto.startDate = null;
   }
 
   /**
@@ -127,7 +128,7 @@ export class SearchbarDateTimeComponent {
       queryParams: {
         searchEvents: true,
         searchFilter: "date",
-        date: this.searchDateDto.date,
+        date: this.searchDateDto.startDate,
         price: this.searchDateDto.price,
         hall: this.searchDateDto.hall,
         title: this.searchDateDto.title,
@@ -136,5 +137,14 @@ export class SearchbarDateTimeComponent {
     });
 
     return this.service.getPerformancesByDate(this.searchDateDto);
+  }
+
+  reset() {
+    this.searchDateDto = {
+      startDate: null,
+      price: null,
+      hall: "",
+      title: "",
+    };
   }
 }

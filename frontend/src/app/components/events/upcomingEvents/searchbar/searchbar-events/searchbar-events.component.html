@@ -1,65 +1,38 @@
 <div class="formContainer">
+
   <div class="formRow">
     <div class="formField">
       <h1 class="formLabel">Title</h1>
-      <input
-        type="text"
-        [(ngModel)]="searchEventDto.title"
-        (focus)="onFocusInputTitle()"
-        class="input inputText"
-        placeholder="e.g. The Hamilton"
-      />
+      <input type="text" [(ngModel)]="searchEventDto.title" (focus)="onFocusInputTitle()" class="input inputText"
+        placeholder="The Hobbit">
     </div>
 
     <div class="formField">
       <h1 class="formLabel">Duration (Minutes)</h1>
-      <input
-        type="number"
-        [ngClass]="{ invalid: !isDurationValid() }"
-        [(ngModel)]="searchEventDto.duration"
-        (focus)="onFocusInputDuration()"
-        class="input inputText"
-        placeholder="e.g. 120"
-      />
+      <input type="number" [ngClass]="{ invalid: !isDurationValid() }" [(ngModel)]="searchEventDto.duration"
+        (focus)="onFocusInputDuration()" class="input inputText" placeholder="120" />
     </div>
   </div>
 
   <div class="formRow">
     <div class="formField">
       <h1 class="formLabel">Type</h1>
-      <input
-        type="text"
-        class="input inputText"
-        [ngClass]="{ invalid: !isTypeValid() }"
-        [(ngModel)]="searchEventDto.type"
-        (focus)="onFocus()"
-        (blur)="onBlur()"
-        (input)="filterSuggestions()"
-        placeholder="e.g. Concert"
-      />
-      <ul
-        *ngIf="inputFocused && filteredSuggestions.length > 0"
-        class="dropdownList"
-      >
-        <li
-          *ngFor="let suggestion of filteredSuggestions"
-          class="dropdownItem"
-          (mousedown)="selectSuggestion(suggestion)"
-        >
+      <input type="text" class="input inputText" [ngClass]="{ invalid: !isTypeValid() }"
+        [(ngModel)]="searchEventDto.type" (focus)="onFocus()" (blur)="onBlur()" (input)="filterSuggestions()"
+        placeholder="Concert" />
+      <ul *ngIf="inputFocused && filteredSuggestions.length > 0" class="dropdownList">
+        <li *ngFor="let suggestion of filteredSuggestions" class="dropdownItem"
+          (mousedown)="selectSuggestion(suggestion)">
           {{ suggestion }}
         </li>
       </ul>
     </div>
-
     <div class="formField">
       <h1 class="formLabel">Content</h1>
-      <textarea
-        [(ngModel)]="searchEventDto.content"
-        (focus)="onFocusInputContent()"
-        class="textareaArea"
-        rows="1"
-        placeholder="e.g. Musical about Alexander Hamilton"
-      ></textarea>
+      <textarea [(ngModel)]="searchEventDto.content" (focus)="onFocusInputContent()"
+        class="textareaArea input inputText" rows="1" placeholder="Muscial about the hobbit"></textarea>
+
     </div>
+
   </div>
 </div>
