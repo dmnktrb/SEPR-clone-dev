@@ -4,6 +4,9 @@
 
 .dashboard-container {
   display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
 }
 
 .dashboard {
@@ -34,7 +37,6 @@
 }
 
 .chart-container h1 {
-  font-family: -apple-system, "SF Pro", sans-serif;
   font-size: 2rem;
 
   margin: 1rem 0rem 2rem 0rem;
@@ -42,21 +44,22 @@
 
 .sidebar {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 0.5rem;
+  gap: 1rem;
+}
+
+.button-align {
+  width: 21rem;
 }
 
 .button-group {
   display: flex;
   flex-direction: row;
-  gap: 4rem;
+  justify-content: flex-end;
   align-items: center;
-}
-
-.button-align {
-  width: 21rem;
+  gap: 1rem;
 }
 
 .visualization-selector {
@@ -69,7 +72,7 @@
 
 .section-title {
   font-size: 2rem;
-  font-family: "SF Pro", sans-serif;
+
   font-weight: 100;
   margin-bottom: 0rem;
 }
@@ -143,14 +146,16 @@
 
 .header {
   display: flex;
-
   flex-direction: row;
   justify-content: space-between;
-  align-self: center;
-
-  gap: 24rem;
-  margin-bottom: 4rem;
+  align-items: center;
+  margin-bottom: 2rem;
 }
+
+.equality {
+  width: 23rem;
+}
+
 .loading-backdrop {
   position: fixed;
   top: 0;
@@ -245,6 +250,12 @@
   .header {
     gap: 2rem;
   }
+
+  .equality {
+    width: 15rem;
+
+    justify-content: center;
+  }
 }
 
 @media (max-width: 1270px) {
@@ -260,51 +271,5 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-  }
-}
-
-@media (max-width: 500px) {
-  .header {
-    transform: scale(0.75);
-    gap: 1rem;
-  }
-
-  .category-filter {
-    transform: scale(0.4);
-  }
-
-  .visualization-area {
-    margin: 0rem;
-  }
-
-  .visualization-selector {
-    transform: scale(0.9s);
-  }
-
-  .month-selector {
-    transform: scale(0.9);
-  }
-}
-
-@media (max-width: 375px) {
-  .header {
-    transform: scale(0.75);
-    gap: 1rem;
-  }
-
-  .category-filter {
-    transform: scale(0.4);
-  }
-
-  .visualization-area {
-    margin: 0rem;
-  }
-
-  .visualization-selector {
-    transform: scale(0.9s);
-  }
-
-  .month-selector {
-    transform: scale(0.9);
   }
 }

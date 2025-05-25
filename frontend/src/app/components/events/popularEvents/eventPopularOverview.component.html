@@ -1,54 +1,35 @@
 <div class="header">
 
-  <div class="button-align">
-    <button (click)="goBack()" class="button"> ← Back</button>
-  </div>
+  <a (click)="goToHomepage()" class="equality group flex w-fit cursor-pointer items-center no-underline con">
+    <svg class="mr-2 h-5 w-5 transform transition-transform duration-300 group-hover:-translate-x-1" fill="none"
+      stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+    </svg>
+    <span class="font-medium text-gray-200 transition-colors duration-300 group-hover:text-white">
+      Back to Homepage
+    </span>
+  </a>
 
-  <h1 class="title">Popular Events Overview</h1>
+  <h1 class="title equality">Popular Events</h1>
 
-  <div class="dashboard-container">
-    <div class="sidebar">
+  <div class="dashboard-container equality">
 
-      <div class="visualization-selector">
 
-        <div class="button-group flex gap-2 flex-wrap">
-          <button *ngFor="let button of buttonsFilterPresentation; let i = index" [ngClass]="{
+    <div class="visualization-selector">
+
+      <div class="button-group flex">
+        <button *ngFor="let button of buttonsFilterPresentation; let i = index" [ngClass]="{
               'bg-[#5249D0] text-white': selectedIndexFilterPresentation === i,
               'bg-transparent text-white': selectedIndexFilterPresentation !== i
             }" [style.border]="selectedIndexFilterPresentation !== i ? '1px solid #5249D0' : 'none'"
-            (click)="switchVisualization(i)" class="w-29 hover:opacity-90 font-bold py-2 rounded">
-            {{ button.name }}
-          </button>
-        </div>
+          (click)="switchVisualization(i)" class="w-29 hover:opacity-90 font-bold py-2 rounded">
+          {{ button.name }}
+        </button>
       </div>
-      <div class="month-selector">
-        <div class="month-input-container">
-
-          <input list="month-options" name="month" id="month-selector" [value]="lastMonth"
-            (change)="onMonthChange($event)" onfocus="this.value='';" onblur="if(this.value==='') this.value='January';"
-            class="inputField w-32 h-10" [ngClass]="{ 'invalid': !validInput }" />
-
-          <datalist id="month-options">
-            <option value="January">
-            <option value="February">
-            <option value="March">
-            <option value="April">
-            <option value="May">
-            <option value="June">
-            <option value="July">
-            <option value="August">
-            <option value="September">
-            <option value="October">
-            <option value="November">
-            <option value="December">
-            <option value="All">
-          </datalist>
-        </div>
-      </div>
-
     </div>
-  </div>
 
+
+  </div>
 </div>
 
 <div *ngIf="isLoading" class="loading-backdrop">
@@ -67,7 +48,7 @@
   <app-image *ngIf="selectedIndexFilterPresentation === 1" [currentData]="currentData"></app-image>
 </div>
 
-<div class="category-filter flex gap-3 w-full items-center">
+<div class="category-filter flex flex-wrap gap-3 w-full items-center">
   <button *ngFor="let button of buttonsFilterCategoryPerformance; let i = index" [ngClass]="{
             'bg-[#5249D0] text-white': selectedIndexFilterCategoryPerformance === i,
             'bg-transparent text-white': selectedIndexFilterCategoryPerformance !== i
@@ -75,4 +56,28 @@
     (click)="toggleButton(i)" class="w-32 hover:opacity-90 font-bold py-2 rounded">
     {{ button.name }}
   </button>
+  <div class="month-selector">
+    <div class="month-input-container">
+
+      <input list="month-options" name="month" id="month-selector" [value]="lastMonth" (change)="onMonthChange($event)"
+        onfocus="this.value='';" onblur="if(this.value==='') this.value='January';" class="inputField w-32 h-10"
+        [ngClass]="{ 'invalid': !validInput }" />
+
+      <datalist id="month-options">
+        <option value="January">
+        <option value="February">
+        <option value="March">
+        <option value="April">
+        <option value="May">
+        <option value="June">
+        <option value="July">
+        <option value="August">
+        <option value="September">
+        <option value="October">
+        <option value="November">
+        <option value="December">
+        <option value="All">
+      </datalist>
+    </div>
+  </div>
 </div>

@@ -47,8 +47,6 @@ export class PerformanceService {
     const params = {
       eventId: id,
     };
-    console.log("API call for Performance with the following params: ", params);
-    console.log(this.performanceBaseUri);
     return this.httpClient.get<PerformanceDto[]>(
       `${this.performanceBaseUri}/search/events`,
       {

@@ -3,7 +3,8 @@
     <img [src]="images[currentIndex] ?? 'assets/no-image.jpg'" class="image-carousel-slide" alt="Carousel slide"
       width="300" height="200" />
 
-    <button class="overlay-text" *ngIf="currentData && currentData.titles && currentData.saleFigures">
+    <button (click)="navigateTo(currentIndex)" class="overlay-text"
+      *ngIf="currentData && currentData.titles && currentData.saleFigures">
       <h2>{{ 'Top ' + (currentIndex + 1) }}</h2>
       <h3>{{ currentData.titles[currentIndex] || 'No Title' }}</h3>
       <p>Sales: {{ currentData.saleFigures[currentIndex] || 0 }}</p>

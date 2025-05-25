@@ -1,3 +1,5 @@
+import { Router } from "@angular/router";
+
 import {
   Component,
   Input,
@@ -21,6 +23,8 @@ export class ChartComponente implements OnInit, OnChanges {
 
   // Holds the Chart.js instance
   chart: any;
+
+  constructor(private router: Router) {}
 
   /**
    * Lifecycle hook that runs once after the component is initialized.
@@ -77,6 +81,15 @@ export class ChartComponente implements OnInit, OnChanges {
     this.chart.data.datasets[0].data = this.currentData.saleFigures;
     this.chart.update();
   }
+  /**
+   * Lifecycle hook that runs when the component is destroyed.
+   * Destroys the Chart.js instance to free up resources.
+   */
+  ngOnDestroy() {
+    if (this.chart) {
+      this.chart.destroy();
+    }
+  }
 
   /**
    * Initializes and creates a new bar chart using Chart.js.
@@ -125,7 +138,7 @@ export class ChartComponente implements OnInit, OnChanges {
             ticks: {
               display: true,
               color: "rgba(255, 255, 255, 0.7)",
-              font: { family: "SF Pro", size: 12 },
+              font: { family: "Open Sans", size: 12 },
             },
           },
           y: {
@@ -134,7 +147,7 @@ export class ChartComponente implements OnInit, OnChanges {
             ticks: {
               display: true,
               color: "rgba(255, 255, 255, 0.7)",
-              font: { family: "SF Pro", size: 12 },
+              font: { family: "Open Sans", size: 12 },
             },
           },
         },
@@ -142,7 +155,7 @@ export class ChartComponente implements OnInit, OnChanges {
           legend: {
             display: true,
             labels: {
-              font: { family: "SF Pro", size: 14, weight: "normal" },
+              font: { family: "Open Sans", size: 14, weight: "normal" },
               color: "rgba(255, 255, 255, 0.7)",
             },
           },
@@ -152,4 +165,10 @@ export class ChartComponente implements OnInit, OnChanges {
   }
 
   top10Indices = Array.from({ length: 10 }, (_, i) => i);
+
+  navigateTo(index: number): void {
+    const id = this.currentData?.eventIds?.[index];
+    // Für Hash-Routing (Angular default mit useHash: true)
+    window.location.href = `/#/events?id=${id}`;
+  }
 }

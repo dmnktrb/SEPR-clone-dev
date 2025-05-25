@@ -2,6 +2,7 @@ import { EventPopularOverviewComponent } from "./popularEvents/eventPopularOverv
 import { Component, ViewChild, ElementRef, AfterViewInit } from "@angular/core";
 import { EventUpcomingOverviewComponent } from "./upcomingEvents/event-upcoming-overview.component";
 import { ActivatedRoute } from "@angular/router";
+import { Subscription } from "rxjs";
 
 @Component({
   selector: "app-total-overview",
@@ -17,6 +18,8 @@ export class TotalOverviewComponent implements AfterViewInit {
   @ViewChild(EventPopularOverviewComponent)
   popularEventsComponent!: EventPopularOverviewComponent;
 
+  private queryParamsSub?: Subscription;
+
   scrollToSearch(): void {
     console.log("scrollToSearch wurde aufgerufen");
     const element = document.getElementById("event-search");
@@ -28,12 +31,17 @@ export class TotalOverviewComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    const params = this.route.snapshot.queryParams;
-    if (params["id"]) {
-      this.popularEventsComponent.setLoadingFalse();
-      setTimeout(() => {
-        window.scrollTo(0, window.innerHeight);
-      }, 100); // 100ms warten, damit alles gerendert ist
-    }
+    this.queryParamsSub = this.route.queryParams.subscribe((params) => {
+      if (params["id"]) {
+        this.popularEventsComponent.setLoadingFalse();
+        setTimeout(() => {
+          window.scrollTo(0, window.innerHeight);
+        }, 100);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.queryParamsSub?.unsubscribe();
   }
 }

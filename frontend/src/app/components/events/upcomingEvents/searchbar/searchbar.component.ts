@@ -19,6 +19,7 @@ import { artistSearchService } from "../../../../services/artistsSearch.service"
 import { PerformanceService } from "../../../../services/performance.service";
 import { Output, EventEmitter } from "@angular/core";
 import { ChangeDetectorRef } from "@angular/core";
+import { Subscription } from "rxjs";
 
 @Component({
   selector: "app-searchbar",
@@ -113,20 +114,27 @@ export class SearchbarComponent implements OnInit {
     "PLZ",
   ];
 
+  private queryParamsSub?: Subscription;
+
   ngOnInit() {
-    const eventIdParam = this.route.snapshot.queryParamMap.get("id");
+    this.queryParamsSub = this.route.queryParams.subscribe((params) => {
+      const eventIdParam = params["id"];
+      const eventId = eventIdParam ? Number(eventIdParam) : null;
 
-    const eventId = eventIdParam ? Number(eventIdParam) : null;
+      if (eventId !== null) {
+        console.log("Hallo2");
+        this.showPerformances = true;
+        this.showEvents = false;
+        this.showOverview = true;
+        this.initialClick = true;
 
-    if (eventId !== null) {
-      console.log("Hallo2");
-      this.showPerformances = true;
-      this.showEvents = false;
-      this.showOverview = true;
-      this.initialClick = true;
+        this.showPerformancesOfEvent(eventId);
+      }
+    });
+  }
 
-      this.showPerformancesOfEvent(eventId);
-    }
+  ngOnDestroy() {
+    this.queryParamsSub?.unsubscribe();
   }
 
   /**

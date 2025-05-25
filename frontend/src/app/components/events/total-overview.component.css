@@ -48,35 +48,13 @@
   align-items: center;
   height: 100vh;
   overflow: hidden;
-  margin-top: 3rem;
+  margin-top: 1rem;
 }
 
 #event-search {
   scroll-margin-top: 5rem;
   height: 100vh;
   width: 100%;
-}
-
-@media (max-width: 500px) {
-  .center {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-  }
-  #event-search {
-    height: 100vh;
-    width: 100%;
-  }
-
-  .scroll-button-container {
-    display: flex;
-    justify-content: center;
-    margin-top: 0rem;
-    margin-bottom: 0rem;
-    font-size: 0.8rem;
-  }
 }
 
 @media (max-width: 375px) {

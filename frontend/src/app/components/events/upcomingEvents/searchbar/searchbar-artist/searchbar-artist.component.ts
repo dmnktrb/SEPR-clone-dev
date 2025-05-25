@@ -32,7 +32,7 @@ export class SearchbarArtistComponent {
 
   //Triggers an API search for artists based on input fields.
   search() {
-    this.router.navigate([], {
+    /*this.router.navigate([], {
       queryParams: {
         searchEvents: false,
         searchFilter: "artist",
@@ -41,14 +41,14 @@ export class SearchbarArtistComponent {
         artistname: this.artist.artistname,
       },
       queryParamsHandling: "merge",
-    });
+    });*/
 
     return this.service.getArtistsBySearch(this.artist);
   }
 
   //Searches for events associated with a given artist ID.
   searchEventsByArtist(id: number) {
-    this.router.navigate([], {
+    /*this.router.navigate([], {
       queryParams: {
         searchEvents: true,
         searchFilter: "events",
@@ -57,7 +57,7 @@ export class SearchbarArtistComponent {
         artistname: this.artist.artistname,
       },
       queryParamsHandling: "merge",
-    });
+    });*/
     return this.service.getEventsByArtist(id);
   }
 

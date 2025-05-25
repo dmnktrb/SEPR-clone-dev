@@ -85,4 +85,10 @@ export class CarouselComponent implements OnInit, OnDestroy, OnChanges {
   ngOnDestroy() {
     clearInterval(this.intervalId);
   }
+
+  navigateTo(index: number): void {
+    const id = this.currentData?.eventIds?.[index];
+    // Für Hash-Routing (Angular default mit useHash: true)
+    window.location.href = `/#/events?id=${id}`;
+  }
 }

@@ -67,7 +67,7 @@ export class SearchbarLocationComponent implements OnInit {
    * Triggers venue search using form values and navigates with query parameters
    */
   search() {
-    this.router.navigate([], {
+    /*this.router.navigate([], {
       queryParams: {
         searchEvents: false,
         searchFilter: "venue",
@@ -78,7 +78,7 @@ export class SearchbarLocationComponent implements OnInit {
         zipCode: this.searchVenueDto.zipCode,
       },
       queryParamsHandling: "merge", // Keeps other existing query parameters
-    });
+    });*/
 
     return this.venueService.getVenuesBySearch(this.searchVenueDto);
   }
@@ -88,7 +88,7 @@ export class SearchbarLocationComponent implements OnInit {
    * @param id The ID of the venue
    */
   searchByLocation(id: number) {
-    this.router.navigate([], {
+    /*this.router.navigate([], {
       queryParams: {
         searchEvents: true,
         searchFilter: "venue",
@@ -99,9 +99,8 @@ export class SearchbarLocationComponent implements OnInit {
         zipCode: this.searchVenueDto.zipCode,
       },
       queryParamsHandling: "merge",
-    });
+    });*/
 
-    // TODO: Improve error handling here
     return this.performanceService.getPerformancesByVenue(id);
   }
 

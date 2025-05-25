@@ -121,6 +121,10 @@
   color: #ccc;
 }
 
+.overlay-text:hover {
+  background-color: #5c5ca09e;
+}
+
 @media (max-width: 1100px) {
   .image-carousel-container {
     width: 45rem;
