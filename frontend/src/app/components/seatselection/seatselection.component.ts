@@ -220,11 +220,9 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
   private determineSeatType(row: number): SeatDto['type'] {
     // Determine seat type based on row position
-    const rowThird = Math.floor(this.rows / 3);
-
-    if (row < rowThird) {
+    if (row <= this.performanceInfo!.endVipRow) {
       return 'VIP';
-    } else if (row < rowThird * 2) {
+    } else if (row <= this.performanceInfo!.endStandardRow) {
       return 'STANDARD';
     } else if (row < rowThird * 2.5) {
       return 'Eco';

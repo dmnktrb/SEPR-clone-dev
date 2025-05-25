@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
+import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -54,4 +55,16 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
      */
     @Query("SELECT MAX(s.colNr) FROM Seat s WHERE s.floorplan.id = :floorplanId")
     Integer findMaxColNrByFloorplanId(@Param("floorplanId") Long floorplanId);
+
+    /**
+     * Gets the maximum column number of seats in a specific seat category for a given floorplan.
+     *
+     * @param floorplanId  the ID of the floorplan the seats belong to
+     * @param seatCategory the seat category to filter seats by
+     * @return the maximum column number of the seats in the given floorplan and category
+     */
+    @Query("SELECT MAX(s.rowNr) FROM Seat s WHERE s.floorplan.id = :floorplanId AND s.seatCategory = :seatCategory")
+    Integer findMaxRowNrByFloorplanIdAndSeatCategory(@Param("floorplanId") Long floorplanId,
+                                                     @Param("seatCategory") SeatCategory seatCategory);
+
 }

@@ -15,6 +15,9 @@ public record PerformanceSeatingPlanDto(
     @NotNull Long vipPrice,
     @NotNull Long standingPrice,
     @NotNull int numberOfCols,
-    @NotNull int numberOfRows
+    @NotNull int numberOfRows,
+    @NotNull int endVipRow,
+    @NotNull int endStandardRow,
+    @NotNull int endEconomicalRow
 ) {
 }

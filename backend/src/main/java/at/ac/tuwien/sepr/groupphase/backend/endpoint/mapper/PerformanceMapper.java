@@ -153,7 +153,7 @@ public class PerformanceMapper {
      * @param numRows the number of rows the floor of the performance has
      * @return the converted {@Link PerformanceSeatingPlanDto}
      */
-    public PerformanceSeatingPlanDto performanceToPerformanceSeatingPlanDto(Performance p, int numCols, int numRows) {
+    public PerformanceSeatingPlanDto performanceToPerformanceSeatingPlanDto(Performance p, int numCols, int numRows, int endVipRow, int endStandardRow, int endEconomicalRow) {
         return new PerformanceSeatingPlanDto(
             p.getEvent().getName(),
             p.getStartDate(),
@@ -165,7 +165,10 @@ public class PerformanceMapper {
             p.getVipPrice(),
             p.getStandingPrice(),
             numCols,
-            numRows
+            numRows,
+            endVipRow,
+            endStandardRow,
+            endEconomicalRow
         );
     }
 }
