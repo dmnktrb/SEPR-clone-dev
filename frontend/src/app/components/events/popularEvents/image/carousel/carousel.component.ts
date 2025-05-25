@@ -30,31 +30,30 @@ export class CarouselComponent implements OnInit, OnDestroy, OnChanges {
 
   // Lifecycle hook: runs once when component is initialized
   ngOnInit() {
-    if (this.currentData?.imageUrls) {
-      // Convert base64 strings to data URLs for use in <img> tags
+    if (this.currentData?.imageUrls && this.currentData?.mediaType) {
       this.images = this.currentData.imageUrls.map(
-        (base64Str: string) => `data:image/png;base64,${base64Str}`
+        (base64Str: string, i: number) =>
+          `data:image/${this.currentData.mediaType[i]};base64,${base64Str}`
       );
       this.startCarousel();
     }
   }
 
-  // Lifecycle hook: triggered when @Input data changes
   async ngOnChanges(changes: SimpleChanges) {
     const imagesArr = changes["currentData"]?.currentValue?.imageUrls;
+    const mediaArr = changes["currentData"]?.currentValue?.mediaType;
 
-    if (imagesArr && imagesArr.length > 0) {
-      // Update image array with new data
+    if (imagesArr && imagesArr.length > 0 && mediaArr && mediaArr.length > 0) {
       this.images = imagesArr.map(
-        (base64Str: string) => `data:image/png;base64,${base64Str}`
+        (base64Str: string, i: number) =>
+          `data:image/${mediaArr[i]};base64,${base64Str}`
       );
-      this.currentIndex = 0; // Reset index to show first image
+      this.currentIndex = 0;
       this.resetCarousel();
     } else {
-      this.images = []; // If no images, clear the array
+      this.images = [];
     }
   }
-
   // Starts the automatic image carousel with a 5-second interval
   startCarousel() {
     this.intervalId = setInterval(() => {
