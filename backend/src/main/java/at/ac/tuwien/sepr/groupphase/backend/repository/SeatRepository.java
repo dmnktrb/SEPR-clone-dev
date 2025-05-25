@@ -35,4 +35,23 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
         @Param("performanceId") Long performanceId,
         @Param("rowNr") int rowNr,
         @Param("colNr") int colNr);
+
+
+    /**
+     * Gets the nr of rows of a floorplan.
+     *
+     * @param floorplanId the id of the floorplan the seats should correspond to
+     * @return the number of rows of the floorplan
+     */
+    @Query("SELECT MAX(s.rowNr) FROM Seat s WHERE s.floorplan.id = :floorplanId")
+    Integer findMaxRowNrByFloorplanId(@Param("floorplanId") Long floorplanId);
+
+    /**
+     * Gets the nr of cols of a floorplan.
+     *
+     * @param floorplanId the id of the floorplan the seats should correspond to
+     * @return the number of cols of the floorplan
+     */
+    @Query("SELECT MAX(s.colNr) FROM Seat s WHERE s.floorplan.id = :floorplanId")
+    Integer findMaxColNrByFloorplanId(@Param("floorplanId") Long floorplanId);
 }

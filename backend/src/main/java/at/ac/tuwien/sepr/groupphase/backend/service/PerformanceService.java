@@ -1,7 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceSeatingPlanDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 
@@ -34,4 +36,13 @@ public interface PerformanceService {
      * @return a list of all performances
      */
     List<SimplePerformanceDto> getAllPerformancesOfEvent(Long eventId);
+
+    /**
+     * Retuns the info that will be displayed at the searing page.
+     *
+     * @param performanceId the performance id of the performance
+     * @return a PerformanceSeatingPlanDto of the performance
+     * @throws NotFoundException if the performance could not be found
+     */
+    PerformanceSeatingPlanDto getPerformanceSeatSelectionInfos(Long performanceId) throws NotFoundException;
 }
