@@ -10,6 +10,7 @@ import { PaymentCardService } from "../../services/paymentCard.service";
 import { mapTicketsToCreateDtos, PurchaseTicketDto, ticketDto } from "src/app/dtos/ticketDto";
 import { TicketService } from "../../services/ticket.service";
 import { ModalService } from '../../services/modal.service';
+import {ToastrService} from "ngx-toastr";
 
 
 @Component({
@@ -81,7 +82,8 @@ export class Checkout implements OnInit {
         private paymentCardService: PaymentCardService,
         private ticketService: TicketService,
         private authService: AuthService,
-        public modalService: ModalService
+        public modalService: ModalService,
+        public notification: ToastrService
     ) { }
 
     ngOnInit() {
@@ -100,6 +102,7 @@ export class Checkout implements OnInit {
     submitCard() {
         if (!this.name || !this.expiryInput) {
             console.error("Missing required fields");
+            this.notification.error("Missing required fields");
             return;
         }
 
@@ -117,6 +120,7 @@ export class Checkout implements OnInit {
         this.paymentCardService.saveCard(this.paymentDetails).subscribe({
             next: () => {
                 console.log("Card saved successfully");
+                this.notification.success("Payment saved successfully");
                 this.loadCards();
                 this.name = "";
                 this.expiryInput = "";
@@ -228,7 +232,7 @@ export class Checkout implements OnInit {
      */
     buyTickets(): void {
         if (!this.selectedCardId) {
-            alert('Please choose a cart first');
+            alert('Please choose a card first');
             return;
         }
         this.paymentCardService.getCard(this.selectedCardId).subscribe({

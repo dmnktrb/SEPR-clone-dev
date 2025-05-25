@@ -313,7 +313,7 @@
           class="flex justify-between items-center text-white font-semibold text-base mb-4"
         >
           <span>Total</span>
-          <span>€ {{ price }}</span>
+            <span>€{{ price | number:'1.2-2' }}</span>
         </div>
         <button
           class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2"
@@ -325,6 +325,7 @@
 
         <button
           class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2"
+          (click)="onReserveTickets()"
         >
           Reserve Tickets
         </button>

@@ -40,3 +40,7 @@ export class PurchaseTicketDto {
 export class PurchaseTicketResponseDto {
   uuids: String[]
 }
+
+export class ReserveTicketDto {
+  createTicketDtos!: CreateTicketDto[];
+}
