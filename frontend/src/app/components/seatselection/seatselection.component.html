@@ -98,7 +98,7 @@
 
   <div class="mb-2">
     <h1 class="text-2 font-bold">{{ performanceInfo?.title }}</h1>
-    <h5 class="text-2 font-bold">{{ performanceInfo ? formatPerformanceDateTime(performanceInfo.date, performanceInfo.venue) : '' }}</h5>
+    <h5 class="text-2 font-bold">{{ performanceInfo ? formatPerformanceDateTime(performanceInfo.date, performanceInfo.floorplanName) : '' }}</h5>
   </div>
 
   <div
@@ -293,7 +293,7 @@
           >
             <div class="flex flex-col items-start mb-2 justify-center">
               <span class="text-sm text-yellow-300 font-semibold"
-              >{{ seat.type }}€</span
+              >{{ seat.type }}, {{seatPrices[seat.type]}}€</span
               >
               <span>Row {{ seat.row}}, Seat {{seat.col}}</span>
             </div>
