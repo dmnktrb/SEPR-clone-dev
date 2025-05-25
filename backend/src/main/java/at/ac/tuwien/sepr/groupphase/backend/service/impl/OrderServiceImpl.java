@@ -57,9 +57,6 @@ public class OrderServiceImpl implements OrderService {
     private final ReceiptRepository receiptRepository;
     private final CancellationReceiptRepository cancellationReceiptRepository;
     private final ApplicationUserRepository applicationUserRepository;
-    private final OrderValidator orderValidator;
-    private final ApplicationUserRepository applicationUserRepository;
-    private final ReceiptRepository receiptRepository;
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     @Autowired

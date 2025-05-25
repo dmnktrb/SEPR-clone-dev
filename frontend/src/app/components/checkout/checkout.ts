@@ -22,61 +22,60 @@ import {ActivatedRoute} from "@angular/router";
     NgForOf,
     NgIf,
     NgClass,
-    RouterLink,
     DatePipe,
     CommonModule
   ]
 })
 export class Checkout implements OnInit {
-    /**
-     * Carts of a user that are saved
-     */
-    paymentCards: SavedPaymentCardForDisplay[] | null = null;
+  /**
+   * Carts of a user that are saved
+   */
+  paymentCards: SavedPaymentCardForDisplay[] | null = null;
 
-    /**
-     *
-     */
-
-
-    activeTab: String = "buyWithCard";
-    /**
-     * if a new card is added, this is used to sa
-     */
-    paymentDetails: PaymentCardForPaymentDto = new PaymentCardForPaymentDto();
-    /**
-     * name of Cardholder, used to build paymentDetails
-     */
-    name: string = "";
-
-    /**
-     * Expiry date as a string, used to build paymentDetails
-     */
-    expiryInput: string = "";
-
-    private selectionTimer: any = null;
-    private SELECTION_TIMEOUT_MS = 20 * 60 * 1000;
-    countdownSeconds: number = this.SELECTION_TIMEOUT_MS / 1000;
-    intervalId: any = null;
+  /**
+   *
+   */
 
 
-    /**
-     * hardcoded tickets to display
-     */
-    tickets: ticketDto[] = []
-    /**
-     * Card currenctly selected
-     */
-    selectedCardId: number | null = null;
+  activeTab: String = "buyWithCard";
+  /**
+   * if a new card is added, this is used to sa
+   */
+  paymentDetails: PaymentCardForPaymentDto = new PaymentCardForPaymentDto();
+  /**
+   * name of Cardholder, used to build paymentDetails
+   */
+  name: string = "";
 
-    /**
-     * uuids to display when payment finishes
-     */
-    uuids: String[] | null = null;
-    purchasingReservedTickets: boolean = false;
-    orderId: number = 0;
+  /**
+   * Expiry date as a string, used to build paymentDetails
+   */
+  expiryInput: string = "";
+
+  private selectionTimer: any = null;
+  private SELECTION_TIMEOUT_MS = 20 * 60 * 1000;
+  countdownSeconds: number = this.SELECTION_TIMEOUT_MS / 1000;
+  intervalId: any = null;
 
 
-    isCardFlipped = false;
+  /**
+   * hardcoded tickets to display
+   */
+  tickets: ticketDto[] = []
+  /**
+   * Card currenctly selected
+   */
+  selectedCardId: number | null = null;
+
+  /**
+   * uuids to display when payment finishes
+   */
+  uuids: String[] | null = null;
+  purchasingReservedTickets: boolean = false;
+  orderId: number = 0;
+
+
+  isCardFlipped = false;
 
     /**
      * Total price of cart
@@ -194,61 +193,61 @@ export class Checkout implements OnInit {
     return this.paymentDetails.cvvNumber?.toString().length === 3;
   }
 
-    onCvvFocus(): void {
-        this.isCardFlipped = true;
+  onCvvFocus(): void {
+    this.isCardFlipped = true;
+  }
+
+  onCvvBlur(): void {
+    this.isCardFlipped = false;
+  }
+
+  /**
+   * Algorithm that is used to decide if cardnumber is valid
+   *
+   * @param cardNumber cardnumber that should be checked
+   */
+  luhnCheck(cardNumber: number): boolean {
+    if (cardNumber == null) {
+      return false;
+    }
+    const numberStr = Math.abs(cardNumber).toString();
+    const digits = numberStr.split('').map(d => parseInt(d, 10));
+
+    let sum = 0;
+    const length = digits.length;
+
+    for (let i = 0; i < length; i++) {
+      let digit = digits[length - i - 1];
+      if (i % 2 === 1) {
+        digit *= 2;
+      }
+
+      sum += digit > 9 ? digit - 9 : digit;
     }
 
-    onCvvBlur(): void {
-        this.isCardFlipped = false;
+    return sum % 10 === 0;
+  }
+
+
+  onKeyDown(event: KeyboardEvent) {
+    const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Tab', 'Delete'];
+    const isPasteShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v';
+
+    if (
+      !allowedKeys.includes(event.key) &&
+      !/^\d$/.test(event.key) &&
+      !isPasteShortcut
+    ) {
+      event.preventDefault();
     }
+  }
 
-    /**
-     * Algorithm that is used to decide if cardnumber is valid
-     *
-     * @param cardNumber cardnumber that should be checked
-     */
-    luhnCheck(cardNumber: number): boolean {
-        if (cardNumber == null) {
-            return false;
-        }
-        const numberStr = Math.abs(cardNumber).toString();
-        const digits = numberStr.split('').map(d => parseInt(d, 10));
-
-        let sum = 0;
-        const length = digits.length;
-
-        for (let i = 0; i < length; i++) {
-            let digit = digits[length - i - 1];
-            if (i % 2 === 1) {
-                digit *= 2;
-            }
-
-            sum += digit > 9 ? digit - 9 : digit;
-        }
-
-        return sum % 10 === 0;
+  onPaste(event: ClipboardEvent) {
+    const pastedText = event.clipboardData?.getData('text') ?? '';
+    if (!/^\d+$/.test(pastedText)) {
+      event.preventDefault();
     }
-
-
-    onKeyDown(event: KeyboardEvent) {
-        const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Tab', 'Delete'];
-        const isPasteShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v';
-
-        if (
-            !allowedKeys.includes(event.key) &&
-            !/^\d$/.test(event.key) &&
-            !isPasteShortcut
-        ) {
-            event.preventDefault();
-        }
-    }
-
-    onPaste(event: ClipboardEvent) {
-        const pastedText = event.clipboardData?.getData('text') ?? '';
-        if (!/^\d+$/.test(pastedText)) {
-            event.preventDefault();
-        }
-    }
+  }
 
     async confirmDelete(card: SavedPaymentCardForDisplay) {
         this.isModalOpen = true;
@@ -323,22 +322,20 @@ export class Checkout implements OnInit {
   }
 
 
+  /**
+   * Used to buy tickets, not yet fully implemented
+   */
+  buyTickets(): void {
+    if (!this.selectedCardId) {
+      this.toastr.error('Please choose a card first');
+      return;
+    }
 
-
-    /**
-     * Used to buy tickets, not yet fully implemented
-     */
-    buyTickets(): void {
-      if (!this.selectedCardId) {
-        alert('Please choose a card first');
-        return;
-      }
-
-      this.paymentCardService.getCard(this.selectedCardId).subscribe({
-        next: (card) => {
-          console.log(card);
-          const ticketsForPayment = mapTicketsToCreateDtos(this.tickets, false);
-          console.log(ticketsForPayment);
+    this.paymentCardService.getCard(this.selectedCardId).subscribe({
+      next: (card) => {
+        console.log(card);
+        const ticketsForPayment = mapTicketsToCreateDtos(this.tickets, false);
+        console.log(ticketsForPayment);
 
           if (this.purchasingReservedTickets) {
             this.ticketService.buyReservedTicket(this.orderId).subscribe({
@@ -536,7 +533,6 @@ export class Checkout implements OnInit {
     const seconds = this.countdownSeconds % 60;
     return seconds.toString().padStart(2, '0');
   }
-
 
 
   private clearSelectionTimer(): void {

@@ -27,6 +27,8 @@ import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManager;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -55,9 +57,10 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -70,26 +73,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class TicketEndpointIntegrationTest {
 
-    @Autowired
-    private MockMvc mockMvc;
-    @Autowired
-    private ObjectMapper objectMapper;
-    @Autowired
-    private TicketRepository ticketRepository;
-    @Autowired
-    private ApplicationUserRepository applicationUserRepository;
-    @Autowired
-    private EventRepository eventRepository;
-    @Autowired
-    private VenueRepository venueRepository;
-    @Autowired
-    private FloorplanRepository floorplanRepository;
-    @Autowired
-    private PerformanceRepository performanceRepository;
-    @Autowired
-    private SeatRepository seatRepository;
-    @Autowired
-    private OrderRepository orderRepository;
+    @Autowired private MockMvc mockMvc;
+    @Autowired private ObjectMapper objectMapper;
+    @Autowired private TicketRepository ticketRepository;
+    @Autowired private ApplicationUserRepository applicationUserRepository;
+    @Autowired private EventRepository eventRepository;
+    @Autowired private VenueRepository venueRepository;
+    @Autowired private FloorplanRepository floorplanRepository;
+    @Autowired private PerformanceRepository performanceRepository;
+    @Autowired private SeatRepository seatRepository;
+    @Autowired private OrderRepository orderRepository;
+    @Autowired private EntityManager entityManager;
 
     private Ticket ticket1, ticket2, ticket3, ticket4, ticket5;
 
@@ -232,25 +226,8 @@ class TicketEndpointIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$.length()").value(0));
-            .andDo(result -> {
-                System.out.println(">>> RESPONSE: " + result.getResponse().getContentAsString());
-                System.out.println(ticket.getPrice());
-            })
-            .andExpect(jsonPath("$.length()").value(1))
-            .andExpect(jsonPath("$[0].order[0].price").value(ticket.getPrice()))
-            .andExpect(jsonPath("$[0].order[0].seatCategory").value(ticket.getSeat().getSeatCategory().toString()))
-            .andExpect(jsonPath("$[0].totalPriceOrder").value(ticket.getOrder().getPrice()))
-            .andExpect(jsonPath("$[0].eventName").value(ticket.getPerformance().getEvent().getName()))
-            .andExpect(jsonPath(
-                "$[0].performanceDate",
-                startsWith(ticket.getPerformance().getStartDate()
-                    .toLocalDate()
-                    .toString())
-            ))
-            .andExpect(jsonPath("$[0].paymentStatusEnum").value(ticket.getPaymentStatus().toString()));
-
-
     }
+
 
     @Test
     @WithMockUser(username = "user@example.com", roles = {"USER"})
@@ -377,7 +354,6 @@ class TicketEndpointIntegrationTest {
     @Test
     @WithMockUser(username = "user@example.com", roles = {"USER"})
     void cancelTickets_InvalidTicketIds_returns422() throws Exception {
-        // reuse the same single user
         ApplicationUser user = applicationUserRepository.findAll().get(0);
 
         Order order = orderRepository.save(
@@ -809,7 +785,7 @@ class TicketEndpointIntegrationTest {
         mockMvc.perform(put("/api/v1/tickets/buy/reserved/{orderId}", 9999L)
                 .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.uuids", Matchers.hasSize(0)));
+            .andExpect(jsonPath("$.uuids", hasSize(0)));
     }
 
     @Test
@@ -819,6 +795,4 @@ class TicketEndpointIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isUnprocessableEntity());
     }
-
-
 }
