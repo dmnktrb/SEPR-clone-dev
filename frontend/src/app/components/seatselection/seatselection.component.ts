@@ -21,7 +21,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
   performanceInfo: PerformanceSeatingSelectionInfoDto | null = null;
 
 
-  private seatPrices: { [key: string]: number } = {
+  seatPrices: { [key: string]: number } = {
     'VIP': 330,
     'STANDARD': 220,
     'Eco': 110,
@@ -162,7 +162,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
             const realCol = col - offset;
 
             const oneBasedRow = row + 1;
-            const oneBasedCol = col + 1;
+            const oneBasedCol = realCol + 1;
 
             return {
               row: oneBasedRow,
