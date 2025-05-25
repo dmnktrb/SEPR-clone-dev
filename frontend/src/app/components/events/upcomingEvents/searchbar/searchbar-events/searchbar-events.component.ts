@@ -15,7 +15,7 @@ export class SearchbarEventsComponent {
   // The search input data object, initialized with default values
   searchEventDto: searchEventDto = {
     title: "",
-    duration: 320,
+    duration: null,
     type: "Concert",
     content: "",
   };
@@ -143,5 +143,14 @@ export class SearchbarEventsComponent {
       duration === null ||
       (typeof duration === "number" && Number.isFinite(duration))
     );
+  }
+
+  reset() {
+    this.searchEventDto = {
+      title: "",
+      duration: null,
+      type: "Concert",
+      content: "",
+    };
   }
 }

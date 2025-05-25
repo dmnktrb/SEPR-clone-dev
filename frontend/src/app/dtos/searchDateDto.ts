@@ -1,5 +1,5 @@
 export interface searchDateDto {
-  date: Date;
+  startDate: Date;
   price: number;
   hall: string;
   title: string;
