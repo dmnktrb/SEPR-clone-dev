@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import org.slf4j.Logger;
@@ -39,6 +40,8 @@ public class MainDataGenerator {
     private final ArtistRepository artistRepository;
     private final FloorplanRepository floorplanRepository;
     private final PaymentCardDataGenerator paymentCardDataGenerator;
+    private final TicketDataGenerator ticketDataGenerator;
+    private final TicketRepository ticketRepository;
 
     @Autowired
     public MainDataGenerator(VenueDataGenerator venueDataGenerator,
@@ -52,7 +55,9 @@ public class MainDataGenerator {
                              VenueRepository venueRepository,
                              ArtistRepository artistRepository,
                              FloorplanRepository floorplanRepository,
-                             PaymentCardDataGenerator paymentCardDataGenerator
+                             PaymentCardDataGenerator paymentCardDataGenerator,
+                             TicketDataGenerator ticketDataGenerator,
+                             TicketRepository ticketRepository
                              ) {
         this.venueDataGenerator = venueDataGenerator;
         this.eventDataGenerator = eventDataGenerator;
@@ -66,6 +71,8 @@ public class MainDataGenerator {
         this.artistRepository = artistRepository;
         this.floorplanRepository = floorplanRepository;
         this.paymentCardDataGenerator = paymentCardDataGenerator;
+        this.ticketDataGenerator = ticketDataGenerator;
+        this.ticketRepository = ticketRepository;
     }
 
     @PostConstruct
@@ -79,6 +86,7 @@ public class MainDataGenerator {
         eventRepository.deleteAll();
         artistRepository.deleteAll();
         venueRepository.deleteAll();
+        ticketRepository.deleteAll();
 
 
         // Generate in correct order
@@ -88,6 +96,7 @@ public class MainDataGenerator {
         floorplanDataGenerator.generateFloorplanWithSeats();
         performanceDataGenerator.generatePerformances();
         paymentCardDataGenerator.generatePaymentCards();
+        ticketDataGenerator.generateTickets();
 
 
         LOGGER.info("=== Data generation completed successfully ===");
