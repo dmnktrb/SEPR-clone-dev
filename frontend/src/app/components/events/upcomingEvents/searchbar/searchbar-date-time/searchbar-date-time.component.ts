@@ -1,8 +1,10 @@
-import { Component } from "@angular/core";
+import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { EventService } from "src/app/services/event.service";
+import { FloorplanService } from "src/app/services/floorplan.service";
+
 import { searchDateDto } from "src/app/dtos/searchDateDto";
 import { PerformanceService } from "src/app/services/performance.service";
 
@@ -13,26 +15,37 @@ import { PerformanceService } from "src/app/services/performance.service";
   templateUrl: "./searchbar-date-time.component.html",
   styleUrls: ["./searchbar-date-time.component.css"],
 })
-export class SearchbarDateTimeComponent {
+export class SearchbarDateTimeComponent implements OnInit{
   searchDateDto: searchDateDto = {
     startDate: null,
+    endDate: null,
     price: null,
-    hall: "Big Theater",
-    title: "",
+    hall: "Stadthalle A",
+    title: null,
   };
 
   hallSuggestions: string[] = [
-    "Big Theater",
-    "Opera Hall",
-    "Concert Hall",
-    "Main Auditorium",
-    "Green Park Hall",
+    "",
+    "",
+    "",
+    "",
+    "",
   ];
+
   filteredHallSuggestions: string[] = [];
   inputFocused: boolean = false;
 
-  constructor(private router: Router, private service: PerformanceService) {
+  constructor(private router: Router, private service: PerformanceService, private floorplanService: FloorplanService) {
     this.filteredHallSuggestions = [...this.hallSuggestions];
+  }
+  ngOnInit(): void {
+    this.floorplanService.getAllFloorplans().subscribe({
+      next: (floorplans) => {
+        this.hallSuggestions = floorplans.map(fp => fp.name);
+      },
+      error: (error) => {
+      }
+    });
   }
 
   /**
@@ -142,6 +155,7 @@ export class SearchbarDateTimeComponent {
   reset() {
     this.searchDateDto = {
       startDate: null,
+      endDate: null,
       price: null,
       hall: "",
       title: "",

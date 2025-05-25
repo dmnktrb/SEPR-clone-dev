@@ -20,7 +20,8 @@ export class AuthInterceptor implements HttpInterceptor {
       `${this.globals.backendUri}/events/upcoming/search/events`,
       `${this.globals.backendUri}/search/artist/all`,
       `${this.globals.backendUri}/venue/search`,
-      `${this.globals.backendUri}/performance/search/venues`
+      `${this.globals.backendUri}/performance/search/venues`,
+      `${this.globals.backendUri}/performance/search`,
     ];
 
     // Initialize regex patterns
