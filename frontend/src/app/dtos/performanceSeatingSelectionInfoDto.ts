@@ -10,5 +10,8 @@ export interface PerformanceSeatingSelectionInfoDto {
     standingPrice: number;
     numberOfCols: number;
     numberOfRows: number;
+    endVipRow: number;
+    endStandardRow: number;
+    endEconomicalRow: number;
   }
   

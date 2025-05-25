@@ -21,6 +21,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.PerformanceValidator;
+import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -140,6 +141,10 @@ public class PerformanceServiceImpl implements PerformanceService {
         int nrOfRows = seatRepository.findMaxRowNrByFloorplanId(floorplanId);
         int nrOfCols = seatRepository.findMaxColNrByFloorplanId(floorplanId);
 
-        return performanceMapper.performanceToPerformanceSeatingPlanDto(performance, nrOfCols, nrOfRows);
+        int endVipRow = seatRepository.findMaxRowNrByFloorplanIdAndSeatCategory(floorplanId, SeatCategory.VIP);
+        int endStandardRow = seatRepository.findMaxRowNrByFloorplanIdAndSeatCategory(floorplanId, SeatCategory.STANDARD);
+        int endEconomicalRow = seatRepository.findMaxRowNrByFloorplanIdAndSeatCategory(floorplanId, SeatCategory.ECONOMICAL);
+
+        return performanceMapper.performanceToPerformanceSeatingPlanDto(performance, nrOfCols, nrOfRows, endVipRow, endStandardRow, endEconomicalRow);
     }
 }
