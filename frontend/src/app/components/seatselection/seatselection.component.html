@@ -6,29 +6,19 @@
     <ol
       class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse m-0 p-0"
     >
-      <li class="inline-flex items-center">
+      <li class="inline-flex items-center cursor-pointer">
         <a
-          href="#"
-          class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-white"
+          (click)="goBack()"
+          class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-white cursor pointer"
         >
-          <svg
-            class="me-2.5 h-3 w-3"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="currentColor"
-            viewBox="0 0 20 20"
-          >
-            <path
-              d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"
-            />
-          </svg>
+          <span class="material-icons-outlined">arrow_back</span>
           Back To Events
         </a>
       </li>
       <li>
-        <div class="flex items-center">
+        <div class="flex items-center cursor-pointer">
           <svg
-            class="mx-1 block h-3 w-3 text-gray-400 rtl:rotate-180"
+            class="mx-1 block h-3 w-3 text-white rtl:rotate-180"
             aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -43,14 +33,13 @@
             />
           </svg>
           <a
-            href="#"
-            class="ms-1 text-sm font-medium text-gray-400 hover:text-white md:ms-2"
-          >Choose Seats</a
+            class="ms-1 text-sm font-medium text-white hover:text-white md:ms-2"
+            >Choose Seats</a
           >
         </div>
       </li>
       <li>
-        <div class="flex items-center">
+        <div class="flex items-center cursor-pointer">
           <svg
             class="mx-1 block h-3 w-3 text-gray-400 rtl:rotate-180"
             aria-hidden="true"
@@ -67,12 +56,12 @@
             />
           </svg>
           <span class="ms-1 text-sm font-medium text-gray-400 md:ms-2"
-          >Payment / Reservation</span
+            >Payment / Reservation</span
           >
         </div>
       </li>
       <li aria-current="page">
-          <div class="flex items-center">
+        <div class="flex items-center">
           <svg
             class="mx-1 h-3 w-3 text-gray-400 rtl:rotate-180"
             aria-hidden="true"
@@ -89,7 +78,7 @@
             />
           </svg>
           <span class="ms-1 text-sm font-medium text-gray-400 md:ms-2"
-          >Success</span
+            >Success</span
           >
         </div>
       </li>
@@ -98,7 +87,16 @@
 
   <div class="mb-2">
     <h1 class="text-2 font-bold">{{ performanceInfo?.title }}</h1>
-    <h5 class="text-2 font-bold">{{ performanceInfo ? formatPerformanceDateTime(performanceInfo.date, performanceInfo.floorplanName) : '' }}</h5>
+    <h5 class="text-2 font-bold">
+      {{
+        performanceInfo
+          ? formatPerformanceDateTime(
+              performanceInfo.date,
+              performanceInfo.floorplanName
+            )
+          : ""
+      }}
+    </h5>
   </div>
 
   <div
@@ -119,26 +117,26 @@
               <span
                 class="w-3 h-3 bg-[#FFD700] rounded-full inline-block"
               ></span>
-              VIP {{seatPrices["VIP"]}}€
+              VIP {{ seatPrices["VIP"] }}€
             </div>
             <div class="flex items-center gap-2">
               <span
                 class="w-3 h-3 bg-green-300 rounded-full inline-block"
               ></span>
-              Standard {{seatPrices["STANDARD"]}}€
+              Standard {{ seatPrices["STANDARD"] }}€
             </div>
             <div class="flex items-center gap-2">
               <span
                 class="w-3 h-3 bg-blue-300 rounded-full inline-block"
               ></span>
-              Economical {{seatPrices["Eco"]}}€
+              Economical {{ seatPrices["Eco"] }}€
             </div>
-              <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2">
               <span
-                      class="w-3 h-3 bg-gray-500  rounded-full inline-block"
+                class="w-3 h-3 bg-gray-500 rounded-full inline-block"
               ></span>
-                  Standing {{seatPrices["STANDING"]}}€
-              </div>
+              Standing {{ seatPrices["STANDING"] }}€
+            </div>
           </div>
           <div class="relative w-28 h-28 mx-auto mt-6">
             <svg viewBox="0 0 36 36" class="w-full h-full">
@@ -264,11 +262,11 @@
           <div class="w-full text-center">
             <div class="text-xl mb-1 font-bold">SCENE</div>
           </div>
-          <body class="px-6  bg-black-100 w-max overflow-y-auto">
-          <div
-            id="seat-container"
-            class="space-y-2 min-full overflow-x-auto"
-          ></div>
+          <body class="px-6 bg-black-100 w-max overflow-y-auto">
+            <div
+              id="seat-container"
+              class="space-y-2 min-full overflow-x-auto"
+            ></div>
           </body>
         </div>
       </div>
@@ -276,7 +274,7 @@
 
     <!-- Right Sidebar -->
     <div
-      class="md:w-1/4 bg-[#1b2042] p-6 rounded-xl shadow h-full flex flex-col"
+      class="md:w-1/4 bg-[#1b2042] p-6 rounded-xl mb-30 mb:mb-0 shadow h-full flex flex-col"
     >
       <!-- Header -->
       <div>
@@ -288,7 +286,7 @@
 
       <!-- Scrollbarer Sitzbereich -->
       <div
-        class="flex-grow overflow-y-auto  border border-gray-600 rounded-lg p-4 mb-4 text-gray-300 text-sm"
+        class="flex-grow overflow-y-auto border border-gray-600 rounded-lg p-4 mb-4 text-gray-300 text-sm"
       >
         Your selected Seats:
         <ul class="space-y-2 mt-2 p-0">
@@ -298,9 +296,9 @@
           >
             <div class="flex flex-col items-start mb-2 justify-center">
               <span class="text-sm text-yellow-300 font-semibold"
-              >{{ seat.type }}, {{seatPrices[seat.type]}}€</span
+                >{{ seat.type }}, {{ seatPrices[seat.type] }}€</span
               >
-              <span>Row {{ seat.row}}, Seat {{seat.col}}</span>
+              <span>Row {{ seat.row }}, Seat {{ seat.col }}</span>
             </div>
 
             <button
@@ -319,18 +317,22 @@
           class="flex justify-between items-center text-white font-semibold text-base mb-4"
         >
           <span>Total</span>
-            <span>€{{ price | number:'1.2-2' }}</span>
+          <span>€{{ price | number : "1.2-2" }}</span>
         </div>
         <button
-          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2"
+          class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+          [disabled]="selectedSeats.length < 1"
           (click)="onBuyTickets()"
         >
-          <span class="material-symbols-outlined">payments</span>
+          <span class="material-symbols-outlined">
+            {{ selectedSeats.length < 1 ? "lock" : "payments" }}
+          </span>
           Buy Tickets ({{ selectedSeats.length }})
         </button>
 
         <button
-          class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2"
+          class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2 disabled:cursor-not-allowed"
+          [disabled]="selectedSeats.length < 1"
           (click)="onReserveTickets()"
         >
           Reserve Tickets
@@ -340,7 +342,7 @@
   </div>
   <!-- Bottom Section mobile -->
   <div
-    class="md:hidden sticky bottom-0 z-50 bg-black p-4 rounded-t-xl shadow flex flex-col"
+    class="md:hidden fixed bottom-0 z-50 bg-black w-full p-4 rounded-t-xl shadow flex flex-col"
   >
     <div
       class="flex justify-start items-center text-white font-semibold text-base gap-2"
@@ -351,14 +353,19 @@
 
     <!-- Main Buttons -->
     <button
-      class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2"
+      class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+      [disabled]="selectedSeats.length < 1"
+      (click)="onBuyTickets()"
     >
-      <span class="material-symbols-outlined">payments</span>
-      Buy Tickets (3)
+      <span class="material-symbols-outlined">
+        {{ selectedSeats.length < 1 ? "lock" : "payments" }}
+      </span>
+      Buy Tickets ({{ selectedSeats.length }})
     </button>
 
     <button
-      class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2"
+      class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2 disabled:cursor-not-allowed"
+      [disabled]="selectedSeats.length < 1"
     >
       Reserve Tickets
     </button>

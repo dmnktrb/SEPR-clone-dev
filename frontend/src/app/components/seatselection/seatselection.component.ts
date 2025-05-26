@@ -11,6 +11,7 @@ import {TicketService} from "../../services/ticket.service";
 import {toRelativeImport} from "@angular/compiler-cli";
 import {ToastrService} from "ngx-toastr";
 import { ModalService } from '../../services/modal.service';
+import { Location } from "@angular/common";
 
 
 @Component({
@@ -56,6 +57,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
               public  ticketService: TicketService,
               private notification: ToastrService,
               private modalService: ModalService,
+              private location: Location
   ) { }
 
 
@@ -560,5 +562,9 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
         return;
     }
     }
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 }
