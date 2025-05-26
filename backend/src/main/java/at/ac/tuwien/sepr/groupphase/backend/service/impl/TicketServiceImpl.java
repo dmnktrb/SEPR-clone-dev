@@ -441,22 +441,18 @@ public class TicketServiceImpl implements TicketService {
         UUID ticketUuidForData = fromString(ticketUuid);
         QrCodeLink qrCode = this.qrCodeRepository.findByQrCodeUuid(qrUuid);
         Ticket ticket = this.ticketRepository.findTicketByUuid(ticketUuidForData);
-        if (hash == "oldTicket") {
+        if (Objects.equals(hash, "oldTicket")) {
             return "Invalid Ticket";
         } else {
             if (ticket.getPaymentStatus() == PaymentStatus.RESERVED || ticket.getPaymentStatus() == PaymentStatus.CANCELLED) {
                 return "Invalid Ticket";
             }
-            if (!ticket.getPerformance().getStartDate().toLocalDate().isEqual(LocalDate.now())) {
-                return "Invalid Ticket";
-            }
             if (qrCode.getUrl().split("/")[0].equals("oldTicket")) {
                 return "Invalid Ticket";
             }
-
-            qrCode.setUrl("oldTicket/" + qrUuid + "/" + ticket.getUuid());
-            this.qrCodeRepository.save(qrCode);
         }
+        qrCode.setUrl("oldTicket/" + qrUuid + "/" + ticket.getUuid());
+        this.qrCodeRepository.save(qrCode);
         return "Valid Ticket";
     }
 

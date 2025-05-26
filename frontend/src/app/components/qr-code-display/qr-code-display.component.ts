@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {AuthService} from "../../services/auth.service";
-import {NgClass, NgIf} from "@angular/common";
+import {DatePipe, NgClass, NgIf} from "@angular/common";
 import { Location } from '@angular/common';
 import {TicketService} from "../../services/ticket.service";
 import {detailedTicketDto, ticketDto} from "../../dtos/ticketDto";
@@ -10,7 +10,8 @@ import {detailedTicketDto, ticketDto} from "../../dtos/ticketDto";
   selector: 'app-qr-code-display',
   imports: [
     NgIf,
-    NgClass
+    NgClass,
+    DatePipe
   ],
   templateUrl: './qr-code-display.component.html',
   styleUrl: './qr-code-display.component.css'

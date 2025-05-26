@@ -28,6 +28,15 @@
       </span>
     </div>
 
+    <div class="flex flex-col items-start bg-gray-800 text-white p-6 rounded shadow-lg w-fit mt-4">
+      <span class="text-2xl font-extrabold tracking-wide uppercase">
+        {{ thisTicket.startDateOfPerformance
+        | date:'EEEE, MMMM d, y, h:mm a'
+        }}
+      </span>
+    </div>
+
+
     <div class="flex flex-col items-center bg-gray-800 text-white p-4 rounded shadow-md w-fit space-y-2 mt-2 text-center">
       <span class="text-lg font-semibold">Seat Category: {{ thisTicket.seatCategory }}</span>
       <span class="text-base">Column: {{ thisTicket.seatColNumber }}</span>
@@ -39,7 +48,7 @@
       *ngIf="getIsAdmin() && ticketValid !== ''"
       (click)="reset()"
       class="bg-yellow-500 hover:bg-yellow-600 text-white rounded flex items-center justify-center px-4 py-2 w-72 mt-2">
-      Rset for next Ticket
+      Reset for next Ticket
       <span class="material-symbols-outlined text-base leading-none ml-2">refresh</span>
     </button>
   </div>
