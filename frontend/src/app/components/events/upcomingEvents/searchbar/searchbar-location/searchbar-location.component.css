@@ -1,6 +1,5 @@
 .input-field {
   border: 0.2rem solid #2f2d45;
-  color: #e4e3ee68;
   background-color: #222033;
   border-radius: 0.3rem;
   padding: 10px;
@@ -14,6 +13,15 @@
   border-color: #5c5ca0;
   outline: none;
   box-shadow: 0 0 8px 2px #5c5ca0;
+}
+
+.input-field::placeholder {
+  color: #aaa;
+  opacity: 1;
+}
+
+.input-field {
+  color: #ffffff;
 }
 
 .label-title {

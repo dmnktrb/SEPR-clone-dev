@@ -20,6 +20,15 @@
   width: 100%;
 }
 
+.input::placeholder,
+.input-primary::placeholder {
+  color: #999999;
+}
+
+.input,
+.input-primary {
+  color: white;
+}
 .input-group-right {
   display: flex;
   flex-direction: row;
@@ -34,7 +43,6 @@
 
 .input-primary {
   border: 0.2rem solid #2f2d45;
-  color: #e4e3ee68;
   background-color: #222033;
   border-radius: 0.3rem;
   padding: 10px;

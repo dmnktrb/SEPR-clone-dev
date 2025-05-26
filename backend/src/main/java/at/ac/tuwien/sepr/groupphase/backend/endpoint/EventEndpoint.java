@@ -79,7 +79,7 @@ public class EventEndpoint {
         return this.eventService.filterForEvents(searchForEventsDto);
     }
 
-    @Secured("ROLE_USER")
+    @PermitAll
     @Operation(summary = "Get event by performance ID")
     @GetMapping(path = "/upcoming/{id}")
     public EventResponseDto getEventByPerformanceId(@PathVariable("id") Long id) {
@@ -87,7 +87,7 @@ public class EventEndpoint {
         return this.eventService.getEventByPerformanceId(id);
     }
 
-    @Secured("ROLE_USER")
+    @PermitAll
     @Operation(summary = "Get EventInfoDto by event ID")
     @GetMapping(path = "/search/{id}")
     public EventResponseDto getEventInfoDtoById(@PathVariable("id") Long id) {

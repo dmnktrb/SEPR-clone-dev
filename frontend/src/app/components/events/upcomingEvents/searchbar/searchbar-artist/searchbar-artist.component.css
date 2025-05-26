@@ -19,6 +19,14 @@
   box-shadow: 0 0 8px 2px #5c5ca0;
 }
 
+.input-primary {
+  color: white;
+}
+
+.input-primary::placeholder {
+  color: #999;
+}
+
 .firstname {
   color: #fff;
   font-size: 0.9rem;
