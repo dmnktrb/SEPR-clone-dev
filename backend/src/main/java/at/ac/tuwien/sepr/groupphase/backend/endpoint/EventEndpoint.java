@@ -10,7 +10,9 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.EventService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.annotation.security.PermitAll;
@@ -56,6 +58,16 @@ public class EventEndpoint {
 
     @PermitAll
     @GetMapping("/all")
+    @Operation(
+        summary = "Get all upcoming events",
+        description = "Returns a list of all events that are scheduled in the future."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "List of future events", content = @Content(array = @ArraySchema(schema = @Schema(implementation = BasicEventInfoDto.class)))
+            )
+    })
     public ResponseEntity<List<BasicEventInfoDto>> getAllEventsInFuture() {
         LOGGER.info("Get all events from future");
         List<BasicEventInfoDto> events = eventService.getAllFutureEvents();
@@ -64,6 +76,22 @@ public class EventEndpoint {
 
     @PermitAll
     @GetMapping("/top10/{category}/{month}")
+    @Operation(
+        summary = "Get top 10 events for a category in a month",
+        description = "Returns the top 10 most popular events for a given category and month."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Top 10 events successfully retrieved",
+            content = @Content(schema = @Schema(implementation = EventTop10Dto.class))),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Invalid category or month format"),
+        @ApiResponse(
+            responseCode = "404",
+            description = "No events found for the given category and month")
+    })
     public ResponseEntity<EventTop10Dto> getTop10EventsByMonth(@PathVariable("month") String month, @PathVariable("category") String category) {
         LOGGER.info("GET /api/v1/events/top10/{}/{}", category, month);
         EventTop10Dto top10Events = eventService.getTop10EventsByMonth(month, category);
@@ -72,24 +100,61 @@ public class EventEndpoint {
 
 
     @PermitAll
-    @Operation(summary = "Get list of Event hat fit Event Search Criteria")
     @GetMapping(path = "/upcoming/search/events")
+    @Operation(
+        summary = "Get list of upcoming events by search parameters",
+        description = "Returns a list of upcoming events that match the specified search criteria such as location, category, or time period.",
+        tags = { "Events" }
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Events matching the search criteria",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = EventResponseDto.class)))),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Invalid search parameters")
+    })
     public List<EventResponseDto> getEventBySearchParam(@ModelAttribute SearchForEventsDto searchForEventsDto) {
         LOGGER.info("Getting events for search parameter {}", searchForEventsDto);
         return this.eventService.filterForEvents(searchForEventsDto);
     }
 
     @PermitAll
-    @Operation(summary = "Get event by performance ID")
     @GetMapping(path = "/upcoming/{id}")
+    @Operation(
+        summary = "Get event by performance ID",
+        description = "Retrieves the event associated with the given performance ID."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Event found",
+            content = @Content(schema = @Schema(implementation = EventResponseDto.class))),
+        @ApiResponse(
+            responseCode = "404",
+            description = "No event found for the given performance ID")
+    })
     public EventResponseDto getEventByPerformanceId(@PathVariable("id") Long id) {
         LOGGER.info("Getting event for performance ID: {}", id);
         return this.eventService.getEventByPerformanceId(id);
     }
 
     @PermitAll
-    @Operation(summary = "Get EventInfoDto by event ID")
     @GetMapping(path = "/search/{id}")
+    @Operation(
+        summary = "Get event info by event ID",
+        description = "Fetches detailed information about an event using its ID."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Event found",
+            content = @Content(schema = @Schema(implementation = EventResponseDto.class))),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Event not found for the given ID")
+    })
     public EventResponseDto getEventInfoDtoById(@PathVariable("id") Long id) {
         LOGGER.info("Fetching EventInfoDto for event ID: {}", id);
         return this.eventService.getEventInfoDtoById(id);
@@ -139,15 +204,21 @@ public class EventEndpoint {
         }
     }
 
-    /**
-     * Retrieves all Events where the artist is performing.
-     *
-     * @param artistId the id of the performing artist.
-     *
-     * @return a List of Events where the artist plays
-     */
     @PermitAll
     @GetMapping(path = "/upcoming/search/artist/{id}")
+    @Operation(
+        summary = "Get upcoming events for a specific artist",
+        description = "Returns a list of all future events in which the specified artist is scheduled to perform."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "List of upcoming events for the artist",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = EventResponseDto.class)))),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Artist not found or no upcoming events for this artist")
+    })
     public List<EventResponseDto> getUpcomingEventsByArtist(@PathVariable(name = "id") Long artistId) {
         LOGGER.info("GET /api/v1/events/search/artists/{}", artistId);
         return this.eventService.findAllFutureEventsBasedOnArtist(artistId);
