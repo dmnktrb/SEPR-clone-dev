@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.*;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -536,6 +537,113 @@ public class TicketServiceIntegrationTest {
         );
 
         assertThrows(ValidationException.class, () -> ticketService.createReservedTicket(toReserve2));
+    }
+
+    @Test
+    void getSeatingInfoForPerformance_returnsOnlyReservedAndPaidTickets() {
+
+        // Create test performance
+        Event event = eventRepo.save(Event.EventBuilder.anEvent()
+            .withName("Test Event")
+            .withDescription("Test desc")
+            .withStartDate(LocalDate.now())
+            .withEndDate(LocalDate.now().plusDays(1))
+            .withCategory(Category.CONCERT)
+            .build());
+
+        Performance testPerf = performanceRepo.save(Performance.PerformanceBuilder.aPerformance()
+            .withEvent(event)
+            .withStartDate(LocalDateTime.now())
+            .withEndDate(LocalDateTime.now().plusDays(1))
+            .withVenue(venue)
+            .withFloorplan(floorplan)
+            .withEconomicalPrice(1000L)
+            .withStandardPrice(1000L)
+            .withStandingPrice(1000L)
+            .withVipPrice(1000L)
+            .build());
+
+        // Create seats with different coordinates
+        Seat seat1 = seatRepo.save(Seat.SeatBuilder.aSeat()
+            .withFloorplan(floorplan)
+            .withSeatCategory(SeatCategory.STANDARD)
+            .withRowNr(10)
+            .withColNr(20)
+            .build());
+
+        Seat seat2 = seatRepo.save(Seat.SeatBuilder.aSeat()
+            .withFloorplan(floorplan)
+            .withSeatCategory(SeatCategory.VIP)
+            .withRowNr(30)
+            .withColNr(40)
+            .build());
+
+        Seat seat3 = seatRepo.save(Seat.SeatBuilder.aSeat()
+            .withFloorplan(floorplan)
+            .withSeatCategory(SeatCategory.ECONOMICAL)
+            .withRowNr(50)
+            .withColNr(60)
+            .build());
+
+        // Create order with all required fields
+        Order testOrder = orderRepo.save(Order.OrderBuilder.anOrder()
+            .withUser(user)
+            .withOrderType(OrderType.TICKET)
+            .withOrderDate(LocalDateTime.now())
+            .withPrice(100f)
+            .build());
+
+        // Create tickets with different statuses
+        ticketRepo.save(Ticket.TicketBuilder.aTicket()
+            .withPerformance(testPerf)
+            .withSeat(seat1)
+            .withUser(user)
+            .withOrder(testOrder)
+            .withPrice(100L)
+            .withPaymentStatus(PaymentStatus.RESERVED)
+            .build());
+
+        ticketRepo.save(Ticket.TicketBuilder.aTicket()
+            .withPerformance(testPerf)
+            .withSeat(seat2)
+            .withUser(user)
+            .withOrder(testOrder)
+            .withPrice(100L)                   // Add price if required
+            .withPaymentStatus(PaymentStatus.PAYED)
+            .build());
+
+        ticketRepo.save(Ticket.TicketBuilder.aTicket()
+            .withPerformance(testPerf)
+            .withSeat(seat3)
+            .withUser(user)
+            .withOrder(testOrder)
+            .withPrice(100L)                   // Add price if required
+            .withPaymentStatus(PaymentStatus.CANCELLED)
+            .build());
+
+        List<SeatInfoDto> result = ticketService.getSeatingInfoForPerformance(testPerf.getId())
+            .toList();
+
+        assertAll(
+            () -> assertThat(result)
+                .hasSize(2)
+                .extracting(SeatInfoDto::status)
+                .containsExactlyInAnyOrder(PaymentStatus.RESERVED, PaymentStatus.PAYED),
+
+            () -> assertThat(result)
+                .extracting(SeatInfoDto::rowNr)
+                .containsExactlyInAnyOrder(10, 30),
+
+            () -> assertThat(result)
+                .extracting(SeatInfoDto::colNr)
+                .containsExactlyInAnyOrder(20, 40),
+
+            () -> assertThat(result)
+                .noneMatch(dto -> dto.status() == PaymentStatus.CANCELLED),
+
+            () -> assertThat(result)
+                .noneMatch(dto -> dto.rowNr() == 50 && dto.colNr() == 60)
+        );
     }
 
 

@@ -5,6 +5,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.SeatMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.TicketMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.*;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -35,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -53,6 +56,7 @@ public class TicketServiceUnitTest {
     @Mock private TicketValidator           ticketValidator;
     @Mock private OrderService              orderService;
     @Mock private TicketMapper              ticketMapper;
+    @Mock private SeatMapper seatMapper;
     @Mock private PaymentCardRepository     paymentCardRepository;
     @Mock private  OrderRepository            orderRepository;
 
@@ -311,5 +315,74 @@ public class TicketServiceUnitTest {
         assertThrows(ValidationException.class,
             () -> service.createReservedTicket(r)
         );
+    }
+
+    @Test
+    void getSeatingInfoForPerformance_returnsReservedAndPaidTickets() {
+        // Given
+        Long performanceId = 42L;
+
+        // Create test tickets
+        Ticket reservedTicket = new Ticket();
+        reservedTicket.setPaymentStatus(PaymentStatus.RESERVED);
+        reservedTicket.setPerformance(testPerf);
+        reservedTicket.setSeat(testSeat);
+
+        Ticket paidTicket = new Ticket();
+        paidTicket.setPaymentStatus(PaymentStatus.PAYED);
+        paidTicket.setPerformance(testPerf);
+        paidTicket.setSeat(testSeat);
+
+        Ticket cancelledTicket = new Ticket();
+        cancelledTicket.setPaymentStatus(PaymentStatus.CANCELLED);
+        cancelledTicket.setPerformance(testPerf);
+        cancelledTicket.setSeat(testSeat);
+
+        // Mock repository to return all tickets, but service should filter them
+        when(ticketRepository.findByPerformanceIdAndPaymentStatusIn(
+            performanceId,
+            List.of(PaymentStatus.RESERVED, PaymentStatus.PAYED)
+        ))
+            .thenReturn(List.of(reservedTicket, paidTicket));
+
+        // Mock mapper
+        SeatInfoDto mockDto = new SeatInfoDto(1, 1, PaymentStatus.RESERVED); // adjust based on your actual SeatInfoDto
+        when(seatMapper.ticketToSeatInfoDto(any(Ticket.class)))
+            .thenReturn(mockDto);
+
+        // When
+        Stream<SeatInfoDto> result = service.getSeatingInfoForPerformance(performanceId);
+
+        // Then
+        List<SeatInfoDto> resultList = result.toList();
+        assertEquals(2, resultList.size());
+
+        // Verify repository was called with correct parameters
+        verify(ticketRepository).findByPerformanceIdAndPaymentStatusIn(
+            performanceId,
+            List.of(PaymentStatus.RESERVED, PaymentStatus.PAYED)
+        );
+
+        // Verify mapper was called for each ticket
+        verify(seatMapper, times(2)).ticketToSeatInfoDto(any(Ticket.class));
+    }
+
+    @Test
+    void getSeatingInfoForPerformance_noTickets_returnsEmptyStream() {
+        // Given
+        Long performanceId = 42L;
+
+        when(ticketRepository.findByPerformanceIdAndPaymentStatusIn(
+            performanceId,
+            List.of(PaymentStatus.RESERVED, PaymentStatus.PAYED)
+        ))
+            .thenReturn(List.of());
+
+        // When
+        Stream<SeatInfoDto> result = service.getSeatingInfoForPerformance(performanceId);
+
+        // Then
+        assertEquals(0, result.count());
+        verify(seatMapper, never()).ticketToSeatInfoDto(any());
     }
 }
