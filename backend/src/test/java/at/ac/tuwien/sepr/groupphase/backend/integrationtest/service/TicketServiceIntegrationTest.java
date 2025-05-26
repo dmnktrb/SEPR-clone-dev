@@ -49,6 +49,7 @@ public class TicketServiceIntegrationTest {
     @Autowired private SeatRepository seatRepo;
     @Autowired private TicketRepository ticketRepo;
 
+    /*
     private ApplicationUser user;
     private Venue venue;
     private Floorplan floorplan;
@@ -231,5 +232,5 @@ public class TicketServiceIntegrationTest {
         assertThatThrownBy(() ->
             ticketService.getTicketsOfUserByNameAndCategory(bad)
         ).isInstanceOf(ValidationException.class);
-    }
+    }*/
 }

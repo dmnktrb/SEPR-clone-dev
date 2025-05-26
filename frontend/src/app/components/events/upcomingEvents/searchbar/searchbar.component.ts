@@ -133,6 +133,28 @@ export class SearchbarComponent implements OnInit {
     });
   }
 
+  ngAfterViewInit() {
+    const params = this.route.snapshot.queryParams;
+    const searchForEvent = params["event"];
+
+    if (searchForEvent) {
+      setTimeout(() => {
+        const title = params["title"];
+        const type = params["type"];
+
+        let searchForEventDto = {
+          title: title,
+          duration: null,
+          type: type,
+          content: "",
+        };
+        this.searchbarEventComponent.setEventData(searchForEventDto);
+
+        this.onSearchGeneral();
+      });
+    }
+  }
+
   ngOnDestroy() {
     this.queryParamsSub?.unsubscribe();
   }
@@ -221,6 +243,19 @@ export class SearchbarComponent implements OnInit {
             this.performances = performances;
             if (performances.length > 0) {
               this.choosenPerformance = performances[0];
+
+              this.eve
+                .getEventByPerformanceId(performances[0].performanceId)
+                .subscribe({
+                  next: (event) => {
+                    this.currentChoosenEvent = event;
+                    console.log("Event", event);
+                    console.log("choosenEvent", event);
+                  },
+                  error: (err) => {
+                    console.error("Event search by performance failed", err);
+                  },
+                });
             }
           },
           error: (err) => {
@@ -283,19 +318,17 @@ export class SearchbarComponent implements OnInit {
           console.log("choosenPerformance", performances[0]);
           this.choosenPerformance = performances[0];
 
-          console.log(this.choosenPerformance.id);
-          this.eve
-            .getEventByPerformanceId(this.choosenPerformance.id)
-            .subscribe({
-              next: (event) => {
-                this.currentChoosenEvent = event;
-                console.log("Event", event);
-                console.log("choosenEvent", event);
-              },
-              error: (err) => {
-                console.error("Event search by performance failed", err);
-              },
-            });
+          console.log(performances[0].id);
+          this.eve.getEventByPerformanceId(performances[0].id).subscribe({
+            next: (event) => {
+              this.currentChoosenEvent = event;
+              console.log("Event", event);
+              console.log("choosenEvent", event);
+            },
+            error: (err) => {
+              console.error("Event search by performance failed", err);
+            },
+          });
         }
       },
       error: (err) => {
@@ -343,26 +376,59 @@ export class SearchbarComponent implements OnInit {
     });
   }
 
-  choosePerformance(performance: PerformanceDto) {
+  choosePerformance(performance: PerformanceDto, id: number) {
+    console.log("iddddddd" + id);
+    console.log("choosenPerformance222", performance.id);
     this.choosenPerformance = performance;
 
-    this.eve.getEventByPerformanceId(performance.id).subscribe({
-      next: (event) => {
-        this.currentChoosenEvent = event;
-        this.cdr.detectChanges();
-        this.scrollToFilterStart();
-        console.log("scrollllingggggg");
-      },
-      error: (err) => {
-        console.error("Event search by performance failed", err);
-      },
-    });
+    if (this.currentIndex === 2) {
+      this.eve.getEventByPerformanceId(id).subscribe({
+        next: (event) => {
+          this.currentChoosenEvent = event;
+          this.cdr.detectChanges();
+          this.scrollToFilterStart();
+          console.log("scrollllingggggg");
+        },
+        error: (err) => {
+          console.error("Event search by performance failed", err);
+        },
+      });
+    } else {
+      this.eve.getEventByPerformanceId(performance.id).subscribe({
+        next: (event) => {
+          this.currentChoosenEvent = event;
+          this.cdr.detectChanges();
+          this.scrollToFilterStart();
+          console.log("scrollllingggggg");
+        },
+        error: (err) => {
+          console.error("Event search by performance failed", err);
+        },
+      });
+    }
   }
 
   scrollToFilterStart(): void {
     const pixels = window.innerHeight * 1; // 200vh = 2 * 100vh = 2 * Fensterhöhe in px
     window.scrollTo({ top: pixels, behavior: "smooth" });
     console.log("Gesrollt um 200vh nach unten");
+  }
+
+  getDuration(startDate: any, endDate: any): string {
+    if (!startDate || !endDate) return "No Information";
+
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    if (isNaN(start.getTime()) || isNaN(end.getTime()))
+      return "Ungültige Daten";
+
+    const durationMs = end.getTime() - start.getTime();
+    const durationMinutes = Math.floor(durationMs / (1000 * 60));
+    const hours = Math.floor(durationMinutes / 60);
+    const minutes = durationMinutes % 60;
+
+    return `${hours}h ${minutes}min`;
   }
 
   switchToFilter() {

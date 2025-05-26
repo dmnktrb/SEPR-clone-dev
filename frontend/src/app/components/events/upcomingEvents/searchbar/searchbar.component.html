@@ -94,7 +94,8 @@
       <div class="seating">Description</div>
       <div class="description">{{ currentChoosenEvent?.description }}</div>
 
-
+      <button *ngIf="currentIndex===2 || currentIndex===3" class="ticketOverview"
+        [routerLink]="['/seatselection', currentChoosenEvent?.id]"> Get To Ticket Overview</button>
 
     </div>
 
@@ -261,7 +262,7 @@
 
 
 
-<div *ngIf="initialClick && showPerformances" class="events-section">
+<div *ngIf="initialClick && showPerformances && (currentIndex===0 || currentIndex===1)" class="events-section">
   <div class="choosing">
 
     <div class="searchResults">
@@ -279,15 +280,13 @@
   </div>
 
   <div class="results-list">
-    <div *ngFor="let performance of performances; let i = index" class="spaceBetween"
-      [ngClass]="{ 'selected-performance': choosenPerformance === performance }">
+    <div *ngFor="let performance of performances; let i = index" class="spaceBetween">
 
 
-      <button (click)="choosePerformance(performance)" [routerLink]="['/seatselection', performance.id]" class="result-item2">
+      <button (click)="choosePerformance(performance, performance.performanceId )"
+        [routerLink]="['/seatselection', performance.id]" class="result-item2">
 
-
-
-      <div class="firstRowDate">
+        <div class="firstRowDate">
           <div class="equalEvent2">
             <i class="fas fa-calendar-alt"></i>
             <div class="thin">
@@ -301,31 +300,39 @@
               {{ performance.date ? (performance.date.toString() | slice:11:16) : 'No data' }}
             </div>
           </div>
+
+          <div class="equalEvent2">
+            <i class="fas fa-hourglass-half"></i>
+            <div class="thin">
+              {{ getDuration(performance.date, performance.endDate) }}
+            </div>
+          </div>
         </div>
 
 
         <div class="seats2">
           <div class="titlePrice">
             <div>Economical </div>
-            <div class="price">€{{choosenPerformance?.economicalPrice}}</div>
+            <div class="price">€{{performance?.economicalPrice}}</div>
           </div>
 
           <div class="titlePrice">
             <div>Standard </div>
-            <div class="price">€{{choosenPerformance?.standardPrice}}</div>
+            <div class="price">€{{performance?.standardPrice}}</div>
           </div>
 
 
           <div class="titlePrice">
             <div>VIP </div>
-            <div class="price">€{{choosenPerformance?.vipPrice}}</div>
+            <div class="price">€{{performance?.vipPrice}}</div>
           </div>
 
           <div class="titlePrice">
             <div>Standing </div>
-            <div class="price">€{{choosenPerformance?.standingPrice}}</div>
+            <div class="price">€{{performance?.standingPrice}}</div>
           </div>
         </div>
+
 
 
 
@@ -340,6 +347,112 @@
           </div>
 
         </div>
+
+      </button>
+
+    </div>
+
+    <div *ngIf="performances?.length === 0" class="no-results">
+      <p>No performance for event found.</p>
+    </div>
+  </div>
+
+</div>
+
+
+
+
+<div *ngIf="initialClick && showPerformances && (currentIndex===2 || currentIndex===3)" class="events-section">
+  <div class="choosing">
+
+    <div class="searchResults">
+      <span class="material-icons">list</span>
+      <div class="searchRes">Search Results ({{performances?.length}})</div>
+    </div>
+
+    <div class="results-heading">
+
+      Choose Your Performance
+    </div>
+    <button class="Switcho" (click)="switchToFilter()">
+      <i class="fa-solid fa-rotate-left"></i> Reset Filtering
+    </button>
+  </div>
+
+  <div class="results-list">
+    <div *ngFor="let performance of performances; let i = index" class="spaceBetween">
+
+
+      <button (click)="choosePerformance(performance, performance.performanceId )" class="result-item2"
+        [ngClass]="{ 'selected-performance': choosenPerformance === performance }">
+
+        <div class="firstRowDate">
+          <div class="equalEvent2">
+            <i class="fas fa-calendar-alt"></i>
+            <div class="thin">
+              {{ performance.date ? (performance.date.toString() | slice:0:10) : 'No data' }}
+            </div>
+          </div>
+
+          <div class="equalEvent2">
+            <i class="fas fa-clock distance"></i>
+            <div class="thin">
+              {{ performance.date ? (performance.date.toString() | slice:11:16) : 'No data' }}
+            </div>
+          </div>
+
+
+
+          <div class="equalEvent2">
+            <i class="fas fa-hourglass-half"></i>
+            <div class="thin">
+              {{ getDuration(performance.date, performance.endDate) }}
+            </div>
+          </div>
+        </div>
+
+
+
+
+
+        <div class="firstRowDate">
+
+          <div class="equalEvent2 thick">
+            {{ performance?.venue }}
+          </div>
+
+          <div class="equalEvent2">
+            {{performance?.floorplanName}}
+          </div>
+
+        </div>
+
+
+
+        <div class="seats2">
+          <div class="titlePrice">
+            <div>Economical </div>
+            <div class="price">€{{performance?.economicalPrice}}</div>
+          </div>
+
+          <div class="titlePrice">
+            <div>Standard </div>
+            <div class="price">€{{performance?.standardPrice}}</div>
+          </div>
+
+
+          <div class="titlePrice">
+            <div>VIP </div>
+            <div class="price">€{{performance?.vipPrice}}</div>
+          </div>
+
+          <div class="titlePrice">
+            <div>Standing </div>
+            <div class="price">€{{performance?.standingPrice}}</div>
+          </div>
+        </div>
+
+
 
       </button>
 
