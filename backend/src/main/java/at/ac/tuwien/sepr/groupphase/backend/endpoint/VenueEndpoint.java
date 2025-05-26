@@ -4,6 +4,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchByVenuesDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleVenueDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.VenueService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.annotation.security.PermitAll;
 import org.slf4j.Logger;
@@ -29,7 +31,10 @@ public class VenueEndpoint {
 
     @PermitAll
     @GetMapping(value = "/search")
-    @Operation(summary = "Get list of Venues hat fit Venue Search Criteria")
+    @Operation(summary = "Search for venues based on name and/or location criteria")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully returned matching venues")
+    })
     public List<SimpleVenueDto> filterForVenues(@ModelAttribute SearchByVenuesDto searchByVenuesDto) {
         LOGGER.info("GET /api/v1/venue/{}", searchByVenuesDto);
         return venueService.filterForVenues(searchByVenuesDto);
