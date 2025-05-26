@@ -386,7 +386,7 @@ export class SearchbarComponent implements OnInit {
         next: (event) => {
           this.currentChoosenEvent = event;
           this.cdr.detectChanges();
-          this.scrollToFilterStart();
+          //this.scrollToFilterStart();
         },
         error: (err) => {
           console.error("Event search by performance failed", err);
@@ -397,7 +397,7 @@ export class SearchbarComponent implements OnInit {
         next: (event) => {
           this.currentChoosenEvent = event;
           this.cdr.detectChanges();
-          this.scrollToFilterStart();
+          //this.scrollToFilterStart();
           console.log("scrollllingggggg");
         },
         error: (err) => {
@@ -408,9 +408,9 @@ export class SearchbarComponent implements OnInit {
   }
 
   scrollToFilterStart(): void {
-    const pixels = window.innerHeight * 1; // 200vh = 2 * 100vh = 2 * Fensterhöhe in px
-    window.scrollTo({ top: pixels, behavior: "smooth" });
-    console.log("Gesrollt um 200vh nach unten");
+    setTimeout(() => {
+      window.scrollTo(0, window.innerHeight);
+    }, 50);
   }
 
   getDuration(startDate: any, endDate: any): string {
