@@ -18,29 +18,30 @@
         Welcome, admin!
       </div>
 
-      <button *ngIf="authService.isLoggedIn()" id="dropdownUserButton" data-dropdown-toggle="dropdownUser"
+      <button *ngIf="authService.isLoggedIn()"
+      (click)="changePerson()"
         type="button"
-        class="rounded bg-blue-700 px-3 py-2 text-center text-sm font-medium text-white hover:bg-blue-800 hover:rounded-lg inline-flex items-center">
+        class="rounded bg-button px-3 py-2 text-center text-sm font-medium text-white hover:bg-button-hover hover:rounded-lg inline-flex items-center">
         <span class="material-symbols-outlined">person</span>
       </button>
 
-      <div id="dropdownUser" class="z-10 hidden w-44 divide-y divide-gray-100 rounded bg-[#131733] shadow-sm">
+      <div id="dropdownUser" *ngIf="person" class=" absolute top-12 z-30 w-44 divide-y divide-gray-100 rounded bg-[#131733] shadow-sm">
         <ul class="py-2 text-sm text-gray-700 px-2 m-0" aria-labelledby="dropdownUserButton">
           <li>
             <button type="button" routerLink="/profile"
-              class="w-full block text-center text-white py-2 hover:bg-[#21234a] hover:rounded-lg">
+              class="w-full block text-center text-white py-2 hover:bg-button hover:rounded-lg">
               Profile
             </button>
           </li>
-          <li *ngIf="!isAdmin()">
+          <li >
             <button type="button" routerLink="/tickets"
-              class="w-full block text-center text-white py-2 hover:bg-blue-700 hover:rounded-lg">
+              class="w-full block text-center text-white py-2 hover:bg-button hover:rounded-lg">
               Tickets
             </button>
           </li>
           <li *ngIf="!isAdmin()">
             <button type="button" routerLink="/rewards"
-              class="w-full block text-center text-white py-2 hover:bg-blue-700 hover:rounded-lg">
+              class="w-full block text-center text-white py-2 hover:bg-button hover:rounded-lg">
               Rewards
             </button>
           </li>

@@ -20,6 +20,7 @@ import type { InstanceOptions } from "flowbite";
 export class HeaderComponent implements OnInit, AfterViewInit {
   private drawer?: DrawerInterface;
   private name: string;
+  person: boolean = false;
 
   constructor(public authService: AuthService, public router: Router) {}
 
@@ -28,6 +29,9 @@ export class HeaderComponent implements OnInit, AfterViewInit {
   getUserName(): string {
     return this.authService.getUserEmail();
   }
+
+
+  
 
   ngAfterViewInit(): void {
     // Collapse-Setup
@@ -54,6 +58,7 @@ export class HeaderComponent implements OnInit, AfterViewInit {
       );
     }
 
+    
     // Dropdown-Setup
     const $targetElDropdown = document.getElementById("dropdownUser") as HTMLElement;
     const $triggerElDropdown = document.getElementById("dropdownUserButton") as HTMLElement;
@@ -82,6 +87,7 @@ export class HeaderComponent implements OnInit, AfterViewInit {
         dropdownInstanceOptions
       );
     }
+    
 
     // Drawer-Setup
     const $targetEl = document.getElementById("drawer-js-example") as HTMLElement;
@@ -105,6 +111,10 @@ export class HeaderComponent implements OnInit, AfterViewInit {
 
       this.drawer = new Drawer($targetEl, options, instanceOptions);
     }
+  }
+
+  changePerson(){
+    this.person = !this.person;;
   }
 
   openDrawer() {

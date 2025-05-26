@@ -7,6 +7,7 @@ import { AuthRequest } from '../../dtos/auth-request';
 import { HttpClient } from '@angular/common/http';
 import { UserUpdateDto } from 'src/app/dtos/userUpdateDto';
 import { userDataDto } from '../../dtos/userDataDto';
+import { RouterLink } from '@angular/router';
 
 
 @Component({
@@ -109,6 +110,10 @@ export class ProfileComponent implements OnInit {
     });
   }
 
+
+  goToTickets() {
+    this.router.navigate(['/tickets']);
+  }
 
 
 
