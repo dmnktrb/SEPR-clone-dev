@@ -41,24 +41,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseD
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.SeatMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.TicketMapper;
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
-import at.ac.tuwien.sepr.groupphase.backend.entity.PaymentCard;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
-
-import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentCardRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 
-
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.TicketMapper;
-import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
@@ -76,14 +60,13 @@ import java.lang.invoke.MethodHandles;
 
 import java.math.BigDecimal;
 import java.security.MessageDigest;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.Base64;
-import java.util.UUID;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
 
@@ -120,8 +103,8 @@ public class TicketServiceImpl implements TicketService {
                              OrderService orderService,
                              SeatMapper seatMapper,
                              ReceiptRepository receiptRepository,
+                             QrCodeRepository qrCodeRepository,
                              OrderRepository orderRepository) {
-                             QrCodeRepository qrCodeRepository) {
         this.ticketRepository = ticketRepository;
         this.ticketValidator = ticketValidator;
         this.applicationUserRepository = applicationUserRepository;

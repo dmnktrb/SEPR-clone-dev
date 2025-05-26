@@ -342,12 +342,13 @@ export class Checkout implements OnInit {
 
                 if (this.purchasingReservedTickets) {
                     this.ticketService.buyReservedTicket(this.orderId).subscribe({
-                        next: () => {
+                        next: (response) => {
+                          this.uuids = response.uuids;
                             this.toastr.success(
                                 'Reserved tickets purchased successfully'
                             );
                             setTimeout(() => {
-                                this.router.navigate(["/tickets"]);
+                              this.activeTab = "paymentSuccess";
                                 this.isBuying = false;
                             }, 1000);
                         },
