@@ -4,9 +4,12 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
@@ -19,24 +22,18 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PaymentCard;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
-import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
+
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentCardRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.TicketMapper;
+
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
+import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -74,6 +71,7 @@ public class TicketServiceImpl implements TicketService {
     private final SeatRepository seatRepository;
     private final TicketMapper ticketMapper;
     private final SeatMapper seatMapper;
+    private final OrderRepository orderRepository;
 
 
     @Autowired
@@ -86,7 +84,8 @@ public class TicketServiceImpl implements TicketService {
                              TicketMapper ticketMapper,
                              OrderService orderService,
                              SeatMapper seatMapper,
-                             ReceiptRepository receiptRepository) {
+                             ReceiptRepository receiptRepository,
+                             OrderRepository orderRepository) {
         this.ticketRepository = ticketRepository;
         this.ticketValidator = ticketValidator;
         this.applicationUserRepository = applicationUserRepository;
@@ -97,6 +96,7 @@ public class TicketServiceImpl implements TicketService {
         this.seatMapper = seatMapper;
         this.orderService = orderService;
         this.receiptRepository = receiptRepository;
+        this.orderRepository = orderRepository;
     }
 
     @Override
@@ -104,12 +104,11 @@ public class TicketServiceImpl implements TicketService {
     public PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException, NotFoundException {
         LOGGER.info("Processing buying tickets...");
         ticketValidator.validateTicketPurchaseDtoForPurchase(purchaseTicketDto);
+
         if (purchaseTicketDto.saveCard()) {
             PaymentCardForPaymentDto cardDetails = purchaseTicketDto.paymentCardForPaymentDto();
 
-
             String email = SecurityContextHolder.getContext().getAuthentication().getName();
-
             ApplicationUser user = applicationUserRepository.findUserByEmail(email);
 
             if (user == null) {
@@ -128,21 +127,29 @@ public class TicketServiceImpl implements TicketService {
         }
 
         List<CreateTicketDto> ticketDtoList = purchaseTicketDto.createTicketDtos();
-
         List<UUID> uuids = new ArrayList<>();
 
-        ticketDtoList.forEach(ticketDto -> {
+        float orderPrice = 0.0F;
+
+        List<Ticket> ticketList = new ArrayList<>();
+
+        for (CreateTicketDto ticketDto : ticketDtoList) {
             Optional<Performance> performanceOptional = performanceRepository.findById(ticketDto.performanceId());
 
-            Performance performance = performanceOptional.orElse(null);
+            if (performanceOptional.isEmpty()) {
+                throw new NotFoundException("Cannot find performance with id: " + ticketDto.performanceId());
+            }
+            Performance performance = performanceOptional.get();
 
-            Seat seat = seatRepository.findByPerformanceIdAndCoordinates(performance.getId(), ticketDto.seatRow(), ticketDto.seatColumn());
+            Seat seat = seatRepository.findByPerformanceIdAndCoordinates(
+                performance.getId(), ticketDto.seatRow(), ticketDto.seatColumn()
+            );
+
             if (seat == null) {
                 throw new NotFoundException("Cannot find given seat");
             }
 
-            long price = 0;
-
+            long price;
             switch (seat.getSeatCategory()) {
                 case ECONOMICAL:
                     price = performance.getEconomicalPrice();
@@ -157,11 +164,12 @@ public class TicketServiceImpl implements TicketService {
                     price = performance.getStandingPrice();
                     break;
                 default:
-                    throw new NotFoundException("Cant find seat category: " + seat.getSeatCategory());
+                    throw new NotFoundException("Can't find seat category: " + seat.getSeatCategory());
             }
 
-            String email = SecurityContextHolder.getContext().getAuthentication().getName();
+            orderPrice += ((float) price / 100);
 
+            String email = SecurityContextHolder.getContext().getAuthentication().getName();
             ApplicationUser user = applicationUserRepository.findUserByEmail(email);
 
             if (user == null) {
@@ -177,14 +185,33 @@ public class TicketServiceImpl implements TicketService {
                 .withSeatCategory(seat.getSeatCategory())
                 .build();
 
-            ticketRepository.save(ticket);
+            ticketList.add(ticket);
+        }
+
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        ApplicationUser user = applicationUserRepository.findUserByEmail(email);
+
+        Order o = Order.OrderBuilder.anOrder()
+            .withOrderDate(LocalDateTime.now())
+            .withOrderType(OrderType.TICKET)
+            .withPrice(orderPrice)
+            .withUser(user)
+            .build();
+
+        orderRepository.save(o);
+
+        for (Ticket ticket : ticketList) {
+            ticket.setOrder(o);
+            ticketRepository.saveAndFlush(ticket);
 
             uuids.add(ticket.getUuid());
-        });
+        }
+
         return ticketMapper.uuidsToPurchaseTicketResponseDto(uuids);
     }
 
     @Override
+    @Transactional
     public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) throws ValidationException, NotFoundException {
         ticketValidator.validateReserveTicketDtoForReservation(reserveTicketDto);
 
@@ -192,12 +219,19 @@ public class TicketServiceImpl implements TicketService {
 
         List<UUID> uuids = new ArrayList<>();
 
-        ticketDtoList.forEach(ticketDto -> {
+        float orderPrice = 0.0F;
+
+        List<Ticket> ticketList = new ArrayList<>();
+
+        for (CreateTicketDto ticketDto : ticketDtoList) {
             Optional<Performance> performanceOptional = performanceRepository.findById(ticketDto.performanceId());
 
             Performance performance = performanceOptional.orElse(null);
 
-            Seat seat = seatRepository.findByPerformanceIdAndCoordinates(performance.getId(), ticketDto.seatRow(), ticketDto.seatColumn());
+            Seat seat = seatRepository.findByPerformanceIdAndCoordinates(
+                performance.getId(), ticketDto.seatRow(), ticketDto.seatColumn()
+            );
+
             if (seat == null) {
                 throw new NotFoundException("Cannot find given seat");
             }
@@ -234,12 +268,37 @@ public class TicketServiceImpl implements TicketService {
                 .withSeatCategory(seat.getSeatCategory())
                 .build();
 
-            ticketRepository.save(ticket);
+            orderPrice += ((float) price / 100);
+
+            ticketList.add(ticket);
+        }
+
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        ApplicationUser user = applicationUserRepository.findUserByEmail(email);
+
+        Order o = Order.OrderBuilder.anOrder()
+            .withOrderDate(LocalDateTime.now().minusDays(1))
+            .withOrderType(OrderType.TICKET)
+            .withPrice(orderPrice)
+            .withUser(user)
+            .build();
+
+        o = orderRepository.saveAndFlush(o);
+
+        for (Ticket ticket : ticketList) {
+            ticket.setOrder(o);
+            ticketRepository.saveAndFlush(ticket);
+
+            LOGGER.info(String.valueOf(ticketRepository.count()));
+
 
             uuids.add(ticket.getUuid());
-        });
-        return ticketMapper.uuidsToPurchaseTicketResponseDto(uuids);
+        }
 
+        LOGGER.info(String.valueOf(orderRepository.count()));
+
+        return ticketMapper.uuidsToPurchaseTicketResponseDto(uuids);
     }
 
     @Override
@@ -315,8 +374,10 @@ public class TicketServiceImpl implements TicketService {
 
         List<MyTicketDto> listOfMyTicketDtos = new ArrayList<>();
         if (orderIdsOfUser != null && !orderIdsOfUser.isEmpty()) {
+            LOGGER.info(orderIdsOfUser.toString());
             for (Long id : orderIdsOfUser) {
                 List<TicketDto> order = this.ticketRepository.findTicketDtosByOrderId(id);
+                LOGGER.info(order.toString());
                 if (order != null && !order.isEmpty()) {
                     LocalDateTime date = this.ticketRepository.findPerformanceDateByTicketId(order.get(0).id());
                     BigDecimal totalPrice = this.ticketRepository.findTotalPriceByOrderId(id);

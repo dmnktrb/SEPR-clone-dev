@@ -6,7 +6,12 @@ import {PerformanceService} from "../../services/performance.service";
 import {userDataDto} from "../../dtos/userDataDto";
 import {ActivatedRoute, Router} from "@angular/router";
 import { PerformanceSeatingSelectionInfoDto } from 'src/app/dtos/performanceSeatingSelectionInfoDto';
-import {CreateTicketDto, ticketDto} from "../../dtos/ticketDto";
+import {CreateTicketDto, mapTicketsToCreateDtos, ReserveTicketDto, ticketDto} from "../../dtos/ticketDto";
+import {TicketService} from "../../services/ticket.service";
+import {toRelativeImport} from "@angular/compiler-cli";
+import {ToastrService} from "ngx-toastr";
+import { ModalService } from '../../services/modal.service';
+
 
 @Component({
   selector: 'app-seatselection',
@@ -44,7 +49,14 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
   isModalOpen = false;
   availablePercentage: number = 0;
 
-  constructor(public authService: AuthService, public performanceService: PerformanceService, public router: Router,  private route: ActivatedRoute) { }
+  constructor(public authService: AuthService,
+              public performanceService: PerformanceService,
+              public router: Router,
+              private route: ActivatedRoute,
+              public  ticketService: TicketService,
+              private notification: ToastrService,
+              private modalService: ModalService,
+  ) { }
 
 
 
@@ -231,6 +243,49 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     }
   }
 
+  async onReserveTickets() {
+    if (this.selectedSeats.length <= 0) {
+      this.notification.error("You need to add Seats to reserve tickets");
+      return;
+    } else if (this.selectedSeats.length >= 5) {
+      this.notification.error("You cannot reserve more than 4 seats")
+      return;
+    }
+
+    const confirmed = await this.modalService.confirm({
+      message: 'Do you really want to reserve these seat?',
+      title: 'Confirm Reservation',
+      confirmText: 'Reserve',
+      cancelText: 'Cancel',
+      confirmColor: 'bg-green-600 hover:bg-green-700'
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    let toCreate: ticketDto[] = [];
+
+    for (const seat of this.selectedSeats) {
+      const seatAsTicket: ticketDto = {
+        performanceId: Number(this.route.snapshot.paramMap.get('performanceId')),
+        seatRowNumber: seat.row,
+        seatColNumber: seat.col,
+        seatCategory: seat.type,
+        price: this.seatPrices[seat.type],
+      };
+      toCreate.push(seatAsTicket);
+    }
+
+    if (toCreate.length === 0) {
+      console.log("Error, creating tickets failed");
+      return;
+    }
+
+    sessionStorage.setItem('tickets', JSON.stringify(toCreate));
+    sessionStorage.setItem('type', 'reserve');
+    this.router.navigate(['/checkout']);
+  }
 
   ngAfterViewInit(): void {
     this.seatContainer = document.getElementById('seat-container');
@@ -447,7 +502,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       if (this.standingSeats.length > 0) {
         standingArea.classList.add('standing-area-block');
         standingArea.className = 'bg-gray-500 h-12 w-full rounded cursor-pointer flex items-center justify-center text-white';
-        standingArea.textContent = "Standing Area";
+        standingArea.textContent = `Standing Area (Tickets left: ${this.standingSeats.length})`;
         standingArea.dataset.id = 'standing-area';
         standingArea.addEventListener('click', () => this.onStandingClick());
       } else {
@@ -469,7 +524,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
     if (this.standingSeats.length > 0) {
       standingArea.className = 'bg-gray-500 h-12 w-full rounded cursor-pointer flex items-center justify-center text-white';
-      standingArea.textContent = `Standing Area`;
+      standingArea.textContent = `Standing Area (Tickets left: ${this.standingSeats.length})`;
     } else {
       standingArea.className = 'bg-gray-700 h-12 w-full rounded flex items-center justify-center text-white';
       standingArea.textContent = 'Standing Area Sold out';
@@ -496,8 +551,14 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
         console.log("Error, creating tickets failed")
       } else {
         sessionStorage.setItem('tickets', JSON.stringify(toCreate));
+        sessionStorage.setItem('type', 'pay');
         this.router.navigate(['/checkout']);
       }
+    } else {
+      if (this.selectedSeats.length <= 0) {
+        this.notification.error("You need to add Seats to buy tickets");
+        return;
+    }
     }
   }
 }

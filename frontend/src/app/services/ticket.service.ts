@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
-import {PurchaseTicketDto, PurchaseTicketResponseDto} from "../dtos/ticketDto";
+import {PurchaseTicketDto, PurchaseTicketResponseDto, ReserveTicketDto} from "../dtos/ticketDto";
 
 @Injectable({
   providedIn: "root",
@@ -94,6 +94,17 @@ export class TicketService {
     return this.httpClient.post<PurchaseTicketResponseDto>(
         `${this.ticketBaseUri}/buy`,
         purchaseTicketDto
+    );
+  }
+
+  /**
+   * Sends a request to purchase tickets with payment.
+   * @param reserveTicketDto the full purchase DTO including tickets
+   */
+  reserveTickets(reserveTicketDto: ReserveTicketDto): Observable<PurchaseTicketResponseDto> {
+    return this.httpClient.post<PurchaseTicketResponseDto>(
+        `${this.ticketBaseUri}/reserve`,
+        reserveTicketDto
     );
   }
 

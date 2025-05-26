@@ -54,6 +54,7 @@ public class TicketServiceUnitTest {
     @Mock private OrderService              orderService;
     @Mock private TicketMapper              ticketMapper;
     @Mock private PaymentCardRepository     paymentCardRepository;
+    @Mock private  OrderRepository            orderRepository;
 
     @InjectMocks private TicketServiceImpl service;
 
@@ -159,7 +160,7 @@ public class TicketServiceUnitTest {
         PurchaseTicketResponseDto resp = service.createPaidTicket(purchaseDto);
 
         assertEquals(1, resp.uuids().size());
-        verify(ticketRepository).save(argThat(t ->
+        verify(ticketRepository).saveAndFlush(argThat(t ->
             t.getPerformance().equals(testPerf) &&
                 t.getSeat().equals(testSeat) &&
                 t.getUser().equals(testUser) &&
@@ -262,7 +263,7 @@ public class TicketServiceUnitTest {
         PurchaseTicketResponseDto resp = service.createReservedTicket(r);
 
         assertEquals(1, resp.uuids().size());
-        verify(ticketRepository).save(argThat(t ->
+        verify(ticketRepository).saveAndFlush(argThat(t ->
             t.getPaymentStatus() == PaymentStatus.RESERVED &&
                 t.getSeat().getSeatCategory() == testSeat.getSeatCategory()
         ));

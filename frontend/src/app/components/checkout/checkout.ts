@@ -7,9 +7,10 @@ import { NewsPageService } from "../../services/news-page.service";
 import { AuthService } from "../../services/auth.service";
 import { PaymentCard, PaymentCardForPaymentDto, SavedPaymentCardForDisplay } from "../../dtos/paymentCard";
 import { PaymentCardService } from "../../services/paymentCard.service";
-import { mapTicketsToCreateDtos, PurchaseTicketDto, ticketDto } from "src/app/dtos/ticketDto";
+import {mapTicketsToCreateDtos, PurchaseTicketDto, ReserveTicketDto, ticketDto} from "src/app/dtos/ticketDto";
 import { TicketService } from "../../services/ticket.service";
 import { ModalService } from '../../services/modal.service';
+import {ToastrService} from "ngx-toastr";
 
 
 @Component({
@@ -74,21 +75,38 @@ export class Checkout implements OnInit {
 
     isCardFlipped = false;
 
+    /**
+     * Total price of cart
+     */
+    price: number = 0;
+
 
     constructor(
         private newsPageService: NewsPageService,
-        private router: Router,
+        public router: Router,
         private paymentCardService: PaymentCardService,
         private ticketService: TicketService,
         private authService: AuthService,
-        public modalService: ModalService
+        public modalService: ModalService,
+        public notification: ToastrService
     ) { }
 
     ngOnInit() {
+        this.activeTab = "loading"
         const raw = sessionStorage.getItem('tickets');
         console.log(raw)
         this.tickets = raw ? JSON.parse(raw) : [];
         sessionStorage.removeItem('tickets');
+
+        this.updatePrice();
+
+        const type = sessionStorage.getItem('type');
+        if (type === "reserve") {
+            sessionStorage.removeItem('type');
+            this.onReserve()
+        }
+
+        sessionStorage.removeItem('type');
 
         this.loadCards()
         this.startSelectionTimer();
@@ -100,6 +118,7 @@ export class Checkout implements OnInit {
     submitCard() {
         if (!this.name || !this.expiryInput) {
             console.error("Missing required fields");
+            this.notification.error("Missing required fields");
             return;
         }
 
@@ -117,6 +136,7 @@ export class Checkout implements OnInit {
         this.paymentCardService.saveCard(this.paymentDetails).subscribe({
             next: () => {
                 console.log("Card saved successfully");
+                this.notification.success("Payment saved successfully");
                 this.loadCards();
                 this.name = "";
                 this.expiryInput = "";
@@ -228,7 +248,7 @@ export class Checkout implements OnInit {
      */
     buyTickets(): void {
         if (!this.selectedCardId) {
-            alert('Please choose a cart first');
+            alert('Please choose a card first');
             return;
         }
         this.paymentCardService.getCard(this.selectedCardId).subscribe({
@@ -244,7 +264,8 @@ export class Checkout implements OnInit {
                 console.log(purchaseTicketsDto);
                  this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
                     next: (response) => {
-                        this.uuids = response.uuids
+                        this.uuids = response.uuids;
+                        this.activeTab = "paymentSuccess"
                     }
                 });
             }
@@ -270,6 +291,24 @@ export class Checkout implements OnInit {
         });
     }
 
+
+    onReserve(){
+        console.log("clicked")
+        const ticketsForReservation = mapTicketsToCreateDtos(this.tickets, true)
+        console.log(ticketsForReservation)
+        const reserveTicketDto: ReserveTicketDto = {
+            createTicketDtos: ticketsForReservation,
+        }
+        this.ticketService.reserveTickets(reserveTicketDto).subscribe({
+            next: (response) => {
+                this.uuids = response.uuids;
+                this.activeTab = "reservationSuccess"
+            }, error: (err) => {
+                console.error("Reservation failed", err);
+                this.notification.error("Failed to reserve tickets");
+            }
+        });
+    }
 
     /**
      * Selects a card
@@ -335,6 +374,10 @@ export class Checkout implements OnInit {
             t.seatRowNumber !== ticket.seatRowNumber ||
             t.seatColNumber !== ticket.seatColNumber
         );
+        this.updatePrice();
+        if (this.tickets.length <= 0) {
+            this.router.navigate(['/'])
+        }
     }
 
     private startSelectionTimer(): void {
@@ -409,7 +452,12 @@ export class Checkout implements OnInit {
         console.log(this.isCardNumberValid());
     }
 
-
+    private updatePrice(){
+        this.price = 0;
+        this.tickets.forEach(ticket => {
+            this.price += ticket.price;
+        });
+    }
 
 
 
