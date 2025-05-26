@@ -17,7 +17,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,32 +24,22 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.*;
-import at.ac.tuwien.sepr.groupphase.backend.repository.*;
+
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
-import at.ac.tuwien.sepr.groupphase.backend.type.Category;
-import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
-import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
-import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.transaction.annotation.Transactional;
+
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Rollback(true)
 @Transactional
@@ -611,6 +600,7 @@ public class TicketRepositoryPersistenceIntegrationTest {
         List<TicketDto> dtos = ticketRepository.findTicketDtosByOrderId(emptyOrder.getId());
         assertThat(dtos).isEmpty();
     }
+
 
 
 }

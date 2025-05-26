@@ -1,9 +1,31 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.*;
-import at.ac.tuwien.sepr.groupphase.backend.repository.*;
-import at.ac.tuwien.sepr.groupphase.backend.type.*;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import at.ac.tuwien.sepr.groupphase.backend.type.Category;
+import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,11 +36,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -27,8 +52,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
-import static org.hamcrest.Matchers.startsWith;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -40,16 +66,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class TicketEndpointIntegrationTest {
 
-    @Autowired private MockMvc mockMvc;
-    @Autowired private ObjectMapper objectMapper;
-    @Autowired private TicketRepository ticketRepository;
-    @Autowired private ApplicationUserRepository applicationUserRepository;
-    @Autowired private EventRepository eventRepository;
-    @Autowired private VenueRepository venueRepository;
-    @Autowired private FloorplanRepository floorplanRepository;
-    @Autowired private PerformanceRepository performanceRepository;
-    @Autowired private SeatRepository seatRepository;
-    @Autowired private OrderRepository orderRepository;
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private ObjectMapper objectMapper;
+    @Autowired
+    private TicketRepository ticketRepository;
+    @Autowired
+    private ApplicationUserRepository applicationUserRepository;
+    @Autowired
+    private EventRepository eventRepository;
+    @Autowired
+    private VenueRepository venueRepository;
+    @Autowired
+    private FloorplanRepository floorplanRepository;
+    @Autowired
+    private PerformanceRepository performanceRepository;
+    @Autowired
+    private SeatRepository seatRepository;
+    @Autowired
+    private OrderRepository orderRepository;
 
     private Ticket ticket1, ticket2, ticket3, ticket4, ticket5;
 
@@ -147,12 +183,21 @@ class TicketEndpointIntegrationTest {
                 .build()
         );
 
+        Seat secondSeat = seatRepository.save(
+            Seat.SeatBuilder.aSeat()
+                .withFloorplan(floorplan)
+                .withSeatCategory(SeatCategory.STANDARD)
+                .withRowNr(1)
+                .withColNr(2)
+                .build()
+        );
+
         // 5 tickets
-        ticket1 = ticketRepository.save(createTicket(user, perfs[0], orders[0], seat, PaymentStatus.PAYED,    2000L));
+        ticket1 = ticketRepository.save(createTicket(user, perfs[0], orders[0], seat, PaymentStatus.PAYED, 2000L));
         ticket2 = ticketRepository.save(createTicket(user, perfs[1], orders[1], seat, PaymentStatus.RESERVED, 200L));
-        ticket3 = ticketRepository.save(createTicket(user, perfs[2], orders[2], seat, PaymentStatus.CANCELLED,1000L));
-        ticket4 = ticketRepository.save(createTicket(user, perfs[3], orders[3], seat, PaymentStatus.RESERVED,8000L));
-        ticket5 = ticketRepository.save(createTicket(user, perfs[4], orders[4], seat, PaymentStatus.CANCELLED,3000L));
+        ticket3 = ticketRepository.save(createTicket(user, perfs[2], orders[2], seat, PaymentStatus.CANCELLED, 1000L));
+        ticket4 = ticketRepository.save(createTicket(user, perfs[3], orders[3], seat, PaymentStatus.RESERVED, 8000L));
+        ticket5 = ticketRepository.save(createTicket(user, perfs[4], orders[4], seat, PaymentStatus.CANCELLED, 3000L));
     }
 
     private Ticket createTicket(ApplicationUser user,
@@ -326,5 +371,312 @@ class TicketEndpointIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(List.of(42L, 43L))))
             .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void createPaidTicket_withValidPurchaseTicketDto_createsCorrectTickets() throws Exception {
+        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName("Rock Concert1")).getFirst();
+
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            2,
+            false
+        );
+
+        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
+            "Test Test",
+            5555555555554444L,
+            123L,
+            LocalDate.now().plusYears(2)
+        );
+
+        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
+            List.of(createTicketDto),
+            paymentCardForPaymentDto,
+            false
+        );
+
+        long countBefore = ticketRepository.count();
+
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/buy")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(toPurchase)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.uuids").isArray())
+            .andReturn();
+
+        String jsonResponse = mvcResult.getResponse().getContentAsString();
+
+        PurchaseTicketResponseDto response = objectMapper.readValue(jsonResponse, PurchaseTicketResponseDto.class);
+
+        List<UUID> uuids = response.uuids();
+
+        long countAfter = ticketRepository.count();
+
+        assertAll(
+            () -> assertEquals(1,uuids.size()),
+            () -> assertTrue(countBefore < countAfter)
+        );
+    }
+
+    @Test
+    public void createPaidTicket_withNotValidUser_throws403() throws Exception {
+        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName("Rock Concert1")).getFirst();
+
+        SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken("invalid", "pw")
+        );
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            2,
+            false
+        );
+
+        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
+            "Test Test",
+            5555555555554444L,
+            123L,
+            LocalDate.now().plusYears(2)
+        );
+
+        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
+            List.of(createTicketDto),
+            paymentCardForPaymentDto,
+            false
+        );
+
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/buy")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(toPurchase)))
+            .andExpect(status().isForbidden())
+            .andReturn();
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void createPaidTicket_withNotValidPurchaseTicketDto_throws400() throws Exception {
+        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName("Rock Concert1")).getFirst();
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            2,
+            true
+        );
+
+        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
+            "Test Test",
+            5555555555554444L,
+            13L,
+            LocalDate.now().plusYears(2)
+        );
+
+        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
+            List.of(createTicketDto),
+            paymentCardForPaymentDto,
+            false
+        );
+
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/buy")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(toPurchase)))
+            .andExpect(status().isBadRequest())
+            .andReturn();
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void createPaidTicket_withNotValidSeat_throws404() throws Exception {
+        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName("Rock Concert1")).getFirst();
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            -2,
+            false
+        );
+
+        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
+            "Test Test",
+            5555555555554444L,
+            123L,
+            LocalDate.now().plusYears(2)
+        );
+
+        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
+            List.of(createTicketDto),
+            paymentCardForPaymentDto,
+            false
+        );
+
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/buy")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(toPurchase)))
+            .andExpect(status().isNotFound())
+            .andReturn();
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void createReservedTicket_withValidReserveTicketDto_createsReservedTicket() throws Exception {
+        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName("Rock Concert1")).getFirst();
+
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            2,
+            true
+        );
+
+        ReserveTicketDto toReserve = new ReserveTicketDto(
+            List.of(createTicketDto)
+        );
+
+        long countBefore = ticketRepository.count();
+
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/reserve")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(toReserve)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.uuids").isArray())
+            .andReturn();
+
+        String jsonResponse = mvcResult.getResponse().getContentAsString();
+
+        PurchaseTicketResponseDto response = objectMapper.readValue(jsonResponse, PurchaseTicketResponseDto.class);
+
+        List<UUID> uuids = response.uuids();
+
+        long countAfter = ticketRepository.count();
+
+        assertAll(
+            () -> assertEquals(1,uuids.size()),
+            () -> assertTrue(countBefore < countAfter)
+        );
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void createReservedTicket_withNotValidReserveTicketDto_throws400() throws Exception {
+        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName("Rock Concert1")).getFirst();
+
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            2,
+            false
+        );
+
+        ReserveTicketDto toReserve = new ReserveTicketDto(
+            List.of(createTicketDto)
+        );
+
+        long countBefore = ticketRepository.count();
+
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/reserve")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(toReserve)))
+            .andExpect(status().isBadRequest())
+            .andReturn();
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void createReservedTicket_withNotValidSeat_throws403() throws Exception {
+        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName("Rock Concert1")).getFirst();
+
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            -2,
+            false
+        );
+
+        ReserveTicketDto toReserve = new ReserveTicketDto(
+            List.of(createTicketDto)
+        );
+
+        long countBefore = ticketRepository.count();
+
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/reserve")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(toReserve)))
+            .andExpect(status().isBadRequest())
+            .andReturn();
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void createReservedTicket_forAlreadyReservedSeat_throws403() throws Exception {
+        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName("Rock Concert1")).getFirst();
+
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            1,
+            false
+        );
+
+        ReserveTicketDto toReserve = new ReserveTicketDto(
+            List.of(createTicketDto)
+        );
+
+        long countBefore = ticketRepository.count();
+
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/reserve")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(toReserve)))
+            .andExpect(status().isBadRequest())
+            .andReturn();
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void createPaidTicket_forAlreadyReservedSeat_throwsValidationException() throws Exception {
+        Performance p = performanceRepository.findByEvent(eventRepository.getEventByName("Rock Concert1")).getFirst();
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            1,
+            false
+        );
+
+        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
+            "Test Test",
+            5555555555554444L,
+            123L,
+            LocalDate.now().plusYears(2)
+        );
+
+        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
+            List.of(createTicketDto),
+            paymentCardForPaymentDto,
+            false
+        );
+
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/buy")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(toPurchase)))
+            .andExpect(status().isBadRequest())
+            .andReturn();
     }
 }

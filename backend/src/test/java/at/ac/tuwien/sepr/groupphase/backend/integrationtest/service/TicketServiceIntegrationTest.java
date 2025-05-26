@@ -1,6 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.*;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
@@ -16,6 +22,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -28,8 +37,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Rollback
 @Transactional
@@ -164,6 +177,18 @@ public class TicketServiceIntegrationTest {
                 case 5 -> ticket5 = t;
             }
         }
+
+        Seat s = seatRepo.save(Seat.SeatBuilder.aSeat()
+            .withFloorplan(floorplan)
+            .withSeatCategory(SeatCategory.STANDARD)
+            .withRowNr(6)
+            .withColNr(6)
+            .build());
+
+        SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken("user@example.com", "pw")
+        );
+
     }
 
     @Test
@@ -234,4 +259,284 @@ public class TicketServiceIntegrationTest {
             ticketService.getTicketsOfUserByNameAndCategory(bad)
         ).isInstanceOf(ValidationException.class);
     }
+
+    @Test
+    @Transactional
+    public void createPaidTicket_withValidPurchaseTicketDto_createsCorrectTickets() throws ValidationException {
+        Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert1")).getFirst();
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            6,
+            6,
+            false
+        );
+
+        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
+            "Test Test",
+            5555555555554444L,
+            123L,
+            LocalDate.now().plusYears(2)
+        );
+
+        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
+            List.of(createTicketDto),
+            paymentCardForPaymentDto,
+            false
+        );
+
+        PurchaseTicketResponseDto result = ticketService.createPaidTicket(toPurchase);
+
+        assertAll(
+            () -> assertFalse(result.uuids().isEmpty()),
+            () -> assertTrue(ticketRepo.count() > 0)
+        );
+    }
+
+    @Test
+    @Transactional
+    public void createPaidTicket_withNotValidUser_throwsUsernameNotFoundException() throws ValidationException {
+
+        Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert2")).getFirst();
+
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            6,
+            6,
+            false
+        );
+
+        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
+            "Test Test",
+            5555555555554444L,
+            123L,
+            LocalDate.now().plusYears(2)
+        );
+
+        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
+            List.of(createTicketDto),
+            paymentCardForPaymentDto,
+            false
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken("INVALID", 123)
+        );
+
+        assertThrows(
+            UsernameNotFoundException.class, () -> ticketService.createPaidTicket(toPurchase)
+        );
+    }
+
+    @Test
+    @Transactional
+    public void createPaidTicket_withNotValidPurchaseTicketDto_throwsValidationException() throws ValidationException {
+        Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert1")).getFirst();
+
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            1,
+            1,
+            false
+        );
+
+        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
+            "Test Test",
+            11111111111111111L,
+            13L,
+            LocalDate.now().minusYears(2)
+        );
+
+        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
+            List.of(createTicketDto),
+            paymentCardForPaymentDto,
+            false
+        );
+
+
+        assertThrows(
+            ValidationException.class, () -> ticketService.createPaidTicket(toPurchase)
+        );
+    }
+
+    @Test
+    @Transactional
+    public void createPaidTicket_withNotValidSeat_throwsNotFoundException() throws ValidationException {
+        Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert1")).getFirst();
+
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            -1,
+            -1,
+            false
+        );
+
+        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
+            "Test Test",
+            5555555555554444L,
+            123L,
+            LocalDate.now().plusYears(2)
+        );
+
+        PurchaseTicketDto toPurchase = new PurchaseTicketDto(
+            List.of(createTicketDto),
+            paymentCardForPaymentDto,
+            false
+        );
+
+
+        assertThrows(
+            NotFoundException.class, () -> ticketService.createPaidTicket(toPurchase)
+        );
+    }
+
+    @Test
+    @Transactional
+    public void createReservedTicket_withValidReserveTicketDto_createsReservedTicket() throws ValidationException {
+        Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert1")).getFirst();
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            6,
+            6,
+            true
+        );
+
+        ReserveTicketDto toReserve = new ReserveTicketDto(List.of(createTicketDto));
+
+        PurchaseTicketResponseDto result = ticketService.createReservedTicket(toReserve);
+
+        assertAll(
+            () -> assertFalse(result.uuids().isEmpty()),
+            () -> assertTrue(ticketRepo.count() > 0)
+        );
+    }
+
+    @Test
+    @Transactional
+    public void createReservedTicket_withNotValidReserveTicketDto_throwsValidationException() throws ValidationException {
+        Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert1")).getFirst();
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            6,
+            6,
+            false
+        );
+
+        ReserveTicketDto toReserve = new ReserveTicketDto(List.of(createTicketDto));
+
+        assertThrows(ValidationException.class, () -> ticketService.createReservedTicket(toReserve));
+    }
+
+    @Test
+    @Transactional
+    public void createReservedTicket_withNotValidSeat_throwsNotFoundException() throws ValidationException {
+        Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert1")).getFirst();
+
+        CreateTicketDto createTicketDto = new CreateTicketDto(
+            p.getId(),
+            true,
+            -1,
+            -1,
+            true
+        );
+
+        ReserveTicketDto toReserve = new ReserveTicketDto(List.of(createTicketDto));
+
+        assertThrows(NotFoundException.class, () -> ticketService.createReservedTicket(toReserve));
+    }
+
+    @Test
+    @Transactional
+    public void createPaidTicket_forAlreadyReservedSeat_throwsValidationException() throws ValidationException {
+        Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert1")).getFirst();
+
+        CreateTicketDto createTicketDto1 = new CreateTicketDto(
+            p.getId(),
+            true,
+            6,
+            6,
+            false
+        );
+
+        PaymentCardForPaymentDto paymentCardForPaymentDto = new PaymentCardForPaymentDto(
+            "Test Test",
+            5555555555554444L,
+            123L,
+            LocalDate.now().plusYears(2)
+        );
+
+        PurchaseTicketDto toPurchase1 = new PurchaseTicketDto(
+            List.of(createTicketDto1),
+            paymentCardForPaymentDto,
+            false
+        );
+
+        ticketService.createPaidTicket(toPurchase1);
+
+        CreateTicketDto createTicketDto2 = new CreateTicketDto(
+            p.getId(),
+            true,
+            6,
+            6,
+            false
+        );
+
+
+        PurchaseTicketDto toPurchase2 = new PurchaseTicketDto(
+            List.of(createTicketDto2),
+            paymentCardForPaymentDto,
+            false
+        );
+
+        assertThrows(ValidationException.class, () -> ticketService.createPaidTicket(toPurchase2));
+    }
+
+    @Test
+    @Transactional
+    public void createReservedTicket_forAlreadyReservedSeat_throwsValidationException() throws ValidationException {
+        Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert1")).getFirst();
+
+        CreateTicketDto createTicketDto1 = new CreateTicketDto(
+            p.getId(),
+            true,
+            6,
+            6,
+            true
+        );
+
+
+        ReserveTicketDto toReserve1 = new ReserveTicketDto(
+            List.of(createTicketDto1)
+        );
+
+        ticketService.createReservedTicket(toReserve1);
+
+        CreateTicketDto createTicketDto2 = new CreateTicketDto(
+            p.getId(),
+            true,
+            6,
+            6,
+            true
+        );
+
+
+        ReserveTicketDto toReserve2 = new ReserveTicketDto(
+            List.of(createTicketDto1)
+        );
+
+        assertThrows(ValidationException.class, () -> ticketService.createReservedTicket(toReserve2));
+    }
+
+
 }
