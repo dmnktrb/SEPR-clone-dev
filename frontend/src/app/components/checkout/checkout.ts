@@ -92,7 +92,6 @@ export class Checkout implements OnInit {
     ) { }
 
     ngOnInit() {
-        this.activeTab = "loading"
         const raw = sessionStorage.getItem('tickets');
         console.log(raw)
         this.tickets = raw ? JSON.parse(raw) : [];
