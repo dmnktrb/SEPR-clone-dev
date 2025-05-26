@@ -233,6 +233,7 @@ public class NewsPageEndpoint {
 
     @Secured("ROLE_ADMIN")
     @ResponseStatus(HttpStatus.CREATED)
+    @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(
         summary = "Update an existing NewsPage",
         description = "Updates a NewsPage and optionally replaces images using multipart form data.",
