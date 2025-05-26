@@ -1103,8 +1103,9 @@ body {
 .image {
   height: auto;
   border-radius: 0.5rem;
-  height: 12rem;
+  height: 13rem;
   width: 22rem;
+  margin-top: auto;
 }
 
 @media screen and (min-width: 1024px) {
