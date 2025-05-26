@@ -47,7 +47,18 @@ public class EventDataGenerator {
         // Block 9
         "Elton John Farewell Tour", "Book of Mormon", "Turandot (Arena di Verona)", "Roskilde Festival",
         // Block 10
-        "Paul McCartney Got Back Tour", "Cats", "Rigoletto (La Scala)", "Montreux Jazz Festival"
+        "Paul McCartney Got Back Tour", "Cats", "Rigoletto (La Scala)", "Montreux Jazz Festival",
+        // Block 11
+        "Adele Live at The Colosseum", "The Book of Dust – La Belle Sauvage", "Die Zauberflöte (Berlin State Opera)", "Exit Festival",
+        // Block 12
+        "Bruno Mars: 24K Magic Tour", "Matilda the Musical", "L'elisir d'amore (La Fenice)", "Isle of Wight Festival",
+        // Block 13
+        "Lady Gaga: Chromatica Ball", "The Curious Incident of the Dog in the Night-Time", "The Marriage of Figaro (Royal Opera House)", "Primavera Sound",
+        // Block 14
+        "Arctic Monkeys World Tour", "The Lehman Trilogy", "Pagliacci (Teatro Real)", "Rock am Ring",
+        // Block 15
+        "Billie Eilish: Happier Than Ever Tour", "Dear Evan Hansen", "Der Rosenkavalier (Vienna State Opera)", "Electric Daisy Carnival (EDC) Las Vegas"
+
     );
 
 
@@ -110,11 +121,42 @@ public class EventDataGenerator {
         "Paul McCartney performing Beatles classics and solo hits",
         "Andrew Lloyd Webber's musical based on T.S. Eliot's poems",
         "Verdi's tragic opera about a cursed jester",
-        "Legendary music festival on the shores of Lake Geneva"
+        "Legendary music festival on the shores of Lake Geneva",
+
+        // Block 11
+        "Grammy-winning singer performing an intimate residency in Las Vegas",
+        "Stage adaptation of Philip Pullman’s prequel to His Dark Materials",
+        "Mozart’s timeless opera in the iconic Berlin State Opera",
+        "Serbian music festival known for its eclectic lineup and fortress setting",
+
+        // Block 12
+        "Bruno Mars brings funk and soul to life on his global tour",
+        "Charming musical about a brilliant young girl with telekinetic powers",
+        "Donizetti’s romantic comedy set in an Italian village",
+        "Historic UK rock festival held on an island with legendary lineups",
+
+        // Block 13
+        "Lady Gaga’s electrifying world tour celebrating her Chromatica album",
+        "A powerful story of a teenager with autism navigating the world",
+        "Mozart's witty opera full of love, betrayal, and forgiveness",
+        "Trendy Barcelona music festival featuring indie and electronic acts",
+
+        // Block 14
+        "British rock band tours globally with hits and new releases",
+        "A sweeping family drama tracing the history of capitalism",
+        "Leoncavallo’s intense opera about jealousy and betrayal",
+        "Germany’s massive rock and metal festival in Nürburgring",
+
+        // Block 15
+        "Billie Eilish’s global tour of raw emotion and powerful visuals",
+        "Emotional Broadway musical about identity and connection",
+        "Strauss’s luxurious opera filled with comedy and nostalgia",
+        "One of the largest electronic dance festivals in North America"
+
     );
 
 
-    private static final int NUMBER_OF_EVENTS_TO_GENERATE = eventDescriptions.size();
+    private static final int NUMBER_OF_EVENTS_TO_GENERATE = 40;
 
 
     private final EventRepository eventRepository;
@@ -157,6 +199,33 @@ public class EventDataGenerator {
                 LOGGER.debug("saving event {}", event);
                 eventsToSave.add(event);
             }
+
+            //those in next month
+            for (int i = NUMBER_OF_EVENTS_TO_GENERATE; i < NUMBER_OF_EVENTS_TO_GENERATE + 20; i++) {
+
+                String imageFileName = "event" + ((i % 32) + 1) + ".png";
+                byte[] imageBytes = loadImageBytesFromClasspath(imageFileName);
+                Blob imageBlob;
+                try {
+                    imageBlob = new SerialBlob(imageBytes);
+                } catch (SQLException e) {
+                    throw new RuntimeException("Failed to create Blob from image bytes", e);
+                }
+
+
+                Event event = Event.EventBuilder.anEvent()
+                    .withName(eventNames.get(i))
+                    .withCategory(Category.values()[(int) i % Category.values().length])
+                    .withDescription(eventDescriptions.get(i))
+                    .withImage(imageBlob)
+                    .withStartDate(LocalDate.now().plusMonths(ThreadLocalRandom.current().nextInt(1, 2)))
+                    .withEndDate(LocalDate.now().plusMonths(ThreadLocalRandom.current().nextInt(3, 4)))
+                    .withMediaType("png")
+                    .build();
+                LOGGER.debug("saving event {}", event);
+                eventsToSave.add(event);
+            }
+
             eventRepository.saveAll(eventsToSave);
         }
     }

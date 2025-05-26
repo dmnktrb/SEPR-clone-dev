@@ -58,7 +58,8 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
         + "    (SELECT COUNT(t) FROM Ticket t WHERE t.performance = p AND t.seat.seatCategory = at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory.STANDING)"
         + "    AND (:maxPrice IS NULL OR p.standingPrice <= :maxPrice)"
         + "  ) "
-        + ")"
+        + ") "
+        + "ORDER BY p.startDate ASC"
     )
     List<Performance> findPerformancesByFilters(
         @Param("startDate") LocalDateTime startDate,
