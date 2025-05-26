@@ -5,6 +5,8 @@ import { CommonModule } from '@angular/common';
 import {AuthService} from '../../services/auth.service';
 import {AuthRequest} from '../../dtos/auth-request';
 import { HttpClient } from '@angular/common/http'; 
+import { ToastrService } from 'ngx-toastr';
+import { errorFormatterService } from 'src/app/services/errorFormatterService';
 
 
 @Component({
@@ -36,7 +38,7 @@ export class RegisterComponent implements OnInit {
   isDropdownVisible: boolean = false;
   isCountryValid: boolean = true;
 
-  constructor(private service: AuthService, private router: Router,private http: HttpClient) {}
+  constructor(private service: AuthService, private router: Router,private http: HttpClient, private notification: ToastrService, private errorFormatter: errorFormatterService) {}
 
   ngOnInit() {
     if (this.service.isLoggedIn()) {
@@ -79,10 +81,12 @@ export class RegisterComponent implements OnInit {
     if (form.valid && this.user.password === this.user.confirmPassword) {
       this.service.registerUser(this.user).subscribe({
         next: () => {
+          this.notification.success('User registered successfully', 'Registration');
           console.log(`User "${this.user.firstName}" saved successfully`);
           this.router.navigate(['/newspage']);
         },
         error: err => {
+          this.notification.error(this.errorFormatter.format(err), "Error");
           console.error('Error saving user', err);
           console.log('Could not save user.');
         }
