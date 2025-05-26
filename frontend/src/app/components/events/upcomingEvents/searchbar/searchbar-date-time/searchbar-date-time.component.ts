@@ -15,7 +15,7 @@ import { PerformanceService } from "src/app/services/performance.service";
   templateUrl: "./searchbar-date-time.component.html",
   styleUrls: ["./searchbar-date-time.component.css"],
 })
-export class SearchbarDateTimeComponent implements OnInit{
+export class SearchbarDateTimeComponent implements OnInit {
   searchDateDto: searchDateDto = {
     startDate: null,
     endDate: null,
@@ -24,27 +24,24 @@ export class SearchbarDateTimeComponent implements OnInit{
     title: null,
   };
 
-  hallSuggestions: string[] = [
-    "",
-    "",
-    "",
-    "",
-    "",
-  ];
+  hallSuggestions: string[] = ["Stadthalle A", "", "", "", ""];
 
   filteredHallSuggestions: string[] = [];
   inputFocused: boolean = false;
 
-  constructor(private router: Router, private service: PerformanceService, private floorplanService: FloorplanService) {
+  constructor(
+    private router: Router,
+    private service: PerformanceService,
+    private floorplanService: FloorplanService
+  ) {
     this.filteredHallSuggestions = [...this.hallSuggestions];
   }
   ngOnInit(): void {
     this.floorplanService.getAllFloorplans().subscribe({
       next: (floorplans) => {
-        this.hallSuggestions = floorplans.map(fp => fp.name);
+        this.hallSuggestions = floorplans.map((fp) => fp.name);
       },
-      error: (error) => {
-      }
+      error: (error) => {},
     });
   }
 
@@ -157,8 +154,8 @@ export class SearchbarDateTimeComponent implements OnInit{
       startDate: null,
       endDate: null,
       price: null,
-      hall: "",
-      title: "",
+      hall: "Stadthalle A",
+      title: null,
     };
   }
 }

@@ -57,6 +57,7 @@ public class PerformanceMapper {
         SimplePerformanceDto dto = new SimplePerformanceDto();
         dto.setId(performance.getId());
         dto.setDate(performance.getStartDate());
+        dto.setEndDate(performance.getEndDate());
         dto.setEvent(minimalEventInfoDto);
         dto.setVenue(performance.getVenue().getName());
         dto.setFloorplanName(performance.getFloorplan().getName());

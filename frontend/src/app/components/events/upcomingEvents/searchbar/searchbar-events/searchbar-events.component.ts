@@ -153,4 +153,8 @@ export class SearchbarEventsComponent {
       content: "",
     };
   }
+
+  setEventData(searchEventDto: searchEventDto) {
+    this.searchEventDto = searchEventDto;
+  }
 }

@@ -48,6 +48,7 @@ public class TicketServiceIntegrationTest {
     @Autowired private OrderRepository orderRepo;
     @Autowired private SeatRepository seatRepo;
     @Autowired private TicketRepository ticketRepo;
+    @Autowired private NewsPageRepository newsPageRepository;
 
     private ApplicationUser user;
     private Venue venue;
@@ -58,6 +59,7 @@ public class TicketServiceIntegrationTest {
     @BeforeEach
     public void setUp() {
         // -- CLEAN SLATE --
+        newsPageRepository.deleteAll();
         ticketRepo.deleteAll();
         orderRepo.deleteAll();
         performanceRepo.deleteAll();

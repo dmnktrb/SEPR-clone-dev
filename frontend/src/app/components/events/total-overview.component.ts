@@ -38,6 +38,13 @@ export class TotalOverviewComponent implements AfterViewInit {
           window.scrollTo(0, window.innerHeight);
         }, 100);
       }
+
+      if (params["event"]) {
+        this.popularEventsComponent.setLoadingFalse();
+        setTimeout(() => {
+          window.scrollTo(0, window.innerHeight);
+        }, 100);
+      }
     });
   }
 

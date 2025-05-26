@@ -11,6 +11,8 @@ public class SimplePerformanceDto {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime date;
 
+    private LocalDateTime endDate;
+
     private MinimalEventInfoDto event;
 
     private String venue;
@@ -27,6 +29,14 @@ public class SimplePerformanceDto {
 
     public Long getEconomicalPrice() {
         return economicalPrice;
+    }
+
+    public LocalDateTime getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(LocalDateTime endDate) {
+        this.endDate = endDate;
     }
 
     public void setEconomicalPrice(Long economicalPrice) {
