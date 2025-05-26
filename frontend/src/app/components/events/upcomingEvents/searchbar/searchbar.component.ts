@@ -387,7 +387,6 @@ export class SearchbarComponent implements OnInit {
           this.currentChoosenEvent = event;
           this.cdr.detectChanges();
           this.scrollToFilterStart();
-          console.log("scrollllingggggg");
         },
         error: (err) => {
           console.error("Event search by performance failed", err);
