@@ -11,6 +11,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
+import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.slf4j.Logger;
@@ -157,7 +158,7 @@ public class TicketDataGenerator {
                     currentOrder = Order.OrderBuilder.anOrder()
                         .withUser(user)
                         .withPrice(0f) // Will be updated when order is finalized
-                        .withOrderType(OrderType.TICKET)
+                        .withOrderType(OrderType.values()[random.nextInt(2)])
                         .withOrderDate(LocalDateTime.now().minusDays(random.nextInt(30)))
                         .build();
 
@@ -205,7 +206,7 @@ public class TicketDataGenerator {
             .withOrder(order)
             .withPerformance(performance)
             .withPrice(price)
-            .withPaymentStatus(PaymentStatus.PAYED)
+            .withPaymentStatus(PaymentStatus.values()[random.nextInt(2)])
             .build();
 
         return ticketRepository.save(ticket);
