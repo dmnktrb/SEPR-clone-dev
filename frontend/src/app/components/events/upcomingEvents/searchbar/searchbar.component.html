@@ -224,7 +224,6 @@
       <i class="fa-solid fa-rotate-left"></i> Reset Filtering
     </button>
   </div>
-
   <div class="results-list">
     <div *ngFor="let event of events; let i = index" class="spaceBetween">
       <button (click)="showPerformancesOfEvent(event.id, event)" class="result-item">
@@ -251,6 +250,7 @@
 
       </button>
     </div>
+
 
     <div *ngIf="events?.length === 0" class="no-results">
       <p>No events found matching your criteria.</p>

@@ -21,12 +21,9 @@ export class TotalOverviewComponent implements AfterViewInit {
   private queryParamsSub?: Subscription;
 
   scrollToSearch(): void {
-    console.log("scrollToSearch wurde aufgerufen");
-    const element = document.getElementById("event-search");
-    if (element) {
-      element.scrollIntoView({ behavior: "auto" });
-    } else {
-      console.warn("Element mit ID event-search nicht gefunden.");
+    const el = document.getElementById("event-search");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
@@ -35,14 +32,14 @@ export class TotalOverviewComponent implements AfterViewInit {
       if (params["id"]) {
         this.popularEventsComponent.setLoadingFalse();
         setTimeout(() => {
-          window.scrollTo(0, window.innerHeight);
+          window.scrollTo(20, window.innerHeight);
         }, 100);
       }
 
       if (params["event"]) {
         this.popularEventsComponent.setLoadingFalse();
         setTimeout(() => {
-          window.scrollTo(0, window.innerHeight);
+          window.scrollTo(20, window.innerHeight);
         }, 100);
       }
     });
