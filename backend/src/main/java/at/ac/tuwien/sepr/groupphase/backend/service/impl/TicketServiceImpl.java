@@ -84,7 +84,6 @@ public class TicketServiceImpl implements TicketService {
     private final SeatRepository seatRepository;
     private final TicketMapper ticketMapper;
     private final SeatMapper seatMapper;
-    private final OrderService orderService;
     private final OrderRepository orderRepository;
 
 
