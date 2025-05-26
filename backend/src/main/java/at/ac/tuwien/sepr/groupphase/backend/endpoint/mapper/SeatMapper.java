@@ -13,3 +13,4 @@ public interface SeatMapper {
     @Mapping(target = "status", source = "paymentStatus")
     SeatInfoDto ticketToSeatInfoDto(Ticket ticket);
 }
+

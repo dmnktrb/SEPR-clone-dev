@@ -3,6 +3,9 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchByArtistDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.SearchByArtistService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.annotation.security.PermitAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,6 +47,14 @@ public class SearchByArtistEndpoint {
      */
     @PermitAll
     @GetMapping(path = "/all")
+    @Operation(
+        summary = "Search for artists",
+        description = "Search for all artists matching the given name components (first name, last name, artist name)"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved list of matching artists"),
+        @ApiResponse(responseCode = "400", description = "Invalid input parameters")
+    })
     public List<SearchByArtistDto> getAllMatchingArtists(
         @RequestParam(name = "firstname", required = false) String firstname,
         @RequestParam(name = "lastname", required = false) String lastname,

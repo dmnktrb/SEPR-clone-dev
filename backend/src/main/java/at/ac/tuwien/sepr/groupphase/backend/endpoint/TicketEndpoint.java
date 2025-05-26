@@ -1,23 +1,38 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.annotation.security.PermitAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -54,6 +69,11 @@ public class TicketEndpoint {
 
     @Secured("ROLE_USER")
     @PostMapping("/search")
+    @Operation(summary = "Search tickets of user by name, category, and user input")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved tickets"),
+        @ApiResponse(responseCode = "400", description = "Validation error")
+    })
     public ResponseEntity<List<MyTicketDto>> getTicketsOfUserByNameAndCategoryAndInput(@RequestBody SearchMyTicketsDto searchForEventsDto) throws ValidationException {
         LOGGER.info("POST /api/v1/tickets/search/{}", searchForEventsDto);
         LOGGER.debug("request parameters: {}", searchForEventsDto);
@@ -64,7 +84,12 @@ public class TicketEndpoint {
 
     @Secured("ROLE_USER")
     @PostMapping(path = "/buy")
-    @Operation(summary = "Creates a new payed ticket with a Dto that contains all needed data")
+    @Operation(summary = "Create a new paid ticket from purchase data")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully purchased ticket"),
+        @ApiResponse(responseCode = "400", description = "Validation failed"),
+        @ApiResponse(responseCode = "404", description = "User or data not found")
+    })
     public PurchaseTicketResponseDto createPaidTicket(@RequestBody PurchaseTicketDto purchaseTicketDto) {
         try {
             LOGGER.info("POST /api/v1/ticket/buy/{}", purchaseTicketDto);
@@ -82,7 +107,12 @@ public class TicketEndpoint {
 
     @PermitAll
     @PostMapping(path = "/reserve")
-    @Operation(summary = "Creates a new reserved Ticket with a Dto that contains all needed data")
+    @Operation(summary = "Reserve a ticket without payment")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Ticket reserved successfully"),
+        @ApiResponse(responseCode = "400", description = "Validation failed"),
+        @ApiResponse(responseCode = "404", description = "Data not found")
+    })
     public PurchaseTicketResponseDto createReservedTicket(@RequestBody ReserveTicketDto reserveTicketDto) {
         try {
             LOGGER.info("POST /api/v1/ticket/reserve{}", reserveTicketDto);
@@ -106,6 +136,12 @@ public class TicketEndpoint {
      */
     @PermitAll
     @PutMapping(path = "/buy/reserved/{orderId}")
+    @Operation(summary = "Purchase tickets from a reserved order")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Tickets purchased successfully"),
+        @ApiResponse(responseCode = "400", description = "Validation failed"),
+        @ApiResponse(responseCode = "404", description = "Order not found")
+    })
     public PurchaseTicketResponseDto purchaseReservedTicket(@PathVariable(name = "orderId") Long orderId) throws ValidationException {
         return this.ticketService.purchaseReservedTickets(orderId);
     }
@@ -114,6 +150,11 @@ public class TicketEndpoint {
 
     @Secured("ROLE_USER")
     @GetMapping(path = "/allTickest/fromOrderId/{orderId}")
+    @Operation(summary = "Get all reserved tickets for an order")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved tickets"),
+        @ApiResponse(responseCode = "404", description = "Order not found")
+    })
     public List<TicketDto> getAllReservedTicketsBasedOnOrderId(@PathVariable(name = "orderId") Long orderId) {
         LOGGER.info("GET /api/v1/ticket/allTickest/fromOrderId/{}", orderId);
         return this.ticketService.getAllTicketsBasedOnOrderId(orderId);
@@ -128,6 +169,12 @@ public class TicketEndpoint {
      */
     @Secured("ROLE_USER")
     @PutMapping(path = "/cancelTicketsBasedOnId/{orderId}")
+    @Operation(summary = "Cancel selected tickets from an order based on id")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Tickets successfully cancelled"),
+        @ApiResponse(responseCode = "400", description = "Validation error"),
+        @ApiResponse(responseCode = "404", description = "Order or tickets not found")
+    })
     public void removeTicketsFromOrderBasedOnIds(
         @PathVariable("orderId") Long orderId,
         @RequestBody List<Long> ticketIds) throws ValidationException {
@@ -135,6 +182,30 @@ public class TicketEndpoint {
         this.ticketService.removeTicketsFromOrderBasedOnIds(ticketIds, orderId);
 
     }
+
+    @PermitAll
+    @PostMapping(path = "/qrCode/{orderId}")
+    public List<String> generateQrCodes(@PathVariable("orderId") Long orderId, @RequestBody List<Long> ticketIds) {
+        return ticketService.generateQrCodesForTickets(orderId, ticketIds);
+    }
+
+    @Secured("ROLE_ADMIN")
+    @PutMapping(path = "/validate/ticket/{hash}/{qrCodeUuid}/{ticketUuid}")
+    public String validateTicket(
+        @PathVariable(name = "hash") String hash,
+        @PathVariable(name = "qrCodeUuid") String qrCodeUuid,
+        @PathVariable(name = "ticketUuid") String ticketUuid) {
+        return this.ticketService.validateTicket(hash, ticketUuid, qrCodeUuid);
+    }
+
+    @PermitAll
+    @GetMapping(path = "/ticket/basedOn/uuid/{uuid}")
+    public DetailedTicketDto getTicketBasedOnUuid(@PathVariable("uuid") String uuid) {
+        return this.ticketService.getTicketByUuid(uuid);
+    }
+
+
+
 
 
 }

@@ -7,12 +7,22 @@
               <div class="flex items-center justify-between w-full">
                 <h2 class="event-title">{{ticketcontainer.eventName}}</h2>
                 <div class="flex gap-2">
-                  <button *ngIf="editOrderId === ticketcontainer.orderId"
+                  <button *ngIf="selectTicketsForQrCode && editOrderId === ticketcontainer.orderId"
+                          (click)="cancelCreatingQrCode()"
+                          class="bg-red-600 hover:bg-red-700 text-white rounded flex items-center justify-center px-0.5 py-0.5">
+                    <span class="material-symbols-outlined text-base leading-none">cancel</span>
+                  </button>
+                  <button *ngIf="selectTicketsForQrCode && editOrderId === ticketcontainer.orderId"
+                          (click)="generateQrCodesFinalButton(ticketcontainer.orderId)"
+                          class="bg-green-600 hover:bg-green-700 text-white rounded flex items-center justify-center px-0.5 py-0.5">
+                    <span class="material-symbols-outlined text-base leading-none">save</span>
+                  </button>
+                  <button *ngIf="!selectTicketsForQrCode && editOrderId === ticketcontainer.orderId"
                           (click)="cancelAnyChangesToTickets()"
                           class="bg-red-600 hover:bg-red-700 text-white rounded flex items-center justify-center px-0.5 py-0.5">
                     <span class="material-symbols-outlined text-base leading-none">cancel</span>
                   </button>
-                  <button *ngIf="editOrderId === ticketcontainer.orderId"
+                  <button *ngIf="!selectTicketsForQrCode && editOrderId === ticketcontainer.orderId"
                           (click)="saveChangesToSeats(ticketcontainer.orderId)"
                           class="bg-green-600 hover:bg-green-700 text-white rounded flex items-center justify-center px-0.5 py-0.5">
                     <span class="material-symbols-outlined text-base leading-none">save</span>
@@ -57,6 +67,32 @@
                             class="bg-yellow-500 hover:bg-yellow-600 text-white rounded flex items-center justify-center">
                      <span class="material-symbols-outlined text-base leading-none">refresh</span>
                    </button>
+                  <div class="seat-info equal border-b-2"
+                       [ngClass]="{
+                         'border-green-600': ticketsForQrCodeGeneration.includes(ticket.id),
+                         'border-transparent': !ticketsForQrCodeGeneration.includes(ticket.id)
+                       }">
+                    Row {{ ticket.seatRowNumber }}, Seat {{ ticket.seatColNumber }}
+                  </div>
+                  <div class="price border-b-2"
+                       [ngClass]="{
+                       'border-green-600': ticketsForQrCodeGeneration.includes(ticket.id),
+                       'border-transparent': !ticketsForQrCodeGeneration.includes(ticket.id)
+                     }">
+                    € {{ ticket.price }}
+                  </div>
+
+                  <button *ngIf="selectTicketsForQrCode && editOrderId === ticketcontainer.orderId && !ticketsForQrCodeGeneration.includes(ticket.id)"
+                          (click)="selectThisTicketForQrCodeGTeneration(ticket.id)"
+                          class="bg-green-600 hover:bg-green-700 text-white rounded flex items-center justify-center"
+                  >
+                    <span class="material-symbols-outlined text-base leading-none">check</span>
+                  </button>
+                  <button *ngIf="selectTicketsForQrCode && editOrderId === ticketcontainer.orderId && ticketsForQrCodeGeneration.includes(ticket.id)"
+                          (click)="removeThisTicketForQrCodeGeneration(ticket.id)"
+                          class="bg-yellow-500 hover:bg-yellow-600 text-white rounded flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base leading-none">refresh</span>
+                  </button>
                 </div>
             </div>
 
@@ -95,6 +131,9 @@
                           (click)="showSeatEditButtons(ticketcontainer.orderId)"
                         >Edit Seats</button>
                         <button (click)="generateInvoicePDF(ticketcontainer.orderId)">Generate Invoice</button>
+                        <button
+                          (click)="switchToSelectingTicketsForQrCode(ticketcontainer.orderId)"
+                        >Generate Ticket with Qr-Code</button>
                     </div>
                 </div>
 

@@ -1,0 +1,55 @@
+<div class="flex flex-col items-center justify-start h-screen bg-[#101747] mx-5 mt-2.5 mb-2.5 rounded relative pt-2">
+  <div class="w-full max-w-md flex flex-col items-center">
+    <button *ngIf="getIsAdmin() && (hash !== 'oldTicket') && ticketValid === ''"
+            (click)="validateTicket()"
+            class="bg-green-600 hover:bg-green-700 text-white rounded flex items-center justify-center px-4 py-2 w-72 mt-2">
+      Validate Ticket
+      <span class="material-symbols-outlined text-base leading-none ml-2">check</span>
+    </button>
+
+    <button *ngIf="getIsAdmin() && ((hash === 'oldTicket') || ticketValid === 'Invalid Ticket')"
+            (click)="callHelp()"
+            class="bg-red-600 hover:bg-red-700 text-white rounded flex items-center justify-center px-4 py-2 w-72 mt-2">
+      Invalid Ticket Call Security
+      <span class="material-symbols-outlined text-base leading-none ml-2">badge</span>
+    </button>
+
+    <span *ngIf="getIsAdmin() && ticketValid === 'Valid Ticket'"
+          class="flex justify-center items-center mt-4 text-white text-center w-72 py-2 rounded"
+          [ngClass]="{
+            'bg-green-600': ticketValid === 'Valid Ticket'
+          }">
+      {{ ticketValid }}
+    </span>
+
+    <div class="flex flex-col items-start bg-gray-800 text-white p-6 rounded shadow-lg w-fit mt-4">
+      <span class="text-2xl font-extrabold tracking-wide uppercase ">
+        {{ thisTicket.nameOfEvent }}
+      </span>
+    </div>
+
+    <div class="flex flex-col items-start bg-gray-800 text-white p-6 rounded shadow-lg w-fit mt-4">
+      <span class="text-2xl font-extrabold tracking-wide uppercase">
+        {{ thisTicket.startDateOfPerformance
+        | date:'EEEE, MMMM d, y, h:mm a'
+        }}
+      </span>
+    </div>
+
+
+    <div class="flex flex-col items-center bg-gray-800 text-white p-4 rounded shadow-md w-fit space-y-2 mt-2 text-center">
+      <span class="text-lg font-semibold">Seat Category: {{ thisTicket.seatCategory }}</span>
+      <span class="text-base">Column: {{ thisTicket.seatColNumber }}</span>
+      <span class="text-base">Row: {{ thisTicket.seatRowNumber }}</span>
+      <span class="text-base">Price: {{ (thisTicket.price / 100).toFixed(2) }} €</span>
+    </div>
+
+    <button
+      *ngIf="getIsAdmin() && ticketValid !== ''"
+      (click)="reset()"
+      class="bg-yellow-500 hover:bg-yellow-600 text-white rounded flex items-center justify-center px-4 py-2 w-72 mt-2">
+      Reset for next Ticket
+      <span class="material-symbols-outlined text-base leading-none ml-2">refresh</span>
+    </button>
+  </div>
+</div>

@@ -50,7 +50,15 @@ public class PerformanceEndpoint {
 
     @PermitAll
     @GetMapping(value = "/search/venues")
-    @Operation(summary = "Get list of all Performances in a venue")
+    @Operation(
+        summary = "Get all performances of a venue",
+        description = "Returns a list of all performances that take place in the specified venue."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved list of performances",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = SimplePerformanceDto.class)))),
+        @ApiResponse(responseCode = "404", description = "Venue not found")
+    })
     public List<SimplePerformanceDto> getAllPerformancesOfVenue(@RequestParam("venueId") Long venueId) {
         try {
             LOGGER.info("GET /api/v1/performance/{}", venueId);
@@ -65,6 +73,15 @@ public class PerformanceEndpoint {
 
     @PermitAll
     @PostMapping ("/search")
+    @Operation(
+        summary = "Search for performances with filters",
+        description = "Returns a stream of performances that match the given search criteria."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved list of performances",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = PerformanceInfoDto.class)))),
+        @ApiResponse(responseCode = "400", description = "Invalid search filters provided")
+    })
     public Stream<PerformanceInfoDto> searchPerformances(@RequestBody SearchForPerformanceDto dto) throws ValidationException {
 
         LOGGER.info("Searching performances with filters: filters={}", dto);
@@ -78,7 +95,15 @@ public class PerformanceEndpoint {
 
     @PermitAll
     @GetMapping("/search/events")
-    @Operation(summary = "Gets all the performances of a event")
+    @Operation(
+        summary = "Get all performances of an event",
+        description = "Returns a list of all performances that are part of a given event."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved list of performances",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = SimplePerformanceDto.class)))),
+        @ApiResponse(responseCode = "404", description = "Event not found")
+    })
     public List<SimplePerformanceDto> getAllPerformancesOfEvent(@RequestParam("eventId") Long eventId) {
         LOGGER.info("GET /api/v1/performance/search/event{}", eventId);
         try {
@@ -125,9 +150,14 @@ public class PerformanceEndpoint {
     @PermitAll
     @GetMapping("/{performanceId}/seatinfo")
     @Operation(
-        summary = "Get information for a performance (name, prices, ...)",
-        description = "Retreives all the neccesary information about a performance, this is the infos that will be displayed on the seat selection page"
+        summary = "Get information for a performance's seat selection page",
+        description = "Retrieves all necessary information about a performance for displaying on the seat selection page (e.g., name, time, prices)."
     )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved performance information",
+            content = @Content(schema = @Schema(implementation = PerformanceSeatingPlanDto.class))),
+        @ApiResponse(responseCode = "404", description = "Performance not found")
+    })
     public ResponseEntity<PerformanceSeatingPlanDto> getPerformanceSeatSelectionInfos(
         @PathVariable("performanceId") Long performanceId) {
         return ResponseEntity.ok(performanceService.getPerformanceSeatSelectionInfos(performanceId));
