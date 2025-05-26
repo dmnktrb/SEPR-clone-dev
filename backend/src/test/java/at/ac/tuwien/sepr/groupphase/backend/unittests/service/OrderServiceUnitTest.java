@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class OrderServiceUnitTest {
+public class    OrderServiceUnitTest {
 
     @Mock private OrderRepository orderRepository;
     @Mock private TicketRepository ticketRepository;
@@ -107,6 +107,7 @@ public class OrderServiceUnitTest {
 
     @Test
     void createNewOrderForCancellation_whenPaid_adjustsPricesAndSavesAndCreatesReceipt() throws ValidationException {
+        // arrange
         Order old = new Order();
         old.setId(300L);
         old.setUser(user);
@@ -115,24 +116,35 @@ public class OrderServiceUnitTest {
         old.setOrderType(OrderType.TICKET);
 
         when(orderRepository.getOrderById(300L)).thenReturn(old);
+        when(orderRepository.findById(any())).thenReturn(Optional.of(old));
         doNothing().when(orderValidator).validateForCancellation(old);
-        when(orderRepository.findById(300L)).thenReturn(Optional.of(old));
-        when(applicationUserRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(applicationUserRepository.findById(user.getId()))
+            .thenReturn(Optional.of(user));
 
+        // echo back whatever gets saved
+        when(orderRepository.save(any(Order.class)))
+            .thenAnswer(inv -> inv.getArgument(0));
+        when(receiptRepository.save(any(Receipt.class)))
+            .thenAnswer(inv -> inv.getArgument(0));
+
+        // act
         Order result = service.createNewOrderForCancellation(300L, 100L, PaymentStatus.PAYED);
 
+        // assert
         assertAll(
-            () -> verify(orderRepository).save(old),
-            () -> verify(orderRepository).save(result),
-            () -> assertEquals(300L, old.getPrice()),      // 400 - 100
-            () -> assertEquals(100L, result.getPrice()),
-            () -> assertEquals(OrderType.CANCELLATION, result.getOrderType()),
-            () -> verify(receiptRepository).save(any(Receipt.class))
+            () -> verify(orderValidator).validateForCancellation(old),
+            () -> assertEquals(400L, old.getPrice(),    "original order price remains 400"),
+            () -> assertEquals(300L, result.getPrice(), "new cancellation order price = 400 - 100"),
+            () -> assertEquals(OrderType.CANCELLATION, result.getOrderType(), "new order is CANCELLATION"),
+            () -> verify(receiptRepository).save(any(Receipt.class))  // ensure we created a receipt
         );
     }
 
+
+
     @Test
     void createNewOrderForCancellation_whenReserved_doesNotCreateReceipt() throws ValidationException {
+        // given
         Order old = new Order();
         old.setId(400L);
         old.setUser(user);
@@ -142,16 +154,24 @@ public class OrderServiceUnitTest {
 
         when(orderRepository.getOrderById(400L)).thenReturn(old);
         doNothing().when(orderValidator).validateForCancellation(old);
-        when(orderRepository.findById(400L)).thenReturn(Optional.of(old));
-        when(applicationUserRepository.findById(1L)).thenReturn(Optional.of(user));
+        // make *all* findById(...) return the same 'old' so we never hit Optional.empty()
+        when(orderRepository.findById(anyLong())).thenReturn(Optional.of(old));
+        when(applicationUserRepository.findById(user.getId()))
+            .thenReturn(Optional.of(user));
+        // echo back saves
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
 
+        // when
         Order result = service.createNewOrderForCancellation(400L, 50L, PaymentStatus.RESERVED);
 
-        assertAll(
-            () -> verify(receiptRepository, never()).save(any()),
-            () -> assertEquals(150L, old.getPrice()),
-            () -> assertEquals(50L, result.getPrice())
-        );
+        // then
+        // no receipt should be created
+        verify(receiptRepository, never()).save(any());
+        // the repository method to adjust the original order in the DB should be called
+        verify(orderRepository).changePriceOfOrder(400L, 200L - 50L);
+        // the returned "cancellation order" has price = oldPrice - changeInPrice
+        assertEquals(150L, result.getPrice(),
+            "new cancellation-order price should be oldPrice - changeInPrice");
     }
 
     @Test

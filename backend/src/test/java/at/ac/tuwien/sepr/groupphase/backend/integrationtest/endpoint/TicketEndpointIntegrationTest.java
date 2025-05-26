@@ -27,6 +27,8 @@ import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManager;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -55,7 +57,12 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ExtendWith(SpringExtension.class)
@@ -66,26 +73,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class TicketEndpointIntegrationTest {
 
-    @Autowired
-    private MockMvc mockMvc;
-    @Autowired
-    private ObjectMapper objectMapper;
-    @Autowired
-    private TicketRepository ticketRepository;
-    @Autowired
-    private ApplicationUserRepository applicationUserRepository;
-    @Autowired
-    private EventRepository eventRepository;
-    @Autowired
-    private VenueRepository venueRepository;
-    @Autowired
-    private FloorplanRepository floorplanRepository;
-    @Autowired
-    private PerformanceRepository performanceRepository;
-    @Autowired
-    private SeatRepository seatRepository;
-    @Autowired
-    private OrderRepository orderRepository;
+    @Autowired private MockMvc mockMvc;
+    @Autowired private ObjectMapper objectMapper;
+    @Autowired private TicketRepository ticketRepository;
+    @Autowired private ApplicationUserRepository applicationUserRepository;
+    @Autowired private EventRepository eventRepository;
+    @Autowired private VenueRepository venueRepository;
+    @Autowired private FloorplanRepository floorplanRepository;
+    @Autowired private PerformanceRepository performanceRepository;
+    @Autowired private SeatRepository seatRepository;
+    @Autowired private OrderRepository orderRepository;
+    @Autowired private EntityManager entityManager;
 
     private Ticket ticket1, ticket2, ticket3, ticket4, ticket5;
 
@@ -230,6 +228,7 @@ class TicketEndpointIntegrationTest {
             .andExpect(jsonPath("$.length()").value(0));
     }
 
+
     @Test
     @WithMockUser(username = "user@example.com", roles = {"USER"})
     @Transactional
@@ -355,7 +354,6 @@ class TicketEndpointIntegrationTest {
     @Test
     @WithMockUser(username = "user@example.com", roles = {"USER"})
     void cancelTickets_InvalidTicketIds_returns422() throws Exception {
-        // reuse the same single user
         ApplicationUser user = applicationUserRepository.findAll().get(0);
 
         Order order = orderRepository.save(
@@ -678,5 +676,22 @@ class TicketEndpointIntegrationTest {
                 .content(objectMapper.writeValueAsString(toPurchase)))
             .andExpect(status().isBadRequest())
             .andReturn();
+    }
+
+    @Test
+    @WithMockUser
+    void purchaseReserved_noTickets_returnsEmptyUuidList() throws Exception {
+        mockMvc.perform(put("/api/v1/tickets/buy/reserved/{orderId}", 9999L)
+                .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.uuids", hasSize(0)));
+    }
+
+    @Test
+    @WithMockUser
+    void purchaseReserved_negativeOrderId_returns422() throws Exception {
+        mockMvc.perform(put("/api/v1/tickets/buy/reserved/{orderId}", -1)
+                .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isUnprocessableEntity());
     }
 }

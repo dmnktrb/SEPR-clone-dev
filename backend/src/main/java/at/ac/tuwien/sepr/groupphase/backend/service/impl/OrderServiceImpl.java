@@ -9,6 +9,8 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.CancellationReceipt;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Receipt;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
@@ -21,7 +23,10 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.CancellationReceiptRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.OrderValidator;
 import at.ac.tuwien.sepr.groupphase.backend.service.PerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.OrderValidator;
@@ -115,34 +120,28 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Order createNewOrderForCancellation(Long oldOrderId, Long changeInPrice, PaymentStatus paymentStatus) throws ValidationException {
         this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(oldOrderId));
-        Optional<Order> oldOrderOpt = this.orderRepository.findById(oldOrderId);
-
-        Order oldOrder = oldOrderOpt.get();
-        long newOldPrice = (long) (oldOrder.getPrice() - changeInPrice);
-        oldOrder.setPrice(newOldPrice);
-
+        Optional<Order> oldOrder = this.orderRepository.findById(oldOrderId);
         Order cancelledOrder = new Order();
         cancelledOrder.setOrderType(OrderType.CANCELLATION);
-        cancelledOrder.setOrderDate(oldOrder.getOrderDate());
-        cancelledOrder.setPrice(changeInPrice);
-        ApplicationUser managedUser = applicationUserRepository.findById(oldOrder.getUser().getId())
+        cancelledOrder.setOrderDate(oldOrder.get().getOrderDate());
+        cancelledOrder.setPrice(oldOrder.get().getPrice() - changeInPrice);
+        ApplicationUser managedUser = applicationUserRepository.findById(oldOrder.get().getUser().getId())
             .orElseThrow(() -> new NullPointerException("User not found"));
         cancelledOrder.setUser(managedUser);
-
-        orderRepository.save(oldOrder);
         orderRepository.save(cancelledOrder);
-
+        orderRepository.changePriceOfOrder(oldOrderId, (long) (orderRepository.getOrderById(oldOrderId).getPrice() - changeInPrice));
         if (paymentStatus == PaymentStatus.PAYED) {
             Receipt receipt = new Receipt();
             receipt.setReceiptDate(LocalDateTime.now());
-            receipt.setOrder(cancelledOrder);
+            receipt.setOrder(orderRepository.findById(cancelledOrder.getId()).get());
             receipt.setUser(cancelledOrder.getUser());
             receipt.setOrderType(OrderType.TICKET);
             receiptRepository.save(receipt);
         }
-
         return cancelledOrder;
     }
+
+
 
     @Override
     public Order getOrderById(Long orderId) {

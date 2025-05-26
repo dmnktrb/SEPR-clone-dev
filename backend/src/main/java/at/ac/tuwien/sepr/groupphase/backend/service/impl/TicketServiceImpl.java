@@ -11,6 +11,13 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.PaymentCard;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
@@ -30,6 +37,12 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.TicketMapper;
+import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
@@ -52,8 +65,8 @@ import java.util.List;
 
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Stream;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Stream;
 
 /**
  * Implementation of {@link TicketService} that handles ticket-related business logic.
@@ -346,6 +359,32 @@ public class TicketServiceImpl implements TicketService {
             this.orderService.deleteOrder(orderId);
         }
     }
+
+
+    @Override
+    public List<TicketDto> getAllTicketsBasedOnOrderId(Long orderId) {
+        List<Ticket> ticketsOfOrder = this.ticketRepository.getAllTicketsMatchingOrderId(orderId);
+        return ticketsOfOrder.stream()
+            .map(ticket -> new TicketDto(
+                ticket.getId(),
+                ticket.getSeat().getSeatCategory(),
+                ticket.getSeat().getColNr(),
+                ticket.getSeat().getRowNr(),
+                ticket.getPrice()))
+            .toList();
+    }
+
+    @Override
+    @Transactional
+    public PurchaseTicketResponseDto purchaseReservedTickets(Long orderId) throws ValidationException {
+        LOGGER.info("Getting Tickets based on order id {}", orderId);
+        this.ticketValidator.validateReservedTicketsForPurchase(orderId);
+        List<Ticket> matchingTickets = this.ticketRepository.getAllTicketsMatchingOrderId(orderId);
+        matchingTickets.forEach(ticket -> ticket.setPaymentStatus(PaymentStatus.PAYED));
+        ticketRepository.saveAll(matchingTickets);
+        return new PurchaseTicketResponseDto(this.ticketRepository.getUuidsByTicketId(orderId));
+    }
+
 
 
     /**
