@@ -458,7 +458,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #5249d0; /* dunkles Grau statt kräftigem Lila */
+  background-color: #5249d0;
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
   gap: 0.5rem;
@@ -466,15 +466,14 @@ body {
   margin-top: auto;
   z-index: 1;
   overflow: hidden;
-  color: #f0f0f0; /* helles Grau für Text */
+  color: #f0f0f0;
 }
 
 .ticketOverview:hover {
-  background-color: #3a3a49; /* etwas heller beim Hover */
+  background-color: #3a3a49;
   transition: background-color 0.3s ease;
 }
 
-/* Ruhiger, grauer animierter Rahmen */
 .ticketOverview::before {
   content: "";
   position: absolute;
