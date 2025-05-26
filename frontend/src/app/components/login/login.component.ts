@@ -7,6 +7,8 @@ import {
 import { Router } from "@angular/router";
 import { AuthService } from "../../services/auth.service";
 import { AuthRequest } from "../../dtos/auth-request";
+import { ToastrService } from "ngx-toastr";
+import { errorFormatterService } from "src/app/services/errorFormatterService";
 
 @Component({
   selector: "app-login",
@@ -26,7 +28,8 @@ export class LoginComponent implements OnInit {
   constructor(
     private formBuilder: UntypedFormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private notification: ToastrService,
   ) {
     this.loginForm = this.formBuilder.group({
       username: ["", [Validators.required]],
@@ -59,6 +62,7 @@ export class LoginComponent implements OnInit {
     console.log("Try to authenticate user: " + authRequest.email);
     this.authService.loginUser(authRequest).subscribe({
       next: () => {
+        this.notification.success("Logged in successfully", "Login");
         console.log("Successfully logged in user: " + authRequest.email);
         this.router.navigate(["/newspage"]);
       },
