@@ -47,7 +47,7 @@ public class FloorplanEndpoint {
                 mediaType = "application/json",
                 array = @ArraySchema(schema = @Schema(implementation = SeatInfoDto.class)))),
     })
-    public ResponseEntity<List<FloorplanListDto>> getSeatingInfoForPerformance() {
+    public ResponseEntity<List<FloorplanListDto>> getAllFloorplans() {
         List<FloorplanListDto> seats = floorplanService.findAll();
 
         return ResponseEntity.ok(seats);
