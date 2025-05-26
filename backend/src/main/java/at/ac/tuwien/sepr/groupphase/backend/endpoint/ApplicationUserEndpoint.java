@@ -54,6 +54,11 @@ public class ApplicationUserEndpoint {
     @GetMapping(value = "/readNews/{email}")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Get all read newsPages by a user", security = @SecurityRequirement(name = "apiKey"))
+    @ApiResponse(
+        responseCode = "200",
+        description = "Got all read newsPages of the user",
+        content = @Content(schema = @Schema(implementation = ReadNewsByUserDto.class))
+    )
     public ReadNewsByUserDto getAllReadNews(@PathVariable(name = "email") String email) {
         return applicationUserMapper.applicationUserToReadNewsByUserDto(applicationUserService.findApplicationUserByEmail(email));
     }
@@ -62,6 +67,11 @@ public class ApplicationUserEndpoint {
     @PutMapping(value = "/readNews/{email}/{newsPageId}")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "adds a read newsPage to the readNewsPages", security = @SecurityRequirement(name = "apiKey"))
+    @ApiResponse(
+        responseCode = "200",
+        description = "Added a read newsPage to a user's readNewsPage attribute",
+        content = @Content()
+    )
     public void markNewsPageAsRead(@PathVariable(name = "newsPageId") Long newsPageId, @PathVariable(name = "email") String email) {
         try {
             applicationUserService.markNewsPageAsRead(newsPageId, email);
@@ -82,7 +92,7 @@ public class ApplicationUserEndpoint {
     @Operation(summary = "Get the registered Info by a user", security = @SecurityRequirement(name = "apiKey"))
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "User profile successfully loaded",
-            content = @Content(schema = @Schema(implementation = String.class))),
+            content = @Content(schema = @Schema(implementation = UserDataDto.class))),
         @ApiResponse(responseCode = "401", description = "Unauthorized access")
     })
     public UserDataDto getDataFromUser() {
@@ -101,13 +111,13 @@ public class ApplicationUserEndpoint {
     )
     @ApiResponses(value = {
         @ApiResponse(responseCode = "201", description = "User profile successfully updated",
-            content = @Content(schema = @Schema(implementation = String.class))),
+            content = @Content()),
         @ApiResponse(responseCode = "409", description = "Email already in use",
-            content = @Content(schema = @Schema(implementation = String.class))),
+            content = @Content()),
         @ApiResponse(responseCode = "422", description = "Validation Errors, e.g country is wrong",
-            content = @Content(schema = @Schema(implementation = String.class))),
+            content = @Content()),
         @ApiResponse(responseCode = "400", description = "Invalid input data, e.g not a valid email",
-            content = @Content(schema = @Schema(implementation = String.class)))
+            content = @Content())
     })
     public void updateUserData(@Valid @RequestBody UserUpdateDto userUpdateDto) throws ValidationException {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

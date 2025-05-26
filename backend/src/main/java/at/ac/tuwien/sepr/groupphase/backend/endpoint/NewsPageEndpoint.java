@@ -12,6 +12,11 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.NewsPageService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.annotation.security.PermitAll;
 import org.slf4j.Logger;
@@ -57,12 +62,18 @@ public class NewsPageEndpoint {
         this.newsPageMapper = newsPageMapper;
     }
 
-    /**
-     * Retrieves all news pages as simple DTOs.
-     */
     @PermitAll
     @GetMapping
-    @Operation(summary = "Get list of newsPage without details")
+    @Operation(
+        summary = "Get all NewsPages (simple view)",
+        description = "Returns a list of all news pages with minimal information (SimpleNewsPageDto)."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "List of news pages",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = SimpleNewsPageDto.class))))
+    })
     public List<SimpleNewsPageDto> findAll() {
         LOGGER.info("GET /api/v1/newsPages");
         return newsPageMapper.newsPageToSimpleNewsPageDto(newsPageService.findAll());
@@ -70,18 +81,33 @@ public class NewsPageEndpoint {
 
     @PermitAll
     @GetMapping(path = "/notDraft")
-    @Operation(summary = "Gest a simplified list of all NewsPages that are not frafts")
+    @Operation(
+        summary = "Get all non-draft NewsPages",
+        description = "Returns a list of all NewsPages that are published (not drafts)."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "List of non-draft news pages",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = NewsPageCreationResponseDto.class))))
+    })
     public List<NewsPageCreationResponseDto> findAllNotDraft() {
         LOGGER.info("GET /api/v1/newsPages/notDraft");
         return newsPageService.findAllNotDraft();
     }
 
-    /**
-     * Retrieves all news pages and maps them into response DTOs with image and event references.
-     */
     @PermitAll
     @GetMapping(path = "/simple")
-    @Operation(summary = "Get list of newsPage without details")
+    @Operation(
+        summary = "Get all NewsPages with image and event references",
+        description = "Returns NewsPages mapped to NewsPageCreationResponseDto, including image and event references."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "List of NewsPages with extended response data",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = NewsPageCreationResponseDto.class))))
+    })
     public List<NewsPageCreationResponseDto> findAllResponseDto() {
         LOGGER.info("GET /api/v1/newsPages/simple");
         List<SimpleNewsPageDto> newspages = newsPageMapper.newsPageToSimpleNewsPageDto(newsPageService.findAllWithImages());
@@ -92,11 +118,19 @@ public class NewsPageEndpoint {
         return responseDtos;
     }
 
-    /**
-     * Returns a specific image blob for a news page image.
-     */
     @PermitAll
     @GetMapping(path = "/image/{id}")
+    @Operation(
+        summary = "Get image of NewsPage by ID",
+        description = "Returns a single image (byte[]) linked to a NewsPage."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Image successfully retrieved",
+            content = @Content(mediaType = "image/jpeg")),
+        @ApiResponse(responseCode = "404", description = "Image not found")
+    })
     public ResponseEntity<byte[]> getImage(@PathVariable("id") Long id) throws ValidationException {
         Image image = this.newsPageService.findOneImageLinkedToNewsPageByItsId(id);
         return ResponseEntity
@@ -105,45 +139,75 @@ public class NewsPageEndpoint {
             .body(image.getData());
     }
 
-    /**
-     * Retrieves all events linked to a specific news page.
-     */
     @Secured("ROLE_USER")
     @GetMapping(path = "events/{id}")
+    @Operation(
+        summary = "Get events linked to a NewsPage",
+        description = "Returns an array of BasicEventInfoDto objects linked to a NewsPage.",
+        security = @SecurityRequirement(name = "apiKey")
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Events successfully retrieved",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = BasicEventInfoDto.class)))),
+        @ApiResponse(responseCode = "404", description = "NewsPage or events not found")
+    })
     public BasicEventInfoDto[] getEvents(@PathVariable("id") Long id) throws ValidationException {
         LOGGER.info("GET /api/v1/events/{id}");
         return this.newsPageService.getEvents(id);
     }
 
-    /**
-     * Gets detailed information about a single news page by ID.
-     */
     @PermitAll
     @GetMapping(value = "/{id}")
-    @Operation(summary = "Get detailed information about a specific newsPage")
+    @Operation(
+        summary = "Get detailed NewsPage by ID",
+        description = "Fetches a NewsPage with full details."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Detailed NewsPage found",
+            content = @Content(schema = @Schema(implementation = DetailedNewsPageDto.class))),
+        @ApiResponse(responseCode = "404", description = "NewsPage not found")
+    })
     public DetailedNewsPageDto find(@PathVariable(name = "id") Long id) throws ValidationException {
         LOGGER.info("GET /api/v1/newsPages/{}", id);
         return newsPageMapper.newsPageToDetailedNewsPageDto(newsPageService.findOne(id));
     }
 
-    /**
-     * Retrieves a specific news page as a creation response DTO.
-     */
     @PermitAll
     @GetMapping(value = "/{id}/simple")
+    @Operation(
+        summary = "Get NewsPage as ResponseDto by ID",
+        description = "Fetches a NewsPage and maps it to NewsPageCreationResponseDto."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "NewsPageCreationResponseDto retrieved",
+            content = @Content(schema = @Schema(implementation = NewsPageCreationResponseDto.class))),
+        @ApiResponse(responseCode = "404", description = "NewsPage not found")
+    })
     public NewsPageCreationResponseDto findResponseDto(@PathVariable(name = "id") Long id) throws ValidationException {
         LOGGER.info("GET /api/v1/newsPages/id/simple");
         DetailedNewsPageDto newsPageDto = newsPageMapper.newsPageToDetailedNewsPageDto(newsPageService.findOneWithImages(id));
         return this.newsPageMapper.mapToResponseDto(newsPageDto);
     }
 
-    /**
-     * Publishes a new news page using multipart form data.
-     */
     @Secured("ROLE_ADMIN")
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Publish a new newsPage", security = @SecurityRequirement(name = "apiKey"))
+    @Operation(
+        summary = "Create a new NewsPage",
+        description = "Creates a new NewsPage with optional images and event links using multipart form data.",
+        security = @SecurityRequirement(name = "apiKey")
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "NewsPage successfully created",
+            content = @Content(schema = @Schema(implementation = NewsPageCreationResponseDto.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid input")
+    })
     public NewsPageCreationResponseDto create(
         @RequestParam("id") Long id,
         @RequestParam("title") String title,
@@ -167,12 +231,19 @@ public class NewsPageEndpoint {
         return this.newsPageMapper.mapToResponseDto(savedNewsPage);
     }
 
-    /**
-     * Updates an existing news page with new data and images.
-     */
     @Secured("ROLE_ADMIN")
     @ResponseStatus(HttpStatus.CREATED)
     @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(
+        summary = "Update an existing NewsPage",
+        description = "Updates a NewsPage and optionally replaces images using multipart form data.",
+        security = @SecurityRequirement(name = "apiKey")
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "NewsPage successfully updated",
+            content = @Content(schema = @Schema(implementation = NewsPageCreationResponseDto.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid input")
+    })
     public NewsPageCreationResponseDto update(
         @RequestParam("id") Long id,
         @RequestParam("title") String title,
@@ -197,12 +268,19 @@ public class NewsPageEndpoint {
         return this.newsPageMapper.mapToResponseDto(changedNewsPage);
     }
 
-    /**
-     * Adds or replaces images for an existing news page.
-     */
     @Secured("ROLE_ADMIN")
     @ResponseStatus(HttpStatus.CREATED)
     @PutMapping(path = "/changeImages", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(
+        summary = "Change images of an existing NewsPage",
+        description = "Adds or replaces images for an existing NewsPage.",
+        security = @SecurityRequirement(name = "apiKey")
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "Images successfully updated",
+            content = @Content(schema = @Schema(implementation = NewsPageCreationResponseDto.class))),
+        @ApiResponse(responseCode = "400", description = "Invalid input")
+    })
     public NewsPageCreationResponseDto changeImages(
         @RequestParam("id") Long id,
         @RequestParam(value = "filetypes", required = false) List<String> filetypes,
@@ -214,48 +292,72 @@ public class NewsPageEndpoint {
         return this.newsPageMapper.mapToResponseDto(changedNewsPageWithImages);
     }
 
-    /**
-     * Publishes a draft news page by setting its published date.
-     */
     @Secured("ROLE_ADMIN")
     @PutMapping(path = "/publish/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+        summary = "Publish a draft NewsPage",
+        description = "Sets the publication date of a draft NewsPage to mark it as published.",
+        security = @SecurityRequirement(name = "apiKey")
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "Draft successfully published"),
+        @ApiResponse(responseCode = "404", description = "NewsPage not found")
+    })
     public void publish(@PathVariable("id") Long id) throws ValidationException {
         LOGGER.info("PUT publishing /api/v1/newsPages/publish/{}", id);
         this.newsPageService.publishDraft(id);
     }
 
-    /**
-     * Deletes a news page entirely.
-     */
     @Secured("ROLE_ADMIN")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+        summary = "Delete a NewsPage",
+        description = "Deletes an entire NewsPage by its ID.",
+        security = @SecurityRequirement(name = "apiKey")
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "NewsPage successfully deleted"),
+        @ApiResponse(responseCode = "404", description = "NewsPage not found")
+    })
     public void delete(@PathVariable("id") Long id) throws ValidationException {
         LOGGER.info("DELETE /api/v1/newsPages/{}", id);
         newsPageService.delete(id);
     }
 
-    /**
-     * Deletes a specific image associated with a news page.
-     */
     @Secured("ROLE_ADMIN")
     @DeleteMapping(path = "/image/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+        summary = "Delete a specific image from a NewsPage",
+        description = "Deletes an image associated with a NewsPage by its image ID.",
+        security = @SecurityRequirement(name = "apiKey")
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "Image successfully deleted"),
+        @ApiResponse(responseCode = "404", description = "Image not found")
+    })
     public void deleteImage(@PathVariable("id") Long id) throws ValidationException {
         LOGGER.info("DELETE /api/v1/newsPages/image/{}", id);
         newsPageService.deleteImage(id);
     }
 
-    /**
-     * Returns all unread news pages by filtering out the IDs passed in the request body.
-     *
-     * @param ids IDs of news pages that the user has already read
-     * @return list of NewsPageCreationResponseDto for unread pages
-     */
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     @PostMapping(value = "/unread")
+    @Operation(
+        summary = "Get unread NewsPages",
+        description = "Returns all NewsPages not included in the provided list of read NewsPage IDs.",
+        security = @SecurityRequirement(name = "apiKey")
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "List of unread NewsPages",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = NewsPageCreationResponseDto.class)))),
+        @ApiResponse(responseCode = "400", description = "Invalid ID list format")
+    })
     public List<NewsPageCreationResponseDto> findUnread(@RequestBody Long[] ids) {
         List<NewsPage> list = newsPageService.findUnread(ids);
         List<NewsPageCreationResponseDto> responseDtos = new ArrayList<>();
