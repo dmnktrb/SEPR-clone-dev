@@ -7,10 +7,11 @@ import { NewsPageService } from "../../services/news-page.service";
 import { AuthService } from "../../services/auth.service";
 import { PaymentCard, PaymentCardForPaymentDto, SavedPaymentCardForDisplay } from "../../dtos/paymentCard";
 import { PaymentCardService } from "../../services/paymentCard.service";
-import {mapTicketsToCreateDtos, PurchaseTicketDto, ReserveTicketDto, ticketDto} from "src/app/dtos/ticketDto";
+import { mapTicketsToCreateDtos, PurchaseTicketDto, ReserveTicketDto, ticketDto } from "src/app/dtos/ticketDto";
 import { TicketService } from "../../services/ticket.service";
 import { ModalService } from '../../services/modal.service';
-import {ToastrService} from "ngx-toastr";
+import { ToastrService } from "ngx-toastr";
+import { Location } from "@angular/common";
 
 
 @Component({
@@ -80,6 +81,9 @@ export class Checkout implements OnInit {
      */
     price: number = 0;
 
+    isModalOpen = false;
+    isInAddCreditCard = false;
+
 
     constructor(
         private newsPageService: NewsPageService,
@@ -88,7 +92,8 @@ export class Checkout implements OnInit {
         private ticketService: TicketService,
         private authService: AuthService,
         public modalService: ModalService,
-        public notification: ToastrService
+        public notification: ToastrService,
+        private location: Location
     ) { }
 
     ngOnInit() {
@@ -148,6 +153,7 @@ export class Checkout implements OnInit {
         });
 
         this.paymentDetails = new PaymentCardForPaymentDto();
+        this.isInAddCreditCard = false;
     }
 
     /**
@@ -227,6 +233,7 @@ export class Checkout implements OnInit {
     }
 
     async confirmDelete(card: SavedPaymentCardForDisplay) {
+        this.isModalOpen = true;
         const confirmed = await this.modalService.confirm({
             message: `Are you sure you want to delete the credit card ending with ${card.lastFourDigits}? This action cannot be undone.`,
             title: 'Please Confirm',
@@ -238,6 +245,7 @@ export class Checkout implements OnInit {
         if (confirmed) {
             this.deleteCard(card)
         }
+        this.isModalOpen = false;
     }
 
 
@@ -262,7 +270,7 @@ export class Checkout implements OnInit {
                     saveCard: false
                 };
                 console.log(purchaseTicketsDto);
-                 this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
+                this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
                     next: (response) => {
                         this.uuids = response.uuids;
                         this.activeTab = "paymentSuccess"
@@ -292,7 +300,7 @@ export class Checkout implements OnInit {
     }
 
 
-    onReserve(){
+    onReserve() {
         console.log("clicked")
         const ticketsForReservation = mapTicketsToCreateDtos(this.tickets, true)
         console.log(ticketsForReservation)
@@ -351,6 +359,7 @@ export class Checkout implements OnInit {
      */
     addCard() {
         this.activeTab = "addNewCard";
+        this.isInAddCreditCard = true;
     }
 
     cancelCardForm() {
@@ -358,6 +367,7 @@ export class Checkout implements OnInit {
         this.name = '';
         this.cardNumber = '';
         this.expiryInput = '';
+        this.isInAddCreditCard = false;
     }
 
 
@@ -452,11 +462,15 @@ export class Checkout implements OnInit {
         console.log(this.isCardNumberValid());
     }
 
-    private updatePrice(){
+    private updatePrice() {
         this.price = 0;
         this.tickets.forEach(ticket => {
             this.price += ticket.price;
         });
+    }
+
+    goBack(): void {
+        this.location.back();
     }
 
 

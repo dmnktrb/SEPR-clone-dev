@@ -120,9 +120,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   categories = ['Theater', 'Opera', 'Concert', 'Festival'];
-  selectedCategory: string | null = null;
+  selectedCategory: string = this.categories[0];
   searchText: string = '';
-
+1
   selectCategory(category: string) {
     this.selectedCategory = category === this.selectedCategory ? null : category;
   }
