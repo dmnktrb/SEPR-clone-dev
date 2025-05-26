@@ -87,10 +87,26 @@ public class PerformanceDataGenerator {
             }
 
 
+            Event event = events.get((int) i % events.size());
+            LocalDateTime eventStart = event.getStartDate().atStartOfDay();
+            LocalDateTime eventEnd = event.getEndDate().atStartOfDay();
+
+            // Calculate the duration between start and end in hours
+            long eventDurationInHours = ChronoUnit.HOURS.between(eventStart, eventEnd);
+
+            // Choose a random start offset in hours within the event's duration
+            long randomStartOffset = (long) random.nextInt((int) Math.max(1, eventDurationInHours));
+            LocalDateTime startDate = eventStart.plusHours(randomStartOffset).truncatedTo(ChronoUnit.HOURS);
+
+            // Choose a random end offset after the start, still within event duration
+            long maxEndOffset = ChronoUnit.HOURS.between(startDate, eventEnd);
+            long randomEndOffset = 1 + (long) random.nextInt((int) Math.max(1, maxEndOffset));
+            LocalDateTime endDate = startDate.plusHours(randomEndOffset).truncatedTo(ChronoUnit.HOURS);
+
             Performance performance = Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().plusHours((long) (random.nextInt(12 - 0 + 1) + 0)).truncatedTo(ChronoUnit.HOURS))
-                .withEndDate(LocalDateTime.now().plusHours((long) (random.nextInt(24 - 13 + 1) + 13)).truncatedTo(ChronoUnit.HOURS))
-                .withEvent(events.get((int) i % events.size()))
+                .withStartDate(startDate)
+                .withEndDate(endDate)
+                .withEvent(event)
                 .withVenue(venues.get((int) i % venues.size()))
                 .withSaleFigures(randomSaleFigures)
                 .withEconomicalPrice(getRandomStepNumber(2000, 3000, 100) * 100)
@@ -100,6 +116,7 @@ public class PerformanceDataGenerator {
                 .withFloorplan(floorplans.get((int) i % floorplans.size()))
                 .withArtists(assignedArtists)
                 .build();
+
 
             LOGGER.debug("Saving performance {}", performance);
             performancesToSave.add(performance);

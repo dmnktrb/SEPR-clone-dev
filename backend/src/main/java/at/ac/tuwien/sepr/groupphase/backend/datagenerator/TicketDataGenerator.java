@@ -158,7 +158,7 @@ public class TicketDataGenerator {
                     currentOrder = Order.OrderBuilder.anOrder()
                         .withUser(user)
                         .withPrice(0f) // Will be updated when order is finalized
-                        .withOrderType(OrderType.values()[random.nextInt(2)])
+                        .withOrderType(OrderType.TICKET)
                         .withOrderDate(LocalDateTime.now().minusDays(random.nextInt(30)))
                         .build();
 
