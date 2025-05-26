@@ -534,35 +534,43 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     }
   }
 
-  onBuyTickets(){
-    if(this.selectedSeats.length > 0){
-      let toCreate: ticketDto[] = []
+  isSubmitting: boolean = false;
 
-      this.selectedSeats.forEach(seat => {
+  onBuyTickets() {
+  if (this.selectedSeats.length > 0) {
+    this.isSubmitting = true;
+    let toCreate: ticketDto[] = [];
 
-          const seatAsTicket: ticketDto = {
-            performanceId: Number(this.route.snapshot.paramMap.get('performanceId')),
-            seatRowNumber: seat.row,
-            seatColNumber: seat.col,
-            seatCategory: seat.type,
-            price: this.seatPrices[seat.type]
-          };
-          toCreate.push(seatAsTicket);
-      });
-      if (toCreate.length == 0) {
-        console.log("Error, creating tickets failed")
-      } else {
-        sessionStorage.setItem('tickets', JSON.stringify(toCreate));
-        sessionStorage.setItem('type', 'pay');
-        this.router.navigate(['/checkout']);
-      }
+    this.selectedSeats.forEach(seat => {
+      const seatAsTicket: ticketDto = {
+        performanceId: Number(this.route.snapshot.paramMap.get('performanceId')),
+        seatRowNumber: seat.row,
+        seatColNumber: seat.col,
+        seatCategory: seat.type,
+        price: this.seatPrices[seat.type]
+      };
+      toCreate.push(seatAsTicket);
+    });
+
+    if (toCreate.length === 0) {
+      console.log("Error, creating tickets failed");
+      this.isSubmitting = false;
     } else {
-      if (this.selectedSeats.length <= 0) {
-        this.notification.error("You need to add Seats to buy tickets");
-        return;
+      sessionStorage.setItem('tickets', JSON.stringify(toCreate));
+      sessionStorage.setItem('type', 'pay');
+
+      setTimeout(() => {
+        this.isSubmitting = false;
+        this.router.navigate(['/checkout']);
+      }, 1000);
     }
-    }
+
+  } else {
+    this.notification.error("You need to add Seats to buy tickets");
+    return;
   }
+}
+
 
   goBack(): void {
     this.location.back();
