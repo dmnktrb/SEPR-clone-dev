@@ -165,7 +165,7 @@ public class TicketServiceUnitTest {
         // Mock the ticket save operation
         Ticket savedTicket = new Ticket();
         savedTicket.setUuid(UUID.randomUUID());
-        when(ticketRepository.save(any(Ticket.class))).thenReturn(savedTicket);
+        when(ticketRepository.saveAndFlush(any(Ticket.class))).thenReturn(savedTicket);
 
         UUID uuid = UUID.randomUUID();
         when(ticketMapper.uuidsToPurchaseTicketResponseDto(anyList()))
@@ -272,7 +272,7 @@ public class TicketServiceUnitTest {
         // Mock the ticket save operation
         Ticket savedTicket = new Ticket();
         savedTicket.setUuid(UUID.randomUUID());
-        when(ticketRepository.save(any(Ticket.class))).thenReturn(savedTicket);
+        when(ticketRepository.saveAndFlush(any(Ticket.class))).thenReturn(savedTicket);
 
         UUID uuid = UUID.randomUUID();
         when(ticketMapper.uuidsToPurchaseTicketResponseDto(anyList()))
@@ -399,14 +399,6 @@ public class TicketServiceUnitTest {
         verify(seatMapper, never()).ticketToSeatInfoDto(any());
     }
 
-    @Mock
-    private TicketRepository ticketRepo;
-
-    @Mock
-    private TicketValidator ticketValidator;
-
-    @InjectMocks
-    private TicketServiceImpl ticketSer;
     // --- purchaseReservedTickets tests ---
 
     @Test
