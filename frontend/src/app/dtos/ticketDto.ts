@@ -44,3 +44,14 @@ export class PurchaseTicketResponseDto {
 export class ReserveTicketDto {
   createTicketDtos!: CreateTicketDto[];
 }
+
+export interface detailedTicketDto {
+  id?: number;
+  performanceId: number;
+  seatCategory: string;
+  seatColNumber: number;
+  seatRowNumber: number;
+  price: number;
+  nameOfEvent: string;
+  startDateOfPerformance: string;
+}
