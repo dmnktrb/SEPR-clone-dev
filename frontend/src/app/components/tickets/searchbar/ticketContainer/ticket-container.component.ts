@@ -9,15 +9,17 @@ import { OrderService } from "src/app/services/order.service";
 import { InvoiceDto } from "src/app/dtos/invoiceDto";
 import { InvoiceCancellationDto } from "src/app/dtos/invoiceCancellationDto";
 import { OnInit } from "@angular/core";
-import {TicketService} from "../../../../services/ticket.service";
 import {ModalService} from "../../../../services/modal.service";
 import {searchMyTicketsDto} from "../../../../dtos/searchMyTicketsDto";
 import {AuthService} from "../../../../services/auth.service";
+import {TicketService} from "../../../../services/ticket.service";
+import {PurchaseTicketDto} from "../../../../dtos/ticketDto";
+import {RouterLink} from "@angular/router";
 
 @Component({
   selector: "app-ticket-container",
+  imports: [CommonModule, RouterLink],
   standalone: true,
-  imports: [CommonModule],
   templateUrl: "./ticket-container.component.html",
   styleUrls: ["./ticket-container.component.css"],
 })

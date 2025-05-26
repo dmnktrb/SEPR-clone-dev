@@ -11,9 +11,11 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
@@ -155,6 +157,24 @@ public class TicketValidator {
         }
     }
 
+    public void validateReservedTicketsForPurchase(Long orderId) throws ValidationException {
+        LOG.info("Validating the purchaseTicketDto for purchasing ticket");
+        List<String> errors = new ArrayList<>();
+
+        if (orderId == null) {
+            errors.add("OrderId must not be null");
+        } else {
+            if (orderId < 0) {
+                errors.add("OrderId must not be negative");
+            }
+        }
+
+        if (!errors.isEmpty()) {
+            throw new ValidationException("Failed to purchase ticket! ", errors);
+        }
+    }
+
+
     public boolean validateReserveTicketDtoForReservation(ReserveTicketDto reserveTicketDto) throws ValidationException {
         List<String> errors = new ArrayList<>();
 
@@ -208,6 +228,7 @@ public class TicketValidator {
         return sum % 10 == 0;
     }
 
+
     /**
      * Validates a Ticket for cancellation.
      *
@@ -234,4 +255,5 @@ public class TicketValidator {
             throw new ValidationException("Validation for cancelling tickets failed", errors);
         }
     }
+
 }

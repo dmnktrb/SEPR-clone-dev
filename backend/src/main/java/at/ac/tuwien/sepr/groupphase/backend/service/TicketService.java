@@ -4,12 +4,12 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 import java.util.stream.Stream;
-
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 
 import java.util.List;
 
@@ -33,6 +33,8 @@ public interface TicketService {
 
     public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) throws ValidationException;
 
+    List<TicketDto> getAllTicketsBasedOnOrderId(Long orderId);
+
     /**
      * Returns a list straem of the seats that are either reserved or paid.
      *
@@ -48,4 +50,13 @@ public interface TicketService {
      * @param orderId the id of the order to which the tickets belong.
      */
     void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException;
+
+    /**
+     * Purchases all tickets form a reserved order.
+     *
+     * @param orderId the id of the order.
+     * @return information about the purchased tickets, in particular the uuid.
+     */
+    PurchaseTicketResponseDto purchaseReservedTickets(Long orderId) throws ValidationException;
+
 }

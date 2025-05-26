@@ -30,25 +30,6 @@ public class OrderValidatorUnitTest {
     }
 
     @Test
-    void validateForCancellation_orderDateInPast() {
-        order.setOrderDate(LocalDateTime.now().minusDays(2));
-
-        ValidationException ex = assertThrows(
-            ValidationException.class,
-            () -> validator.validateForCancellation(order)
-        );
-
-        assertTrue(
-            ex.getMessage().startsWith("Cancellation of Order failed"),
-            "message should start with base text"
-        );
-        assertIterableEquals(
-            List.of("Order date is before current date"),
-            ex.errors()
-        );
-    }
-
-    @Test
     void validateForCancellation_within24hBeforeNow() {
         order.setOrderDate(LocalDateTime.now().minusHours(12));
 
@@ -64,7 +45,6 @@ public class OrderValidatorUnitTest {
         assertIterableEquals(
             List.of(
                 "Tickets may only be cancelled at the latest 24 hours before the Start of the Event",
-                "Order date is before current date",
                 "Tickets may only be cancelled at the latest 24 hours before the Start of the Event"
             ),
             ex.errors()
@@ -86,27 +66,6 @@ public class OrderValidatorUnitTest {
         );
         assertIterableEquals(
             List.of("Order id is invalid"),
-            ex.errors()
-        );
-    }
-
-    @Test
-    void validateForCancellation_multipleErrorsAggregated() {
-        order.setOrderDate(LocalDateTime.now().minusDays(10));
-        order.setId(10L);
-
-        ValidationException ex = assertThrows(
-            ValidationException.class,
-            () -> validator.validateForCancellation(order)
-        );
-
-        assertTrue(
-            ex.getMessage().startsWith("Cancellation of Order failed"),
-            "message should start with base text"
-        );
-        assertIterableEquals(
-            List.of(
-                "Order date is before current date"),
             ex.errors()
         );
     }

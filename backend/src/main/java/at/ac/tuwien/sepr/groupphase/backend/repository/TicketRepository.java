@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
@@ -161,5 +161,13 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Modifying
     @Query("DELETE FROM Ticket t WHERE t.order.id = :orderId")
     void deleteAllTicketsByOrderId(@Param("orderId") Long orderId);
+
+    List<Ticket> order(Order order);
+
+    @Query("SELECT t FROM Ticket t WHERE t.order.id = :orderId")
+    List<Ticket> getAllTicketsMatchingOrderId(@Param("orderId") Long orderId);
+
+    @Query("SELECT t.uuid FROM Ticket t WHERE t.order.id = :orderId")
+    List<UUID> getUuidsByTicketId(@Param("orderId") Long orderId);
 
 }
