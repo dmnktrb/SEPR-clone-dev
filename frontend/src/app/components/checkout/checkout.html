@@ -21,7 +21,22 @@
   </div>
 </div>
 
+<div *ngIf="activeTab === 'loading'" class="pt-16 pb-16 px-4 max-w-3xl mx-auto text-center">
+    <div class="flex justify-center items-center gap-2 text-gray-500">
+        <!-- Spinner Icon (Tailwind Heroicon style) -->
+        <svg class="animate-spin h-5 w-5 text-blue-500" xmlns="http://www.w3.org/2000/svg"
+             fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10"
+                    stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+        </svg>
+        <span class="text-lg">Loading, please wait...</span>
+    </div>
+</div>
+
 <nav
+        *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess' && activeTab !== 'loading'"
   class="inline-flex rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-gray-400 ml-5"
   aria-label="Breadcrumb"
 >
@@ -118,7 +133,8 @@
   </ol>
 </nav>
 
-<div class="flex items-center justify-center">
+<div *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess'"
+     class="flex items-center justify-center">
   <div
     class="flex gap-6 md:h-[70vh] md:w-3/4 flex-col md:flex-row p-4 rounded-xl text-white"
   >
@@ -274,7 +290,7 @@
                 </button>
               </td>
             </tr>
-            
+
           </tbody>
         </table>
       </div>
@@ -367,7 +383,7 @@
                   <g>
                     <polygon
                       style="fill: #ff9500"
-                      points="192,192 112,192 112,176 192,176 192,160 112,160 112,136 96,136 96,232 112,232 112,208 
+                      points="192,192 112,192 112,176 192,176 192,160 112,160 112,136 96,136 96,232 112,232 112,208
 			192,208 		"
                     />
                   </g>
@@ -461,7 +477,7 @@
           </button>
         </div>
       </div>
-    
+
   -->
     </div>
     <!-- Form. Warnung! Farben noch nicht angepasst -->
@@ -758,7 +774,7 @@
           class="flex justify-between items-center text-white font-semibold text-base mb-4"
         >
           <span>Total</span>
-          <span>€ 300</span>
+          <span>€ {{price | number:'1.2-2'}}</span>
         </div>
         <button
           class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2"
@@ -770,6 +786,7 @@
 
         <button
           class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2"
+          (click)="onReserve()"
         >
           Reserve Tickets
         </button>
@@ -777,9 +794,95 @@
     </div>
   </div>
 </div>
+<div *ngIf="activeTab === 'paymentSuccess'"
+     class="pt-16 pb-16 px-4 max-w-3xl mx-auto justify-center text-center align-items-center relative top-0 rounded-md shadow"
+     style="background-color: var(--color-layer-2);">
+
+    <h2 class="text-4xl font-extrabold dark:text-green-500">Payment successful!</h2>
+
+    <p class="my-4 text-lg text-gray-500">
+        You can see an overview of your order in the "My Tickets" section of your profile.
+    </p>
+
+    <p class="my-4 text-lg text-gray-500">
+        Ticket-codes of bought tickets:
+    </p>
+
+    <!-- Inner box with background -->
+    <div class="max-h-64 max-w-100 overflow-y-auto rounded-md shadow border-none mx-auto mb-4 p-2"
+         style="background-color: var(--color-layer-2);">
+        <table class="w-full text-sm text-left text-gray-400" style="background-color: var(--color-layer-2);">
+            <tbody>
+            <tr *ngFor="let uuid of uuids"
+                class="border-none last:border-none">
+                <td class="px-4 py-2 text-center" style="color: inherit;">{{ uuid }}</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Button -->
+    <button class="my-6 max-w-100 w-full mx-auto flex items-center justify-center gap-2 px-4 py-3 text-white bg-blue-500 hover:bg-blue-600 rounded-md transition"
+            (click)="router.navigate(['/'])">
+        <!-- Heroicon: Home -->
+        <svg xmlns="http://www.w3.org/2000/svg"
+             fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+             stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M3 12l9-9 9 9M4.5 10.5v9a.75.75 0 00.75.75H9.75a.75.75 0 00.75-.75V15a.75.75 0 01.75-.75h1.5a.75.75 0 01.75.75v4.5a.75.75 0 00.75.75h4.5a.75.75 0 00.75-.75v-9"/>
+        </svg>
+        Back to the homepage
+    </button>
+</div>
+
+<div *ngIf="activeTab === 'reservationSuccess'"
+     class="pt-16 pb-16 px-4 max-w-3xl mx-auto justify-center text-center align-items-center relative top-0 rounded-md shadow"
+     style="background-color: var(--color-layer-2);">
+
+    <h2 class="text-4xl font-extrabold dark:text-green-500">Reservation successful!</h2>
+
+    <p class="my-4 text-lg text-gray-500">
+        Tickets are reserved until 30 minutes before the performance starts.
+    </p>
+    <p class="my-4 text-lg text-gray-500">
+        You can either pay your reserved tickets in the "My Tickets" section under your profile or at the register of the venue.
+    </p>
+
+    <p class="my-4 text-lg text-gray-500">
+        Ticket-codes of reserved tickets:
+    </p>
+
+    <!-- Inner box with background -->
+    <div class="max-h-64 max-w-100 overflow-y-auto rounded-md shadow border-none mx-auto mb-4 p-2"
+         style="background-color: var(--color-layer-2);">
+        <table class="w-full text-sm text-left text-gray-400" style="background-color: var(--color-layer-2);">
+            <tbody>
+            <tr *ngFor="let uuid of uuids"
+                class="border-none last:border-none">
+                <td class="px-4 py-2 text-center" style="color: inherit;">{{ uuid }}</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Button -->
+    <button class="my-6 max-w-100 w-full mx-auto flex items-center justify-center gap-2 px-4 py-3 text-white bg-blue-500 hover:bg-blue-600 rounded-md transition"
+            (click)="router.navigate(['/'])">
+        <!-- Heroicon: Home -->
+        <svg xmlns="http://www.w3.org/2000/svg"
+             fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+             stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M3 12l9-9 9 9M4.5 10.5v9a.75.75 0 00.75.75H9.75a.75.75 0 00.75-.75V15a.75.75 0 01.75-.75h1.5a.75.75 0 01.75.75v4.5a.75.75 0 00.75.75h4.5a.75.75 0 00.75-.75v-9"/>
+        </svg>
+        Back to the homepage
+    </button>
+</div>
+
 <!-- Bottom Section mobile -->
 <div
   class="md:hidden sticky bottom-0 z-50 bg-black p-4 rounded-t-xl shadow flex flex-col"
+  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess'"
 >
   <div
     class="flex justify-start items-center text-white font-semibold text-base gap-2"
@@ -791,14 +894,15 @@
   <!-- Main Buttons -->
   <button
     class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2"
-  >
+    (click)="this.buyTickets()">
     <span class="material-symbols-outlined">payments</span>
     Buy Tickets (3)
   </button>
 
   <button
     class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2"
-  >
+    (click)="this.onReserve()">
     Reserve Tickets
   </button>
 </div>
+

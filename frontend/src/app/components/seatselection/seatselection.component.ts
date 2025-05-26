@@ -282,19 +282,9 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    const ticketsForReservation = mapTicketsToCreateDtos(toCreate, true);
-    const toReserve: ReserveTicketDto = {
-      createTicketDtos: ticketsForReservation,
-    };
-
-    this.ticketService.reserveTickets(toReserve).subscribe({
-      next: () => {
-        this.notification.success("Reservation successful");
-      },
-      error: () => {
-        this.notification.error("Reservation failed");
-      }
-    });
+    sessionStorage.setItem('tickets', JSON.stringify(toCreate));
+    sessionStorage.setItem('type', 'reserve');
+    this.router.navigate(['/checkout']);
   }
 
   ngAfterViewInit(): void {
@@ -512,7 +502,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       if (this.standingSeats.length > 0) {
         standingArea.classList.add('standing-area-block');
         standingArea.className = 'bg-gray-500 h-12 w-full rounded cursor-pointer flex items-center justify-center text-white';
-        standingArea.textContent = "Standing Area";
+        standingArea.textContent = `Standing Area (Tickets left: ${this.standingSeats.length})`;
         standingArea.dataset.id = 'standing-area';
         standingArea.addEventListener('click', () => this.onStandingClick());
       } else {
@@ -534,7 +524,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
     if (this.standingSeats.length > 0) {
       standingArea.className = 'bg-gray-500 h-12 w-full rounded cursor-pointer flex items-center justify-center text-white';
-      standingArea.textContent = `Standing Area`;
+      standingArea.textContent = `Standing Area (Tickets left: ${this.standingSeats.length})`;
     } else {
       standingArea.className = 'bg-gray-700 h-12 w-full rounded flex items-center justify-center text-white';
       standingArea.textContent = 'Standing Area Sold out';
@@ -561,6 +551,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
         console.log("Error, creating tickets failed")
       } else {
         sessionStorage.setItem('tickets', JSON.stringify(toCreate));
+        sessionStorage.setItem('type', 'pay');
         this.router.navigate(['/checkout']);
       }
     } else {
