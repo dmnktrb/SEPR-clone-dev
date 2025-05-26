@@ -81,7 +81,7 @@ public class ApplicationUserEndpointIntegrationTest {
             .withTitle("Example")
             .withText("Example Text")
             .withSummary("Example Summary")
-            .withPublishedAt(LocalDateTime.of(2000,01,01, 00, 00))
+            .withPublishedAt(LocalDateTime.of(2000, 01, 01, 00, 00))
             .build();
 
         newsPageRepository.save(news);
@@ -108,7 +108,7 @@ public class ApplicationUserEndpointIntegrationTest {
             .withTitle("Example")
             .withText("Example Text")
             .withSummary("Example Summary")
-            .withPublishedAt(LocalDateTime.of(2000,01,01, 00, 00))
+            .withPublishedAt(LocalDateTime.of(2000, 01, 01, 00, 00))
             .build();
 
         newsPageRepository.save(news);
@@ -121,7 +121,7 @@ public class ApplicationUserEndpointIntegrationTest {
         MockHttpServletResponse response = mvcResult.getResponse();
 
         Assertions.assertAll(
-            () ->  Assertions.assertEquals(404, response.getStatus()),
+            () -> Assertions.assertEquals(404, response.getStatus()),
             () -> Assertions.assertTrue(response.getContentAsString().contains("Could not find the user with the email address wrongEmail@email.com"))
         );
     }
@@ -137,64 +137,60 @@ public class ApplicationUserEndpointIntegrationTest {
         MockHttpServletResponse response = mvcResult.getResponse();
 
         Assertions.assertAll(
-            () ->  Assertions.assertEquals(404, response.getStatus()),
+            () -> Assertions.assertEquals(404, response.getStatus()),
             () -> Assertions.assertTrue(response.getContentAsString().contains("Could not find newsPage with id -100"))
         );
     }
 
-//    @Test
-//    public void whenGetUserDataWithValidAuth_thenReturnUserData() throws Exception {
-//        String responseContent = mockMvc.perform(get(APPLICATIONUSER_BASE_URI + "/userData")
-//                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER, USER_ROLES)))
-//            .andReturn()
-//            .getResponse()
-//            .getContentAsString();
-//
-//        var userData = objectMapper.readValue(responseContent, at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto.class);
-//
-//        Assertions.assertAll(
-//            () -> Assertions.assertEquals("Lorem", userData.firstName()),
-//            () -> Assertions.assertEquals("Ipsum", userData.lastName()),
-//            () -> Assertions.assertEquals(EXAMPLE_MAIL, userData.email())
-//        );
-//    }
+    @Test
+    public void whenGetUserDataWithValidAuth_thenReturnUserData() throws Exception {
+        String responseContent = mockMvc.perform(get(APPLICATIONUSER_BASE_URI + "/userData")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(EXAMPLE_MAIL, USER_ROLES)))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
 
-//    @Test
-//    void whenUpdateUserDataWithValidData_thenReturns201() throws Exception {
-//        UserUpdateDto updateDto = new UserUpdateDto(
-//            "Maximilian",
-//            "Mustermann",
-//            "Vienna",
-//            "Hauptstrasse",
-//            "15",
-//            1010,
-//            "Austria"
-//        );
-//
-//        String requestJson = objectMapper.writeValueAsString(updateDto);
-//
-//        mockMvc.perform(put(APPLICATIONUSER_BASE_URI + "/updateData")
-//                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER, USER_ROLES))
-//                .contentType(MediaType.APPLICATION_JSON)
-//                .content(requestJson))
-//            .andExpect(status().isCreated());
-//
-//        ApplicationUser updatedUser = userRepository.findUserByEmail(EXAMPLE_MAIL);
-//
-//        Assertions.assertAll(
-//            () -> Assertions.assertEquals("Maximilian", updatedUser.getFirstName()),
-//            () -> Assertions.assertEquals("Mustermann", updatedUser.getLastName()),
-//            () -> Assertions.assertEquals("Vienna", updatedUser.getCity()),
-//            () -> Assertions.assertEquals("Hauptstrasse", updatedUser.getStreet()),
-//            () -> Assertions.assertEquals("15", updatedUser.getHouseNr()),
-//            () -> Assertions.assertEquals(1010, updatedUser.getZipCode()),
-//            () -> Assertions.assertEquals("Austria", updatedUser.getCountry())
-//        );
-//    }
+        var userData = objectMapper.readValue(responseContent, at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto.class);
 
+        Assertions.assertAll(
+            () -> Assertions.assertEquals("Lorem", userData.firstName()),
+            () -> Assertions.assertEquals("Ipsum", userData.lastName()),
+            () -> Assertions.assertEquals(EXAMPLE_MAIL, userData.email())
+        );
+    }
 
+    @Test
+    void whenUpdateUserDataWithValidData_thenReturns201() throws Exception {
+        UserUpdateDto updateDto = new UserUpdateDto(
+            "Maximilian",
+            "Mustermann",
+            "Vienna",
+            "Hauptstrasse",
+            "15",
+            1010,
+            "Austria"
+        );
 
+        String requestJson = objectMapper.writeValueAsString(updateDto);
 
+        mockMvc.perform(put(APPLICATIONUSER_BASE_URI + "/updateData")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(EXAMPLE_MAIL, USER_ROLES))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestJson))
+            .andExpect(status().isOk());
+
+        ApplicationUser updatedUser = userRepository.findUserByEmail(EXAMPLE_MAIL);
+
+        Assertions.assertAll(
+            () -> Assertions.assertEquals("Maximilian", updatedUser.getFirstName()),
+            () -> Assertions.assertEquals("Mustermann", updatedUser.getLastName()),
+            () -> Assertions.assertEquals("Vienna", updatedUser.getCity()),
+            () -> Assertions.assertEquals("Hauptstrasse", updatedUser.getStreet()),
+            () -> Assertions.assertEquals("15", updatedUser.getHouseNr()),
+            () -> Assertions.assertEquals(1010, updatedUser.getZipCode()),
+            () -> Assertions.assertEquals("Austria", updatedUser.getCountry())
+        );
+    }
 
 
 }
