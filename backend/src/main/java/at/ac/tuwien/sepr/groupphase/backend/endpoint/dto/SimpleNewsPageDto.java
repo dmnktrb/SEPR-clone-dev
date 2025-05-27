@@ -1,7 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.List;
 
 public class SimpleNewsPageDto {
 
@@ -14,12 +18,50 @@ public class SimpleNewsPageDto {
 
     private String summary;
 
+    private boolean isDraft;
+
+    private List<Image> images;
+
+    private Long[] eventIds;
+
+    public boolean isDraft() {
+        return isDraft;
+    }
+
+    public void setDraft(boolean isDraft) {
+        this.isDraft = isDraft;
+    }
+
+    public Long[] getEventIds() {
+        return eventIds;
+    }
+
+    public void setEventIds(Long[] eventIds) {
+        this.eventIds = eventIds;
+    }
+
+    public void setImages(List<Image> images) {
+        this.images = images;
+    }
+
+    public List<Image> getImages() {
+        return images;
+    }
+
     public Long getId() {
         return id;
     }
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public boolean getIsDraft() {
+        return isDraft;
+    }
+
+    public void setIsDraft(boolean isDraft) {
+        this.isDraft = isDraft;
     }
 
     public LocalDateTime getPublishedAt() {
@@ -57,12 +99,13 @@ public class SimpleNewsPageDto {
         return Objects.equals(id, that.id)
             && Objects.equals(publishedAt, that.publishedAt)
             && Objects.equals(title, that.title)
-            && Objects.equals(summary, that.summary);
+            && Objects.equals(summary, that.summary)
+            && Objects.equals(isDraft, that.isDraft);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, publishedAt, title, summary);
+        return Objects.hash(id, publishedAt, title, summary, isDraft);
     }
 
     @Override
@@ -72,6 +115,7 @@ public class SimpleNewsPageDto {
             + ", publishedAt=" + publishedAt
             + ", title='" + title + '\''
             + ", summary='" + summary + '\''
+            + ", isDraft=" + isDraft + '\''
             + '}';
     }
 
@@ -81,6 +125,7 @@ public class SimpleNewsPageDto {
         private LocalDateTime publishedAt;
         private String title;
         private String summary;
+        private boolean isDraft;
 
         private SimpleNewsPageDtoBuilder() {
         }
@@ -109,12 +154,18 @@ public class SimpleNewsPageDto {
             return this;
         }
 
+        public SimpleNewsPageDtoBuilder withIsDraft(boolean isDraft) {
+            this.isDraft = isDraft;
+            return this;
+        }
+
         public SimpleNewsPageDto build() {
             SimpleNewsPageDto simpleNewsPageDto = new SimpleNewsPageDto();
             simpleNewsPageDto.setId(id);
             simpleNewsPageDto.setPublishedAt(publishedAt);
             simpleNewsPageDto.setTitle(title);
             simpleNewsPageDto.setSummary(summary);
+            simpleNewsPageDto.setIsDraft(isDraft);
             return simpleNewsPageDto;
         }
     }

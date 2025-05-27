@@ -21,6 +21,21 @@ spring:
     # is disabled since it breaks the principle of least astonishment and leads to bad performance. To learn more,
     # follow this link: https://bit.ly/2LaX9ku
     open-in-view: false
+    properties:
+      hibernate.dialect: org.hibernate.dialect.H2Dialect
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ticketline.officialcontact@gmail.com
+    password: cgmp iqim qeqa iutz
+    protocol: smtp
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+    default-encoding: UTF-8
+
+
 
 security:
   auth:
@@ -37,7 +52,7 @@ security:
 
 management:
   server:
-    port: 8081
+    port: 8080
   endpoint:
     shutdown:
       enabled: true

@@ -1,9 +1,30 @@
-<app-header></app-header>
+<body class="color text-white min-h-screen flex flex-col justify-between">
+  <ng-container [ngSwitch]="layoutType">
 
 
+    <ng-container *ngSwitchCase="'middle'">
+      <app-header class="p-4 mb-6"></app-header>
 
-<div class="container">
-  <router-outlet></router-outlet>
-</div>
+      <main class="py-10">
+        <router-outlet></router-outlet>
+      </main>
+    </ng-container>
 
-<app-footer></app-footer>
+    <ng-container *ngSwitchCase="'default'">
+      <div class="flex flex-col overflow-x-hidden">
+        <app-header class="p-4 mb-8"></app-header>
+
+        <main class="py-10">
+          <router-outlet></router-outlet>
+        </main>
+      </div>
+    </ng-container>
+
+  </ng-container>
+
+  <app-confirmation-modal *ngIf="modalVisible" [title]="modalData.title" [message]="modalData.message"
+    [confirmText]="modalData.confirmText" [cancelText]="modalData.cancelText" [confirmColor]="modalData.confirmColor"
+    (confirmed)="handleModalResult($event)"></app-confirmation-modal>
+
+  <app-footer class="pt-0"></app-footer>
+</body>

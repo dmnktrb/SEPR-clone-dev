@@ -2,9 +2,13 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,10 +17,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -25,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
@@ -38,6 +45,9 @@ public class UserServiceUnitTest {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private NewsPageRepository newsPageRepository;
 
     private final String email = "test@example.com";
     private final String rawPassword = "securePassword123";
@@ -194,7 +204,7 @@ public class UserServiceUnitTest {
             .withPassword(pw)
             .withConfirmPassword(pw)
             .withStreet("Main Street")
-            .withHouseNr(10)
+            .withHouseNr("10")
             .withCountry("Germany")
             .withZipCode(1010)
             .build();
@@ -223,7 +233,7 @@ public class UserServiceUnitTest {
             .withPassword(rawPassword)
             .withConfirmPassword(rawPassword)
             .withStreet("Main Street")
-            .withHouseNr(10)
+            .withHouseNr("10")
             .withCountry("Germany")
             .withZipCode(1010)
             .build();
@@ -245,7 +255,7 @@ public class UserServiceUnitTest {
             .withPassword("Password1")
             .withConfirmPassword("Password12")
             .withStreet("Main Street")
-            .withHouseNr(10)
+            .withHouseNr("10")
             .withCountry("Germany")
             .withZipCode(1010)
             .build();
@@ -253,5 +263,106 @@ public class UserServiceUnitTest {
         assertThrows(ValidationException.class, () -> {
             userService.registration(invalidDto);
         });
+    }
+
+    @Test
+    public void markNewsPageAsRead_withValidData_marksNewsAsRead() {
+        NewsPage news = new NewsPage.NewsPageBuilder()
+            .withPublishedAt(LocalDateTime.of(2025, 5, 10, 14, 30))
+            .withTitle("Example Title")
+            .withSummary("Example Summary")
+            .withText("Example text")
+            .build();
+
+        newsPageRepository.save(news);
+
+        NewsPage toMarkAsRead = newsPageRepository.findNewsPageById(news.getId());
+        userService.markNewsPageAsRead(toMarkAsRead.getId(), email);
+
+        ApplicationUser user = userRepository.findUserByEmail(email);
+        List<NewsPage> readNews = user.getReadNews();
+
+        assertAll(
+            () -> assertFalse(readNews.isEmpty()),
+            () -> assertTrue(readNews.contains(toMarkAsRead))
+        );
+    }
+
+    @Test
+    public void markNewsPageAsRead_withNotValidNewsPage_throwsNotFoundException() {
+        ApplicationUser user = userRepository.findUserByEmail(email);
+
+        assertThrows(NotFoundException.class, () -> {
+            userService.markNewsPageAsRead(-100, user.getEmail());
+        });
+    }
+
+    @Test
+    public void markNewsPageAsRead_withNotValidUser_throwsUsernameNotFoundException() {
+        NewsPage news = new NewsPage.NewsPageBuilder()
+            .withPublishedAt(LocalDateTime.of(2025, 5, 10, 14, 30))
+            .withTitle("Example Title")
+            .withSummary("Example Summary")
+            .withText("Example text")
+            .build();
+
+        newsPageRepository.save(news);
+
+        assertThrows(UsernameNotFoundException.class, () -> {
+            userService.markNewsPageAsRead(news.getId(),"invalidEmail@email.at");
+        });
+    }
+
+
+    @Test
+    public void updateUserData_withValidDto_updatesUserDataCorrectly() throws ValidationException {
+        UserUpdateDto dto = new UserUpdateDto(
+            "NewFirst", "NewLast", "Vienna", "Street", "10", 1020, "Austria"
+        );
+
+        userService.updateUserData(email, dto);
+
+        ApplicationUser updatedUser = userRepository.findUserByEmail(email);
+
+        assertAll(
+            () -> assertEquals("NewFirst", updatedUser.getFirstName()),
+            () -> assertEquals("NewLast", updatedUser.getLastName()),
+            () -> assertEquals("Vienna", updatedUser.getCity()),
+            () -> assertEquals("Street", updatedUser.getStreet()),
+            () -> assertEquals("10", updatedUser.getHouseNr()),
+            () -> assertEquals(1020, updatedUser.getZipCode()),
+            () -> assertEquals("Austria", updatedUser.getCountry())
+        );
+    }
+
+    @Test
+    public void updateUserData_withInvalidCountry_updatesUserDataCorrectly() throws ValidationException {
+        UserUpdateDto dto = new UserUpdateDto(
+            "NewFirst", "NewLast", "Vienna", "Street", "10", 1020, "Atlantis"
+        );
+
+        assertThrows(ValidationException.class, () -> userService.updateUserData(email, dto));
+    }
+
+    @Test
+    public void updateUserData_withNullFields_doesNotChangeThoseFields() throws ValidationException {
+        ApplicationUser originalUser = userRepository.findUserByEmail(email);
+
+        UserUpdateDto dto = new UserUpdateDto(
+            null, null, "NewCity", null, null, 9999, "Austria"
+        );
+
+        userService.updateUserData(email, dto);
+        ApplicationUser updatedUser = userRepository.findUserByEmail(email);
+
+        assertAll(
+            () -> assertEquals(originalUser.getFirstName(), updatedUser.getFirstName()),
+            () -> assertEquals(originalUser.getLastName(), updatedUser.getLastName()),
+            () -> assertEquals("NewCity", updatedUser.getCity()),
+            () -> assertEquals(originalUser.getStreet(), updatedUser.getStreet()),
+            () -> assertEquals(originalUser.getHouseNr(), updatedUser.getHouseNr()),
+            () -> assertEquals(9999, updatedUser.getZipCode()),
+            () -> assertEquals("Austria", updatedUser.getCountry())
+        );
     }
 }

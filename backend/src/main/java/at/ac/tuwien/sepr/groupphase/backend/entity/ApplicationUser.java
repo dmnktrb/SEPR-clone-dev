@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -40,6 +41,7 @@ public class ApplicationUser {
     @Column(nullable = false, length = 100)
     private String lastName;
 
+
     /**
      * The unique email of a user.
      */
@@ -57,6 +59,13 @@ public class ApplicationUser {
      */
     private int loyaltyPoints;
 
+
+    /**
+     * The city a user lives in represented as a string.
+     */
+    @Column(nullable = true, length = 100)
+    private String city;
+
     /**
      * The street a user lives in represented as a string.
      */
@@ -67,13 +76,14 @@ public class ApplicationUser {
      * The house number of the users place of residence.
      */
     @Column(nullable = true)
-    private Integer houseNr;
+    private String houseNr;
 
     /**
      * The zip code of the users place of residence.
      */
     @Column(nullable = true)
     private Integer zipCode;
+
 
     /**
      * The country of the users place of residence.
@@ -97,7 +107,7 @@ public class ApplicationUser {
     /**
      * A list of all newsPages that this user has read.
      */
-    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
+    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH}, fetch = FetchType.EAGER)
     @JoinTable(
         name = "user_read_news",
         joinColumns = @JoinColumn(name = "user_id"),
@@ -164,6 +174,14 @@ public class ApplicationUser {
         this.loyaltyPoints = loyaltyPoints;
     }
 
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
     public String getStreet() {
         return street;
     }
@@ -172,11 +190,11 @@ public class ApplicationUser {
         this.street = street;
     }
 
-    public Integer getHouseNr() {
+    public String getHouseNr() {
         return houseNr;
     }
 
-    public void setHouseNr(Integer houseNr) {
+    public void setHouseNr(String houseNr) {
         this.houseNr = houseNr;
     }
 
@@ -245,6 +263,7 @@ public class ApplicationUser {
             + ", email='" + email + '\''
             + ", password='" + "[PROTECTED]" + '\''
             + ", loyaltyPoints=" + loyaltyPoints
+            + ", city='" + city + '\''
             + ", street='" + street + '\''
             + ", houseNr=" + houseNr
             + ", zipCode=" + zipCode
@@ -284,8 +303,9 @@ public class ApplicationUser {
         private String email;
         private String password;
         private int loyaltyPoints;
+        private String city;
         private String street;
-        private Integer houseNr;
+        private String houseNr;
         private Integer zipCode;
         private String country;
         private int failedLoginAttempts;
@@ -293,6 +313,10 @@ public class ApplicationUser {
         private boolean banned;
         private List<NewsPage> readNews;
         private Order cart;
+
+        public  static Builder anApplicationUser() {
+            return new Builder();
+        }
 
         public Builder withId(Long id) {
             this.id = id;
@@ -324,12 +348,17 @@ public class ApplicationUser {
             return this;
         }
 
+        public Builder withCity(String city) {
+            this.city = city;
+            return this;
+        }
+
         public Builder withStreet(String street) {
             this.street = street;
             return this;
         }
 
-        public Builder withHouseNr(Integer houseNr) {
+        public Builder withHouseNr(String houseNr) {
             this.houseNr = houseNr;
             return this;
         }
@@ -378,6 +407,7 @@ public class ApplicationUser {
             user.email = this.email;
             user.password = this.password;
             user.loyaltyPoints = this.loyaltyPoints;
+            user.city = this.city;
             user.street = this.street;
             user.houseNr = this.houseNr;
             user.zipCode = this.zipCode;

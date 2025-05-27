@@ -2,10 +2,15 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.CustomUserDetails;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
@@ -22,7 +27,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -30,23 +34,33 @@ public class CustomUserDetailService implements ApplicationUserService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final ApplicationUserRepository userRepository;
+    private final ApplicationUserMapper userMapper;
     private final RegistrationValidator registrationValidator;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
+    private final NewsPageRepository newsPageRepository;
 
     @Autowired
-    public CustomUserDetailService(ApplicationUserRepository userRepository, RegistrationValidator registrationValidator, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer) {
+    public CustomUserDetailService(
+        ApplicationUserRepository userRepository,
+        ApplicationUserMapper applicationUserMapper,
+        RegistrationValidator registrationValidator,
+        PasswordEncoder passwordEncoder,
+        JwtTokenizer jwtTokenizer,
+        NewsPageRepository newsPageRepository) {
         this.userRepository = userRepository;
+        this.userMapper = applicationUserMapper;
         this.registrationValidator = registrationValidator;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
+        this.newsPageRepository = newsPageRepository;
     }
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         LOGGER.info("Load all user by email {}", email);
         try {
-            at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser applicationUser = findApplicationUserByEmail(email);
+            ApplicationUser applicationUser = findApplicationUserByEmail(email);
 
             return new CustomUserDetails(applicationUser);
         } catch (NotFoundException e) {
@@ -55,10 +69,11 @@ public class CustomUserDetailService implements ApplicationUserService {
     }
 
     @Override
-    public at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser findApplicationUserByEmail(String email) {
+    public ApplicationUser findApplicationUserByEmail(String email) {
         LOGGER.info("Find application user by email {}", email);
-        at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser applicationUser = userRepository.findUserByEmail(email);
+        ApplicationUser applicationUser = userRepository.findUserByEmail(email);
         if (applicationUser != null) {
+
             return applicationUser;
         }
         throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
@@ -109,27 +124,65 @@ public class CustomUserDetailService implements ApplicationUserService {
 
         boolean existsUserWithMail = userRepository.existsByEmailIgnoreCase(userRegistrationDto.email());
         if (!existsUserWithMail) {
-            String rawPw = userRegistrationDto.password();
-            ApplicationUser newUser = new ApplicationUser.Builder()
-                .withFirstName(userRegistrationDto.firstName())
-                .withLastName(userRegistrationDto.lastName())
-                .withEmail(userRegistrationDto.email())
-                .withPassword(passwordEncoder.encode(userRegistrationDto.password()))
-                .withLoyaltyPoints(0)
-                .withAdmin(false)
-                .withBanned(false)
-                .withStreet(userRegistrationDto.street())
-                .withHouseNr(userRegistrationDto.houseNr())
-                .withZipCode(userRegistrationDto.zipCode())
-                .withCountry(userRegistrationDto.country())
-                .withReadNews(new ArrayList<>())
-                .withCart(null)
-                .build();
-
-            newUser = userRepository.save(newUser);
-            return login(UserLoginDto.UserLoginDtoBuilder.anUserLoginDto().withEmail(newUser.getEmail()).withPassword(rawPw).build());
+            ApplicationUser newUser = userMapper.userRegistrationDtoToApplicationUser(userRegistrationDto);
+            newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
+            userRepository.save(newUser);
+            return login(userMapper.userRegistrationDtoToUserLoginDto(userRegistrationDto));
         }
         throw new AuthenticationServiceException("Email is already used, choose another one");
+    }
+
+    public void updateUserData(String email, UserUpdateDto userUpdateDto) throws ValidationException {
+        LOGGER.trace("updating profile({})", userUpdateDto);
+        ApplicationUser user = userRepository.findUserByEmail(email);
+
+        registrationValidator.validateForUpdatingProfile(userUpdateDto);
+
+        if (user == null) {
+            throw new NotFoundException("User with email " + email + " not found");
+        }
+
+        if (userUpdateDto.firstName() != null) {
+            user.setFirstName(userUpdateDto.firstName());
+        }
+        if (userUpdateDto.lastName() != null) {
+            user.setLastName(userUpdateDto.lastName());
+        }
+        if (userUpdateDto.city() != null) {
+            user.setCity(userUpdateDto.city());
+        }
+        if (userUpdateDto.street() != null) {
+            user.setStreet(userUpdateDto.street());
+        }
+        if (userUpdateDto.houseNr() != null) {
+            user.setHouseNr(userUpdateDto.houseNr());
+        }
+        if (userUpdateDto.zipCode() != null) {
+            user.setZipCode(userUpdateDto.zipCode());
+        }
+        if (userUpdateDto.country() != null) {
+            user.setCountry(userUpdateDto.country());
+        }
+        userRepository.save(user);
+    }
+
+
+    @Override
+    public void markNewsPageAsRead(long newsPageId, String email) {
+        NewsPage read = newsPageRepository.findNewsPageById(newsPageId);
+        if (read != null) {
+            ApplicationUser user = userRepository.findUserByEmail(email);
+            if (user != null) {
+                List<NewsPage> readNews = user.getReadNews();
+                readNews.add(read);
+                user.setReadNews(readNews);
+                userRepository.save(user);
+            } else {
+                throw new UsernameNotFoundException(String.format("Could not find the user with the email address %s", email));
+            }
+        } else {
+            throw new NotFoundException(String.format("Could not find newsPage with id %s", newsPageId));
+        }
     }
 
     private void resetFailedAttempts(ApplicationUser user) {

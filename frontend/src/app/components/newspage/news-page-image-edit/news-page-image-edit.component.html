@@ -1,0 +1,71 @@
+<div *ngIf="error" class="bg-red-600 text-white px-4 py-3 mt-10 rounded relative" role="alert">
+  <strong class="font-bold">Error! </strong> {{ errorMessage }}
+  <button type="button" (click)="vanishError()" class="absolute top-2 right-2 text-white hover:text-gray-200">
+    &times;
+  </button>
+</div>
+
+<div class="relative flex items-center justify-center min-h-screen bg-[#302e53] rounded max-w-4xl mx-auto mt-10">
+
+  <!-- Cancel Button (Top-Left) -->
+  <button
+    (click)="cancelChanges()"
+    class="absolute top-4 left-4 bg-gray-600 hover:bg-gray-800 rounded text-white text-base font-semibold px-4 py-2 shadow z-20 mx-5">
+    Cancel
+  </button>
+
+  <!-- Save Button (Top-Right) -->
+  <button
+    (click)="saveChangedImages()"
+    class="absolute top-4 right-4 bg-green-700 hover:bg-green-900 rounded text-white text-base font-semibold px-4 py-2 shadow z-20 mx-5">
+    Save
+  </button>
+
+  <!-- Content -->
+  <div class="relative w-full max-w-3xl p-4 pt-20 flex flex-col items-center gap-6">
+
+      <div *ngIf="imageList.length > 0" class="relative w-full max-w-md">
+
+        <ng-container *ngFor="let image of imageList.slice(0); let i = index">
+          <div class="relative w-full max-w-md flex justify-center">
+            <img
+              [src]="image.url"
+              class="w-full h-auto rounded shadow object-contain"
+            />
+            <button
+              (click)="markImageForRemoval(i)"
+              class="absolute top-2 right-2 bg-red-600 text-white rounded w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-red-700 shadow-lg transition"
+              title="Remove Image">
+              ✕
+            </button>
+          </div>
+        </ng-container>
+
+      </div>
+
+      <div *ngIf="imageList.length === 0" class="w-full max-w-md">
+        <div class="relative w-full rounded overflow-hidden shadow">
+          <span>No Images selected</span>
+        </div>
+      </div>
+
+      <div class="w-full mt-6">
+        <label for="inputImage" class="block text-sm font-medium text-white mb-2">Add images</label>
+        <label
+          for="inputImage"
+          class="inline-block cursor-pointer px-4 py-2 bg-blue-600 text-white font-semibold rounded-md shadow hover:bg-blue-700 transition"
+        >
+          Choose Image
+        </label>
+        <input
+          type="file"
+          id="inputImage"
+          (change)="addNewImageToNewsPage($event)"
+          class="hidden"
+        />
+      </div>
+
+
+    </div>
+
+</div>

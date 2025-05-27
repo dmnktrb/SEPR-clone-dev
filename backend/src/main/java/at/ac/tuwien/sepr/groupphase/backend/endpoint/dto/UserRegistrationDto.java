@@ -1,11 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 /**
  * Data Transfer Object for user registration implemented as a record.
@@ -31,16 +31,16 @@ public record UserRegistrationDto(
     @NotBlank(message = "Password confirmation is required")
     String confirmPassword,
 
-    // Optional address fields
-    String street,
-    @Positive(message = "House number must be positive")
-    @Max(value = 9999, message = "House number cannot exceed 9999")
-    Integer houseNr,
+    String city,
 
-    @Pattern(
-        regexp = "^\\d{4,5}$", // Covers 4-5 digit ZIPs (e.g., Austria: 4, US: 5)
-        message = "ZIP code must be 4 or 5 digits"
-    )
+    String street,
+
+    @Nullable
+    @Pattern(regexp = "^$|^[0-9]{1,5}([a-zA-Z]{0,2})?([/\\- ][0-9a-zA-Z]{1,4})?$",
+        message = "Invalid house number format")
+    String houseNr,
+
+    @Max(value = 99999, message = "Zip code must be at most 99999")
     Integer zipCode,
 
     @Size(max = 100, message = "Country cannot exceed 100 characters")
@@ -57,6 +57,7 @@ public record UserRegistrationDto(
             + ", email='" + email + '\''
             + ", password='[PROTECTED]'"
             + ", confirmPassword='[PROTECTED]'"
+            + ", city='" + city + '\''
             + ", street='" + street + '\''
             + ", houseNr=" + houseNr
             + ", zipCode=" + zipCode
@@ -74,8 +75,9 @@ public record UserRegistrationDto(
         private String email;
         private String password;
         private String confirmPassword;
+        private String city;
         private String street;
-        private Integer houseNr;
+        private String houseNr;
         private Integer zipCode;
         private String country;
 
@@ -107,12 +109,18 @@ public record UserRegistrationDto(
             return this;
         }
 
+
+        public UserRegistrationDtoBuilder withCity(String city) {
+            this.city = city;
+            return this;
+        }
+
         public UserRegistrationDtoBuilder withStreet(String street) {
             this.street = street;
             return this;
         }
 
-        public UserRegistrationDtoBuilder withHouseNr(Integer houseNr) {
+        public UserRegistrationDtoBuilder withHouseNr(String houseNr) {
             this.houseNr = houseNr;
             return this;
         }
@@ -134,6 +142,7 @@ public record UserRegistrationDto(
                 email,
                 password,
                 confirmPassword,
+                city,
                 street,
                 houseNr,
                 zipCode,

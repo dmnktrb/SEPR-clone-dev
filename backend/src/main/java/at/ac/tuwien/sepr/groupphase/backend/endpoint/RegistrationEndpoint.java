@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
+import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -10,7 +11,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
+import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
+import com.lowagie.text.DocumentException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -30,9 +33,11 @@ public class RegistrationEndpoint {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final ApplicationUserService userService;
+    private final EmailService emailService;
 
-    public RegistrationEndpoint(ApplicationUserService userService) {
+    public RegistrationEndpoint(ApplicationUserService userService, EmailService emailService) {
         this.userService = userService;
+        this.emailService = emailService;
     }
 
     @PermitAll
@@ -55,9 +60,12 @@ public class RegistrationEndpoint {
         @Valid @RequestBody UserRegistrationDto userRegistrationDto) throws ValidationException {
         LOGGER.info("UserRegistrationDTO: {}", userRegistrationDto);
         try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(userService.registration(userRegistrationDto));
-        } catch (AuthenticationServiceException e) {
+            String token = userService.registration(userRegistrationDto);
+            emailService.sendRegistrationEmailAsHtml(userRegistrationDto.email(), "Welcome to Ticketline", userRegistrationDto.firstName() + " " + userRegistrationDto.lastName());
+            return ResponseEntity.status(HttpStatus.CREATED).body(token);
+        } catch (AuthenticationServiceException | MessagingException | DocumentException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         }
     }
+
 }

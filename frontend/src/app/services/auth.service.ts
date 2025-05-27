@@ -1,20 +1,22 @@
-import {Injectable} from '@angular/core';
-import {AuthRequest} from '../dtos/auth-request';
-import {Observable} from 'rxjs';
-import { HttpClient } from '@angular/common/http';
-import {tap} from 'rxjs/operators';
-import {jwtDecode} from 'jwt-decode';
-import {Globals} from '../global/globals';
+import { Injectable } from "@angular/core";
+import { AuthRequest } from "../dtos/auth-request";
+import { Observable } from "rxjs";
+import { HttpClient } from "@angular/common/http";
+import { tap } from "rxjs/operators";
+import { jwtDecode } from "jwt-decode";
+import { Globals } from "../global/globals";
+import { RegisterUserDto } from "../dtos/RegisterUserDto";
+import { UserUpdateDto } from "../dtos/userUpdateDto";
+import { userDataDto } from "../dtos/userDataDto";
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root",
 })
 export class AuthService {
+  private authBaseUri: string = this.globals.backendUri + "/authentication";
+  private regBaseUri: string = this.globals.backendUri + "/register";
 
-  private authBaseUri: string = this.globals.backendUri + '/authentication';
-
-  constructor(private httpClient: HttpClient, private globals: Globals) {
-  }
+  constructor(private httpClient: HttpClient, private globals: Globals) {}
 
   /**
    * Login in the user. If it was successful, a valid JWT token will be stored
@@ -22,27 +24,29 @@ export class AuthService {
    * @param authRequest User data
    */
   loginUser(authRequest: AuthRequest): Observable<string> {
-    return this.httpClient.post(this.authBaseUri, authRequest, {responseType: 'text'})
-      .pipe(
-        tap((authResponse: string) => this.setToken(authResponse))
-      );
+    return this.httpClient
+      .post(this.authBaseUri, authRequest, { responseType: "text" })
+      .pipe(tap((authResponse: string) => this.setToken(authResponse)));
   }
-
 
   /**
    * Check if a valid JWT token is saved in the localStorage
    */
   isLoggedIn() {
-    return !!this.getToken() && (this.getTokenExpirationDate(this.getToken()).valueOf() > new Date().valueOf());
+    return (
+      !!this.getToken() &&
+      this.getTokenExpirationDate(this.getToken()).valueOf() >
+        new Date().valueOf()
+    );
   }
 
   logoutUser() {
-    console.log('Logout');
-    localStorage.removeItem('authToken');
+    console.log("Logout");
+    localStorage.removeItem("authToken");
   }
 
   getToken() {
-    return localStorage.getItem('authToken');
+    return localStorage.getItem("authToken");
   }
 
   /**
@@ -52,21 +56,38 @@ export class AuthService {
     if (this.getToken() != null) {
       const decoded: any = jwtDecode(this.getToken());
       const authInfo: string[] = decoded.rol;
-      if (authInfo.includes('ROLE_ADMIN')) {
-        return 'ADMIN';
-      } else if (authInfo.includes('ROLE_USER')) {
-        return 'USER';
+      if (authInfo.includes("ROLE_ADMIN")) {
+        return "ADMIN";
+      } else if (authInfo.includes("ROLE_USER")) {
+        return "USER";
       }
     }
-    return 'UNDEFINED';
+    return "UNDEFINED";
+  }
+
+  /**
+   * Gets the current users email
+   */
+  getUserEmail() {
+    if (this.getToken() != null) {
+      const decoded: any = jwtDecode(this.getToken());
+      return decoded.sub;
+    }
+    return "UNDEFINED";
+  }
+
+  /**
+   * Returns true if the user is an admin
+   */
+  isAdmin() {
+    return this.getUserRole() == "ADMIN";
   }
 
   private setToken(authResponse: string) {
-    localStorage.setItem('authToken', authResponse);
+    localStorage.setItem("authToken", authResponse);
   }
 
   private getTokenExpirationDate(token: string): Date {
-
     const decoded: any = jwtDecode(token);
     if (decoded.exp === undefined) {
       return null;
@@ -77,4 +98,36 @@ export class AuthService {
     return date;
   }
 
+  /**
+   * Register user to the system
+   * @param user the user to register
+   */
+  registerUser(user: RegisterUserDto): Observable<string> {
+    return this.httpClient
+      .post(this.regBaseUri, user, { responseType: "text" })
+      .pipe(tap((authResponse: string) => this.setToken(authResponse)));
+  }
+
+  /**
+   * Update a user profile to the system.
+   *
+   * @param email the email of the user
+   * @param userUpdateDto the data of the user
+   */
+  updateUserProfile(userUpdateDto: UserUpdateDto): Observable<void> {
+    return this.httpClient.put<void>(
+      `${this.globals.backendUri}/user/updateData`,
+      userUpdateDto
+    );
+  }
+
+  /**
+   * Retrieves the user profile
+   * @returns the user profile
+   */
+  getUserProfile(): Observable<userDataDto> {
+    return this.httpClient.get<userDataDto>(
+      `${this.globals.backendUri}/user/userData`
+    );
+  }
 }

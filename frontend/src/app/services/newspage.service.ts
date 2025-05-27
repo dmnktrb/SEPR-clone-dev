@@ -77,4 +77,6 @@ export class NewspaperService {
       { headers: { 'Content-Type': 'application/octet-stream' } }
     );
   }
+
+
 }

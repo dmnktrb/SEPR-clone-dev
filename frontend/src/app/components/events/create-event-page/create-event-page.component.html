@@ -1,0 +1,358 @@
+<div *ngIf="isAdmin; else noAccess" class="text-white min-h-screen flex flex-col">
+  
+  <div class="flex-1 px-0 md:px-8 py-6 max-w-7xl mx-auto w-full">
+    <!-- Back button -->
+    <div class="flex items-center text-white hover:text-indigo-500 mb-6 cursor-pointer" (click)="backToEvents()">
+      <i class="material-icons-outlined mr-2">arrow_back</i> Back to Events
+    </div>
+
+    <!-- Form container -->
+    <div class="bg-layer-2 rounded-lg p-4 md:p-8 border border-solid border-color-form">
+      <h2 class="flex items-center text-2xl mb-2">
+      Create Event
+      </h2>
+      <p class="text-slate-400 mb-8">Create a new event to publish to all users</p>
+
+      <form [formGroup]="eventForm" (ngSubmit)="publishEvent()">
+        <!-- Basic Event Information -->
+        <div class="mb-6">
+          <label for="title" class="block mb-2 font-medium">Title</label>
+          <input 
+            type="text" 
+            id="title" 
+            formControlName="title" 
+            placeholder="Enter event title"
+            class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
+            [ngClass]="{'border-red-500': eventForm.get('title')?.touched && eventForm.get('title')?.invalid}"
+          >
+        </div>
+
+        <!-- Details -->
+        <div class="mb-6">
+          <label for="details" class="block mb-2 font-medium">Details</label>
+          <textarea 
+            id="details" 
+            formControlName="details" 
+            placeholder="Enter a brief summary"
+            rows="4"
+            class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600 resize-y"
+            [ngClass]="{'border-red-500': eventForm.get('details')?.touched && eventForm.get('details')?.invalid}"
+          ></textarea>
+        </div>
+
+        <!-- Category -->
+        <div class="mb-8">
+          <label for="category" class="block mb-2 font-medium">Category</label>
+          <select 
+            id="category"
+            formControlName="category"
+            class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
+          >
+            <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+          </select>
+        </div>
+
+        <!-- Performances Section -->
+        <div class="mb-8">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-medium">Performances</h3>
+            <button 
+              type="button" 
+              class="bg-indigo-600 hover:bg-indigo-700 py-2 px-4 rounded flex items-center text-sm"
+              (click)="openPerformanceModal()"
+            >
+            Add Performance
+            </button>
+          </div>
+
+          <!-- Performances List -->
+          <div class="bg-layer-3 rounded-lg p-1">
+            <div *ngIf="performances.length === 0" class="text-slate-400 text-center py-8">
+              No performances added yet. Click "Add Performance" to add your first performance.
+            </div>
+
+            <div *ngFor="let performance of performances; let i = index" class="rounded-lg px-4 py-3 mb-2 last:mb-0">
+              <div class="flex justify-between items-center">
+                <div>
+                  <h5 class="font-medium">{{ formatDateTime(performance.startDateTime) }} - {{ formatDateTime(performance.endDateTime) }}</h5>
+                  <p class="text-slate-400 text-sm mb-0">{{ performance.hallPlan }} • Up to {{ getHighestPrice(performance) }}€</p>
+                  <p class="text-slate-400 text-sm mb-0">
+                    {{ getVenueDisplay(performance) }} • {{ getArtistCount(performance) }} Artists
+                  </p>
+                </div>
+                <div class="flex space-x-2">
+                  <button 
+                    type="button"
+                    class="p-2 text-slate-400 hover:text-indigo-500 transition-colors"
+                    (click)="openPerformanceModal(i)"
+                  >
+                   <i class="material-icons-outlined">edit</i>
+                  </button>
+                  <button 
+                    type="button"
+                    class="p-2 text-slate-400 hover:text-red-500 transition-colors"
+                    (click)="removePerformance(i)"
+                  >
+                  <i class="material-icons-outlined">delete</i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Image -->
+        <div class="mb-8">
+          <h3 class="text-lg font-medium mb-4">Image</h3>
+          <div class="flex items-center">
+            <label for="file-upload" class="bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-4 rounded cursor-pointer mr-4">
+              Choose file
+            </label>
+            <input 
+              id="file-upload" 
+              type="file" 
+              class="hidden" 
+              (change)="onFileSelected($event)" 
+              accept="image/*"
+            >
+            <span class="text-slate-400">{{ fileName }}</span>
+            <button 
+            *ngIf="selectedFile" 
+            type="button" 
+            class="text-red-600 hover:text-red-800 ms-2"
+            (click)="removeImage()"
+          >
+            Remove
+          </button>
+          </div>
+        </div>
+        
+        <!-- Form Actions -->
+        <div class="flex justify-end mt-8">
+          <button 
+            type="submit" 
+            class="bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-6 rounded font-medium"
+            [disabled]="eventForm.invalid || performances.length === 0"
+            [ngClass]="{'opacity-50 cursor-not-allowed': eventForm.invalid || performances.length === 0}"
+          >
+            Publish Event
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Performance Modal -->
+  <div 
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto"
+  *ngIf="showPerformanceModal"
+>
+  <div class="bg-layer-2 rounded-lg p-6 w-full max-w-2xl mx-4 my-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-xl font-medium">
+        {{ currentPerformanceIndex !== null ? 'Edit' : 'Add' }} Performance
+      </h3>
+      <button 
+        type="button"
+        class="text-slate-400 hover:text-white"
+        (click)="closePerformanceModal()"
+      >
+        <i class="material-icons-outlined">close</i>
+      </button>
+    </div>
+
+    <form [formGroup]="performanceForm">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <!-- Date -->
+        <div>
+          <label for="startDateTime" class="block mb-2 text-sm font-medium">Start Date & Time</label>
+          <input 
+            type="datetime-local" 
+            id="startDateTime" 
+            formControlName="startDateTime"
+            class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
+            [ngClass]="{'border-red-500': performanceForm.get('startDateTime')?.touched && performanceForm.get('startDateTime')?.invalid}"
+          >
+        </div>
+
+        <!-- End DateTime -->
+        <div>
+          <label for="endDateTime" class="block mb-2 text-sm font-medium">End Date & Time</label>
+          <input 
+            type="datetime-local" 
+            id="endDateTime" 
+            formControlName="endDateTime"
+            class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
+            [ngClass]="{'border-red-500': performanceForm.get('endDateTime')?.touched && performanceForm.get('endDateTime')?.invalid}"
+          >
+        </div>
+      </div>
+      <div *ngIf="performanceForm.errors?.dateTimeRangeInvalid" class="text-red-500 text-sm mb-4">
+        End date/time must be after start date/time.
+      </div>
+
+      <!-- Venue Search -->
+      <div class="mb-6 relative">
+        <label for="venue" class="block mb-2 text-sm font-medium">Venue</label>
+        <div class="relative">
+          <input 
+            type="text" 
+            id="venue" 
+            formControlName="venue"
+            class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
+            placeholder="Search for venue..."
+            [ngClass]="{'border-red-500': performanceForm.get('venue')?.touched && performanceForm.get('venue')?.invalid}"
+          >
+          <div *ngIf="isLoadingVenues" class="absolute right-3 top-1/2 transform -translate-y-1/2">
+            <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+          </div>
+        </div>
+        
+        <!-- Venue search results -->
+        <div *ngIf="venueSearchResults.length > 0" class="absolute z-10 mt-1 w-full bg-layer-3 rounded-md shadow-lg max-h-60 overflow-auto">
+          <div 
+            *ngFor="let venue of venueSearchResults" 
+            class="px-4 py-2 hover:bg-indigo-600 cursor-pointer text-white"
+            (click)="selectVenue(venue)"
+          >
+            {{ venue.name }}
+          </div>
+        </div>
+        <div *ngIf="(performanceForm.get('venue')?.touched && performanceForm.get('venue')?.invalid) || performanceForm.get('venue') === null" class="text-red-500 text-sm mt-1">
+          Please select a venue
+        </div>
+      </div>
+
+      <!-- Artists Section -->
+      <div class="mb-6">
+        <div class="flex justify-between items-center mb-4">
+          <label class="block text-sm font-medium">Artists</label>
+          <button 
+            type="button" 
+            class="bg-indigo-600 hover:bg-indigo-700 py-2 px-4 rounded flex items-center text-sm"
+            (click)="togglePerformanceArtistSearch()"
+          >
+            <i class="material-icons-outlined mr-1">add</i> Add Artist
+          </button>
+        </div>
+
+        <!-- Artist search component -->
+        <div *ngIf="showArtistSearch" class="mb-4">
+          <app-search-artist-input (artistSelected)="onPerformanceArtistSelected($event)"></app-search-artist-input>
+        </div>
+
+        <!-- Selected artists list -->
+        <div class="bg-layer-3 rounded-lg p-1">
+          <div *ngIf="selectedPerformanceArtists.length === 0" class="text-slate-400 text-center py-4">
+            No artists added yet. Click "Add Artist" to add artists to this performance.
+          </div>
+
+          <div *ngFor="let artist of selectedPerformanceArtists; let i = index" class="flex justify-between items-center bg-layer-3 rounded-lg px-4 py-3 mb-2 last:mb-0">
+            <div>
+              <h5 class="font-medium">{{ getArtistDisplayName(artist) }}</h5>
+              <p *ngIf="artist.artistname && (artist.firstname || artist.lastname)" class="text-sm text-slate-400">
+                {{ artist.firstname }} {{ artist.lastname }}
+              </p>
+            </div>
+            <button 
+              type="button"
+              class="p-2 text-slate-400 hover:text-red-500 transition-colors"
+              (click)="removePerformanceArtist(i)"
+            >
+              <i class="material-icons-outlined">delete</i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hall Plan -->
+      <div class="mb-6">
+        <label for="hallPlan" class="block mb-2 text-sm font-medium">Hall Plan</label>
+        <select 
+          id="hallPlan"
+          formControlName="hallPlan"
+          class="w-full py-3 px-4 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600"
+          [ngClass]="{'border-red-500': performanceForm.get('hallPlan')?.touched && performanceForm.get('hallPlan')?.invalid}"
+        >
+          <option value="">Select a hall plan</option>
+          <option *ngFor="let plan of hallPlans" [value]="plan">{{ plan }}</option>
+        </select>
+      </div>
+
+      <!-- Ticket Prices -->
+      <div class="mb-6">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="text-md font-medium">Ticket Prices</h4>
+        </div>
+
+        <div *ngIf="performanceForm.get('tickets')?.errors?.duplicateTicketCategory" class="text-red-500 text-sm mb-2">
+          Each ticket category can only be added once per performance.
+        </div>
+        <div formArrayName="tickets">
+          <div class="mb-2" *ngFor="let ticket of ticketsArray.controls; let i = index" [formGroupName]="i">
+            <div class="flex items-center">
+              <div class="flex-grow mr-2">
+                <select 
+                  formControlName="name"
+                  class="w-full py-2 px-3 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600 text-sm"
+                  (change)="performanceForm.get('tickets')?.updateValueAndValidity()"
+                >
+                  <option *ngFor="let option of ['VIP Seat', 'Standard Seat', 'Economy Seat', 'Standing Area']" 
+                          [value]="option"
+                          [disabled]="isTicketTypeDisabled(option, i)">
+                    {{ option }}
+                  </option>
+                </select>
+              </div>
+              <div class="w-28 mr-2 relative">
+                <input 
+                  type="number" 
+                  formControlName="price"
+                  class="w-full py-2 px-3 rounded bg-layer-3 border-none text-white focus:outline-none focus:border-indigo-600 pr-8 text-sm"
+                >
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400">€</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end space-x-3">
+        <button 
+          type="button" 
+          class="py-2 px-4 border-none text-white rounded hover:bg-layer-3"
+          (click)="closePerformanceModal()"
+        >
+          Cancel
+        </button>
+        <button 
+          type="button" 
+          class="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded ms-2"
+          (click)="savePerformance()"
+          [disabled]="performanceForm.invalid || selectedPerformanceArtists.length === 0"
+          [ngClass]="{'opacity-50 cursor-not-allowed': performanceForm.invalid || selectedPerformanceArtists.length === 0}"
+        >
+          Save Performance
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</div>
+
+<ng-template #noAccess>
+  <!-- Non-admin view -->
+  <div class="flex items-center justify-center min-h-screen bg-slate-800">
+      <div class="text-center">
+      <h1 class="text-4xl font-bold text-white mb-4">Access Denied</h1>
+      <p class="text-slate-400 mb-6">You do not have permission to access this page.</p>
+      <button 
+          class="bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-6 rounded font-medium"
+          (click)="backToEvents()"
+      >
+          Back to Events
+      </button>
+      </div>
+  </div>
+</ng-template>

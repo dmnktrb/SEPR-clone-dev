@@ -1,19 +1,71 @@
-import {NgModule} from '@angular/core';
-import {mapToCanActivate, RouterModule, Routes} from '@angular/router';
-import {HomeComponent} from './components/home/home.component';
-import {LoginComponent} from './components/login/login.component';
-import {AuthGuard} from './guards/auth.guard';
-import {NewspageComponent} from './components/newspage/newspage.component';
+import { NewsPageFormComponent } from "./components/newspage/news-page-create/news-page-form.component";
+import { NewsPageImageEditComponent } from "./components/newspage/news-page-image-edit/news-page-image-edit.component";
+import { NgModule } from "@angular/core";
+import { mapToCanActivate, RouterModule, Routes } from "@angular/router";
+import { HomeComponent } from "./components/home/home.component";
+import { LoginComponent } from "./components/login/login.component";
+import { AuthGuard } from "./guards/auth.guard";
+import { NewspageComponent } from "./components/newspage/newspage.component";
+
+import { TotalOverviewComponent } from "./components/events/total-overview.component";
+import { CreateEventPageComponent } from "./components/events/create-event-page/create-event-page.component";
+import { AdminGuard } from "./guards/admin.guard";
+import { RegisterComponent } from "./components/register/register.component";
+import { DetailedNewsComponent } from "./components/newsdetailpage/newsdetailpage.component";
+import { MyTicketsComponent } from "./components/tickets/my-tickets.component";
+import { ProfileComponent } from "./components/profile/profile.component";
+import { EventUpcomingOverviewComponent } from "./components/events/upcomingEvents/event-upcoming-overview.component";
+import {Checkout} from "./components/checkout/checkout";
+import {QrCodeDisplayComponent} from "./components/qr-code-display/qr-code-display.component";
+import { SeatSelectionComponent } from "./components/seatselection/seatselection.component";
 
 const routes: Routes = [
-  {path: '', component: HomeComponent},
-  {path: 'login', component: LoginComponent},
-  {path: 'newspage', canActivate: mapToCanActivate([AuthGuard]), component: NewspageComponent}
+  { path: "", component: HomeComponent },
+  { path: "login", component: LoginComponent },
+  { path: "register", component: RegisterComponent },
+  { path: "newspage/create", component: NewsPageFormComponent },
+  { path: "newspages/:id", component: DetailedNewsComponent },
+  { path: "newspage/ImageEdit/:id", component: NewsPageImageEditComponent },
+  { path: "register", component: RegisterComponent },
+  {
+    path: "newspage",
+    component: NewspageComponent,
+  },
+  {
+    path: "events",
+    component: TotalOverviewComponent,
+  },
+  {
+    path: "tickets",
+    component: MyTicketsComponent,
+  },
+  {
+    path: "seatselection/:performanceId",
+    component: SeatSelectionComponent,
+  },
+  {
+    path: "profile",
+    canActivate: mapToCanActivate([AuthGuard]),
+    component: ProfileComponent,
+  },
+  {
+    path: "event/create",
+    canActivate: mapToCanActivate([AdminGuard]),
+    component: CreateEventPageComponent,
+  },
+  {
+    path: "checkout",
+    canActivate: mapToCanActivate([AuthGuard]),
+    component: Checkout,
+  },
+  {
+    path: "qrCode/ofTicket/:hash/:qrUuid/:ticketUuid",
+    component: QrCodeDisplayComponent,
+  }
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, {useHash: true})],
-  exports: [RouterModule]
+  imports: [RouterModule.forRoot(routes, { useHash: true })],
+  exports: [RouterModule],
 })
-export class AppRoutingModule {
-}
+export class AppRoutingModule {}

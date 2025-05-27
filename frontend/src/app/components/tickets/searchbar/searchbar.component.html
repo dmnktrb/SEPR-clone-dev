@@ -1,0 +1,48 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+
+
+<div class="backButtonSearchbar">
+    <div class="button">
+        <span class="material-symbols-outlined small-icon">
+            arrow_back
+        </span>
+        <button (click)="goBack()">Back</button>
+
+    </div>
+
+
+    <div class="searchButtonContainer">
+        <div class="searchWithIcons">
+
+
+            <div class="searchWithFirstIcon">
+
+                <span class="material-symbols-outlined small-icon">Search</span>
+
+                <input type=" text" id="searchTickets" class="input-primary" (input)="onInputChange()"
+                    placeholder="Search for Your Tickets" [(ngModel)]="searchMyTicketsDto.input" />
+            </div>
+
+
+            <div class="attentionIconContainer">
+                <span class="attentionText"> sorted by Date</span>
+                <span class="material-symbols-outlined">
+                    error
+                </span>
+            </div>
+
+        </div>
+
+        <div class="category-filter">
+            <button *ngFor="let button of buttonsFilterCategoryPerformance; let i = index"
+                [class.selected]="selectedIndexFilterCategory === i" (click)="toggleButton(i)" class="button-filter">
+                {{ button.name }}
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<div class="center1">
+    <app-ticket-container class="center" [myTicketsContainer]=" myTicketsContainer" (reloadTicketsRequested)="fetchTickets()"></app-ticket-container>
+</div>

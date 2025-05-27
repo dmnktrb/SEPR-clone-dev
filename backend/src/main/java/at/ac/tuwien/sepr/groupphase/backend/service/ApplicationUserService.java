@@ -2,6 +2,8 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -48,8 +50,26 @@ public interface ApplicationUserService extends UserDetailsService {
      *
      * @param userRegistrationDto data of user to register
      * @return the JWT, if successful
-     * @throws ValidationException if there exists a ValidationException (e.g password does not match confirm pw)
+     * @throws ValidationException if there exists a ValidationException (e.g. password does not match confirm pw)
      * @throws AuthenticationServiceException if there already exists a user with that email
      */
     String registration(UserRegistrationDto userRegistrationDto) throws ValidationException, AuthenticationServiceException;
+
+    /**
+     * Update a user profile.
+     *
+     * @param email the email of the user
+     * @param userUpdateDto data of an updating user
+     * @throws AuthenticationServiceException if there already exists a user with that email
+     * @throws ValidationException if there exists a ValidationException (e.g. wrong country)
+     */
+    void updateUserData(String email, UserUpdateDto userUpdateDto) throws AuthenticationServiceException, ValidationException;
+
+    /**
+     * marks a newspage with a specified id as read.
+     *
+     * @param newsPageId the id of the newspage that should be marked as read
+     * @param email the email of the user who read the newsPage
+     */
+    void markNewsPageAsRead(long newsPageId, String email);
 }

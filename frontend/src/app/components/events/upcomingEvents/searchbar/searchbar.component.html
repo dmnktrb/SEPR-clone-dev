@@ -1,0 +1,461 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+
+
+
+<div *ngIf="!showOverview">
+
+  <header class="search-header">
+
+    <div *ngIf="buttonsFilter[0].clicked" class="material-icons">local_activity</div>
+    <div *ngIf="buttonsFilter[1].clicked" class="material-icons">person</div>
+    <div *ngIf="buttonsFilter[2].clicked" class="material-icons">calendar_today</div>
+    <div *ngIf="buttonsFilter[3].clicked" class="material-icons">location_on</div>
+    <div class="search-term">{{searchTerm}}</div>
+
+  </header>
+
+  <main class="search-container">
+
+    <nav class="filter-tabs" id="filter-start">
+      <button class="filter-tab" *ngFor="let button of buttonsFilter; let i = index" [ngClass]="{
+    'active': currentIndex === i,
+    'inactive': currentIndex !== i,
+    'tab-first': i === 0,
+    'tab-last': i === 3
+  }" (click)="toggleButton(i)">
+        {{ button?.name }}
+      </button>
+    </nav>
+
+
+
+    <section class="search-section">
+      <div class="search-components">
+        <app-searchbar-artist *ngIf="currentIndex === 1" #searchArtistRef>
+        </app-searchbar-artist>
+        <app-searchbar-date-time *ngIf="currentIndex === 2" #searchDateTimeRef></app-searchbar-date-time>
+        <app-searchbar-location *ngIf="currentIndex === 3" #searchLocationRef></app-searchbar-location>
+        <app-searchbar-events *ngIf="currentIndex === 0" #searchEventRef></app-searchbar-events>
+      </div>
+
+
+      <button class="search-button" (click)="onSearchGeneral()">Search</button>
+    </section>
+  </main>
+</div>
+
+<div class="hallo1" *ngIf="showOverview">
+  <header class="search-header">
+    <div class="material-icons">local_activity</div>
+    <div class="search-term">Event Overview</div>
+  </header>
+
+  <div class="containerRand">
+
+    <div class="leftContainer">
+      <div class="showOverview">
+        <div class="titleOverview">
+          {{ currentChoosenEvent?.title || 'No data' }}
+        </div>
+
+        <div class="dateOverview">
+          <div class="align">
+            <i class="fa-solid fa-calendar space2"></i>
+            <div class="space">
+              From: {{ currentChoosenEvent?.beginDate ? (currentChoosenEvent.beginDate.toString() | slice:0:10) : 'No
+              data' }}
+            </div>
+          </div>
+
+          <div>
+            To: {{ currentChoosenEvent?.endDate ? (currentChoosenEvent.endDate.toString() | slice:0:10) : 'No data' }}
+          </div>
+        </div>
+
+        <img *ngIf="currentChoosenEvent?.image"
+          [src]="'data:' + currentChoosenEvent.mediaType + ';base64,' + currentChoosenEvent.image" alt="Event Image"
+          class="image imageDescriptionContainer" />
+
+        <div *ngIf="!currentChoosenEvent?.image" class="center2">
+          <i class="fa-solid fa-image" style="font-size: 30px; margin-left:2.6rem; color: gray;"></i>
+          <div style="margin-top: 5px;">No image available</div>
+        </div>
+      </div>
+
+    </div>
+
+
+    <div class="ticketInformation">
+      <div class="headerOverview">More Ticket Information </div>
+
+
+      <div class="seating">Description</div>
+      <div class="description">{{ currentChoosenEvent?.description }}</div>
+
+      <button *ngIf="currentIndex===2 || currentIndex===3" class="ticketOverview"
+        [routerLink]="['/seatselection', currentChoosenEvent?.id]"> Get Ticket </button>
+
+    </div>
+
+  </div>
+
+
+</div>
+
+
+
+
+<section *ngIf="initialClick && !showPerformances && !showEvents" class="results-section events-section">
+
+  <div *ngIf="buttonsFilter[1].clicked" class="artist-results">
+
+    <div class="choosing">
+
+      <div class="searchResults">
+        <span class="material-icons">list</span>
+        <div class="searchRes">Search Results ({{artists?.length}})</div>
+      </div>
+
+      <div class="results-heading">
+
+        Choose Your Artist
+      </div>
+      <button class="Switcho" (click)="switchToFilter()">
+        <i class="fa-solid fa-rotate-left"></i> Reset Filtering
+      </button>
+    </div>
+
+    <div class="results-list">
+      <div *ngFor="let artist of artists; let i = index" class="spaceBetween">
+        <button (click)="onArtistClick(artist.id)" class="result-button result-item">
+
+          <div class="equal3">
+            <i class="fa-solid fa-user"></i>
+            {{ artist?.firstname || 'No firstname' }}
+          </div>
+
+          <div class="equal3">
+            <i class="fa-solid fa-user"></i>
+            {{ artist?.lastname || 'No lastname' }}
+          </div>
+
+          <div class="equal3">
+            <i class="fa-solid fa-microphone-lines"></i>
+            {{ artist?.artistname || 'No artistname' }}
+          </div>
+
+        </button>
+      </div>
+
+
+      <div *ngIf="artists?.length === 0" class="no-results">
+        <p>No artists found matching your criteria.</p>
+      </div>
+    </div>
+
+  </div>
+
+
+  <div *ngIf="buttonsFilter[3].clicked" class="venue-results">
+    <div class="choosing">
+      <div class="results-heading">
+
+        Choose Your Venue ({{ venues?.length }})
+      </div>
+      <button class="Switcho" (click)="switchToFilter()">
+        <i class="fa-solid fa-rotate-left"></i> Reset Filtering
+      </button>
+    </div>
+
+    <div class="results-container">
+      <div class="results-list">
+        <div *ngFor="let venue of venues; let i = index" class="spaceBetween">
+          <button (click)="onVenueClick(venue.id)" class="result-button result-item">
+
+
+            <div class="groupy equal4">
+              <div>
+                <i class="fa-solid fa-building"></i> {{ venue?.name }}
+              </div>
+              <div>
+                <i class="fa-solid fa-road"></i> {{ venue?.street }}
+              </div>
+            </div>
+            <div class="groupy equal4 ">
+              <div>
+                <i class="fa-solid fa-city"></i> {{ venue?.city }}
+              </div>
+              <div>
+                <i class="fa-solid fa-flag"></i> {{ venue?.country }}
+              </div>
+            </div>
+            <div class="equal4 center">
+              <i class="fa-solid fa-envelope"> </i> Zip {{ venue?.zipCode }}
+            </div>
+
+
+          </button>
+
+          <div *ngIf="venues?.length === 0" class="no-results">
+            <p>No venues found matching your criteria.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<section *ngIf="initialClick && showEvents" class="events-section">
+  <div class="choosing">
+
+    <div class="searchResults">
+      <span class="material-icons">list</span>
+      <div class="searchRes">Search Results ({{events?.length}})</div>
+    </div>
+
+    <div class="results-heading">
+
+      Choose Your Event
+    </div>
+    <button class="Switcho" (click)="switchToFilter()">
+      <i class="fa-solid fa-rotate-left"></i> Reset Filtering
+    </button>
+  </div>
+  <div class="results-list">
+    <div *ngFor="let event of events; let i = index" class="spaceBetween">
+      <button (click)="showPerformancesOfEvent(event.id, event)" class="result-item">
+        <div>
+          <div class="equalEvent formatleft">
+            <i class="fa-regular fa-calendar"></i>
+            From:
+            {{ event.beginDate ? (event.beginDate.toString() | slice: 0:10) : 'Not available' }}
+          </div>
+
+          <div class="equalEvent formatleft">
+            <i class="fa-regular fa-calendar-days"></i>
+            To:
+            {{ event.endDate ? (event.endDate.toString() | slice: 0:10) : 'Not available' }}
+          </div>
+        </div>
+
+
+        <div class="equalEvent titleEvent"><i class="fa-solid fa-ticket"></i> {{ event.title }}</div>
+        <div class="equalEvent formatright category">
+          <i class="fa-solid fa-tags"></i>
+          {{ event?.categoryName || 'Not available' }}
+        </div>
+
+      </button>
+    </div>
+
+
+    <div *ngIf="events?.length === 0" class="no-results">
+      <p>No events found matching your criteria.</p>
+    </div>
+  </div>
+</section>
+
+
+
+<div *ngIf="initialClick && showPerformances && (currentIndex===0 || currentIndex===1)" class="events-section">
+  <div class="choosing">
+
+    <div class="searchResults">
+      <span class="material-icons">list</span>
+      <div class="searchRes">Search Results ({{performances?.length}})</div>
+    </div>
+
+    <div class="results-heading">
+
+      Choose Your Performance
+    </div>
+    <button class="Switcho" (click)="switchToFilter()">
+      <i class="fa-solid fa-rotate-left"></i> Reset Filtering
+    </button>
+  </div>
+
+  <div class="results-list">
+    <div *ngFor="let performance of performances; let i = index" class="spaceBetween">
+
+
+      <button (click)="choosePerformance(performance, performance.performanceId )"
+        [routerLink]="['/seatselection', performance.id]" class="result-item2">
+
+        <div class="firstRowDate">
+          <div class="equalEvent2">
+            <i class="fas fa-calendar-alt"></i>
+            <div class="thin">
+              {{ performance.date ? (performance.date.toString() | slice:0:10) : 'No data' }}
+            </div>
+          </div>
+
+          <div class="equalEvent2">
+            <i class="fas fa-clock distance"></i>
+            <div class="thin">
+              {{ performance.date ? (performance.date.toString() | slice:11:16) : 'No data' }}
+            </div>
+          </div>
+
+          <div class="equalEvent2">
+            <i class="fas fa-hourglass-half"></i>
+            <div class="thin">
+              {{ getDuration(performance.date, performance.endDate) }}
+            </div>
+          </div>
+        </div>
+
+
+        <div class="seats2">
+          <div class="titlePrice">
+            <div>Economical </div>
+            <div class="price">€{{performance?.economicalPrice / 100}}</div>
+          </div>
+
+          <div class="titlePrice">
+            <div>Standard </div>
+            <div class="price">€{{performance?.standardPrice / 100}}</div>
+          </div>
+
+
+          <div class="titlePrice">
+            <div>VIP </div>
+            <div class="price">€{{performance?.vipPrice / 100}}</div>
+          </div>
+
+          <div class="titlePrice">
+            <div>Standing </div>
+            <div class="price">€{{performance?.standingPrice / 100}}</div>
+          </div>
+        </div>
+
+
+
+
+        <div class="firstRowDate">
+
+          <div class="equalEvent2 thick">
+            {{ performance?.venue }}
+          </div>
+
+          <div class="equalEvent2">
+            {{performance?.floorplanName}}
+          </div>
+
+        </div>
+
+      </button>
+
+    </div>
+
+    <div *ngIf="performances?.length === 0" class="no-results">
+      <p>No performance for event found.</p>
+    </div>
+  </div>
+
+</div>
+
+
+
+
+<div *ngIf="initialClick && showPerformances && (currentIndex===2 || currentIndex===3)" class="events-section">
+  <div class="choosing">
+
+    <div class="searchResults">
+      <span class="material-icons">list</span>
+      <div class="searchRes">Search Results ({{performances?.length}})</div>
+    </div>
+
+    <div class="results-heading">
+
+      Choose Your Performance
+    </div>
+    <button class="Switcho" (click)="switchToFilter()">
+      <i class="fa-solid fa-rotate-left"></i> Reset Filtering
+    </button>
+  </div>
+
+  <div class="results-list">
+    <div *ngFor="let performance of performances; let i = index" class="spaceBetween">
+
+
+      <button (click)="choosePerformance(performance, performance.performanceId )" class="result-item2"
+        [ngClass]="{ 'selected-performance': choosenPerformance === performance }">
+
+        <div class="firstRowDate">
+          <div class="equalEvent2">
+            <i class="fas fa-calendar-alt"></i>
+            <div class="thin">
+              {{ performance.date ? (performance.date.toString() | slice:0:10) : 'No data' }}
+            </div>
+          </div>
+
+          <div class="equalEvent2">
+            <i class="fas fa-clock distance"></i>
+            <div class="thin">
+              {{ performance.date ? (performance.date.toString() | slice:11:16) : 'No data' }}
+            </div>
+          </div>
+
+
+
+          <div class="equalEvent2">
+            <i class="fas fa-hourglass-half"></i>
+            <div class="thin">
+              {{ getDuration(performance.date, performance.endDate) }}
+            </div>
+          </div>
+        </div>
+
+
+
+
+        <div class="seats2">
+          <div class="titlePrice">
+            <div>Economical </div>
+            <div class="price">€{{performance?.economicalPrice / 100}}</div>
+          </div>
+
+          <div class="titlePrice">
+            <div>Standard </div>
+            <div class="price">€{{performance?.standardPrice / 100}}</div>
+          </div>
+
+
+          <div class="titlePrice">
+            <div>VIP </div>
+            <div class="price">€{{performance?.vipPrice / 100}}</div>
+          </div>
+
+          <div class="titlePrice">
+            <div>Standing </div>
+            <div class="price">€{{performance?.standingPrice / 100}}</div>
+          </div>
+        </div>
+
+
+
+        <div class="firstRowDate">
+
+          <div class="equalEvent2 thick">
+            {{ performance?.venue }}
+          </div>
+
+          <div class="equalEvent2">
+            {{performance?.floorplanName}}
+          </div>
+
+        </div>
+
+      </button>
+
+    </div>
+
+    <div *ngIf="performances?.length === 0" class="no-results">
+      <p>No performance for event found.</p>
+    </div>
+  </div>
+
+</div>

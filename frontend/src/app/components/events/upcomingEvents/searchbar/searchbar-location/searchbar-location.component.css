@@ -1,0 +1,95 @@
+.input-field {
+  border: 0.2rem solid #2f2d45;
+  background-color: #222033;
+  border-radius: 0.3rem;
+  padding: 10px;
+  font-size: 0.8rem;
+  width: 80%;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.input-field:focus {
+  border-color: #5c5ca0;
+  outline: none;
+  box-shadow: 0 0 8px 2px #5c5ca0;
+}
+
+.input-field::placeholder {
+  color: #aaa;
+  opacity: 1;
+}
+
+.input-field {
+  color: #ffffff;
+}
+
+.label-title {
+  color: #fff;
+  font-size: 0.9rem;
+  transition: font-size 0.3s ease;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0rem;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0rem;
+}
+
+.form-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.invalid {
+  border: 1px solid red;
+}
+
+.suggestion-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  width: 100%;
+  max-height: 200px;
+  overflow-y: auto;
+  border-radius: 0.3rem;
+  margin-top: 0.2rem;
+  padding-left: 0;
+  list-style-type: none;
+  background-color: #222033;
+  border: 0.1rem solid #5c5ca0;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.suggestion-item {
+  padding: 0.5rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  color: #e4e3ee;
+  transition: background-color 0.3s ease;
+}
+
+@media screen and (max-width: 428px) {
+  .form-row,
+  .form-column {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+  }
+}

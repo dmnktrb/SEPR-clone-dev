@@ -1,0 +1,105 @@
+package at.ac.tuwien.sepr.groupphase.backend.entity;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Column;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+
+@Entity
+@Table(name = "images")
+public class Image {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    @Column(nullable = false)
+    private String filetype;
+
+    @Lob
+    @Column(nullable = false)
+    private byte[] data;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "news_page_id", nullable = false)
+    @JsonBackReference
+    private NewsPage newsPage;
+
+    // Getters and Setters
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public String getFiletype() {
+        return filetype;
+    }
+
+    public void setFiletype(String filetype) {
+        this.filetype = filetype;
+    }
+
+    public byte[] getData() {
+        return data;
+    }
+
+    public void setData(byte[] data) {
+        this.data = data;
+    }
+
+    public NewsPage getNewsPage() {
+        return newsPage;
+    }
+
+    public void setNewsPage(NewsPage newsPage) {
+        this.newsPage = newsPage;
+    }
+
+    // Builder
+
+    public static final class ImageBuilder {
+        private String filetype;
+        private byte[] data;
+        private NewsPage newsPage;
+
+        private ImageBuilder() {}
+
+        public static ImageBuilder anImage() {
+            return new ImageBuilder();
+        }
+
+        public ImageBuilder withFiletype(String filetype) {
+            this.filetype = filetype;
+            return this;
+        }
+
+        public ImageBuilder withData(byte[] data) {
+            this.data = data;
+            return this;
+        }
+
+        public ImageBuilder withNewsPage(NewsPage newsPage) {
+            this.newsPage = newsPage;
+            return this;
+        }
+
+        public Image build() {
+            Image image = new Image();
+            image.setFiletype(filetype);
+            image.setData(data);
+            image.setNewsPage(newsPage);
+            return image;
+        }
+    }
+}

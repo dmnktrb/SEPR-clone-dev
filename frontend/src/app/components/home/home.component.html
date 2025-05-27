@@ -1,12 +1,668 @@
-<div class="jumbotron mt-5">
+<style>
+  @keyframes scroll-up {
+    0% {
+      transform: translateY(0);
+    }
+    100% {
+      transform: translateY(-50%);
+    }
+  }
 
-  <h1 class="display-4">Welcome to the SE PR group phase!</h1>
-  <hr class="my-4">
-  <a *ngIf="!authService.isLoggedIn()" class="btn btn-primary btn-lg" routerLink="/login" role="button">Login</a>
-  <div *ngIf="authService.isLoggedIn()">
-    <p>Check out the latest newsPage from the SE PR group phase.</p>
-    <p class="lead">
-      <a class="btn btn-primary btn-lg" routerLink="/newspage" role="button">Newspage</a>
-    </p>
+  .scroll-up {
+    animation: scroll-up 20s linear infinite;
+  }
+
+  .scroll-up:hover {
+    animation-play-state: paused;
+  }
+
+  /* Custom scroll animations */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes fadeInRight {
+    from {
+      opacity: 0;
+      transform: translateX(50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(100px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-on-scroll {
+    opacity: 0;
+    transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .animate-on-scroll.visible {
+    opacity: 1;
+  }
+
+  .fade-in-up {
+    animation: fadeInUp 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+
+  .fade-in-left {
+    animation: fadeInLeft 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+
+  .fade-in-right {
+    animation: fadeInRight 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+
+  .scale-in {
+    animation: scaleIn 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+
+  .slide-in-up {
+    animation: slideInUp 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+
+  /* Stagger animation delays */
+  .delay-100 {
+    animation-delay: 0.1s;
+  }
+  .delay-200 {
+    animation-delay: 0.2s;
+  }
+  .delay-300 {
+    animation-delay: 0.3s;
+  }
+  .delay-400 {
+    animation-delay: 0.4s;
+  }
+  .delay-500 {
+    animation-delay: 0.5s;
+  }
+  .delay-600 {
+    animation-delay: 0.6s;
+  }
+</style>
+
+<div
+  class="overflow-x-hidden scrollbar-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden overflow-y-scroll w-screen px-5"
+>
+  <!-- Hero Section -->
+  <div class="min-h-screen flex flex-col items-center justify-between mx-auto">
+    <!-- Hero Content -->
+    <div
+      class="flex flex-col md:flex-row justify-center items-center px-6 py-16 flex-grow w-full"
+    >
+      <!-- Text Content -->
+      <div class="md:w-1/2 space-y-6 ">
+        <h1 class="text-5xl md:text-6xl font-bold leading-tight animate-on-scroll fade-in-left">
+          Your Gateway to<br />Unforgettable Experiences
+        </h1>
+        <p class="text-lg md:text-xl text-gray-300 animate-on-scroll fade-in-left delay-200">
+          Discover and book tickets for the best concerts, shows, sports events,
+          and more.
+        </p>
+        <div class="flex flex-row gap-2 md:gap-4">
+          <button
+            class="bg-button hover:bg-button-hover text-white px-4 py-2 rounded flex items-center gap-2 text-lg animate-on-scroll fade-in-left delay-400"
+            routerLink="/events"
+          >
+            <span class="material-symbols-outlined"> confirmation_number </span>
+            Find Tickets
+          </button>
+          <button
+            *ngIf="!authService.isLoggedIn()"
+            class="bg-button hover:bg-button-hover text-white px-4 py-2 rounded flex items-center gap-2 text-lg"
+            routerLink="/login"
+          >
+            <span class="material-symbols-outlined"> login </span>
+            Login
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="relative aspect-square w-full hidden md:block md:max-w-[550px] rounded overflow-hidden md:w-1/2 mt-10 md:mt-0 transform [rotate:-10deg] animate-on-scroll fade-in-right"
+      >
+        <div class="absolute flex flex-col gap-2 scroll-up">
+          <div class="grid grid-cols-3 gap-2">
+            <div class="grid gap-2" *ngFor="let colIndex of [0, 1, 2]">
+              <ng-container *ngFor="let repeat of [0, 1]">
+                <ng-container *ngFor="let img of getImagesForColumn(colIndex)">
+                  <img
+                    class="h-auto max-w-full rounded-lg"
+                    [src]="img"
+                    alt="Event Image"
+                  />
+                </ng-container>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <form
+      (ngSubmit)="onSubmit()"
+      #form="ngForm"
+      class="px-6 pb-8 text-center text-white w-full"
+    >
+      <div class="relative w-full max-w-xl mx-auto">
+        <input
+          type="text"
+          name="searchText"
+          [(ngModel)]="searchText"
+          #searchInput="ngModel"
+          required
+          autocomplete="off"
+          placeholder="Search events"
+          class="w-full px-4 py-3 pr-12 rounded bg-[#1A1A3C] text-white placeholder-gray-400 focus:outline-none"
+        />
+
+        <button
+          type="submit"
+          [disabled]="form.invalid"
+          class="material-symbols-outlined absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white"
+        >
+          search
+        </button>
+      </div>
+
+      <div class="flex flex-wrap justify-center mt-4 gap-2">
+        <button
+          type="button"
+          *ngFor="let category of categories; let i = index"
+          (click)="selectCategory(category)"
+          [ngClass]="
+            (selectedCategory === category
+              ? 'bg-button text-white'
+              : 'bg-[#1A1A3C] text-white') +
+            ' animate-on-scroll slide-in-up delay-' +
+            i * 100
+          "
+          class="category-chip px-4 py-1 rounded-full transition-colors cursor-pointer"
+        >
+          {{ category }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Browse by Category -->
+    <div class="min-h-screen flex flex-col items-center justify-center mx-auto">
+      <div class="py-20 text-center text-white">
+        <div class="animate-on-scroll fade-in-up">
+          <h2 class="md:text-2xl text-xl font-semibold">Browse by Category</h2>
+          <h5 class="text-base font-medium mb-8 opacity-50">
+            Find the perfect event for your entertainment
+          </h5>
+        </div>
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto"
+        >
+          <div
+            class="bg-[#1A1A3C] p-6 rounded-lg flex flex-col items-center animate-on-scroll slide-in-up"
+          >
+            <div
+              class="w-13 h-13 flex items-center justify-center rounded-full bg-white text-[#12123A] md:text-2xl font-bold mb-2"
+            >
+              <span class="material-symbols-outlined"> music_note </span>
+            </div>
+            <div class="md:text-2xl font-bold text-center">Concerts</div>
+            <span class="text-sm text-gray-400"
+              >Rock, pop, classical, jazz, and more.</span
+            >
+          </div>
+          <div
+            class="bg-[#1A1A3C] p-6 rounded-lg flex flex-col items-center animate-on-scroll slide-in-up delay-100"
+          >
+            <div
+              class="w-13 h-13 flex items-center justify-center rounded-full bg-white text-[#12123A] md:text-2xl font-bold mb-2"
+            >
+              <span class="material-symbols-outlined"> comedy_mask </span>
+            </div>
+            <div class="md:text-2xl font-bold text-center">Theater</div>
+            <span class="text-sm text-gray-400"
+              >Plays, musicals, opera, and ballet.</span
+            >
+          </div>
+          <div
+            class="bg-[#1A1A3C] p-6 rounded-lg flex flex-col items-center animate-on-scroll slide-in-up delay-200"
+          >
+            <div
+              class="w-13 h-13 flex items-center justify-center rounded-full bg-white text-[#12123A] md:text-2xl font-bold mb-2"
+            >
+              <span class="material-symbols-outlined"> stadium </span>
+            </div>
+            <div class="md:text-2xl font-bold text-center">Opera</div>
+            <span class="text-sm text-gray-400"
+              >Opera, Musical, Ballett, and more</span
+            >
+          </div>
+          <div
+            class="bg-[#1A1A3C] p-6 rounded-lg flex flex-col items-center animate-on-scroll slide-in-up delay-300"
+          >
+            <div
+              class="w-13 h-13 flex items-center justify-center rounded-full bg-white text-[#12123A] md:text-2xl font-bold mb-2"
+            >
+              <span class="material-symbols-outlined"> festival </span>
+            </div>
+            <div class="md:text-2xl font-bold text-center">Festivals</div>
+            <span class="text-sm text-gray-400"
+              >Music, food, culture, and art festivals.</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- News Section -->
+    <div
+      class="min-h-screen flex flex-col items-center justify-center w-[80%] mx-auto"
+    >
+      <div
+        class="px-6 py-16 text-center text-white flex flex-col items-center gap-2"
+      >
+        <div class="animate-on-scroll fade-in-up">
+          <h2 class="text-2xl font-semibold">Stay Updated</h2>
+          <h5 class="text-base font-medium mb-8 opacity-50">
+            Reed the news for the latest event announcements and exclusive
+            offers.
+          </h5>
+        </div>
+
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 max-w-6xl mx-auto"
+        >
+          <div
+            *ngFor="let news of randomNewsPages; let i = index"
+            class="bg-[#1A1A3C] p-4 rounded-lg text-left flex flex-col h-full w-full md:max-w-[250px] animate-on-scroll slide-in-up"
+            [ngClass]="'delay-' + i * 100"
+          >
+            <div>
+              <p class="text-sm text-gray-400">
+                {{ news.publishedAt | date : "MMM d, y" }}
+              </p>
+              <h3 class="text-lg font-semibold mt-1">
+                {{ news.title }}
+              </h3>
+              <p class="text-sm text-gray-400 mt-1">
+                {{ news.summary }}
+              </p>
+            </div>
+
+            <!-- Spacer to push button to bottom -->
+            <div class="flex-grow"></div>
+
+            <button
+              class="bg-button hover:bg-button-hover  px-4 py-2 rounded text-white mt-4"
+              (click)="goToNews(news.id)"
+            >
+              Read More
+            </button>
+          </div>
+        </div>
+
+        <button
+          class="flex items-center gap-1 border-2 border-button hover:bg-button-hover rounded px-2 py-1 hover:text-white transition"
+          routerLink="/newspage"
+        >
+          View all News
+          <span class="material-symbols-outlined text-base">chevron_right</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div
+      class="min-h-screen flex flex-col items-center justify-center mx-auto text-white"
+    >
+      <div
+        class="px-6 py-10 bg-[#1A1A3C] rounded-2xl text-center w-full max-w-6xl flex flex-col gap-4"
+      >
+        <div class="animate-on-scroll fade-in-up">
+          <h2 class="text-2xl font-semibold">How it works</h2>
+          <h5 class="text-base font-medium mb-8 opacity-50">
+            Booking Tickets with Ticketline is quick and easy
+          </h5>
+        </div>
+        <div
+          class="flex flex-col md:flex-row justify-center items-stretch w-full gap-10"
+        >
+          <div
+            class="flex-1 flex flex-col items-center px-4 animate-on-scroll slide-in-up"
+          >
+            <div
+              class="w-16 h-16 flex items-center justify-center rounded-full bg-white text-[#12123A] text-2xl font-bold mb-2"
+            >
+              1
+            </div>
+            <p class="text-gray-300">Find your Event</p>
+            <p class="text-gray-300">
+              Search for events by category, date, location, or artist.
+            </p>
+          </div>
+          <div
+            class="flex-1 flex flex-col items-center px-4 animate-on-scroll slide-in-up delay-100"
+          >
+            <div
+              class="w-16 h-16 flex items-center justify-center rounded-full bg-white text-[#12123A] text-2xl font-bold mb-2"
+            >
+              2
+            </div>
+            <p class="text-gray-300">Select your Seats</p>
+            <p class="text-gray-300">
+              Choose your preferred seats from our interactive seating plans.
+            </p>
+          </div>
+          <div
+            class="flex-1 flex flex-col items-center px-4 animate-on-scroll slide-in-up delay-200"
+          >
+            <div
+              class="w-16 h-16 flex items-center justify-center rounded-full bg-white text-[#12123A] text-2xl font-bold mb-2"
+            >
+              3
+            </div>
+            <p class="text-gray-300">Secure Payment</p>
+            <p class="text-gray-300">
+              Use our trusted partners to pay safely and receive your tickets
+              immediately.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Merchandise -->
+    <div
+      class="min-h-screen flex flex-col items-center justify-center w-screen"
+    >
+      <div
+        class="px-6 py-16 text-center text-white flex flex-col items-center gap-2"
+      >
+        <div class="animate-on-scroll fade-in-up">
+          <h2 class="text-2xl font-semibold">Official Merchandise</h2>
+          <h5 class="text-base font-medium mb-8 opacity-50">
+            Take home a piece of your favorite events with our exclusive
+            merchandise.
+          </h5>
+        </div>
+        <div class="grid md:grid-cols-4 gap-6 max-w-6xl mx-auto">
+          <div class="bg-[#1A1A3C] rounded animate-on-scroll slide-in-up">
+            <img
+              src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-9.jpg"
+              class="w-full rounded-t mb-2"
+            />
+            <div class="p-2">
+              <div class="flex flex-col text-left">
+                <h5>Limited Edition Poster</h5>
+                <p class="opacity-50">Summer Rock Festival</p>
+              </div>
+
+              <div class="flex w-full justify-between items-center">
+                <p class="text-base font-semibold">€18.99</p>
+                <button class="bg-button hover:bg-button-hover px-4 py-2 rounded cursor-pointer">
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="bg-[#1A1A3C] rounded animate-on-scroll slide-in-up delay-100"
+          >
+            <img
+              src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-9.jpg"
+              class="w-full rounded-t mb-2"
+            />
+            <div class="p-2">
+              <div class="flex flex-col text-left">
+                <h5>Limited Edition Poster</h5>
+                <p class="opacity-50">Summer Rock Festival</p>
+              </div>
+
+              <div class="flex w-full justify-between items-center">
+                <p class="text-base font-semibold">€18.99</p>
+                <button class="bg-button hover:bg-button-hover px-4 py-2 rounded cursor-pointer">
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="bg-[#1A1A3C] rounded animate-on-scroll slide-in-up delay-200"
+          >
+            <img
+              src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-9.jpg"
+              class="w-full rounded-t mb-2"
+            />
+            <div class="p-2">
+              <div class="flex flex-col text-left">
+                <h5>Limited Edition Poster</h5>
+                <p class="opacity-50">Summer Rock Festival</p>
+              </div>
+
+              <div class="flex w-full justify-between items-center">
+                <p class="text-base font-semibold">€18.99</p>
+                <button class="bg-button hover:bg-button-hover  px-4 py-2 rounded cursor-pointer">
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="bg-[#1A1A3C] rounded animate-on-scroll slide-in-up delay-300"
+          >
+            <img
+              src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-9.jpg"
+              class="w-full rounded-t mb-2"
+            />
+            <div class="p-2">
+              <div class="flex flex-col text-left">
+                <h5>Limited Edition Poster</h5>
+                <p class="opacity-50">Summer Rock Festival</p>
+              </div>
+
+              <div class="flex w-full justify-between items-center">
+                <p class="text-base font-semibold">€18.99</p>
+                <button class="bg-button hover:bg-button-hover  px-4 py-2 rounded cursor-pointer">
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button
+          class="flex items-center gap-1 border-2 border-button hover:bg-button-hover rounded px-2 py-1 hover:text-white transition"
+          routerLink="/merchandise"
+        >
+          View all Merchandise
+          <span class="material-symbols-outlined text-base">
+            chevron_right
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="min-h-screen flex flex-col items-center justify-center w-screen"
+    >
+      <div class="px-6 py-10 text-white flex flex-col items-center gap-2">
+        <!-- Überschrift & Subtitel mit Fade-In-Up -->
+        <div class="animate-on-scroll fade-in-up opacity-0 text-center">
+          <h2 class="text-2xl font-semibold">Featured Events</h2>
+          <h5 class="text-base font-medium mb-8 opacity-50">
+            Don't miss out on these popular events happening soon.
+          </h5>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          <div
+            *ngFor="let event of featuredEvents; let i = index"
+            class="bg-[#1A1A3C] rounded-lg overflow-hidden opacity-0 transition-all"
+            appScrollAnimation
+            [ngClass]="'slide-in-up delay-' + i * 100"
+            style="
+              transition-property: transform, opacity;
+              transition-duration: 700ms;
+              transition-timing-function: ease-out;
+            "
+          >
+            <img
+              [src]="
+                event.image
+                  ? 'data:image/' +
+                    (event.mediaType || 'jpeg') +
+                    ';base64,' +
+                    event.image
+                  : event.imageUrl
+                  ? 'data:image/jpeg;base64,' + event.imageUrl
+                  : 'fallback.jpg'
+              "
+              class="w-full h-48 object-cover rounded-t-lg"
+              alt="{{ event.title }}"
+            />
+
+            <div class="p-4">
+              <p class="text-sm text-gray-400">
+                From {{ event.beginDate | date : "MMM d, yyyy" }}
+              </p>
+              <h3 class="text-lg font-semibold">{{ event.title }}</h3>
+              <p class="text-sm">{{ event.categoryName ?? "N/A" }}</p>
+              <button
+                class="mt-2 bg-button hover:bg-button-hover transition px-4 py-2 rounded cursor-pointer"
+                [routerLink]="['/events']"
+                [queryParams]="{ id: event.id }"
+              >
+                Get Tickets
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button
+          class="flex items-center gap-1 border-2 border-button hover:bg-button-hover rounded px-2 py-1 hover:text-white transition"
+          routerLink="/events"
+        >
+          View all Events
+          <span class="material-symbols-outlined text-base">chevron_right</span>
+        </button>
+      </div>
+    </div>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+    <script>
+        class ScrollAnimationManager {
+            constructor() {
+                this.observerOptions = {
+                    threshold: 0.15,
+                    rootMargin: "0px 0px -50px 0px"
+                };
+                
+                this.observer = null;
+                this.isInitialized = false;
+                
+                this.handleIntersection = this.handleIntersection.bind(this);
+                this.init = this.init.bind(this);
+            }
+            
+            handleIntersection(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const element = entry.target;
+                        element.classList.add('visible');
+                        
+                        // Stop observing this element after it becomes visible
+                        this.observer.unobserve(element);
+                    }
+                });
+            }
+            
+            init() {
+                if (this.isInitialized) return;
+                
+                // Create intersection observer
+                this.observer = new IntersectionObserver(
+                    this.handleIntersection,
+                    this.observerOptions
+                );
+                
+                // Observe all elements with animate-on-scroll class
+                const animatedElements = document.querySelectorAll('.animate-on-scroll');
+                animatedElements.forEach(el => {
+                    this.observer.observe(el);
+                });
+                
+                this.isInitialized = true;
+                console.log('ScrollAnimationManager initialized with', animatedElements.length, 'elements');
+            }
+            
+            destroy() {
+                if (this.observer) {
+                    this.observer.disconnect();
+                }
+                this.isInitialized = false;
+            }
+        }
+        
+        // Initialize the animation manager
+        const animationManager = new ScrollAnimationManager();
+        
+        // Initialize when DOM is loaded
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                animationManager.init();
+            });
+        } else {
+            animationManager.init();
+        }
+        
+        // Backup initialization
+        window.addEventListener('load', () => {
+            if (!animationManager.isInitialized) {
+                animationManager.init();
+            }
+        });
+    </script>
   </div>
 </div>
