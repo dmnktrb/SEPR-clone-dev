@@ -13,7 +13,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -119,14 +118,18 @@ public class ApplicationUserEndpoint {
         @ApiResponse(responseCode = "400", description = "Invalid input data, e.g not a valid email",
             content = @Content())
     })
-    public void updateUserData(@Valid @RequestBody UserUpdateDto userUpdateDto) throws ValidationException {
+    public ResponseEntity<Void> updateUserData(@Valid @RequestBody UserUpdateDto userUpdateDto) throws ValidationException {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         LOGGER.info("User updates profile: {}", auth.getName());
-
         try {
             applicationUserService.updateUserData(auth.getName(), userUpdateDto);
+            return ResponseEntity.status(HttpStatus.CREATED).build();
         } catch (AuthenticationServiceException e) {
-            ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        } catch (ValidationException e) {
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
     }
 
