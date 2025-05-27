@@ -33,18 +33,18 @@ public class OrderValidator {
             throw new ValidationException("Cancellation of Order failed ", validationErrors);
         }
 
-        if (order.getOrderDate().isAfter(LocalDateTime.now().minusDays(1)) && order.getOrderDate().isBefore(LocalDateTime.now())) {
+        /* if (order.getOrderDate().isAfter(LocalDateTime.now().minusDays(1)) && order.getOrderDate().isBefore(LocalDateTime.now())) {
             validationErrors.add("Tickets may only be cancelled at the latest 24 hours before the Start of the Event");
-        }
+        }*/
 
         if (order.getId() < 0L) {
             validationErrors.add("Order id is invalid");
             throw new ValidationException("Cancellation of Order failed ", validationErrors);
         }
 
-        if (order.getOrderDate().isAfter(LocalDateTime.now().minusDays(1)) && order.getOrderDate().isBefore(LocalDateTime.now())) {
+        /*if (order.getOrderDate().isAfter(LocalDateTime.now().minusDays(1)) && order.getOrderDate().isBefore(LocalDateTime.now())) {
             validationErrors.add("Tickets may only be cancelled at the latest 24 hours before the Start of the Event");
-        }
+        }*/
 
         if (!validationErrors.isEmpty()) {
             throw new ValidationException("Cancellation of Order failed ", validationErrors);

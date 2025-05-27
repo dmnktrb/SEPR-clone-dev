@@ -35,72 +35,69 @@
             </div>
 
             <div class="ticket-list">
-                <div *ngFor="let ticket of ticketcontainer.order; index as i" class="ticket-item">
-                    <div class="ticket equal">
-
-                        <div class="ticket-icon">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                <path
-                                    d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-1.99.9-1.99 2v4c1.1 0 1.99.9 1.99 2s-.89 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-2-1.46c-1.19.69-2 1.99-2 3.46s.81 2.77 2 3.46V18H4v-2.54c1.19-.69 2-1.99 2-3.46 0-1.48-.8-2.77-1.99-3.46L4 6h16v2.54z" />
-                            </svg>
-                        </div>
-                        <div> {{i + 1}}.</div>
-                        <div class="seat-category">
-                            {{ ticket.seatCategory.charAt(0).toUpperCase() + ticket.seatCategory.slice(1).toLowerCase()
-                            }}
-                        </div>
-
-                    </div>
-                    <div class="seat-info equal"
-                         [ngClass]="{ 'line-through': ticketIdsToRemoveFromOder.includes(ticket.id) }"
-                    >Row {{ ticket.seatRowNumber }}, Seat {{ ticket.seatColNumber }}</div>
-                    <div class="price"
-                         [ngClass]="{ 'line-through': ticketIdsToRemoveFromOder.includes(ticket.id) }"
-                    >€ {{ ticket.price }}</div>
-                    <button *ngIf="editOrderId === ticketcontainer.orderId && !(this.ticketIdsToRemoveFromOder.includes(ticket.id))"
-                            (click)="addTicketToRemove(ticket.id)"
-                            class="bg-red-600 hover:bg-red-700 text-white rounded flex items-center justify-center">
-                      <span class="material-symbols-outlined text-base leading-none">delete</span>
-                    </button>
-                   <button  *ngIf="editOrderId === ticketcontainer.orderId && (this.ticketIdsToRemoveFromOder.includes(ticket.id))"
-                            (click)="removeTicketFromRemoved(ticket.id)"
-                            class="bg-yellow-500 hover:bg-yellow-600 text-white rounded flex items-center justify-center">
-                     <span class="material-symbols-outlined text-base leading-none">refresh</span>
-                   </button>
-                  <div class="seat-info equal border-b-2"
-                       [ngClass]="{
-                         'border-green-600': ticketsForQrCodeGeneration.includes(ticket.id),
-                         'border-transparent': !ticketsForQrCodeGeneration.includes(ticket.id)
-                       }">
-                    Row {{ ticket.seatRowNumber }}, Seat {{ ticket.seatColNumber }}
+              <div *ngFor="let ticket of ticketcontainer.order; index as i" class="ticket-item">
+                <div class="ticket equal">
+                  <div class="ticket-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-1.99.9-1.99 2v4c1.1 0 1.99.9 1.99 2s-.89 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-2-1.46c-1.19.69-2 1.99-2 3.46s.81 2.77 2 3.46V18H4v-2.54c1.19-.69 2-1.99 2-3.46 0-1.48-.8-2.77-1.99-3.46L4 6h16v2.54z" />
+                    </svg>
                   </div>
-                  <div class="price border-b-2"
-                       [ngClass]="{
-                       'border-green-600': ticketsForQrCodeGeneration.includes(ticket.id),
-                       'border-transparent': !ticketsForQrCodeGeneration.includes(ticket.id)
-                     }">
-                    € {{ ticket.price }}
+                  <div>{{ i + 1 }}.</div>
+                  <div class="seat-category">
+                    {{ ticket.seatCategory.charAt(0).toUpperCase() + ticket.seatCategory.slice(1).toLowerCase() }}
                   </div>
+                </div>
 
-                  <button *ngIf="selectTicketsForQrCode && editOrderId === ticketcontainer.orderId && !ticketsForQrCodeGeneration.includes(ticket.id)"
+                <div class="seat-info equal border-b-2"
+                     [ngClass]="{
+         'line-through': ticketIdsToRemoveFromOder.includes(ticket.id),
+         'border-green-600': ticketsForQrCodeGeneration.includes(ticket.id),
+         'border-transparent': !ticketsForQrCodeGeneration.includes(ticket.id)
+       }">
+                  Row {{ ticket.seatRowNumber }}, Seat {{ ticket.seatColNumber }}
+                </div>
+                <div class="price border-b-2"
+                     [ngClass]="{
+         'line-through': ticketIdsToRemoveFromOder.includes(ticket.id),
+         'border-green-600': ticketsForQrCodeGeneration.includes(ticket.id),
+         'border-transparent': !ticketsForQrCodeGeneration.includes(ticket.id)
+       }">
+                  € {{ ticket.price/100 }}
+                </div>
+                <ng-container *ngIf="editOrderId === ticketcontainer.orderId && !selectTicketsForQrCode">
+                  <button *ngIf="!ticketIdsToRemoveFromOder.includes(ticket.id)"
+                          (click)="addTicketToRemove(ticket.id)"
+                          class="bg-red-600 hover:bg-red-700 text-white rounded flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base leading-none">delete</span>
+                  </button>
+                  <button *ngIf="ticketIdsToRemoveFromOder.includes(ticket.id)"
+                          (click)="removeTicketFromRemoved(ticket.id)"
+                          class="bg-yellow-500 hover:bg-yellow-600 text-white rounded flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base leading-none">refresh</span>
+                  </button>
+                </ng-container>
+
+                <ng-container *ngIf="selectTicketsForQrCode && editOrderId === ticketcontainer.orderId">
+                  <button *ngIf="!ticketsForQrCodeGeneration.includes(ticket.id)"
                           (click)="selectThisTicketForQrCodeGTeneration(ticket.id)"
-                          class="bg-green-600 hover:bg-green-700 text-white rounded flex items-center justify-center"
-                  >
+                          class="bg-green-600 hover:bg-green-700 text-white rounded flex items-center justify-center">
                     <span class="material-symbols-outlined text-base leading-none">check</span>
                   </button>
-                  <button *ngIf="selectTicketsForQrCode && editOrderId === ticketcontainer.orderId && ticketsForQrCodeGeneration.includes(ticket.id)"
+                  <button *ngIf="ticketsForQrCodeGeneration.includes(ticket.id)"
                           (click)="removeThisTicketForQrCodeGeneration(ticket.id)"
                           class="bg-yellow-500 hover:bg-yellow-600 text-white rounded flex items-center justify-center">
                     <span class="material-symbols-outlined text-base leading-none">refresh</span>
                   </button>
-                </div>
-            </div>
+                </ng-container>
+              </div>
 
+            </div>
 
             <div class="card-footer">
                 <div class="total-section">
                     <span class="total-label">Total</span>
-                    <span class="total-price">€ {{ticketcontainer.totalPriceOrder}}</span>
+                    <span class="total-price">€ {{calculatePrice(ticketcontainer.orderId)/100}}</span>
                 </div>
 
                 <div class="status-ind">

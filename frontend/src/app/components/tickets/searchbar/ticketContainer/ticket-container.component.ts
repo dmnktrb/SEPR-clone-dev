@@ -199,6 +199,7 @@ export class TicketContainerComponent {
       next: (hashes) => {
         this.ticketsForQrCodeGeneration = [];
         this.selectTicketsForQrCode = false;
+        this.editOrderId = null;
 
         hashes.forEach((qrText) => {
           const parts = qrText.split('/');
@@ -217,6 +218,14 @@ export class TicketContainerComponent {
         console.error("Failed to generate QR codes", err);
       }
     });
+  }
+
+  calculatePrice(orderId: number): number {
+    const container = this.myTicketsContainer.find(tc => tc.orderId === orderId);
+    if (!container || !container.order) {
+      return 0;
+    }
+    return container.order.reduce((total, ticket) => total + ticket.price, 0);
   }
 
 }

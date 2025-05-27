@@ -774,7 +774,7 @@
             <div class="flex flex-col items-start justify-center">
               <!-- Kategorie + Preis -->
               <span class="text-sm text-yellow-300 font-semibold">
-                {{ ticket.seatCategory }} {{ (ticket.price) | number:'1.2-2' }}€
+                {{ ticket.seatCategory }} {{ (ticket.price/100) | number:'1.2-2' }}€
               </span>
 
               <!-- Sitzinfo -->
@@ -801,7 +801,7 @@
           class="flex justify-between items-center text-white font-semibold text-base mb-4"
         >
           <span>Total</span>
-          <span>€ {{price | number:'1.2-2'}}</span>
+          <span>€ {{price/100 | number:'1.2-2'}}</span>
         </div>
         <button
           class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 cursor-pointer disabled:bg-gray-500 disabled:cursor-not-allowed"
