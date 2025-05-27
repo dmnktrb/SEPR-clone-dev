@@ -128,6 +128,7 @@ export class Checkout implements OnInit {
                             next: tickets => {
                                 this.tickets = tickets;
                                 this.purchasingReservedTickets = true;
+                                this.updatePrice();
                             },
                             error: err => {
                                 console.error("Failed to load reserved tickets", err);
@@ -441,6 +442,7 @@ export class Checkout implements OnInit {
             next: () => {
                 this.toastr.success('Card deleted successfully');
                 this.loadCards();
+                this.updatePrice();
             },
             error: err => {
                 console.error('Failed to delete card', err);

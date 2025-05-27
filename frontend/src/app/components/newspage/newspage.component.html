@@ -49,14 +49,17 @@
     <button
       *ngIf="isAdmin() && activeTab !== 'past'"
       (click)="changeBetweenDraft()"
-      class="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-indigo-600 font-semibold transition"
+      class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition"
+      [ngClass]="{
+      'bg-indigo-600 text-white': showDrafts,
+      'text-gray-400 hover:text-white hover:bg-indigo-600': !showDrafts
+    }"
     >
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5s8.268 2.943 9.542 7c-1.274 4.057-5.065 7-9.542 7s-8.268-2.943-9.542-7z" />
-      </svg>
+      <span class="material-symbols-outlined">draft</span>
       <span>
-        {{ !showDrafts ? "Showing Published News - Change to Drafts (" + numberOfDrafts + ")" : "Showing Drafts - Change to Published News (" + numberOfNewsPages + ")" }}
+    {{ !showDrafts
+        ? 'News(' + numberOfNewsPages + ')'
+        : 'Drafts(' + numberOfDrafts + ')' }}
       </span>
     </button>
   </div>

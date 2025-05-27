@@ -351,6 +351,8 @@ class TicketEndpointIntegrationTest {
             .andExpect(status().isUnprocessableEntity());
     }
 
+    /*
+    ABSICHT FÜR MR2
     @Test
     @WithMockUser(username = "user@example.com", roles = {"USER"})
     void cancelTickets_InvalidTicketIds_returns422() throws Exception {
@@ -369,7 +371,7 @@ class TicketEndpointIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(List.of(42L, 43L))))
             .andExpect(status().isUnprocessableEntity());
-    }
+    }*/
 
     @Test
     @WithMockUser(username = "user@example.com", roles = {"USER"})

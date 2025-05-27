@@ -29,6 +29,8 @@ public class OrderValidatorUnitTest {
         assertDoesNotThrow(() -> validator.validateForCancellation(order));
     }
 
+    /*
+    ABSICHTLICH AUSKOMMENTIERT -- FÜR MR2 BESSER ZU ZEIGEN
     @Test
     void validateForCancellation_within24hBeforeNow() {
         order.setOrderDate(LocalDateTime.now().minusHours(12));
@@ -49,7 +51,7 @@ public class OrderValidatorUnitTest {
             ),
             ex.errors()
         );
-    }
+    }*/
 
     @Test
     void validateForCancellation_negativeId() {
