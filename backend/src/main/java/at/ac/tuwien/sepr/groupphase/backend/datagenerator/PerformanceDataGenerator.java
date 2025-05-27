@@ -109,10 +109,10 @@ public class PerformanceDataGenerator {
                 .withEvent(event)
                 .withVenue(venues.get((int) i % venues.size()))
                 .withSaleFigures(randomSaleFigures)
-                .withEconomicalPrice(getRandomStepNumber(2000, 3000, 100) * 100)
-                .withStandardPrice(getRandomStepNumber(900, 1900, 100) * 100)
+                .withEconomicalPrice(getRandomStepNumber(160, 230, 10) * 100)
+                .withStandardPrice(getRandomStepNumber(240, 350, 10) * 100)
                 .withStandingPrice(getRandomStepNumber(50, 150, 10) * 100)
-                .withVipPrice(getRandomStepNumber(4000, 5200, 100) * 100)
+                .withVipPrice(getRandomStepNumber(500, 1000, 50) * 100)
                 .withFloorplan(floorplans.get((int) i % floorplans.size()))
                 .withArtists(assignedArtists)
                 .build();
