@@ -183,11 +183,15 @@ export class Checkout implements OnInit {
         this.isInAddCreditCard = false;
     }
 
+    /**
+     * Decides wheter cardNumber is valid
+     */
     isCardNumberValid(): boolean {
-        return (
-            this.paymentDetails.cardNumber?.toString().length === 16 &&
-            this.luhnCheck(this.paymentDetails.cardNumber)
-        );
+        // Prüfe hier die reine Ziffernzahl, z.B. 16 Stellen
+        if (this.cardNumber.length !== 16) return false;
+
+        // Luhn Check erwartet number, also parseInt
+        return this.luhnCheck(Number(this.cardNumber));
     }
 
 
@@ -230,19 +234,17 @@ export class Checkout implements OnInit {
 
             sum += digit > 9 ? digit - 9 : digit;
         }
-
+        console.log(sum)
         return sum % 10 === 0;
     }
 
 
     onKeyDown(event: KeyboardEvent) {
         const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Tab', 'Delete'];
-        const isPasteShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v';
 
         if (
             !allowedKeys.includes(event.key) &&
-            !/^\d$/.test(event.key) &&
-            !isPasteShortcut
+            !/^\d$/.test(event.key)
         ) {
             event.preventDefault();
         }
