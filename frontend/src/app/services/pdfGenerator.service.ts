@@ -3,16 +3,15 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { InvoiceDto } from "../dtos/invoiceDto";
 import { InvoiceCancellationDto } from "../dtos/invoiceCancellationDto";
-import QRCode from 'qrcode';
-import {detailedTicketDto} from "../dtos/ticketDto";
-import {formatDate} from "@angular/common";
-import 'svg2pdf.js';
+import QRCode from "qrcode";
+import { detailedTicketDto } from "../dtos/ticketDto";
+import { formatDate } from "@angular/common";
+import "svg2pdf.js";
 
 @Injectable({
   providedIn: "root",
 })
 export class PdfGeneratorService {
-
   async generateQrPdfFromText(text: string, ticketInfo: detailedTicketDto) {
     const qrDataUrl = await QRCode.toDataURL(text);
     const pdf = new jsPDF();
@@ -22,7 +21,7 @@ export class PdfGeneratorService {
     const marginLeft = 14;
     let currentY = 10;
 
-    const div = document.createElement('div');
+    const div = document.createElement("div");
     div.innerHTML = logoSvgXml;
     const svgElement = div.firstElementChild as SVGElement | null;
 
@@ -32,7 +31,8 @@ export class PdfGeneratorService {
       const logoOriginalWidth = 46;
       const logoOriginalHeight = 31;
       const logoDisplayHeight = 15;
-      const logoDisplayWidth = (logoOriginalWidth / logoOriginalHeight) * logoDisplayHeight;
+      const logoDisplayWidth =
+        (logoOriginalWidth / logoOriginalHeight) * logoDisplayHeight;
 
       await (pdf as any).svg(svgElement, {
         x: marginLeft,
@@ -54,18 +54,30 @@ export class PdfGeneratorService {
     pdf.setFont("helvetica", "normal");
     pdf.setTextColor(0, 0, 0); // Black
 
-    const formattedDate = formatDate(ticketInfo.startDateOfPerformance, 'medium', 'en-US');
+    const formattedDate = formatDate(
+      ticketInfo.startDateOfPerformance,
+      "medium",
+      "en-US"
+    );
     const lineSpacing = 8;
 
     pdf.text(`Event: ${ticketInfo.nameOfEvent}`, marginLeft, currentY);
     currentY += lineSpacing;
     pdf.text(`Date: ${formattedDate}`, marginLeft, currentY);
     currentY += lineSpacing;
-    pdf.text(`Seat: Row ${ticketInfo.seatRowNumber}, Seat ${ticketInfo.seatColNumber}`, marginLeft, currentY);
+    pdf.text(
+      `Seat: Row ${ticketInfo.seatRowNumber}, Seat ${ticketInfo.seatColNumber}`,
+      marginLeft,
+      currentY
+    );
     currentY += lineSpacing;
     pdf.text(`Category: ${ticketInfo.seatCategory}`, marginLeft, currentY);
     currentY += lineSpacing;
-    pdf.text(`Price: € ${(ticketInfo.price / 100).toFixed(2)}`, marginLeft, currentY);
+    pdf.text(
+      `Price: € ${(ticketInfo.price / 100).toFixed(2)}`,
+      marginLeft,
+      currentY
+    );
 
     currentY += lineSpacing + 2;
     pdf.line(marginLeft, currentY, 200, currentY);
@@ -75,7 +87,7 @@ export class PdfGeneratorService {
     const qrSize = 80;
     const pageWidthPoints = pdf.internal.pageSize.getWidth();
     const qrX = (pageWidthPoints - qrSize) / 2;
-    pdf.addImage(qrDataUrl, 'PNG', qrX, currentY, qrSize, qrSize);
+    pdf.addImage(qrDataUrl, "PNG", qrX, currentY, qrSize, qrSize);
 
     currentY += qrSize + 10;
 
@@ -85,12 +97,11 @@ export class PdfGeneratorService {
       "Please bring this ticket and a valid ID to the venue. Entry only permitted on event day.",
       marginLeft,
       currentY,
-      { maxWidth: pageWidthPoints - (2 * marginLeft) }
+      { maxWidth: pageWidthPoints - 2 * marginLeft }
     );
 
-    pdf.save(`ticket-${ticketInfo.nameOfEvent.replace(/\s+/g, '_')}.pdf`);
+    pdf.save(`ticket-${ticketInfo.nameOfEvent.replace(/\s+/g, "_")}.pdf`);
   }
-
 
   /**
    * Generates a PDF invoice document based on the provided invoice data.
@@ -180,9 +191,9 @@ export class PdfGeneratorService {
       body: InvoiceDto.order.map((ticket) => [
         `${ticket?.seatCategory} Ticket - Row ${ticket.seatRowNumber}, Seat ${ticket.seatColNumber}`,
         "1",
-        `€ ${ticket?.price.toFixed(2)}`,
+        `€ ${ticket?.price / 100}`,
         "20%",
-        `€ ${ticket?.price.toFixed(2)}`,
+        `€ ${ticket?.price / 100}`,
       ]),
       styles: { halign: "left" },
       headStyles: {
@@ -204,11 +215,6 @@ export class PdfGeneratorService {
     })}`;
     doc.text(`Order Date: ${formattedDate}`, 14, finalY + 24);
 
-    const subtotal = InvoiceDto.order.reduce(
-      (sum, ticket) => sum + ticket.price / 1.2,
-      0
-    );
-
     const taxByPrice: { [price: number]: number } = {};
     InvoiceDto.order.forEach((ticket) => {
       const price = ticket.price;
@@ -217,29 +223,31 @@ export class PdfGeneratorService {
       }
     });
 
-    const totalTax = Object.entries(taxByPrice).reduce(
-      (sum, [, tax]) => sum + tax,
+    const totalTax = InvoiceDto.order.reduce(
+      (sum, ticket) => sum + (ticket.price * 0.2) / 100,
       0
     );
 
+    const subtotal = InvoiceDto.totalPrice / 100 - totalTax;
+
     doc.setFont("helvetica", "bold");
     doc.text("Subtotal:", 163, finalY + 18, { align: "right" });
-    doc.text(`€ ${subtotal.toFixed(2)}`, 185, finalY + 18, { align: "right" });
+    doc.text(`€ ${subtotal}`, 185, finalY + 18, { align: "right" });
 
     doc.setFont("helvetica", "normal");
     let taxY = finalY + 24;
 
     Object.entries(taxByPrice).forEach(([price, tax]) => {
-      doc.text(`USt. 20% (${Number(price).toFixed(2)} €):`, 163, taxY, {
+      doc.text(`USt. 20% (${Number(price) / 100} €):`, 163, taxY, {
         align: "right",
       });
-      doc.text(`€ ${tax.toFixed(2)}`, 185, taxY, { align: "right" });
+      doc.text(`€ ${tax / 100}`, 185, taxY, { align: "right" });
       taxY += 6;
     });
 
     doc.setFont("helvetica", "bold");
     doc.text("Total:", 163, taxY, { align: "right" });
-    doc.text(`€ ${InvoiceDto?.totalPrice}`, 185, taxY, {
+    doc.text(`€ ${InvoiceDto?.totalPrice / 100}`, 185, taxY, {
       align: "right",
     });
 
@@ -352,9 +360,9 @@ export class PdfGeneratorService {
       body: InvoiceCancellationDto.order.map((ticket) => [
         `${ticket?.seatCategory} Ticket - Row ${ticket.seatRowNumber}, Seat ${ticket.seatColNumber}`,
         "1",
-        `- € ${ticket?.price.toFixed(2)}`,
+        `- € ${ticket?.price / 100}`,
         "20%",
-        `- € ${ticket?.price.toFixed(2)}`,
+        `- € ${ticket?.price / 100}`,
       ]),
       styles: { halign: "left" },
       headStyles: {
@@ -380,11 +388,6 @@ export class PdfGeneratorService {
     })}`;
     doc.text(`Order Date: ${formattedDate}`, 14, finalY + 24);
 
-    const subtotal = InvoiceCancellationDto.order.reduce(
-      (sum, ticket) => sum + ticket.price / 1.2,
-      0
-    );
-
     const taxByPrice: { [price: number]: number } = {};
     InvoiceCancellationDto.order.forEach((ticket) => {
       const price = ticket.price;
@@ -393,24 +396,26 @@ export class PdfGeneratorService {
       }
     });
 
-    const totalTax = Object.entries(taxByPrice).reduce(
-      (sum, [, tax]) => sum + tax,
-      0
-    );
-
-    doc.setFont("helvetica", "bold");
-    doc.text("Subtotal:", 163, finalY + 18, { align: "right" });
-    doc.text(`€ ${subtotal.toFixed(2)}`, 185, finalY + 18, { align: "right" });
-
     doc.setFont("helvetica", "normal");
     let taxY = finalY + 24;
     Object.entries(taxByPrice).forEach(([price, tax]) => {
-      doc.text(`USt. 20% (${Number(price).toFixed(2)} €):`, 163, taxY, {
+      doc.text(`USt. 20% (${Number(price) / 100} €):`, 163, taxY, {
         align: "right",
       });
-      doc.text(`€ ${tax.toFixed(2)}`, 185, taxY, { align: "right" });
+      doc.text(`€ ${tax / 100}`, 185, taxY, { align: "right" });
       taxY += 6;
     });
+
+    const totalTax = InvoiceCancellationDto.order.reduce(
+      (sum, ticket) => sum + (ticket.price * 0.2) / 100,
+      0
+    );
+
+    const subtotal = InvoiceCancellationDto.totalPrice - totalTax;
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Subtotal:", 163, finalY + 18, { align: "right" });
+    doc.text(`- € ${subtotal}`, 185, finalY + 18, { align: "right" });
 
     doc.setFont("helvetica", "bold");
     doc.text("Total:", 163, taxY, { align: "right" });
