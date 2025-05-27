@@ -190,6 +190,11 @@ export class Checkout implements OnInit {
         );
     }
 
+
+
+    /**
+     * Decides wheter cvv is valid
+     */
     isCvvValid(): boolean {
         return this.paymentDetails.cvvNumber?.toString().length === 3;
     }
@@ -354,8 +359,11 @@ export class Checkout implements OnInit {
                             }, 1000);
                         },
                         error: (err) => {
-                            console.error("Failed to purchase reserved ticket:", err);
-                            this.toastr.error('Failed to purchase reserved tickets');
+                            if (err.error?.message) {
+                                this.notification.error(err.error.message, "Payment failed");
+                            } else {
+                                this.notification.error("Reservation failed. Please try again.", "Error");
+                            }
                             this.isBuying = false;
                         }
                     });
@@ -374,7 +382,11 @@ export class Checkout implements OnInit {
                             }, 1000);
                         },
                         error: (err) => {
-                            console.error("Failed to purchase tickets:", err);
+                            if (err.error?.message) {
+                                this.notification.error(err.error.message, "Payment failed");
+                            } else {
+                                this.notification.error("Payment failed. Please try again.", "Error");
+                            }
                             this.isBuying = false;
                         }
                     });
@@ -388,6 +400,10 @@ export class Checkout implements OnInit {
         });
     }
 
+
+    /**
+     * Load crads of a user
+     */
     loadCards(): void {
         this.paymentCardService.getPaymentCardsOfUser().subscribe({
             next: cards => {
@@ -418,8 +434,11 @@ export class Checkout implements OnInit {
                 this.uuids = response.uuids;
                 this.activeTab = "reservationSuccess"
             }, error: (err) => {
-                console.error("Reservation failed", err);
-                this.notification.error("Failed to reserve tickets");
+                if (err.error?.message) {
+                    this.notification.error(err.error.message, "Reservation failed");
+                } else {
+                    this.notification.error("Reservation failed. Please try again.", "Error");
+                }
             }
         });
     }
@@ -437,6 +456,11 @@ export class Checkout implements OnInit {
         return this.selectedCardId === card.id;
     }
 
+    /**
+     * Deletes a card
+     *
+     * @param card the cart that will be deleted
+     */
     deleteCard(card: SavedPaymentCardForDisplay) {
         this.paymentCardService.deleteCard(card.id).subscribe({
             next: () => {
