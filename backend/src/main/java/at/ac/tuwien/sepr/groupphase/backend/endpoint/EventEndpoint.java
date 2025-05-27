@@ -175,7 +175,7 @@ public class EventEndpoint {
     @PostMapping
     public ResponseEntity<Void> create(
         @Valid @RequestPart("eventData") CreateNewEventDto eventData,
-        @RequestPart(value = "imageFile", required = false) MultipartFile imageFile
+        @RequestPart(value = "image", required = false) MultipartFile imageFile
     ) throws ValidationException {
         LOGGER.info("POST /api/v1/events/create/{}", eventData);
 
