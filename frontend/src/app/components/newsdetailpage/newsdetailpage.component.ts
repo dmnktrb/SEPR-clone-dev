@@ -151,11 +151,15 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
       )
       : [];
 
-    const selected = this.allEvents.filter(e => this.selectedEventIds.has(e.id));
+    const selected = this.linkedEvents.filter(e =>
+      this.selectedEventIds.has(e.id)
+    );
+
     const map = new Map<number, Events>();
     [...searchResults, ...selected].forEach(e => map.set(e.id, e));
     return Array.from(map.values());
   }
+
 
 
   loadLinkedEvents(): void {

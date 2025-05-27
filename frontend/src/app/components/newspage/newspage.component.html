@@ -7,14 +7,12 @@
   </button>
 </div>
 
-<!-- Container -->
 <div class="mt-0 mb-2 w-full">
 
-  <!-- Tab Buttons -->
   <div class="flex flex-wrap gap-2 p-2 bg-[#020D2B] rounded-xl mx-4" *ngIf="isLoggedIn()">
     <button
       (click)="changeActiveTab('news')"
-      [ngClass]="activeTab === 'news' ? 'bg-indigo-700 text-white' : 'text-gray-400'"
+      [ngClass]="( !showDrafts && activeTab === 'news') ? 'bg-indigo-700 text-white' : 'text-gray-400'"
       class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all"
     >
       <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -52,30 +50,31 @@
       class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition"
       [ngClass]="{
       'bg-indigo-600 text-white': showDrafts,
-      'text-gray-400 hover:text-white hover:bg-indigo-600': !showDrafts
     }"
     >
       <span class="material-symbols-outlined">draft</span>
       <span>
-    {{ !showDrafts
-        ? 'News(' + numberOfNewsPages + ')'
-        : 'Drafts(' + numberOfDrafts + ')' }}
+    {{ 'Drafts(' + numberOfDrafts + ')' }}
       </span>
     </button>
   </div>
 
-  <!-- News Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 px-4 mx-4 md:px-20 md:mx-20 mt-5">
     <div *ngFor="let news of getNewsPage()" class="relative bg-indigo-900/30 text-white rounded-xl shadow p-4 flex flex-col justify-between h-65 border border-indigo-800">
 
-      <!-- Success Message -->
       <div *ngIf="showSuccessMessage" class="fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded shadow z-50">
         Published successfully!
       </div>
 
-      <!-- Card Buttons -->
-      <div class="absolute top-2 right-2 flex gap-2 z-10">
-        <ng-container *ngIf="showDrafts">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center text-sm text-gray-400">
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10m-11 6h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          {{ isValidDate(news.publishedAt) ? (news.publishedAt | date : "dd.MM.yyyy") : 'No publish date set' }}
+        </div>
+
+        <div *ngIf="showDrafts" class="flex gap-2">
           <button (click)="deleteDraft(news.id)" class="w-8 h-8 bg-red-600 hover:bg-red-700 text-white rounded flex items-center justify-center">
             <span class="material-symbols-outlined text-base leading-none">delete</span>
           </button>
@@ -85,22 +84,12 @@
           <button (click)="publish(news.id)" class="w-8 h-8 bg-green-600 hover:bg-green-700 text-white rounded flex items-center justify-center">
             <span class="material-symbols-outlined text-base leading-none">save</span>
           </button>
-        </ng-container>
+        </div>
       </div>
 
-      <!-- Meta -->
-      <div class="flex items-center text-sm text-gray-400 mb-2">
-        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10m-11 6h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2z" />
-        </svg>
-        {{ isValidDate(news.publishedAt) ? (news.publishedAt | date : "dd.MM.yyyy") : 'No publish date set' }}
-      </div>
-
-      <!-- Content -->
       <h3 class="text-lg font-semibold truncate">{{ news.title }}</h3>
       <p class="text-sm text-gray-300 line-clamp-3">{{ news.summary }}</p>
 
-      <!-- Read More -->
       <button
         *ngIf="!showDrafts"
         (click)="markNewsPageAsRead(news.id)"
