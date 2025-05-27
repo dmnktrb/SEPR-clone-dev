@@ -206,7 +206,7 @@ public class TicketDataGenerator {
             .withOrder(order)
             .withPerformance(performance)
             .withPrice(price)
-            .withPaymentStatus(PaymentStatus.values()[random.nextInt(2)])
+            .withPaymentStatus(PaymentStatus.PAYED)
             .build();
 
         return ticketRepository.save(ticket);
