@@ -31,7 +31,7 @@ public record UserUpdateDto(
     )
     String street,
 
-    @Pattern(regexp = "^[0-9]{1,5}([a-zA-Z]{0,2})?([/\\- ][0-9a-zA-Z]{1,4})?$",
+    @Pattern(regexp = "^$|^[0-9]{1,5}([a-zA-Z]{0,2})?([/\\- ][0-9a-zA-Z]{1,4})?$",
         message = "Invalid house number format")
     String houseNr,
 
