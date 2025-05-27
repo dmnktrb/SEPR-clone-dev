@@ -411,7 +411,7 @@ export class PdfGeneratorService {
       0
     );
 
-    const subtotal = InvoiceCancellationDto.totalPrice - totalTax;
+    const subtotal = InvoiceCancellationDto.totalPrice / 100 - totalTax;
 
     doc.setFont("helvetica", "bold");
     doc.text("Subtotal:", 163, finalY + 18, { align: "right" });
@@ -419,7 +419,7 @@ export class PdfGeneratorService {
 
     doc.setFont("helvetica", "bold");
     doc.text("Total:", 163, taxY, { align: "right" });
-    doc.text(`- € ${InvoiceCancellationDto?.totalPrice}`, 185, taxY, {
+    doc.text(`- € ${InvoiceCancellationDto?.totalPrice / 100}`, 185, taxY, {
       align: "right",
     });
 
