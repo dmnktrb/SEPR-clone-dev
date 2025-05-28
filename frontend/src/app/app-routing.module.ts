@@ -19,6 +19,7 @@ import {Checkout} from "./components/checkout/checkout";
 import {QrCodeDisplayComponent} from "./components/qr-code-display/qr-code-display.component";
 import { SeatSelectionComponent } from "./components/seatselection/seatselection.component";
 import { MerchandiseComponent } from "./components/merchandise/merchandise.component";
+import { MerchandiseDetailedComponent } from "./components/merchandise/merchandise-detailed/merchandise-detailed.component";
 
 const routes: Routes = [
   { path: "", component: HomeComponent },
@@ -35,6 +36,10 @@ const routes: Routes = [
   {
     path: "merchandise",
     component: MerchandiseComponent,
+  },
+  {
+    path: "merchandise/detailed",
+    component: MerchandiseDetailedComponent,
   },
   {
     path: "events",
