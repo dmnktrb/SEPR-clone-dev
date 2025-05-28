@@ -91,6 +91,13 @@ public class ReceiptRepositoryIntegrationTest {
                 .withUser(applicationUser)
                 .withOrderDate(LocalDateTime.now())
                 .withOrderType(OrderType.MERCH)
+                .withFirstName(applicationUser.getFirstName())
+                .withLastName(applicationUser.getLastName())
+                .withStreet(applicationUser.getStreet())
+                .withCity(applicationUser.getCity())
+                .withZipCode(applicationUser.getZipCode())
+                .withCountry(applicationUser.getCountry())
+                .withHouseNr(applicationUser.getHouseNr())
                 .build()
         );
 
@@ -100,6 +107,13 @@ public class ReceiptRepositoryIntegrationTest {
                 .withUser(applicationUser)
                 .withOrderDate(LocalDateTime.now().plusDays(2))
                 .withOrderType(OrderType.MERCH)
+                .withFirstName(applicationUser.getFirstName())
+                .withLastName(applicationUser.getLastName())
+                .withStreet(applicationUser.getStreet())
+                .withCity(applicationUser.getCity())
+                .withZipCode(applicationUser.getZipCode())
+                .withCountry(applicationUser.getCountry())
+                .withHouseNr(applicationUser.getHouseNr())
                 .build()
         );
 
@@ -109,6 +123,13 @@ public class ReceiptRepositoryIntegrationTest {
                 .withUser(applicationUser)
                 .withOrderDate(LocalDateTime.now().plusDays(3))
                 .withOrderType(OrderType.MERCH)
+                .withFirstName(applicationUser.getFirstName())
+                .withLastName(applicationUser.getLastName())
+                .withStreet(applicationUser.getStreet())
+                .withCity(applicationUser.getCity())
+                .withZipCode(applicationUser.getZipCode())
+                .withCountry(applicationUser.getCountry())
+                .withHouseNr(applicationUser.getHouseNr())
                 .build()
         );
 
@@ -118,6 +139,13 @@ public class ReceiptRepositoryIntegrationTest {
                 .withUser(applicationUser)
                 .withOrderDate(LocalDateTime.now().plusDays(4))
                 .withOrderType(OrderType.MERCH)
+                .withFirstName(applicationUser.getFirstName())
+                .withLastName(applicationUser.getLastName())
+                .withStreet(applicationUser.getStreet())
+                .withCity(applicationUser.getCity())
+                .withZipCode(applicationUser.getZipCode())
+                .withCountry(applicationUser.getCountry())
+                .withHouseNr(applicationUser.getHouseNr())
                 .build()
         );
 
@@ -127,6 +155,13 @@ public class ReceiptRepositoryIntegrationTest {
                 .withUser(applicationUser)
                 .withOrderDate(LocalDateTime.now().plusDays(5))
                 .withOrderType(OrderType.MERCH)
+                .withFirstName(applicationUser.getFirstName())
+                .withLastName(applicationUser.getLastName())
+                .withStreet(applicationUser.getStreet())
+                .withCity(applicationUser.getCity())
+                .withZipCode(applicationUser.getZipCode())
+                .withCountry(applicationUser.getCountry())
+                .withHouseNr(applicationUser.getHouseNr())
                 .build()
         );
 

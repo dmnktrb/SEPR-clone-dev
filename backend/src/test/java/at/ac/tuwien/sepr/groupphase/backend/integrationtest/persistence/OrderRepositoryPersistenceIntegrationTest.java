@@ -83,6 +83,13 @@ public class OrderRepositoryPersistenceIntegrationTest {
             .withPrice(123f)
             .withOrderDate(LocalDateTime.now())
             .withOrderType(OrderType.TICKET)
+            .withFirstName(user.getFirstName())
+            .withLastName(user.getLastName())
+            .withStreet(user.getStreet())
+            .withCity(user.getCity())
+            .withZipCode(user.getZipCode())
+            .withHouseNr(user.getHouseNr())
+            .withCountry(user.getCountry())
             .build()
         );
 
@@ -98,6 +105,12 @@ public class OrderRepositoryPersistenceIntegrationTest {
             .withPrice(77f)
             .withOrderDate(LocalDateTime.now())
             .withOrderType(OrderType.MERCH)
+            .withFirstName(user.getFirstName())
+            .withLastName(user.getLastName())
+            .withStreet(user.getStreet())
+            .withCity(user.getCity())
+            .withZipCode(user.getZipCode())
+            .withCountry(user.getCountry())
             .build()
         );
 
@@ -114,6 +127,13 @@ public class OrderRepositoryPersistenceIntegrationTest {
             .withPrice(30f)
             .withOrderDate(LocalDateTime.now())
             .withOrderType(OrderType.TICKET)
+            .withFirstName(user.getFirstName())
+            .withLastName(user.getLastName())
+            .withStreet(user.getStreet())
+            .withCity(user.getCity())
+            .withHouseNr(user.getHouseNr())
+            .withZipCode(user.getZipCode())
+            .withCountry(user.getCountry())
             .build()
         );
         Seat seat = seatRepo.save(Seat.SeatBuilder.aSeat()

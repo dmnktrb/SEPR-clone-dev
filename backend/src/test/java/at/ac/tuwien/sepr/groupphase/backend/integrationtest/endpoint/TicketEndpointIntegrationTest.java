@@ -167,12 +167,13 @@ class TicketEndpointIntegrationTest {
                     .withPrice(150.0f)
                     .withOrderDate(LocalDateTime.now().plusDays(i))
                     .withOrderType(OrderType.MERCH)
-                    .withHouseNr("Test")
-                    .withLastName("Test")
-                    .withZipCode(1)
-                    .withStreet("Test")
-                    .withCity("Test")
-                    .withCountry("Test")
+                    .withFirstName(user.getFirstName())
+                    .withLastName(user.getLastName())
+                    .withStreet(user.getStreet())
+                    .withCity(user.getCity())
+                    .withZipCode(user.getZipCode())
+                    .withCountry(user.getCountry())
+                    .withHouseNr(user.getHouseNr())
                     .build()
             );
         }
@@ -281,6 +282,13 @@ class TicketEndpointIntegrationTest {
                 .withPrice(300f)
                 .withOrderDate(LocalDateTime.now().plusDays(2))
                 .withOrderType(OrderType.TICKET)
+                .withFirstName(user.getFirstName())
+                .withLastName(user.getLastName())
+                .withStreet(user.getStreet())
+                .withCity(user.getCity())
+                .withZipCode(user.getZipCode())
+                .withCountry(user.getCountry())
+                .withHouseNr(user.getHouseNr())
                 .build()
         );
 

@@ -61,7 +61,7 @@ public class TicketServiceUnitTest {
     @Mock private TicketValidator           ticketValidator;
     @Mock private OrderService              orderService;
     @Mock private TicketMapper              ticketMapper;
-    @Mock private SeatMapper seatMapper;
+    @Mock private SeatMapper                seatMapper;
     @Mock private PaymentCardRepository     paymentCardRepository;
     @Mock private  OrderRepository            orderRepository;
 
