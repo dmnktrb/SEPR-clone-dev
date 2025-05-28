@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
@@ -54,12 +55,16 @@ public class MerchProduct {
     /**
      * The order to which this ticket belongs.
      */
-    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
-    @JoinColumn(name = "order_id")
+    @ManyToMany
+    @JoinTable(
+        name = "merch_product_orders",
+        joinColumns = @JoinColumn(name = "merch_product_id"),
+        inverseJoinColumns = @JoinColumn(name = "order_id")
+    )
     private List<Order> orders;
 
     /**
-     * The category of this product
+     * The category of this product.
      */
     private MerchCategory category;
 
@@ -156,16 +161,16 @@ public class MerchProduct {
     }
 
     /**
-     * Sets the order of the product
+     * Sets the order of the product.
      *
      * @param orders the new order to be set
      */
-    public void setOrders(List<Order> orders){
+    public void setOrders(List<Order> orders) {
         this.orders = orders;
     }
 
     /**
-     * Returns the order of the product
+     * Returns the order of the product.
      *
      * @return the order of this product
      */
@@ -174,7 +179,7 @@ public class MerchProduct {
     }
 
     /**
-     * Sets the category og this product
+     * Sets the category og this product.
      *
      * @param category the new category of this product
      */
@@ -183,9 +188,9 @@ public class MerchProduct {
     }
 
     /**
+     * a getter for this products category.
      *
-     *
-     * @return
+     * @return this products category
      */
     public MerchCategory getCategory() {
         return category;

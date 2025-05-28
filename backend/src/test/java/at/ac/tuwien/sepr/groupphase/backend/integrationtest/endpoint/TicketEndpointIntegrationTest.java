@@ -167,6 +167,12 @@ class TicketEndpointIntegrationTest {
                     .withPrice(150.0f)
                     .withOrderDate(LocalDateTime.now().plusDays(i))
                     .withOrderType(OrderType.MERCH)
+                    .withHouseNr("Test")
+                    .withLastName("Test")
+                    .withZipCode(1)
+                    .withStreet("Test")
+                    .withCity("Test")
+                    .withCountry("Test")
                     .build()
             );
         }

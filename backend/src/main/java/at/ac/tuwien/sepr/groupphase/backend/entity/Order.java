@@ -117,7 +117,7 @@ public class Order {
     }
 
     /**
-     * A getter for this orders date
+     * A getter for this orders date.
      *
      * @return the date of this oder
      */
