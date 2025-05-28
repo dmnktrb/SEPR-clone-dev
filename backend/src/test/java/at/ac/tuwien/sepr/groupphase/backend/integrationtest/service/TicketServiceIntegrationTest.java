@@ -174,6 +174,12 @@ public class TicketServiceIntegrationTest {
                 .withPrice((float)(i * 10))
                 .withOrderDate(LocalDateTime.now().plusDays(i))
                 .withOrderType(OrderType.TICKET)
+                .withFirstName(user.getFirstName())
+                .withLastName(user.getLastName())
+                .withStreet(user.getStreet())
+                .withCity(user.getCity())
+                .withZipCode(user.getZipCode())
+                .withCountry(user.getCountry())
                 .build());
             Seat s = seatRepo.save(Seat.SeatBuilder.aSeat()
                 .withFloorplan(floorplan)
@@ -223,6 +229,12 @@ public class TicketServiceIntegrationTest {
             .withPrice(100f)
             .withOrderDate(LocalDateTime.now().plusDays(2))
             .withOrderType(OrderType.TICKET)
+            .withFirstName(user.getFirstName())
+            .withLastName(user.getLastName())
+            .withStreet(user.getStreet())
+            .withCity(user.getCity())
+            .withZipCode(user.getZipCode())
+            .withCountry(user.getCountry())
             .build());
         Seat s = seatRepo.save(Seat.SeatBuilder.aSeat()
             .withFloorplan(floorplan)
@@ -613,6 +625,13 @@ public class TicketServiceIntegrationTest {
             .withOrderType(OrderType.TICKET)
             .withOrderDate(LocalDateTime.now())
             .withPrice(100f)
+            .withFirstName(user.getFirstName())
+            .withLastName(user.getLastName())
+            .withStreet(user.getStreet())
+            .withCity(user.getCity())
+            .withZipCode(user.getZipCode())
+            .withCountry(user.getCountry())
+            .withHouseNr(user.getHouseNr())
             .build());
 
         // Create tickets with different statuses

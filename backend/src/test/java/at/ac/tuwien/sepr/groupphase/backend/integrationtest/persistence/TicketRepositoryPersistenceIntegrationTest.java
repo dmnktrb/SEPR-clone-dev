@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
@@ -48,14 +49,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ActiveProfiles("test")
 public class TicketRepositoryPersistenceIntegrationTest {
 
-    @Autowired private TicketRepository ticketRepo;
-    @Autowired private OrderRepository orderRepo;
-    @Autowired private ApplicationUserRepository userRepo;
-    @Autowired private EventRepository eventRepo;
-    @Autowired private VenueRepository venueRepo;
-    @Autowired private FloorplanRepository floorplanRepo;
-    @Autowired private PerformanceRepository perfRepo;
-    @Autowired private SeatRepository seatRepo;
+    @Autowired
+    private TicketRepository ticketRepo;
+    @Autowired
+    private OrderRepository orderRepo;
+    @Autowired
+    private ApplicationUserRepository userRepo;
+    @Autowired
+    private EventRepository eventRepo;
+    @Autowired
+    private VenueRepository venueRepo;
+    @Autowired
+    private FloorplanRepository floorplanRepo;
+    @Autowired
+    private PerformanceRepository perfRepo;
+    @Autowired
+    private SeatRepository seatRepo;
 
     private ApplicationUser user;
     private Event event;
@@ -86,6 +95,13 @@ public class TicketRepositoryPersistenceIntegrationTest {
         Order order = orderRepo.save(Order.OrderBuilder.anOrder()
             .withUser(user).withPrice(100f)
             .withOrderDate(LocalDateTime.now())
+            .withFirstName(user.getFirstName())
+            .withLastName(user.getLastName())
+            .withStreet(user.getStreet())
+            .withCity(user.getCity())
+            .withZipCode(user.getZipCode())
+            .withCountry(user.getCountry())
+            .withHouseNr(user.getHouseNr())
             .withOrderType(OrderType.TICKET).build());
         Seat seat = seatRepo.save(Seat.SeatBuilder.aSeat()
             .withFloorplan(floorplan).withSeatCategory(SeatCategory.STANDARD)
@@ -109,12 +125,24 @@ public class TicketRepositoryPersistenceIntegrationTest {
         Order order = orderRepo.save(Order.OrderBuilder.anOrder()
             .withUser(user).withPrice(80f)
             .withOrderDate(LocalDateTime.now())
+            .withFirstName(user.getFirstName())
+            .withLastName(user.getLastName())
+            .withStreet(user.getStreet())
+            .withCity(user.getCity())
+            .withZipCode(user.getZipCode())
+            .withCountry(user.getCountry())
             .withOrderType(OrderType.TICKET).build());
         order.setOrderDate(LocalDateTime.now().plusDays(1));
         Order cancel = new Order();
         cancel.setUser(user);
         cancel.setOrderDate(LocalDateTime.now());
         cancel.setOrderType(OrderType.CANCELLATION);
+        cancel.setFirstName(user.getFirstName());
+        cancel.setLastName(user.getLastName());
+        cancel.setStreet(user.getStreet());
+        cancel.setCity(user.getCity());
+        cancel.setZipCode(user.getZipCode());
+        cancel.setCountry(user.getCountry());
         cancel.setPrice(0f);
         cancel = orderRepo.save(cancel);
 
@@ -135,6 +163,12 @@ public class TicketRepositoryPersistenceIntegrationTest {
         Order order = orderRepo.save(Order.OrderBuilder.anOrder()
             .withUser(user).withPrice(50f)
             .withOrderDate(LocalDateTime.now())
+            .withFirstName(user.getFirstName())
+            .withLastName(user.getLastName())
+            .withStreet(user.getStreet())
+            .withCity(user.getCity())
+            .withZipCode(user.getZipCode())
+            .withCountry(user.getCountry())
             .withOrderType(OrderType.TICKET).build());
         Seat seat = seatRepo.save(Seat.SeatBuilder.aSeat()
             .withFloorplan(floorplan).withSeatCategory(SeatCategory.STANDARD)
@@ -349,6 +383,13 @@ public class TicketRepositoryPersistenceIntegrationTest {
                 .withUser(applicationUser)
                 .withOrderDate(LocalDateTime.now())
                 .withOrderType(OrderType.MERCH)
+                .withFirstName(applicationUser.getFirstName())
+                .withLastName(applicationUser.getLastName())
+                .withStreet(applicationUser.getStreet())
+                .withCity(applicationUser.getCity())
+                .withZipCode(applicationUser.getZipCode())
+                .withCountry(applicationUser.getCountry())
+                .withHouseNr(applicationUser.getHouseNr())
                 .build()
         );
 
@@ -358,6 +399,13 @@ public class TicketRepositoryPersistenceIntegrationTest {
                 .withUser(applicationUser)
                 .withOrderDate(LocalDateTime.now().plusDays(2))
                 .withOrderType(OrderType.MERCH)
+                .withFirstName(applicationUser.getFirstName())
+                .withLastName(applicationUser.getLastName())
+                .withStreet(applicationUser.getStreet())
+                .withCity(applicationUser.getCity())
+                .withZipCode(applicationUser.getZipCode())
+                .withCountry(applicationUser.getCountry())
+                .withHouseNr(applicationUser.getHouseNr())
                 .build()
         );
 
@@ -367,6 +415,13 @@ public class TicketRepositoryPersistenceIntegrationTest {
                 .withUser(applicationUser)
                 .withOrderDate(LocalDateTime.now().plusDays(3))
                 .withOrderType(OrderType.MERCH)
+                .withFirstName(applicationUser.getFirstName())
+                .withLastName(applicationUser.getLastName())
+                .withStreet(applicationUser.getStreet())
+                .withCity(applicationUser.getCity())
+                .withZipCode(applicationUser.getZipCode())
+                .withCountry(applicationUser.getCountry())
+                .withHouseNr(applicationUser.getHouseNr())
                 .build()
         );
 
@@ -376,6 +431,13 @@ public class TicketRepositoryPersistenceIntegrationTest {
                 .withUser(applicationUser)
                 .withOrderDate(LocalDateTime.now().plusDays(4))
                 .withOrderType(OrderType.MERCH)
+                .withFirstName(applicationUser.getFirstName())
+                .withLastName(applicationUser.getLastName())
+                .withStreet(applicationUser.getStreet())
+                .withCity(applicationUser.getCity())
+                .withZipCode(applicationUser.getZipCode())
+                .withCountry(applicationUser.getCountry())
+                .withHouseNr(applicationUser.getHouseNr())
                 .build()
         );
 
@@ -385,6 +447,13 @@ public class TicketRepositoryPersistenceIntegrationTest {
                 .withUser(applicationUser)
                 .withOrderDate(LocalDateTime.now().plusDays(5))
                 .withOrderType(OrderType.MERCH)
+                .withFirstName(applicationUser.getFirstName())
+                .withLastName(applicationUser.getLastName())
+                .withStreet(applicationUser.getStreet())
+                .withCity(applicationUser.getCity())
+                .withZipCode(applicationUser.getZipCode())
+                .withCountry(applicationUser.getCountry())
+                .withHouseNr(applicationUser.getHouseNr())
                 .build()
         );
 
@@ -462,6 +531,13 @@ public class TicketRepositoryPersistenceIntegrationTest {
                 .withUser(applicationUser)
                 .withOrderDate(LocalDateTime.now().plusDays(2))
                 .withOrderType(OrderType.MERCH)
+                .withFirstName(applicationUser.getFirstName())
+                .withLastName(applicationUser.getLastName())
+                .withStreet(applicationUser.getStreet())
+                .withCity(applicationUser.getCity())
+                .withZipCode(applicationUser.getZipCode())
+                .withCountry(applicationUser.getCountry())
+                .withHouseNr(applicationUser.getHouseNr())
                 .build()
         );
 
@@ -600,7 +676,6 @@ public class TicketRepositoryPersistenceIntegrationTest {
         List<TicketDto> dtos = ticketRepository.findTicketDtosByOrderId(emptyOrder.getId());
         assertThat(dtos).isEmpty();
     }
-
 
 
 }

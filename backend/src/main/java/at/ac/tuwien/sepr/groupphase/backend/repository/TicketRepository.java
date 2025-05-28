@@ -106,6 +106,8 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     List<Ticket> findByPerformanceIdAndPaymentStatusIn(Long performanceId, List<PaymentStatus> statuses);
 
+    List<Ticket> findByPerformanceIdAndPaymentStatusAndUserNotNull(Long performanceId, PaymentStatus status);
+
 
     @Query("""
             SELECT t
