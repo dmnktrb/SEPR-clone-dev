@@ -49,6 +49,13 @@ public class OrderRepositoryUnitTest {
         order.setPrice(500L);
         order.setOrderDate(LocalDateTime.now());
         order.setOrderType(OrderType.TICKET);
+        order.setFirstName(user.getFirstName());
+        order.setLastName(user.getLastName());
+        order.setCountry(user.getCountry());
+        order.setStreet(user.getStreet());
+        order.setCity(user.getCity());
+        order.setHouseNr(user.getHouseNr());
+        order.setZipCode(user.getZipCode());
         order = orderRepository.save(order);
     }
 
