@@ -1,18 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
-import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
-
-import java.util.List;
 
 /**
  * Represents a merchandise product that can be purchased or redeemed.
@@ -32,7 +25,7 @@ public class MerchProduct {
      * The price of the merchandise product in cents.
      */
     @Column(nullable = false)
-    private Long price;
+    private float price;
 
     /**
      * Indicates whether the product can be obtained via a reward.
@@ -51,23 +44,6 @@ public class MerchProduct {
      */
     @Column(nullable = false)
     private String description;
-
-    /**
-     * The order to which this ticket belongs.
-     */
-    @ManyToMany
-    @JoinTable(
-        name = "merch_product_orders",
-        joinColumns = @JoinColumn(name = "merch_product_id"),
-        inverseJoinColumns = @JoinColumn(name = "order_id")
-    )
-    private List<Order> orders;
-
-    /**
-     * The category of this product.
-     */
-    private MerchCategory category;
-
 
 
     /**
@@ -129,7 +105,7 @@ public class MerchProduct {
      *
      * @param price the new price of the product in cents
      */
-    public void setPrice(Long price) {
+    public void setPrice(float price) {
         this.price = price;
     }
 
@@ -158,42 +134,6 @@ public class MerchProduct {
      */
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    /**
-     * Sets the order of the product.
-     *
-     * @param orders the new order to be set
-     */
-    public void setOrders(List<Order> orders) {
-        this.orders = orders;
-    }
-
-    /**
-     * Returns the order of the product.
-     *
-     * @return the order of this product
-     */
-    public List<Order> getOrders() {
-        return orders;
-    }
-
-    /**
-     * Sets the category og this product.
-     *
-     * @param category the new category of this product
-     */
-    public void setCategory(MerchCategory category) {
-        this.category = category;
-    }
-
-    /**
-     * a getter for this products category.
-     *
-     * @return this products category
-     */
-    public MerchCategory getCategory() {
-        return category;
     }
 
     @Override
@@ -226,11 +166,10 @@ public class MerchProduct {
 
     public static final class MerchProductBuilder {
         private Long id;
-        private Long price;
+        private float price;
         private boolean reward;
         private String name;
         private String description;
-        private List<Order> orders;
 
         private MerchProductBuilder() {}
 
@@ -243,7 +182,7 @@ public class MerchProduct {
             return this;
         }
 
-        public MerchProductBuilder withPrice(Long price) {
+        public MerchProductBuilder withPrice(float price) {
             this.price = price;
             return this;
         }
@@ -263,11 +202,6 @@ public class MerchProduct {
             return this;
         }
 
-        public MerchProductBuilder withOrders(List<Order> orders) {
-            this.orders = orders;
-            return this;
-        }
-
         public MerchProduct build() {
             MerchProduct merchProduct = new MerchProduct();
             merchProduct.id = id;
@@ -275,7 +209,6 @@ public class MerchProduct {
             merchProduct.reward = reward;
             merchProduct.name = name;
             merchProduct.description = description;
-            merchProduct.orders = orders;
             return merchProduct;
         }
     }

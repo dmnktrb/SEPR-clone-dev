@@ -109,13 +109,6 @@ public class OrderEndPointIntegrationTest {
                 .withPrice(150f)
                 .withOrderDate(LocalDateTime.now().plusDays(3))
                 .withOrderType(OrderType.TICKET)
-                .withCountry("Country")
-                .withStreet("Main St")
-                .withCity("Vienna")
-                .withHouseNr("10")
-                .withZipCode(123)
-                .withLastName("Smith")
-                .withFirstName("Alice")
                 .build()
         );
 

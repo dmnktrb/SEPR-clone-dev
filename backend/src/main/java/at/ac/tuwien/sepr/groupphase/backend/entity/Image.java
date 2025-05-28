@@ -28,13 +28,9 @@ public class Image {
     private byte[] data;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "news_page_id", nullable = true)
+    @JoinColumn(name = "news_page_id", nullable = false)
     @JsonBackReference
     private NewsPage newsPage;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "merch_product_id", nullable = true)
-    private MerchProduct merchProduct;
 
     // Getters and Setters
 

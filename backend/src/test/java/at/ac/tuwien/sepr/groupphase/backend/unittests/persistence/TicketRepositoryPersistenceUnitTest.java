@@ -113,13 +113,6 @@ public class TicketRepositoryPersistenceUnitTest {
         order.setPrice(10L);
         order.setOrderDate(LocalDateTime.now());
         order.setOrderType(OrderType.TICKET);
-        order.setFirstName(user.getFirstName());
-        order.setLastName(user.getLastName());
-        order.setCountry(user.getCountry());
-        order.setStreet(user.getStreet());
-        order.setCity(user.getCity());
-        order.setHouseNr(user.getHouseNr());
-        order.setZipCode(user.getZipCode());
         order = orderRepository.save(order);
 
         Ticket t = new Ticket();
@@ -140,13 +133,6 @@ public class TicketRepositoryPersistenceUnitTest {
         order.setPrice(100L);
         order.setOrderDate(LocalDateTime.now());
         order.setOrderType(OrderType.TICKET);
-        order.setFirstName(user.getFirstName());
-        order.setLastName(user.getLastName());
-        order.setCountry(user.getCountry());
-        order.setStreet(user.getStreet());
-        order.setCity(user.getCity());
-        order.setHouseNr(user.getHouseNr());
-        order.setZipCode(user.getZipCode());
         order = orderRepository.save(order);
 
         Ticket t1 = new Ticket();
@@ -180,13 +166,6 @@ public class TicketRepositoryPersistenceUnitTest {
         order.setPrice(200L);
         order.setOrderDate(LocalDateTime.now());
         order.setOrderType(OrderType.TICKET);
-        order.setFirstName(user.getFirstName());
-        order.setLastName(user.getLastName());
-        order.setCountry(user.getCountry());
-        order.setStreet(user.getStreet());
-        order.setCity(user.getCity());
-        order.setHouseNr(user.getHouseNr());
-        order.setZipCode(user.getZipCode());
         order = orderRepository.save(order);
 
         Ticket t1 = new Ticket();
@@ -266,13 +245,6 @@ public class TicketRepositoryPersistenceUnitTest {
         o.setPrice(0L);
         o.setOrderDate(LocalDateTime.now());
         o.setOrderType(OrderType.TICKET);
-        o.setFirstName(user.getFirstName());
-        o.setLastName(user.getLastName());
-        o.setCountry(user.getCountry());
-        o.setStreet(user.getStreet());
-        o.setCity(user.getCity());
-        o.setHouseNr(user.getHouseNr());
-        o.setZipCode(user.getZipCode());
         return orderRepository.save(o);
     }
 

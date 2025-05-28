@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -46,7 +47,7 @@ public class Order {
      * The user who placed the order.
      */
     @ManyToOne
-    @JoinColumn(name = "user_id", nullable = true)
+    @JoinColumn(name = "user_id", nullable = false)
     private ApplicationUser user;
 
     /**
@@ -57,49 +58,12 @@ public class Order {
     private OrderType orderType;
 
 
-    /**
-     * The first name of the user who made the order.
-     */
-    @Column(nullable = false, length = 100)
-    private String firstName;
-
-    /**
-     * The last name of of the user who made the order represented as a string.
-     */
-    @Column(nullable = false, length = 100)
-    private String lastName;
-
-    /**
-     * The cityof the user who made the order lives in represented as a string.
-     */
-    @Column(nullable = true, length = 100)
-    private String city;
-
-    /**
-     * The street of the user who made the order lives in represented as a string.
-     */
-    @Column(nullable = true, length = 100)
-    private String street;
-
-    /**
-     * The house number of the user who made the order place of residence.
-     */
-    @Column(nullable = true)
-    private String houseNr;
-
-    /**
-     * The zip code of  the user who made the order place of residence.
-     */
-    @Column(nullable = true)
-    private Integer zipCode;
-
-
-    /**
-     * The country of the user who made the order place of residence.
-     */
-    @Column(nullable = true, length = 100)
-    private String country;
-
+    // @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
+    // @JoinTable( name = "merchProducts_of_order",
+    // joinColumns = @JoinColumn(name = "order_id"),
+    // inverseJoinColumns = @JoinColumn(name = "merchProduct_id")
+    // )
+    // private List<MerchProduct> merchProducts;
 
     /**
      * The default constructor for an order.
@@ -116,15 +80,13 @@ public class Order {
         return id;
     }
 
-    /**
-     * A getter for this orders date.
-     *
-     * @return the date of this oder
-     */
     public LocalDateTime getOrderDate() {
         return this.orderDate;
     }
 
+    public LocalDateTime setOrderDate(LocalDateTime orderDate) {
+        return this.orderDate = orderDate;
+    }
 
     /**
      * A getter for the order's price.
@@ -189,142 +151,6 @@ public class Order {
         this.orderType = orderType;
     }
 
-    /**
-     * Returns the first name of the user who made the order.
-     *
-     * @return the first name of the user
-     */
-    public String getFirstName() {
-        return firstName;
-    }
-
-    /**
-     * Sets the first name of the user who made the order.
-     *
-     * @param firstName the first name to set
-     */
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    /**
-     * Returns the last name of the user who made the order.
-     *
-     * @return the last name of the user
-     */
-    public String getLastName() {
-        return lastName;
-    }
-
-    /**
-     * Sets the last name of the user who made the order.
-     *
-     * @param lastName the last name to set
-     */
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    /**
-     * Returns the city of the user's residence.
-     *
-     * @return the city of residence
-     */
-    public String getCity() {
-        return city;
-    }
-
-    /**
-     * Sets the city of the user's residence.
-     *
-     * @param city the city to set
-     */
-    public void setCity(String city) {
-        this.city = city;
-    }
-
-    /**
-     * Returns the street of the user's residence.
-     *
-     * @return the street name
-     */
-    public String getStreet() {
-        return street;
-    }
-
-    /**
-     * Sets the street of the user's residence.
-     *
-     * @param street the street to set
-     */
-    public void setStreet(String street) {
-        this.street = street;
-    }
-
-    /**
-     * Returns the house number of the user's residence.
-     *
-     * @return the house number
-     */
-    public String getHouseNr() {
-        return houseNr;
-    }
-
-    /**
-     * Sets the house number of the user's residence.
-     *
-     * @param houseNr the house number to set
-     */
-    public void setHouseNr(String houseNr) {
-        this.houseNr = houseNr;
-    }
-
-    /**
-     * Returns the zip code of the user's residence.
-     *
-     * @return the zip code
-     */
-    public Integer getZipCode() {
-        return zipCode;
-    }
-
-    /**
-     * Sets the zip code of the user's residence.
-     *
-     * @param zipCode the zip code to set
-     */
-    public void setZipCode(Integer zipCode) {
-        this.zipCode = zipCode;
-    }
-
-    /**
-     * Returns the country of the user's residence.
-     *
-     * @return the country
-     */
-    public String getCountry() {
-        return country;
-    }
-
-    /**
-     * Sets the country of the user's residence.
-     *
-     * @param country the country to set
-     */
-    public void setCountry(String country) {
-        this.country = country;
-    }
-
-    /**
-     * Sets the order date.
-     *
-     * @param orderDate the order date to set
-     * @return the updated order date
-     */
-    public LocalDateTime setOrderDate(LocalDateTime orderDate) {
-        return this.orderDate = orderDate;
-    }
-
 
     @Override
     public String toString() {
@@ -333,13 +159,6 @@ public class Order {
             + ", price=" + price
             + ", user=" + user
             + ", orderType=" + orderType
-            + ", Firstname=" + firstName
-            + ", Lastname=" + lastName
-            + ", City=" + city
-            + ", Street=" + street
-            + ", HouseNr=" + houseNr
-            + ", ZipCode=" + zipCode
-            + ", Country=" + country
             + '}';
     }
 
@@ -368,28 +187,6 @@ public class Order {
             return false;
         }
 
-        if (!firstName.equals(order.firstName)) {
-            return false;
-        }
-        if (!lastName.equals(order.lastName)) {
-            return false;
-        }
-        if (!city.equals(order.city)) {
-            return false;
-        }
-        if (!street.equals(order.street)) {
-            return false;
-        }
-        if (!houseNr.equals(order.houseNr)) {
-            return false;
-        }
-        if (!zipCode.equals(order.zipCode)) {
-            return false;
-        }
-        if (!country.equals(order.country)) {
-            return false;
-        }
-
         return true;
     }
 
@@ -408,13 +205,6 @@ public class Order {
         private ApplicationUser user;
         private OrderType orderType;
         private LocalDateTime orderDate;
-        private String firstName;
-        private String lastName;
-        private String city;
-        private String street;
-        private String houseNr;
-        private Integer zipCode;
-        private String country;
 
         private OrderBuilder() {
         }
@@ -448,42 +238,6 @@ public class Order {
             return this;
         }
 
-        public OrderBuilder withFirstName(String firstName) {
-            this.firstName = firstName;
-            return this;
-        }
-
-        public OrderBuilder withLastName(String lastName) {
-            this.lastName = lastName;
-            return this;
-        }
-
-        public OrderBuilder withCity(String city) {
-            this.city = city;
-            return this;
-        }
-
-        public OrderBuilder withStreet(String street) {
-            this.street = street;
-            return this;
-        }
-
-        public OrderBuilder withHouseNr(String houseNr) {
-            this.houseNr = houseNr;
-            return this;
-        }
-
-        public OrderBuilder withZipCode(Integer zipCode) {
-            this.zipCode = zipCode;
-            return this;
-        }
-
-        public OrderBuilder withCountry(String country) {
-            this.country = country;
-            return this;
-        }
-
-
 
         public Order build() {
             Order order = new Order();
@@ -492,13 +246,7 @@ public class Order {
             order.setUser(user);
             order.setOrderType(orderType);
             order.setOrderDate(orderDate);
-            order.setFirstName(firstName);
-            order.setLastName(lastName);
-            order.setCity(city);
-            order.setStreet(street);
-            order.setHouseNr(houseNr);
-            order.setZipCode(zipCode);
-            order.setCountry(country);
+            //order.setMerchProducts(merchProduct);
             return order;
         }
     }

@@ -67,16 +67,9 @@ public class OrderServiceIntegrationTest {
     void changeWholeOrderToCancelled_reservedTickets_deletesOrderAndTickets() throws ValidationException {
         Order order = orderRepo.save(Order.OrderBuilder.anOrder()
             .withUser(user).withPrice(100f)
-            .withOrderDate(LocalDateTime.now().plusDays(5)).withOrderType(OrderType.TICKET)
-            .withFirstName(user.getFirstName())
-            .withLastName(user.getLastName())
-            .withStreet(user.getStreet())
-            .withCity(user.getCity())
-            .withZipCode(user.getZipCode())
-            .withCountry(user.getCountry())
-            .build());
+            .withOrderDate(LocalDateTime.now().plusDays(5)).withOrderType(OrderType.TICKET).build());
         Seat seat = seatRepo.save(Seat.SeatBuilder.aSeat().withFloorplan(floorplan)
-            .withSeatCategory(SeatCategory.STANDARD).withRowNr(1).withColNr(1).build());
+            .withSeatCategory(SeatCategory.STANDARD.STANDARD).withRowNr(1).withColNr(1).build());
         Ticket ticket = ticketRepo.save(Ticket.TicketBuilder.aTicket()
             .withUser(user).withOrder(order).withPerformance(performance)
             .withSeat(seat).withPrice(20L).withPaymentStatus(PaymentStatus.RESERVED).build());
@@ -90,13 +83,7 @@ public class OrderServiceIntegrationTest {
     void changeWholeOrderToCancelled_paidTickets_createsCancellationReceipt() throws ValidationException {
         Order order = orderRepo.save(Order.OrderBuilder.anOrder()
             .withUser(user).withPrice(150f)
-            .withOrderDate(LocalDateTime.now().plusDays(5)).withOrderType(OrderType.TICKET) .withFirstName(user.getFirstName())
-            .withLastName(user.getLastName())
-            .withStreet(user.getStreet())
-            .withCity(user.getCity())
-            .withZipCode(user.getZipCode())
-            .withCountry(user.getCountry())
-            .build());
+            .withOrderDate(LocalDateTime.now().plusDays(5)).withOrderType(OrderType.TICKET).build());
         Seat seat = seatRepo.save(Seat.SeatBuilder.aSeat().withFloorplan(floorplan)
             .withSeatCategory(SeatCategory.STANDARD).withRowNr(1).withColNr(1).build());
         Ticket ticket = ticketRepo.save(Ticket.TicketBuilder.aTicket()
