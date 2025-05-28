@@ -107,4 +107,7 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     List<Performance> findAllTestPerformances();
 
     List<Performance> findByEvent(Event event);
+
+    List<Performance> findByStartDateBetween(LocalDateTime start, LocalDateTime end);
+
 }
