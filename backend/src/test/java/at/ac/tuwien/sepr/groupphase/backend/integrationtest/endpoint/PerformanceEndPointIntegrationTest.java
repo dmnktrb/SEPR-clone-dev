@@ -67,12 +67,16 @@ public class PerformanceEndPointIntegrationTest {
     @Autowired
     private FloorplanRepository floorplanRepository;
 
+    @Autowired
+    private PaymentCardRepository paymentCardRepository;
+
     private final static String EVENT_NAME = "EventName";
 
     private final static String VENUE_NAME = "VenueName";
 
     @BeforeEach
     public void setup() {
+        paymentCardRepository.deleteAll();
         applicationUserRepository.deleteAll();
         newsPageRepository.deleteAll();
         performanceRepository.deleteAll();
