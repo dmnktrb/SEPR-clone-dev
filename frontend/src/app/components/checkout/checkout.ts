@@ -1,6 +1,6 @@
 import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { FormsModule } from "@angular/forms";
+import {FormControl, FormGroup, FormsModule, NgForm, ReactiveFormsModule} from "@angular/forms";
 import { DatePipe, NgClass, NgForOf, NgIf } from "@angular/common";
 import { Router, RouterLink } from "@angular/router";
 import { NewsPageService } from "../../services/news-page.service";
@@ -13,6 +13,8 @@ import { ModalService } from '../../services/modal.service';
 import { ToastrService } from "ngx-toastr";
 import { Location } from "@angular/common";
 import { ActivatedRoute } from "@angular/router";
+import {userDataDto, UserUpdateDto} from "../../dtos/applicationUser";
+import {ApplicationuserService} from "../../services/applicationuser.service";
 
 @Component({
     selector: 'app-checkout',
@@ -23,7 +25,8 @@ import { ActivatedRoute } from "@angular/router";
         NgIf,
         NgClass,
         DatePipe,
-        CommonModule
+        CommonModule,
+        ReactiveFormsModule
     ]
 })
 export class Checkout implements OnInit {
@@ -35,6 +38,22 @@ export class Checkout implements OnInit {
     /**
      *
      */
+
+
+    user = {
+        firstName: '',
+        lastName: '',
+        city: '',
+        street: '',
+        houseNr: '',
+        zipCode: null,
+        country: ''
+    };
+
+    isDropdownVisible = false;
+    isCountryValid = true;
+    countries: String[] = [];
+    filteredCountries = [...this.countries];
 
 
     activeTab: String = "buyWithCard";
@@ -84,6 +103,7 @@ export class Checkout implements OnInit {
 
     isModalOpen = false;
     isInAddCreditCard = false;
+    private http: any;
 
 
     constructor(
@@ -93,13 +113,16 @@ export class Checkout implements OnInit {
         private ticketService: TicketService,
         private authService: AuthService,
         public modalService: ModalService,
+        public applicationUserService: ApplicationuserService,
         private route: ActivatedRoute,
         public notification: ToastrService,
         private location: Location,
         private toastr: ToastrService
-    ) { }
+    ) {
+    }
 
     ngOnInit() {
+
         const raw = sessionStorage.getItem('tickets');
         console.log(raw)
         this.tickets = raw ? JSON.parse(raw) : [];
@@ -117,6 +140,8 @@ export class Checkout implements OnInit {
         sessionStorage.removeItem('type');
 
         this.loadCards()
+
+        this.loadUser()
 
         this.route.queryParams.subscribe({
             next: params => {
@@ -142,11 +167,13 @@ export class Checkout implements OnInit {
                 this.toastr.error("Routing error");
             }
         });
+
+        this.getCountries();
     }
 
     /**
-       * Submit card to save
-       */
+     * Submit card to save
+     */
     submitCard() {
         if (!this.name || !this.expiryInput) {
             console.error("Missing required fields");
@@ -193,7 +220,6 @@ export class Checkout implements OnInit {
         // Luhn Check erwartet number, also parseInt
         return this.luhnCheck(Number(this.cardNumber));
     }
-
 
 
     /**
@@ -336,10 +362,17 @@ export class Checkout implements OnInit {
      * Used to buy tickets, not yet fully implemented
      */
     buyTickets(): void {
+        console.log(this.user)
         if (!this.selectedCardId) {
             this.toastr.error('Please choose a card first');
             return;
         }
+
+        if (!this.isUserDataComplete()) {
+            this.toastr.error('Please fill out the billing adress');
+            return;
+        }
+
         this.isBuying = true;
 
         this.paymentCardService.getCard(this.selectedCardId).subscribe({
@@ -351,12 +384,12 @@ export class Checkout implements OnInit {
                 if (this.purchasingReservedTickets) {
                     this.ticketService.buyReservedTicket(this.orderId).subscribe({
                         next: (response) => {
-                          this.uuids = response.uuids;
+                            this.uuids = response.uuids;
                             this.toastr.success(
                                 'Reserved tickets purchased successfully'
                             );
                             setTimeout(() => {
-                              this.activeTab = "paymentSuccess";
+                                this.activeTab = "paymentSuccess";
                                 this.isBuying = false;
                             }, 1000);
                         },
@@ -615,6 +648,76 @@ export class Checkout implements OnInit {
     }
 
 
+    private loadUser() {
+        this.authService.getUserProfile().subscribe({
+            next: (data: userDataDto) => {
+                console.log('Received user data:', data);
+                this.user.firstName = data.firstName;
+                this.user.lastName = data.lastName;
+                this.user.city = data.city ?? '';
+                this.user.street = data.street ?? '';
+                this.user.houseNr = data.houseNr ?? '';
+                this.user.country = data.country ?? '';
+                this.user.zipCode = data.zipCode ?? null;
 
+            },
+            error: (error) => {
+                console.error('Error loading user data', error);
+                this.router.navigate(['/']);
+            }
+        });
+    }
+
+
+
+    getCountries(): void {
+        this.http.get('https://restcountries.com/v3.1/all').subscribe((data: any) => {
+            this.countries = data.map((country: any) => country.name.common);
+        });
+    }
+
+    searchCountry(event: any): void {
+        const query = event.target.value.toLowerCase();
+        this.filteredCountries = this.countries.filter(country =>
+            country.toLowerCase().includes(query)
+        );
+        this.isDropdownVisible = this.filteredCountries.length > 0;
+    }
+
+    selectCountry(country: string): void {
+        this.user.country = country;
+        this.filteredCountries = [];
+        this.isDropdownVisible = false;
+        this.isCountryValid = true;
+    }
+
+    validateCountry(): void {
+        this.isCountryValid = this.countries.includes(this.user.country);
+    }
+
+    onCountryBlur() {
+        setTimeout(() => {
+            this.isDropdownVisible = false;
+            this.isCountryValid = this.countries.includes(this.user.country);
+        }, 150);
+    }
+
+    isUserDataComplete(): boolean {
+        const requiredFields = [
+            this.user.firstName,
+            this.user.lastName,
+            this.user.city,
+            this.user.street,
+            this.user.houseNr,
+            this.user.country,
+            this.user.zipCode
+        ];
+
+        return requiredFields.every(value =>
+            value !== null &&
+            value !== undefined &&
+            !(typeof value === 'string' && value.trim() === '')
+        );
+    }
 
 }
