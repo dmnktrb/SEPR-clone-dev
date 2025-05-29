@@ -4,7 +4,7 @@ import { Observable, tap } from "rxjs";
 import { Globals } from "../global/globals";
 import { PerformanceDto } from "../dtos/performanceDto";
 import {SeatInfoDto} from "../dtos/SeatDto";
-import { PerformanceSeatingSelectionInfoDto } from "../dtos/performanceSeatingSelectionInfoDto";
+import { PerformanceSeatingSelectionInfoDto } from "../dtos/SeatDto";
 
 
 @Injectable({

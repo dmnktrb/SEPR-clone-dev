@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { SearchArtistDto } from "src/app/dtos/searchArtistDto";
+import { SearchArtistDto } from "src/app/dtos/artist";
 import { NgIf } from "@angular/common";
 import { AutoCompleteModule } from "primeng/autocomplete";
 import { Router } from "@angular/router";

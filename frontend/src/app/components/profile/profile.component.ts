@@ -5,8 +5,7 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { AuthRequest } from '../../dtos/auth-request';
 import { HttpClient } from '@angular/common/http';
-import { UserUpdateDto } from 'src/app/dtos/userUpdateDto';
-import { userDataDto } from '../../dtos/userDataDto';
+import { userDataDto, UserUpdateDto } from '../../dtos/applicationUser';
 import { RouterLink } from '@angular/router';
 
 

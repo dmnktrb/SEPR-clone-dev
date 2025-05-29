@@ -1,12 +1,12 @@
 import { Component } from "@angular/core";
 import { Location } from "@angular/common";
-import { searchMyTicketsDto } from "src/app/dtos/searchMyTicketsDto";
+import { searchMyTicketsDto } from "src/app/dtos/ticketDto";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { EventService } from "src/app/services/event.service";
 import { TicketService } from "src/app/services/ticket.service";
 import { AuthService } from "src/app/services/auth.service";
-import { myTicketDto } from "src/app/dtos/myTicketDto";
+import { myTicketDto } from "src/app/dtos/ticketDto";
 import { TicketContainerComponent } from "./ticketContainer/ticket-container.component";
 
 @Component({
