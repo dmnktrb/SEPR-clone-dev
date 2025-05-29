@@ -24,13 +24,6 @@
     </a>
   </div>
 
-  <div *ngIf="error" class="bg-red-600 text-white px-4 py-3 mt-10 rounded relative" role="alert">
-    <strong class="font-bold">Error! </strong> {{ errorMessage }}
-    <button type="button" (click)="vanishError()" class="absolute top-2 right-2 text-white hover:text-gray-200">
-      &times;
-    </button>
-  </div>
-
   <div *ngIf="showSuccessMessage" class="fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded shadow z-50">
     Published successfully!
   </div>

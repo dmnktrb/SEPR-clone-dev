@@ -1,12 +1,4 @@
 <div class="flex flex-col">
-<!-- Error Alert -->
-<div *ngIf="error" class="bg-red-600 text-white px-4 py-3 mt-10 rounded relative" role="alert">
-  <strong class="font-bold">Error! </strong> {{ errorMessage }}
-  <button type="button" (click)="vanishError()" class="absolute top-2 right-2 text-white hover:text-gray-200">
-    &times;
-  </button>
-</div>
-
 <div class="mt-0 mb-2 w-full">
 
   <div class="flex flex-wrap gap-2 p-2 bg-[#020D2B] rounded-xl mx-4" *ngIf="isLoggedIn()">
@@ -61,10 +53,6 @@
 
   <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 px-4 mx-4 md:px-20 md:mx-20 mt-5">
     <div *ngFor="let news of getNewsPage()" class="relative bg-indigo-900/30 text-white rounded-xl shadow p-4 flex flex-col justify-between h-65 border border-indigo-800">
-
-      <div *ngIf="showSuccessMessage" class="fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded shadow z-50">
-        Published successfully!
-      </div>
 
       <div class="flex items-center justify-between mb-2">
         <div class="flex items-center text-sm text-gray-400">

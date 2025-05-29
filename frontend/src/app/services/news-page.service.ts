@@ -149,8 +149,11 @@ export class NewsPageService {
    * Deletes a news page by its ID.
    * @param id the ID of the news page
    */
-  deleteNewsPage(id: number): Observable<void> {
-    return this.httpClient.delete<void>(`${this.newsPageBaseUri}/${id}`);
+  deleteNewsPage(id: number): Observable<string> {
+    return this.httpClient.delete(
+      `${this.newsPageBaseUri}/${id}`,
+      { responseType: 'text' }
+    );
   }
 
   /**
