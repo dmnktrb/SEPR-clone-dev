@@ -26,6 +26,8 @@ public interface ArtistRepository extends JpaRepository<Artist, Long> {
         @Param("artistName") String artistName
     );
 
+    Artist findArtistsByArtistName(String artistName);
+
     @Transactional
     @Modifying
     @Query("DELETE FROM Artist a WHERE a.id < 0 ")

@@ -1,22 +1,85 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
+import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.MerchProductRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.MerchProductService;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.MerchProductValidator;
+import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
+import java.util.List;
+import java.util.stream.Stream;
 
 @Service
 public class MerchProductServiceImpl implements MerchProductService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final MerchProductRepository merchProductReposity;
+    private final ArtistRepository artistRepository;
+    private final ApplicationUserRepository applicationUserRepository;
+    private final MerchProductMapper merchProductMapper;
+    private final MerchProductValidator merchProductValidator;
 
     @Autowired
-    public MerchProductServiceImpl(MerchProductRepository merchProductRepository) {
+    public MerchProductServiceImpl(MerchProductRepository merchProductRepository,
+                                   ArtistRepository artistRepository,
+                                   ApplicationUserRepository applicationUserRepository,
+                                   MerchProductMapper merchProductMapper,
+                                   MerchProductValidator merchProductValidator) {
         this.merchProductReposity = merchProductRepository;
+        this.artistRepository = artistRepository;
+        this.applicationUserRepository = applicationUserRepository;
+        this.merchProductMapper = merchProductMapper;
+        this.merchProductValidator = merchProductValidator;
+    }
+
+    public Stream<MerchInfoDto> getMerchProductsByFilters(SearchForMerchDto dto, String userEmail) throws ValidationException {
+        LOGGER.info("getMerchProductsByFilters{}", dto);
+        merchProductValidator.validateForFilter(dto);
+
+        // Take care of nullable fields of dto
+        Long artistId = null;
+        if (dto.artistName() != null) {
+            var artist = artistRepository.findArtistsByArtistName(dto.artistName());
+            if (artist != null) {
+                artistId = artist.getId();
+            }
+        }
+
+        Integer userPoints = 0;
+        if (userEmail != null) {
+            var user = applicationUserRepository.findUserByEmail(userEmail);
+            if (user != null && dto.isReward()) { //when user has enabled "show me awards i can afford"
+                userPoints = user.getLoyaltyPoints();
+            }
+        }
+
+        // Handle null category
+        MerchCategory category = null;
+        if (dto.category() != null) {
+            category = MerchCategory.valueOf(dto.category());
+        }
+
+        LOGGER.info(artistId + " " + dto.maxPrice() + " " + category + " " + userPoints);
+        List<MerchProduct> merchProducts = merchProductReposity.findMerchProductByFilter(
+            artistId,
+            dto.maxPrice(),
+            category,
+            userPoints,
+            dto.isReward()
+        );
+
+        return merchProducts.stream()
+            .map(merchProductMapper::entityToInfoDto);
     }
 }

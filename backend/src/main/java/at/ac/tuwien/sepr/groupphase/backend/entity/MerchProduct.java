@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.util.List;
@@ -68,7 +69,8 @@ public class MerchProduct {
      */
     private MerchCategory category;
 
-
+    @ManyToOne(optional = true, cascade = CascadeType.MERGE)
+    private Artist artist;
 
     /**
      * Gets the unique identifier of the product.
@@ -196,6 +198,14 @@ public class MerchProduct {
         return category;
     }
 
+    public Artist getArtist() {
+        return artist;
+    }
+
+    public void setArtist(Artist artist) {
+        this.artist = artist;
+    }
+
     @Override
     public String toString() {
         return "MerchProduct{"
@@ -231,6 +241,7 @@ public class MerchProduct {
         private String name;
         private String description;
         private List<Order> orders;
+        private Artist artist;
 
         private MerchProductBuilder() {}
 
@@ -268,6 +279,11 @@ public class MerchProduct {
             return this;
         }
 
+        public MerchProductBuilder withArtist(Artist artist) {
+            this.artist = artist;
+            return this;
+        }
+
         public MerchProduct build() {
             MerchProduct merchProduct = new MerchProduct();
             merchProduct.id = id;
@@ -276,6 +292,7 @@ public class MerchProduct {
             merchProduct.name = name;
             merchProduct.description = description;
             merchProduct.orders = orders;
+            merchProduct.artist = artist;
             return merchProduct;
         }
     }
