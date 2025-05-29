@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { NewsPageService } from "../../../services/news-page.service";
 import { NgForOf, NgIf } from "@angular/common";
 import { forkJoin } from "rxjs";
+import {ToastrService} from "ngx-toastr";
 
 @Component({
   selector: 'app-news-page-image-edit',
@@ -23,7 +24,7 @@ export class NewsPageImageEditComponent implements OnInit {
   errorMessage = '';
 
 
-  constructor(private route: ActivatedRoute, private router: Router, private newsPageService: NewsPageService) {}
+  constructor(private route: ActivatedRoute, private router: Router, private newsPageService: NewsPageService, private toastr: ToastrService) {}
 
   /**
    * Initializes the component and loads the existing news page and its images.
@@ -49,7 +50,7 @@ export class NewsPageImageEditComponent implements OnInit {
             });
           }
         },
-        error: (error => this.defaultServiceErrorHandling(error)),
+        error: (error => this.handleError(error)),
       });
     }
   }
@@ -132,21 +133,21 @@ export class NewsPageImageEditComponent implements OnInit {
 
       forkJoin(deleteCalls).subscribe({
         next: () => {
-          console.log('All images deleted');
-
           if (hasImagesToUpload) {
             this.uploadImages();
           } else {
             this.navigateToNewsPage();
           }
+          this.toastr.success("Saved changes successfully")
         },
         error: error => {
-          this.defaultServiceErrorHandling(error);
+          this.handleError(error);
         }
       });
     } else if (hasImagesToUpload) {
       this.uploadImages();
     } else {
+      this.toastr.success("Saved changes successfully")
       this.navigateToNewsPage();
     }
   }
@@ -160,9 +161,12 @@ export class NewsPageImageEditComponent implements OnInit {
       this.pageData.filetype,
       this.pageData.id
     ).subscribe({
-      next: () => this.navigateToNewsPage(),
+      next: () => {
+        this.toastr.success("Saved changes successfully")
+        this.navigateToNewsPage()
+      },
       error: error => {
-        this.defaultServiceErrorHandling(error);
+        this.handleError(error);
       }
     });
   }
@@ -178,41 +182,24 @@ export class NewsPageImageEditComponent implements OnInit {
    * Cancels changes and navigates back without saving.
    */
   cancelChanges(): void {
+    this.toastr.info("Canceld changes to images and restored previous state", "Info")
     this.router.navigate(['/newspages', this.pageData.id]);
   }
 
-  /**
-   * Handles any HTTP or server error by setting error state and message.
-   *
-   * @param error the error response to process
-   */
-  private defaultServiceErrorHandling(error: any): void {
-    console.error('Backend error:', error);
-    this.error = true;
-
-    if (error.error && typeof error.error === 'object') {
-      const errorMsg = error.error.message || 'An error occurred';
-      const validationErrors = error.error.errors;
-
-      if (Array.isArray(validationErrors) && validationErrors.length > 0) {
-        this.errorMessage = `${errorMsg}: ${validationErrors.join(', ')}`;
-      } else {
-        this.errorMessage = errorMsg;
-      }
-
-    } else if (typeof error.error === 'string') {
-      this.errorMessage = error.error;
-
-    } else {
-      this.errorMessage = 'An unexpected error occurred.';
+  /** Universal error handler using Toastr */
+  private handleError(error: any): void {
+    console.error("Backend error:", error);
+    let msg = "An unexpected error occurred.";
+    if (error.error && typeof error.error === "object") {
+      const base = error.error.message || msg;
+      const validation = error.error.errors;
+      msg = Array.isArray(validation) && validation.length
+        ? `${base}: ${validation.join(", ")}`
+        : base;
+    } else if (typeof error.error === "string") {
+      msg = error.error;
     }
-  }
-
-  /**
-   * Clears any existing error message state.
-   */
-  vanishError() {
-    this.error = false;
+    this.toastr.error(msg, "Error");
   }
 
 }

@@ -18,6 +18,7 @@ import { ModalService } from '../../services/modal.service';
 
 import { Pipe, PipeTransform } from '@angular/core';
 import {EventService} from "../../services/event.service";
+import {ToastrService} from "ngx-toastr";
 
 @Pipe({
   name: 'filter',
@@ -42,8 +43,6 @@ export class FilterPipe implements PipeTransform {
 export class DetailedNewsComponent implements OnInit, AfterViewInit {
   newsPage?: NewsPage;
   imageUrls: string[];
-  error = false;
-  errorMessage = '';
   activeSlideIndex = 0;
   linkedEvents: Events[] = [];
   allEvents: Events[] = [];
@@ -57,7 +56,8 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     private eventService: EventService,
     private authService: AuthService,
     private router: Router,
-    private modalService: ModalService
+    private modalService: ModalService,
+    private toastr: ToastrService
   ) { }
 
   ngOnInit(): void {
@@ -71,44 +71,12 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
           this.loadImagesAndInitCarousel();
           this.loadLinkedEvents();
         },
-        error: (err) => console.error('Error loading newspage', err),
+        error: (err) => {
+          console.error('Error loading newspage', err)
+          this.handleError("Failed to load Newspage")
+        },
       });
     }
-  }
-
-  /**
-   * Handles errors and sets the error message accordingly.
-   *
-   * @param error the error to handle
-   */
-  private defaultServiceErrorHandling(error: any): void {
-    console.error('Backend error:', error);
-    this.error = true;
-
-    if (error.error && typeof error.error === 'object') {
-      const errorMsg = error.error.message || 'An error occurred';
-      const validationErrors = error.error.errors;
-
-      if (Array.isArray(validationErrors) && validationErrors.length > 0) {
-        this.errorMessage = `${errorMsg}: ${validationErrors.join(', ')}`;
-      } else {
-        this.errorMessage = errorMsg;
-      }
-
-    } else if (typeof error.error === 'string') {
-      this.errorMessage = error.error;
-
-    } else {
-      this.errorMessage = 'An unexpected error occurred.';
-    }
-    window.location.reload();
-  }
-
-  /**
-   * Clears any existing error message state.
-   */
-  vanishError() {
-    this.error = false;
   }
 
   @ViewChild('editableContent', { static: false }) editableContent!: ElementRef;
@@ -169,7 +137,10 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
           this.linkedEvents = events;
           this.selectedEventIds = new Set(events.map(e => e.id)); // initialize set
         },
-        error: (err) => console.error('Error loading linked events', err),
+        error: (err) => {
+          console.error('Error loading linked events', err)
+          this.handleError("Failed to load linked events")
+        },
       });
     }
   }
@@ -177,7 +148,7 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
   loadAllEvents(): void {
     this.eventService.getAllEventsInFuture().subscribe({
       next: (events) => this.allEvents = events,
-      error: (err) => this.defaultServiceErrorHandling(err),
+      error: (err) => this.handleError(err),
     });
   }
 
@@ -189,7 +160,6 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     } else {
       this.selectedEventIds.add(event.id);
     }
-
     this.newsPage.eventIds = Array.from(this.selectedEventIds);
   }
 
@@ -285,10 +255,11 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     if (confirmed) {
       this.newsPageService.deleteNewsPage(id).subscribe({
         next: () => {
+          this.toastr.success("Deleted draft successfully")
           this.router.navigate(['/newspage']);
         },
         error: (error) => {
-          this.defaultServiceErrorHandling(error);
+          this.handleError(error);
         }
       });
     }
@@ -301,14 +272,28 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
 
     this.newsPageService.saveChanges(page).subscribe({
       next: (updatedPage) => {
-        this.showSuccessMessage = true;
-        setTimeout(() => {
-          this.router.navigate(['/newspage']);
-        }, 1000);
+        this.toastr.success("Publisehd draft successfully")
+        this.router.navigate(['/newspage']);
       },
       error: (error) => {
-        this.defaultServiceErrorHandling(error);
+        this.handleError(error);
       }
     });
+  }
+
+  /** Universal error handler using Toastr */
+  private handleError(error: any): void {
+    console.error("Backend error:", error);
+    let msg = "An unexpected error occurred.";
+    if (error.error && typeof error.error === "object") {
+      const base = error.error.message || msg;
+      const validation = error.error.errors;
+      msg = Array.isArray(validation) && validation.length
+        ? `${base}: ${validation.join(", ")}`
+        : base;
+    } else if (typeof error.error === "string") {
+      msg = error.error;
+    }
+    this.toastr.error(msg, "Error");
   }
 }

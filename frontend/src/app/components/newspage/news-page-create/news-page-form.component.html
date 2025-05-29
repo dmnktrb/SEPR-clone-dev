@@ -1,12 +1,4 @@
 <div class="flex flex-col">
-  <!-- Error Alert -->
-  <div *ngIf="error" class="bg-red-600 text-white px-4 py-3 mt-10 rounded relative" role="alert">
-    <strong class="font-bold">Error! </strong> {{ errorMessage }}
-    <button type="button" (click)="vanishError()" class="absolute top-2 right-2 text-white hover:text-gray-200">
-      &times;
-    </button>
-  </div>
-
 <body class="color">
 <div *ngIf="isAdmin()" class="bg-layer-2 p-6 max-w-4xl rounded-xl shadow-md space-y-6 mx-auto border border-solid border-color-form">
 

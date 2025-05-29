@@ -1,27 +1,17 @@
-<div *ngIf="error" class="bg-red-600 text-white px-4 py-3 mt-10 rounded relative" role="alert">
-  <strong class="font-bold">Error! </strong> {{ errorMessage }}
-  <button type="button" (click)="vanishError()" class="absolute top-2 right-2 text-white hover:text-gray-200">
-    &times;
-  </button>
-</div>
-
 <div class="relative flex items-center justify-center min-h-screen bg-[#302e53] rounded max-w-4xl mx-auto mt-10">
 
-  <!-- Cancel Button (Top-Left) -->
   <button
     (click)="cancelChanges()"
     class="absolute top-4 left-4 bg-gray-600 hover:bg-gray-800 rounded text-white text-base font-semibold px-4 py-2 shadow z-20 mx-5">
     Cancel
   </button>
 
-  <!-- Save Button (Top-Right) -->
   <button
     (click)="saveChangedImages()"
     class="absolute top-4 right-4 bg-green-700 hover:bg-green-900 rounded text-white text-base font-semibold px-4 py-2 shadow z-20 mx-5">
     Save
   </button>
 
-  <!-- Content -->
   <div class="relative w-full max-w-3xl p-4 pt-20 flex flex-col items-center gap-6">
 
       <div *ngIf="imageList.length > 0" class="relative w-full max-w-md">
@@ -43,13 +33,33 @@
 
       </div>
 
-      <div *ngIf="imageList.length === 0" class="w-full max-w-md">
-        <div class="relative w-full rounded overflow-hidden shadow">
-          <span>No Images selected</span>
-        </div>
+    <div *ngIf="imageList.length === 0" class="w-full max-w-md">
+      <div
+        class="
+      relative
+      w-full
+      rounded
+      overflow-hidden
+      shadow
+      h-32
+      text-white
+    ">
+    <span
+      class="
+        absolute inset-0    <!-- span fills the entire parent -->
+        flex
+        items-center        <!-- vertical centering -->
+        justify-center      <!-- horizontal centering -->
+        text-white
+        font-bold
+      ">
+      No Images selected
+    </span>
       </div>
+    </div>
 
-      <div class="w-full mt-6">
+
+    <div class="w-full mt-6">
         <label for="inputImage" class="block text-sm font-medium text-white mb-2">Add images</label>
         <label
           for="inputImage"
@@ -64,8 +74,5 @@
           class="hidden"
         />
       </div>
-
-
     </div>
-
 </div>

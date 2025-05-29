@@ -29,7 +29,6 @@ import { ToastrModule } from "ngx-toastr";
     FooterComponent,
     HomeComponent,
     LoginComponent,
-    NewspageComponent,
   ],
 
   bootstrap: [AppComponent],
