@@ -26,7 +26,7 @@ public interface ArtistRepository extends JpaRepository<Artist, Long> {
         @Param("artistName") String artistName
     );
 
-    Artist findArtistsByArtistName();
+    Artist findArtistsByArtistName(String artistName);
 
     @Transactional
     @Modifying

@@ -4,10 +4,12 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.MerchProductRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.MerchProductService;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.MerchProductValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,20 +28,27 @@ public class MerchProductServiceImpl implements MerchProductService {
     private final ArtistRepository artistRepository;
     private final ApplicationUserRepository applicationUserRepository;
     private final MerchProductMapper merchProductMapper;
+    private final MerchProductValidator merchProductValidator;
 
     @Autowired
-    public MerchProductServiceImpl(MerchProductRepository merchProductRepository, ArtistRepository artistRepository, ApplicationUserRepository applicationUserRepository, MerchProductMapper merchProductMapper) {
+    public MerchProductServiceImpl(MerchProductRepository merchProductRepository,
+                                   ArtistRepository artistRepository,
+                                   ApplicationUserRepository applicationUserRepository,
+                                   MerchProductMapper merchProductMapper,
+                                   MerchProductValidator merchProductValidator) {
         this.merchProductReposity = merchProductRepository;
         this.artistRepository = artistRepository;
         this.applicationUserRepository = applicationUserRepository;
         this.merchProductMapper = merchProductMapper;
+        this.merchProductValidator = merchProductValidator;
     }
 
-    public Stream<MerchInfoDto> getMerchProductsByFilters(SearchForMerchDto dto, String userEmail) {
+    public Stream<MerchInfoDto> getMerchProductsByFilters(SearchForMerchDto dto, String userEmail) throws ValidationException {
         LOGGER.info("getMerchProductsByFilters{}", dto);
+        merchProductValidator.validateForFilter(dto);
 
         List<MerchProduct> merchProducts = merchProductReposity.findMerchProductByFilter(
-           artistRepository.findArtistsByArtistName().getId(),
+            artistRepository.findArtistsByArtistName(dto.artistName()).getId(),
             dto.maxPrice(),
             MerchCategory.valueOf(dto.category()),
             applicationUserRepository.findUserByEmail(userEmail).getLoyaltyPoints()

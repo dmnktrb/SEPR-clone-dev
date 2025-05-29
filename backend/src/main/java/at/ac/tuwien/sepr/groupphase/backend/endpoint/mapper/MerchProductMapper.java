@@ -13,6 +13,6 @@ public interface MerchProductMapper {
     @Mapping(target = "isReward", source = "merchProduct.reward")
     @Mapping(target = "name", source = "merchProduct.name")
     @Mapping(target = "description", source = "merchProduct.description")
-    @Mapping(target = "artistName", source = "merchProduct.artist.name")
+    @Mapping(target = "artistName", source = "merchProduct.artist.artistName")
     MerchInfoDto entityToInfoDto(MerchProduct merchProduct);
 }

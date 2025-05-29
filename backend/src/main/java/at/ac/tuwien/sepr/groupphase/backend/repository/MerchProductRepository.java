@@ -13,10 +13,10 @@ import java.util.List;
 public interface MerchProductRepository extends JpaRepository<MerchProduct, Long> {
 
     @Query("SELECT m from MerchProduct m WHERE "
-    + "(:artistId IS NULL OR m.artist.id >= :artistId) "
-    + "AND (:maxPrice IS NULL OR m.price <= :maxPrice) "
-    + "AND (:category IS NULL OR m.category = :category) "
-    + "AND (:userPoints IS NULL OR (m.price <= :userPoints/10 AND m.reward = true)) " // only those who can be bought with reward points
+        + "(:artistId IS NULL OR m.artist.id >= :artistId) "
+        + "AND (:maxPrice IS NULL OR m.price <= :maxPrice) "
+        + "AND (:category IS NULL OR m.category = :category) "
+        + "AND (:userPoints IS NULL OR (m.price <= :userPoints/10 AND m.reward = true)) " // only those who can be bought with reward points
     )
     List<MerchProduct> findMerchProductByFilter(
         @Param("artistId") Long artistId,

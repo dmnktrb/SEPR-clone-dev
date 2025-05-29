@@ -242,6 +242,7 @@ public class MerchProduct {
         private String description;
         private List<Order> orders;
         private Artist artist;
+
         private MerchProductBuilder() {}
 
         public static MerchProductBuilder aMerchProduct() {
