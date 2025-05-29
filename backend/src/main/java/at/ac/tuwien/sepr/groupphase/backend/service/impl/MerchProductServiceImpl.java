@@ -47,11 +47,36 @@ public class MerchProductServiceImpl implements MerchProductService {
         LOGGER.info("getMerchProductsByFilters{}", dto);
         merchProductValidator.validateForFilter(dto);
 
+        // Take care of nullable fields of dto
+        Long artistId = null;
+        if (dto.artistName() != null) {
+            var artist = artistRepository.findArtistsByArtistName(dto.artistName());
+            if (artist != null) {
+                artistId = artist.getId();
+            }
+        }
+
+        Integer userPoints = 0;
+        if (userEmail != null) {
+            var user = applicationUserRepository.findUserByEmail(userEmail);
+            if (user != null && dto.isReward()) { //when user has enabled "show me awards i can afford"
+                userPoints = user.getLoyaltyPoints();
+            }
+        }
+
+        // Handle null category
+        MerchCategory category = null;
+        if (dto.category() != null) {
+            category = MerchCategory.valueOf(dto.category());
+        }
+
+        LOGGER.info(artistId + " " + dto.maxPrice() + " " + category + " " + userPoints);
         List<MerchProduct> merchProducts = merchProductReposity.findMerchProductByFilter(
-            artistRepository.findArtistsByArtistName(dto.artistName()).getId(),
+            artistId,
             dto.maxPrice(),
-            MerchCategory.valueOf(dto.category()),
-            applicationUserRepository.findUserByEmail(userEmail).getLoyaltyPoints()
+            category,
+            userPoints,
+            dto.isReward()
         );
 
         return merchProducts.stream()

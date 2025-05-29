@@ -33,7 +33,7 @@ public class MerchProductEndpoint {
     }
 
     @PermitAll
-    @GetMapping(path= "/search")
+    @GetMapping(path = "/search")
     public Stream<MerchInfoDto> searchMerchProducts(@RequestBody SearchForMerchDto dto) throws ValidationException {
 
         String userEmail = getCurrentUserEmailIfAvailable(); //email if user, null if not
