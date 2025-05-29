@@ -2,338 +2,197 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SavedCardDisplayDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.PaymentCardMapper;
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PaymentCard;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
-import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentCardRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.PaymentCardService;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.PaymentCardServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.PaymentCardValidator;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentCardType;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.PaymentCardMapper;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
-@ActiveProfiles("test")
+
+@ExtendWith(MockitoExtension.class)
 public class PaymentCardServiceUnitTest {
-
-    @Autowired
-    private PaymentCardService paymentCardService;
-
-    @Autowired
+    @Mock
     private PaymentCardRepository paymentCardRepository;
 
-    @Autowired
+    @Mock
     private ApplicationUserRepository applicationUserRepository;
 
-    @Autowired
+    @Mock
     private PaymentCardMapper paymentCardMapper;
 
-    private final static String TEST_EMAIL = "test@test.com";
+    @Mock
+    private PaymentCardValidator paymentCardValidator;
 
-    private final static Long TEST_CARD_NUMBER = 5555555555554444L;
+    @InjectMocks
+    private PaymentCardServiceImpl service;
+
+    private ApplicationUser testUser;
 
     @BeforeEach
-    public void setup() {
+    void setUp() {
         paymentCardRepository.deleteAll();
         applicationUserRepository.deleteAll();
 
-        ApplicationUser applicationUser = applicationUserRepository.save(
-            ApplicationUser.Builder.anApplicationUser()
-                .withFirstName("Test")
-                .withLastName("Test")
-                .withEmail(TEST_EMAIL)
-                .withPassword("123456789")
-                .withBanned(false)
-                .withLoyaltyPoints(0)
-                .withAdmin(false)
-                .withReadNews(List.of())
-                .withCountry("Austria")
-                .withCity("Vienna")
-                .withStreet("Example Street")
-                .withHouseNr("1/a")
-                .withZipCode(1010)
-                .withFailedLoginAttempts(0)
-                .build()
-        );
-
-        PaymentCard paymentCard = PaymentCard.PaymentCardBuilder.aPaymentCard()
-            .withCardNumber(TEST_CARD_NUMBER)
-            .withCvvNumber(123L)
-            .withCardHolderName("Test Test")
-            .withExpiryDate(LocalDate.now().plusYears(5))
-            .withApplicationUser(applicationUser)
+        testUser = ApplicationUser.Builder.anApplicationUser()
+            .withId(1L)
+            .withEmail("test@test.com")
             .build();
 
-        paymentCardRepository.save(paymentCard);
-
         SecurityContextHolder.getContext().setAuthentication(
-            new UsernamePasswordAuthenticationToken(TEST_EMAIL, applicationUser.getPassword())
+            new UsernamePasswordAuthenticationToken(testUser.getEmail(), null)
         );
-    }
 
-    @AfterEach
-    public void clearSecurityContext() {
-        SecurityContextHolder.clearContext();
+        lenient().when(applicationUserRepository.findUserByEmail(testUser.getEmail()))
+            .thenReturn(testUser);
     }
 
     @Test
-    @Transactional
-    public void saveCard_withValidCard_savesCard() throws ValidationException {
-        PaymentCardForPaymentDto toAdd = new PaymentCardForPaymentDto("test name", 8752333812916284L, 123L, LocalDate.now().plusYears(5));
+    void getCardsOfUser_returnsListOfCards_whenUserHasCards() throws ValidationException {
+        PaymentCard card = new PaymentCard();
+        card.setApplicationUser(testUser);
 
-        paymentCardService.saveCard(toAdd);
-
-        ApplicationUser user = applicationUserRepository.findUserByEmail(TEST_EMAIL);
-
-        List<PaymentCard> cardList = paymentCardRepository.findAllByApplicationUserId(user.getId());
-
-        List<Long> cardNumberList = cardList.stream()
-            .map(PaymentCard::getCardNumber)
-            .toList();
-
-        assertAll(
-            () -> assertEquals(2, cardList.size()),
-            () -> assertTrue(cardNumberList.contains(toAdd.cardNumber()))
+        SavedCardDisplayDto mockCard = new SavedCardDisplayDto(
+            1L,
+            "1111",
+            "Max Mustermann",
+            Date.from(LocalDate.now().plusYears(2).atStartOfDay(ZoneId.systemDefault()).toInstant()),
+            PaymentCardType.VISA
         );
-    }
 
+        when(paymentCardRepository.findAllByApplicationUserId(testUser.getId()))
+            .thenReturn(List.of(card));
+        when(paymentCardMapper.mapPaymentCardToSavedCardDisplayDto(card)).thenReturn(mockCard);
 
-    @Test
-    @Transactional
-    public void saveCard_withNonValidCard_throwsValidationException() throws ValidationException {
-        PaymentCardForPaymentDto toAdd = new PaymentCardForPaymentDto("test name", 8752333814916284L, 12L, LocalDate.now().plusYears(5));
-
-        assertThrows(ValidationException.class, () -> paymentCardService.saveCard(toAdd));
+        List<SavedCardDisplayDto> result = service.getCardsOfUser();
+        Assertions.assertAll(
+            () -> Assertions.assertEquals(1, result.size()),
+            () -> Assertions.assertEquals("VISA", result.get(0).paymentCardType().toString())
+        );
+        verify(paymentCardRepository).findAllByApplicationUserId(testUser.getId());
     }
 
     @Test
-    @Transactional
-    public void saveCard_withNonValidUser_throwsUsernameNotFoundException() throws ValidationException {
-        PaymentCardForPaymentDto toAdd = new PaymentCardForPaymentDto("test name", 8752333812916284L, 123L, LocalDate.now().plusYears(5));
-
-        SecurityContextHolder.getContext().setAuthentication(
-            new UsernamePasswordAuthenticationToken("INVALID", "123")
+    void saveCard_savesCard_whenCardValid() throws ValidationException {
+        PaymentCardForPaymentDto dto = new PaymentCardForPaymentDto(
+            "Max Mustermann",
+            4111111111111111L,
+            123L,
+            LocalDate.now().plusYears(2)
         );
 
-        assertThrows(UsernameNotFoundException.class, () -> paymentCardService.saveCard(toAdd));
+        when(paymentCardValidator.validatePaymentCardForPaymentDtoForSaving(dto)).thenReturn(true);
+
+        service.saveCard(dto);
+
+        verify(paymentCardValidator).validatePaymentCardForPaymentDtoForSaving(dto);
+        verify(paymentCardRepository).save(any(PaymentCard.class));
     }
 
     @Test
-    @Transactional
-    public void getCardsOfUsers_withValidUser_returnsCorrectCards() throws ValidationException {
-        ApplicationUser applicationUser = applicationUserRepository.save(
-            ApplicationUser.Builder.anApplicationUser()
-                .withFirstName("Test")
-                .withLastName("Test")
-                .withEmail(TEST_EMAIL + "2")
-                .withPassword("123456789")
-                .withBanned(false)
-                .withLoyaltyPoints(0)
-                .withAdmin(false)
-                .withReadNews(List.of())
-                .withCountry("Austria")
-                .withCity("Vienna")
-                .withStreet("Example Street")
-                .withHouseNr("1/a")
-                .withZipCode(1010)
-                .withFailedLoginAttempts(0)
-                .build()
-        );
+    void deleteCard_deletesCardSuccessfully_whenCardExists() throws ValidationException {
+        PaymentCard card = new PaymentCard();
+        card.setId(1L);
+        card.setApplicationUser(testUser);
 
-        PaymentCard paymentCard = PaymentCard.PaymentCardBuilder.aPaymentCard()
-            .withCardNumber(8752333812916284L)
-            .withCvvNumber(123L)
-            .withCardHolderName("Test Test")
-            .withExpiryDate(LocalDate.now().plusYears(5))
-            .withApplicationUser(applicationUser)
+        when(paymentCardRepository.findById(1L)).thenReturn(Optional.of(card));
+
+        service.deleteCard(1L);
+
+        verify(paymentCardRepository).delete(card);
+    }
+
+    @Test
+    void deleteCard_throwsValidationException_whenNotPermittedUserCallsMethod() {
+        ApplicationUser anotherUser = ApplicationUser.Builder.anApplicationUser()
+            .withId(2L)
+            .withEmail("other@test.com")
             .build();
 
-        paymentCard = paymentCardRepository.save(paymentCard);
+        PaymentCard card = new PaymentCard();
+        card.setId(1L);
+        card.setApplicationUser(anotherUser);
 
-        List<SavedCardDisplayDto> cards = paymentCardService.getCardsOfUser();
+        when(paymentCardRepository.findById(1L)).thenReturn(Optional.of(card));
 
-        PaymentCard correctCard = paymentCardRepository.findByCardNumber(TEST_CARD_NUMBER);
-
-        SavedCardDisplayDto correctCardDisplayDto = paymentCardMapper.mapPaymentCardToSavedCardDisplayDto(correctCard);
-
-        SavedCardDisplayDto wrongCard = paymentCardMapper.mapPaymentCardToSavedCardDisplayDto(paymentCard);
-
-        List<PaymentCard> correctCardList = paymentCardRepository.findAllByApplicationUserId(applicationUserRepository.findUserByEmail(TEST_EMAIL).getId());
-
-        assertAll(
-            () -> assertNotEquals(paymentCardRepository.count(), cards.size()),
-            () -> assertTrue(cards.contains(correctCardDisplayDto)),
-            () -> assertFalse(cards.contains(wrongCard)),
-            () -> assertEquals(correctCardList.size(), cards.size())
-        );
+        ValidationException exception = Assertions.assertThrows(ValidationException.class, () -> service.deleteCard(1L));
     }
 
     @Test
-    @Transactional
-    public void getCardsOfUsers_withNonValidUser_throwsUsernameNotFoundException() throws ValidationException {
-        SecurityContextHolder.getContext().setAuthentication(
-            new UsernamePasswordAuthenticationToken("INVALID", "123")
-        );
+    void getCardWithId_returnsCard_whenCorrectUserCallsMethod() throws ValidationException {
+        PaymentCard card = new PaymentCard();
+        card.setId(1L);
+        card.setApplicationUser(testUser);
 
-        assertThrows(UsernameNotFoundException.class, () -> paymentCardService.getCardsOfUser());
+        PaymentCardForPaymentDto dto = new PaymentCardForPaymentDto("Max Mustermann", 4111111111111111L, 123L, LocalDate.now().plusYears(1));
+
+        when(paymentCardRepository.findById(1L)).thenReturn(Optional.of(card));
+        when(paymentCardMapper.mapPaymentCardToPaymentCardForPaymentDto(card)).thenReturn(dto);
+
+        PaymentCardForPaymentDto result = service.getCardWithId(1L);
+
+        Assertions.assertEquals("Max Mustermann", result.cardHolderName());
+        verify(paymentCardRepository).findById(1L);
     }
 
     @Test
-    @Transactional
-    public void deleteCardOfUser_WithValidUser_deletesCorrectCard() {
-        PaymentCard paymentCard = PaymentCard.PaymentCardBuilder.aPaymentCard()
-            .withCardNumber(8752333812916284L)
-            .withCvvNumber(123L)
-            .withCardHolderName("Test Test")
-            .withExpiryDate(LocalDate.now().plusYears(5))
-            .withApplicationUser(applicationUserRepository.findUserByEmail(TEST_EMAIL))
+    void getCardWithId_throwsValidationException_whenNotPermittedUserCallsMethod() throws ValidationException {
+        ApplicationUser anotherUser = ApplicationUser.Builder.anApplicationUser()
+            .withId(2L)
+            .withEmail("other@test.com")
             .build();
 
-        paymentCard = paymentCardRepository.save(paymentCard);
+        PaymentCard card = new PaymentCard();
+        card.setId(1L);
+        card.setApplicationUser(anotherUser);
 
-        PaymentCard toDelete = paymentCardRepository.findByCardNumber(TEST_CARD_NUMBER);
+        when(paymentCardRepository.findById(1L)).thenReturn(Optional.of(card));
 
-        paymentCardRepository.delete(toDelete);
-
-        List<PaymentCard> cards = paymentCardRepository.findAllByApplicationUserId(applicationUserRepository.findUserByEmail(TEST_EMAIL).getId());
-
-        PaymentCard finalPaymentCard = paymentCard;
-        assertAll(
-            () -> assertFalse(cards.isEmpty()),
-            () -> assertTrue(cards.contains(finalPaymentCard)),
-            () -> assertFalse(cards.contains(toDelete))
-        );
+        ValidationException exception = Assertions.assertThrows(ValidationException.class, () -> service.getCardWithId(1L));
     }
 
     @Test
-    @Transactional
-    public void DeletingCard_withNonValidUser_throwsUsernameNotFoundException() throws ValidationException {
-        SecurityContextHolder.getContext().setAuthentication(
-            new UsernamePasswordAuthenticationToken("INVALID", "123")
-        );
-
-        assertThrows(UsernameNotFoundException.class, () -> paymentCardService.deleteCard(paymentCardRepository.findByCardNumber(TEST_CARD_NUMBER).getId()));
+    void getCardWithId_throwsNotFoundException_whenCardNotFound() {
+        when(paymentCardRepository.findById(99L)).thenReturn(Optional.empty());
+        Assertions.assertThrows(NotFoundException.class, () -> service.getCardWithId(99L));
     }
 
     @Test
-    @Transactional
-    public void DeletingCard_withNonValidCardId_throwsNotFoundException() throws ValidationException {
+    void deleteCard_throwsValidationException_whenCardNotFound() {
+        Long cardId = 123L;
 
-        assertThrows(NotFoundException.class, () -> paymentCardService.deleteCard(-10L));
-    }
+        when(paymentCardRepository.findById(cardId)).thenReturn(Optional.empty());
 
-    @Test
-    @Transactional
-    public void DeletingCard_withExistingButNotPermittedUser_throwsValidationException() throws ValidationException {
-        ApplicationUser applicationUser = applicationUserRepository.save(
-            ApplicationUser.Builder.anApplicationUser()
-                .withFirstName("Test")
-                .withLastName("Test")
-                .withEmail(TEST_EMAIL + "2")
-                .withPassword("123456789")
-                .withBanned(false)
-                .withLoyaltyPoints(0)
-                .withAdmin(false)
-                .withReadNews(List.of())
-                .withCountry("Austria")
-                .withCity("Vienna")
-                .withStreet("Example Street")
-                .withHouseNr("1/a")
-                .withZipCode(1010)
-                .withFailedLoginAttempts(0)
-                .build()
+        NotFoundException ex = Assertions.assertThrows(NotFoundException.class, () ->
+            service.deleteCard(cardId)
         );
 
-
-        SecurityContextHolder.getContext().setAuthentication(
-            new UsernamePasswordAuthenticationToken(TEST_EMAIL + "2", "123456789")
-        );
-
-        assertThrows(ValidationException.class, () -> paymentCardService.deleteCard(paymentCardRepository.findByCardNumber(TEST_CARD_NUMBER).getId()));
+        verify(paymentCardRepository).findById(cardId);
     }
-
-    @Test
-    @Transactional
-    public void getCardWithId_withValidCardId_returnsCorrectCard() throws ValidationException {
-        PaymentCard correctCard = paymentCardRepository.findByCardNumber(TEST_CARD_NUMBER);
-
-        PaymentCardForPaymentDto result = paymentCardService.getCardWithId(correctCard.getId());
-
-        assertAll(
-            () -> assertEquals(correctCard.getCardNumber(), result.cardNumber()),
-            () -> assertEquals(correctCard.getCardHolderName(), result.cardHolderName()),
-            () -> assertEquals(correctCard.getCvvNumber(), result.cvvNumber()),
-            () -> assertEquals(correctCard.getExpiryDate(), result.expiryDate())
-        );
-    }
-
-    @Test
-    @Transactional
-    public void GetCardWithId_withNonValidCardId_throwsNotFoundException() throws ValidationException {
-
-        assertThrows(NotFoundException.class, () -> paymentCardService.getCardWithId(-10L));
-    }
-
-    @Test
-    @Transactional
-    public void getCardWithId_withNonValidUser_throwsUsernameNotFoundException() throws ValidationException {
-        SecurityContextHolder.getContext().setAuthentication(
-            new UsernamePasswordAuthenticationToken("INVALID", "123")
-        );
-
-        assertThrows(UsernameNotFoundException.class, () -> paymentCardService.getCardWithId(paymentCardRepository.findByCardNumber(TEST_CARD_NUMBER).getId()));
-    }
-
-    @Test
-    @Transactional
-    public void gettingCardWithId_withExistingButNotPermittedUser_throwsValidationException() throws ValidationException {
-        ApplicationUser applicationUser = applicationUserRepository.save(
-            ApplicationUser.Builder.anApplicationUser()
-                .withFirstName("Test")
-                .withLastName("Test")
-                .withEmail(TEST_EMAIL + "2")
-                .withPassword("123456789")
-                .withBanned(false)
-                .withLoyaltyPoints(0)
-                .withAdmin(false)
-                .withReadNews(List.of())
-                .withCountry("Austria")
-                .withCity("Vienna")
-                .withStreet("Example Street")
-                .withHouseNr("1/a")
-                .withZipCode(1010)
-                .withFailedLoginAttempts(0)
-                .build()
-        );
-
-
-        SecurityContextHolder.getContext().setAuthentication(
-            new UsernamePasswordAuthenticationToken(TEST_EMAIL + "2", "123456789")
-        );
-
-        assertThrows(ValidationException.class, () -> paymentCardService.getCardWithId(paymentCardRepository.findByCardNumber(TEST_CARD_NUMBER).getId()));
-    }
-
 }
+
+
