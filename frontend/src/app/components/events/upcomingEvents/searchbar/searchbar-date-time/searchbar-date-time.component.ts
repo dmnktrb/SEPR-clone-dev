@@ -5,7 +5,7 @@ import { Router } from "@angular/router";
 import { EventService } from "src/app/services/event.service";
 import { FloorplanService } from "src/app/services/floorplan.service";
 
-import { searchDateDto } from "src/app/dtos/searchDateDto";
+import { searchDateDto } from "src/app/dtos/performanceDto";
 import { PerformanceService } from "src/app/services/performance.service";
 
 @Component({

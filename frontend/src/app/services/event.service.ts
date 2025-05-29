@@ -4,7 +4,7 @@ import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
 import { map } from "rxjs/operators";
-import { EventInfoDto } from "../dtos/eventDto";
+import { EventInfoDto } from "../dtos/events";
 
 @Injectable({
   providedIn: "root",
@@ -21,8 +21,8 @@ export class EventService {
   /**
    * Gets full event by id
    */
-  getEventById(id: number): Observable<Event> {
-    return this.httpClient.get<Event>(`${this.eventBaseUri}/${id}`);
+  getEventById(id: number): Observable<Events> {
+    return this.httpClient.get<Events>(`${this.eventBaseUri}/${id}`);
   }
 
   /**

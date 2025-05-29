@@ -5,14 +5,14 @@ import { SearchbarLocationComponent } from "./searchbar-location/searchbar-locat
 import { SearchbarEventsComponent } from "./searchbar-events/searchbar-events.component";
 import { NgFor, NgClass, NgIf } from "@angular/common";
 import { PerformanceDto } from "src/app/dtos/performanceDto";
-import { SearchArtistDto } from "src/app/dtos/searchArtistDto";
+import { SearchArtistDto } from "src/app/dtos/artist";
 import { Router } from "@angular/router";
 import { ViewChild } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { OnInit } from "@angular/core";
-import { SearchVenueDto } from "src/app/dtos/searchVenueDto";
+import { SearchVenueDto } from "src/app/dtos/venueDto";
 import { RouterLink } from "@angular/router";
-import { EventDto, EventInfoDto } from "src/app/dtos/eventDto";
+import { EventDto, EventInfoDto } from "src/app/dtos/events";
 import { EventService } from "src/app/services/event.service";
 import { CommonModule } from "@angular/common";
 import { artistSearchService } from "../../../../services/artistsSearch.service";

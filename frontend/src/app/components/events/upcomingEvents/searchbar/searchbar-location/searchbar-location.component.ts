@@ -3,7 +3,7 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 
-import { SearchVenueDto } from "src/app/dtos/searchVenueDto";
+import { SearchVenueDto } from "src/app/dtos/venueDto";
 import { EventService } from "src/app/services/event.service";
 import { VenueService } from "../../../../../services/venue.service";
 import { PerformanceService } from "../../../../../services/performance.service";

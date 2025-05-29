@@ -4,7 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { Globals } from '../global/globals';
 import { ApplicationUser, ReadNewsByUser } from "../dtos/applicationUser";
 import { NewsPage } from "../dtos/newsPage";
-import { RegisterUserDto } from '../dtos/RegisterUserDto';
+import { RegisterUserDto } from '../dtos/applicationUser';
 import { AuthRequest } from '../dtos/auth-request';
 import { jwtDecode } from 'jwt-decode';
 

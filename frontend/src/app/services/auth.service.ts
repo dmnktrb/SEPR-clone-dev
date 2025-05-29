@@ -5,9 +5,8 @@ import { HttpClient } from "@angular/common/http";
 import { tap } from "rxjs/operators";
 import { jwtDecode } from "jwt-decode";
 import { Globals } from "../global/globals";
-import { RegisterUserDto } from "../dtos/RegisterUserDto";
-import { UserUpdateDto } from "../dtos/userUpdateDto";
-import { userDataDto } from "../dtos/userDataDto";
+import { RegisterUserDto } from "../dtos/applicationUser";
+import { userDataDto, UserUpdateDto } from "../dtos/applicationUser";
 
 @Injectable({
   providedIn: "root",

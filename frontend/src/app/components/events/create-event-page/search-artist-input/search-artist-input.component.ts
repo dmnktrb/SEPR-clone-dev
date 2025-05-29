@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, Output, ViewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, filter, Subject, takeUntil } from 'rxjs';
-import { SearchArtistDto } from 'src/app/dtos/searchArtistDto';
+import { SearchArtistDto } from 'src/app/dtos/artist';
 import { artistSearchService } from 'src/app/services/artistsSearch.service';
 
 @Component({

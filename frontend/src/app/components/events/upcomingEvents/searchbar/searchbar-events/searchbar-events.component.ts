@@ -1,7 +1,7 @@
 import { Component } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { searchEventDto } from "src/app/dtos/searchEventDto";
+import { searchEventDto } from "src/app/dtos/events";
 import { Router } from "@angular/router";
 import { EventService } from "src/app/services/event.service";
 

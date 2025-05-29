@@ -55,3 +55,24 @@ export interface detailedTicketDto {
   nameOfEvent: string;
   startDateOfPerformance: string;
 }
+
+export interface TicketType {
+  name: string;
+  price: number;
+}
+
+export interface myTicketDto {
+  orderId: number;
+  order: ticketDto[];
+  totalPriceOrder: number;
+  eventName: string;
+  paymentStatusEnum: string;
+  performanceDate: Date;
+}
+
+export interface searchMyTicketsDto {
+  email: string;
+  input: string;
+  category: string;
+}
+

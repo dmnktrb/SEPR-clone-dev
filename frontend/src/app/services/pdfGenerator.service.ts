@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { InvoiceDto } from "../dtos/invoiceDto";
-import { InvoiceCancellationDto } from "../dtos/invoiceCancellationDto";
+import { InvoiceCancellationDto } from "../dtos/invoiceDto";
 import QRCode from "qrcode";
 import { detailedTicketDto } from "../dtos/ticketDto";
 import { formatDate } from "@angular/common";

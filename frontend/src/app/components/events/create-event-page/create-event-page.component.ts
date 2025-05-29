@@ -1,14 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { SearchArtistDto } from 'src/app/dtos/searchArtistDto';
+import { SearchArtistDto } from 'src/app/dtos/artist';
 import { AuthService } from 'src/app/services/auth.service';
 import { SearchArtistInputComponent } from 'src/app/components/events/create-event-page/search-artist-input/search-artist-input.component';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { VenueService } from 'src/app/services/venue.service';
-import { SearchVenueDto } from 'src/app/dtos/searchVenueDto';
-import { PerformanceCreateDto } from 'src/app/dtos/performanceCreateDto';
-import { VenueMinimalDto } from 'src/app/dtos/venueMinimalDto';
+import { SearchVenueDto } from 'src/app/dtos/venueDto';
+import { PerformanceCreateDto } from 'src/app/dtos/performanceDto';
+import { VenueDto } from 'src/app/dtos/venueDto';
 import { EventService } from 'src/app/services/event.service';
 import { FloorplanService } from 'src/app/services/floorplan.service';
 import { Router } from '@angular/router';
@@ -41,9 +41,9 @@ export class CreateEventPageComponent implements OnInit {
   showArtistSearch = false;
   selectedPerformanceArtists: SearchArtistDto[] = [];
 
-  venueSearchResults: VenueMinimalDto[] = [];
+  venueSearchResults: VenueDto[] = [];
   isLoadingVenues = false;
-  selectedVenue: VenueMinimalDto | null = null;
+  selectedVenue: VenueDto | null = null;
   ignoreNextVenueSearch = false;
 
 
@@ -136,7 +136,7 @@ export class CreateEventPageComponent implements OnInit {
     });
   }
 
-  selectVenue(venue: VenueMinimalDto): void {
+  selectVenue(venue: VenueDto): void {
     this.selectedVenue = venue;
   
     // Set flag to ignore the next valueChanges event
