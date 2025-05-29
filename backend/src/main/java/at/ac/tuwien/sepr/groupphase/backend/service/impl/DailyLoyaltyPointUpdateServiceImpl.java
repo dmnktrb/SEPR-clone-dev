@@ -70,6 +70,6 @@ public class DailyLoyaltyPointUpdateServiceImpl implements DailyLoyaltyPointUpda
 
     @Override
     public LocalDateTime getLastRunTime() {
-        return null;
+        return this.lastRunTime;
     }
 }
