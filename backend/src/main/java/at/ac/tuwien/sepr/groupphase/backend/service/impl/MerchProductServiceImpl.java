@@ -88,7 +88,7 @@ public class MerchProductServiceImpl implements MerchProductService {
 
     @Override
     @Transactional
-    public Image findOneImageLinkedToNewsPageByItsId(Long id) {
+    public Image findOneImageLinkedToMerchProductByItsId(Long id) {
         MerchProduct curr = merchProductReposity.findById(id).orElseThrow(() -> new NotFoundException("Cannot find merchProduct with id " + id));
 
         if (curr.getImages() != null && !curr.getImages().isEmpty()) {

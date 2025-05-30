@@ -101,7 +101,7 @@ public class MerchProductEndpoint {
     })
     public ResponseEntity<byte[]> getImage(@PathVariable("id") Long id) throws ValidationException {
         try {
-            Image image = this.merchProductService.findOneImageLinkedToNewsPageByItsId(id);
+            Image image = this.merchProductService.findOneImageLinkedToMerchProductByItsId(id);
             if (image == null) {
                 return null;
             }

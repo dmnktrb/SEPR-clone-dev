@@ -18,5 +18,5 @@ public interface MerchProductService {
 
     Stream<MerchInfoDto> getMerchProductsByFilters(SearchForMerchDto dto, String userEmail) throws ValidationException;
 
-    Image findOneImageLinkedToNewsPageByItsId(Long id);
+    Image findOneImageLinkedToMerchProductByItsId(Long id);
 }
