@@ -11,6 +11,10 @@ import { Observable } from "rxjs";
 import { ModalService } from '../../services/modal.service';
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
+import {MerchProductService} from "../../services/merchproduct.service";
+import {mapToMerchInfoDtoWithPicture, MerchInfoDto, MerchInfoDtoWithPicture} from "../../dtos/merchProduct";
+import next from "ajv/dist/vocabularies/next";
+import {ToastrService} from "ngx-toastr";
 
 
 @Component({
@@ -24,28 +28,66 @@ export class MerchandiseComponent implements OnInit {
   error = false;
   errorMessage = "";
   showSuccessMessage = false;
-  showDrafts = false;
 
-  currentNewsPage: NewsPage;
-  allEvents: Events[] = [];
+  merchListNoPicture: MerchInfoDto[] = [];
 
-  private newsPage: NewsPage[];
-  numberOfDrafts: number;
-  numberOfNewsPages: number;
-  private readIds: number[];
-  activeTab: String = "news";
+  merchList: MerchInfoDtoWithPicture[]  = [];
 
   constructor(
-    private newsPageService: NewsPageService,
-    private eventService: EventService,
-    private authService: AuthService,
-    private applicationUserService: ApplicationuserService,
-    private router: Router,
-    private modalService: ModalService,
-  ) {}
+      private merchService: MerchProductService,
+      private authService: AuthService,
+      private applicationUserService: ApplicationuserService,
+      private router: Router,
+      private toastr: ToastrService,
+      private modalService: ModalService,
+  ) {
+  }
 
   ngOnInit() {
+    this.loadData()
+    console.log(this.merchList)
 
   }
+
+  /**
+   * loads all merch products out of the backend to display them
+   */
+  public loadData() {
+    this.merchService.getAll().subscribe({
+      next: (merchList) => {
+        this.merchListNoPicture = merchList;
+        this.loadImages();
+      },
+      error: (err) => {
+        this.toastr.error(err.message);
+      }
+    });
+
+  }
+
+  loadImages() {
+    if (this.merchListNoPicture) {
+      this.merchListNoPicture.forEach(merch => {
+        this.merchService.getImageBlob(merch.merchId).subscribe({
+          next: (merchImage) => {
+            if (merchImage && merchImage.size > 0) {
+              const objectUrl = URL.createObjectURL(merchImage);
+              this.merchList.push(mapToMerchInfoDtoWithPicture(merch, objectUrl));
+            } else {
+              this.merchList.push(mapToMerchInfoDtoWithPicture(merch, 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'));
+            }
+          },
+          error: () => {
+            this.merchList.push(mapToMerchInfoDtoWithPicture(merch, 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'));
+          }
+        });
+      });
+    }
+
+    if (!this.merchList || !this.merchListNoPicture) {
+      this.toastr.error("Error loading pictures");
+    }
+  }
+
 
 }

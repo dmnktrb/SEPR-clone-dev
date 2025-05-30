@@ -3,7 +3,9 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
@@ -15,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -80,6 +83,26 @@ public class MerchProductServiceImpl implements MerchProductService {
         );
 
         return merchProducts.stream()
+            .map(merchProductMapper::entityToInfoDto);
+    }
+
+    @Override
+    @Transactional
+    public Image findOneImageLinkedToNewsPageByItsId(Long id) {
+        MerchProduct curr = merchProductReposity.findById(id).orElseThrow(() -> new NotFoundException("Cannot find merchProduct with id " + id));
+
+        if (curr.getImages() != null && !curr.getImages().isEmpty()) {
+            return curr.getImages().get(0);
+        }
+        return null;
+    }
+
+    @Override
+    public Stream<MerchInfoDto> getAllMerchProducts() {
+        LOGGER.trace("GET /api/v1/merch/all");
+        List<MerchProduct> merchList = merchProductReposity.findAll();
+
+        return merchList.stream()
             .map(merchProductMapper::entityToInfoDto);
     }
 }
