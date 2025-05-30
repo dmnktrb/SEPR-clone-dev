@@ -15,6 +15,7 @@ import { Location } from "@angular/common";
 import { ActivatedRoute } from "@angular/router";
 import {userDataDto, UserUpdateDto} from "../../dtos/applicationUser";
 import {ApplicationuserService} from "../../services/applicationuser.service";
+import {HttpClient} from "@angular/common/http";
 
 @Component({
     selector: 'app-checkout',
@@ -30,6 +31,7 @@ import {ApplicationuserService} from "../../services/applicationuser.service";
     ]
 })
 export class Checkout implements OnInit {
+
     /**
      * Carts of a user that are saved
      */
@@ -103,8 +105,6 @@ export class Checkout implements OnInit {
 
     isModalOpen = false;
     isInAddCreditCard = false;
-    private http: any;
-
 
     constructor(
         private newsPageService: NewsPageService,
@@ -117,8 +117,9 @@ export class Checkout implements OnInit {
         private route: ActivatedRoute,
         public notification: ToastrService,
         private location: Location,
-        private toastr: ToastrService
-    ) {
+        private toastr: ToastrService,
+        private http: HttpClient
+) {
     }
 
     ngOnInit() {
@@ -142,6 +143,8 @@ export class Checkout implements OnInit {
         this.loadCards()
 
         this.loadUser()
+
+        this.getCountries();
 
         this.route.queryParams.subscribe({
             next: params => {
@@ -167,8 +170,6 @@ export class Checkout implements OnInit {
                 this.toastr.error("Routing error");
             }
         });
-
-        this.getCountries();
     }
 
     /**
@@ -330,7 +331,14 @@ export class Checkout implements OnInit {
                     const purchaseTicketsDto: PurchaseTicketDto = {
                         createTicketDtos: ticketsForPayment,
                         paymentCardForPaymentDto: card,
-                        saveCard: false
+                        saveCard: false,
+                        street: this.user.street,
+                        city: this.user.city,
+                        firstname: this.user.firstName,
+                        lastname: this.user.lastName,
+                        houseNr: this.user.houseNr,
+                        zipCode: this.user.zipCode,
+                        country: this.user.country
                     };
                     // if buyTickets were implemented:
                     // this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
@@ -406,7 +414,14 @@ export class Checkout implements OnInit {
                     const purchaseTicketsDto: PurchaseTicketDto = {
                         createTicketDtos: ticketsForPayment,
                         paymentCardForPaymentDto: card,
-                        saveCard: false
+                        saveCard: false,
+                        street: this.user.street,
+                        city: this.user.city,
+                        firstname: this.user.firstName,
+                        lastname: this.user.lastName,
+                        houseNr: this.user.houseNr,
+                        zipCode: this.user.zipCode,
+                        country: this.user.country
                     };
                     this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
                         next: (response) => {
