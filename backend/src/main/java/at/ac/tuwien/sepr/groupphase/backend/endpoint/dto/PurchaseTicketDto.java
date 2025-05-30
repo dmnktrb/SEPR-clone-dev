@@ -5,6 +5,13 @@ import java.util.List;
 public record PurchaseTicketDto(
     List<CreateTicketDto> createTicketDtos,
     PaymentCardForPaymentDto paymentCardForPaymentDto,
-    boolean saveCard
+    boolean saveCard,
+    String street,
+    String city,
+    String country,
+    String firstname,
+    String lastname,
+    String houseNr,
+    int zipCode
 ) {
 }

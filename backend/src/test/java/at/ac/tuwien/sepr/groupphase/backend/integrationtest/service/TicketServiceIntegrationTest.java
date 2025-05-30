@@ -318,7 +318,14 @@ public class TicketServiceIntegrationTest {
         PurchaseTicketDto toPurchase = new PurchaseTicketDto(
             List.of(createTicketDto),
             paymentCardForPaymentDto,
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         PurchaseTicketResponseDto result = ticketService.createPaidTicket(toPurchase);
@@ -354,7 +361,14 @@ public class TicketServiceIntegrationTest {
         PurchaseTicketDto toPurchase = new PurchaseTicketDto(
             List.of(createTicketDto),
             paymentCardForPaymentDto,
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         SecurityContextHolder.getContext().setAuthentication(
@@ -390,7 +404,14 @@ public class TicketServiceIntegrationTest {
         PurchaseTicketDto toPurchase = new PurchaseTicketDto(
             List.of(createTicketDto),
             paymentCardForPaymentDto,
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
 
@@ -423,7 +444,14 @@ public class TicketServiceIntegrationTest {
         PurchaseTicketDto toPurchase = new PurchaseTicketDto(
             List.of(createTicketDto),
             paymentCardForPaymentDto,
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
 
@@ -514,7 +542,14 @@ public class TicketServiceIntegrationTest {
         PurchaseTicketDto toPurchase1 = new PurchaseTicketDto(
             List.of(createTicketDto1),
             paymentCardForPaymentDto,
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         ticketService.createPaidTicket(toPurchase1);
@@ -531,7 +566,14 @@ public class TicketServiceIntegrationTest {
         PurchaseTicketDto toPurchase2 = new PurchaseTicketDto(
             List.of(createTicketDto2),
             paymentCardForPaymentDto,
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         assertThrows(ValidationException.class, () -> ticketService.createPaidTicket(toPurchase2));
