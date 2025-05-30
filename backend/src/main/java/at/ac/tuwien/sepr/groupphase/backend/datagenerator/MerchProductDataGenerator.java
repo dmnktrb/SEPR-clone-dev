@@ -63,6 +63,19 @@ public class MerchProductDataGenerator {
         1200L   // €12.00
     );
 
+    private static final List<Integer> ITEMS_LEFT = Arrays.asList(
+        100,
+        110,
+        50,
+        120,
+        160,
+        170,
+        200,
+        1210,
+        40,
+        60
+    );
+
     private static final List<Boolean> REWARD_STATUS = Arrays.asList(
         false, false, false, true, false, true, false, false, false, true
     );
@@ -103,6 +116,7 @@ public class MerchProductDataGenerator {
                 MerchProduct product = MerchProduct.MerchProductBuilder.aMerchProduct()
                     .withName(PRODUCT_NAMES.get(i))
                     .withDescription(PRODUCT_DESCRIPTIONS.get(i))
+                    .withItemsLeft(ITEMS_LEFT.get(i))
                     .withPrice(PRICES.get(i))
                     .withReward(REWARD_STATUS.get(i))
                     .build();

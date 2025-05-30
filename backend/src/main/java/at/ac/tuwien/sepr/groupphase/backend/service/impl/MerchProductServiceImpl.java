@@ -1,9 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
@@ -81,5 +83,12 @@ public class MerchProductServiceImpl implements MerchProductService {
 
         return merchProducts.stream()
             .map(merchProductMapper::entityToInfoDto);
+    }
+
+    @Override
+    public MerchProductDetailDto findById(Long id) throws NotFoundException {
+        MerchProduct merch = merchProductReposity.findById(id).orElseThrow(() -> new NotFoundException("Merch Product does not exist"));
+
+        return merchProductMapper.entityToDetailDto(merch);
     }
 }
