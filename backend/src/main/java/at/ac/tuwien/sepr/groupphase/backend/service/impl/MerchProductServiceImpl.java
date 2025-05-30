@@ -70,7 +70,6 @@ public class MerchProductServiceImpl implements MerchProductService {
             category = MerchCategory.valueOf(dto.category());
         }
 
-        LOGGER.info(artistId + " " + dto.maxPrice() + " " + category + " " + userPoints);
         List<MerchProduct> merchProducts = merchProductReposity.findMerchProductByFilter(
             artistId,
             dto.maxPrice(),
