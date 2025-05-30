@@ -17,6 +17,7 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Component
 @Order(1)
@@ -119,6 +120,7 @@ public class MerchProductDataGenerator {
                     .withItemsLeft(ITEMS_LEFT.get(i))
                     .withPrice(PRICES.get(i))
                     .withReward(REWARD_STATUS.get(i))
+                    .withSigned(ThreadLocalRandom.current().nextBoolean())
                     .build();
 
                 product.setCategory(CATEGORIES.get(i));

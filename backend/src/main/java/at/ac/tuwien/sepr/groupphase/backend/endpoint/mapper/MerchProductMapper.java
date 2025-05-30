@@ -1,16 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedNewsPageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
-import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Mapper(componentModel = "spring")
@@ -37,8 +36,8 @@ public interface MerchProductMapper {
             merch.getItemsLeft(),
             merch.isReward(),
             merch.getCategory(),
-            true,
-            merch.getArtist().getArtistName(),
+            merch.getSigned(),
+            Optional.ofNullable(merch.getArtist()).map(Artist::getArtistName).orElse(""),
             merch.getImages().stream().map(Image::getId).collect(Collectors.toList())
         );
     }

@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -86,6 +87,7 @@ public class MerchProductServiceImpl implements MerchProductService {
     }
 
     @Override
+    @Transactional
     public MerchProductDetailDto findById(Long id) throws NotFoundException {
         MerchProduct merch = merchProductReposity.findById(id).orElseThrow(() -> new NotFoundException("Merch Product does not exist"));
 

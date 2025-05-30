@@ -49,7 +49,7 @@ public class MerchProductEndpoint {
         @ApiResponse(responseCode = "200", description = "Found the merchandise product"),
         @ApiResponse(responseCode = "404", description = "Merchandise product not found")
     })
-    public ResponseEntity<MerchProductDetailDto> findById(@PathVariable Long id) {
+    public ResponseEntity<MerchProductDetailDto> findById(@PathVariable("id") Long id) {
         try {
             MerchProductDetailDto dto = merchProductService.findById(id);
             return ResponseEntity.ok(dto);

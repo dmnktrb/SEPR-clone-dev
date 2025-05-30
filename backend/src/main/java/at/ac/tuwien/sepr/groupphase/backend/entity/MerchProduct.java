@@ -62,6 +62,12 @@ public class MerchProduct {
     @Column(nullable = false)
     private int itemsLeft;
 
+    /**
+     * Wheather a merch product is signed or not.
+     */
+    @Column(nullable = false)
+    private boolean signed;
+
     @OneToMany(mappedBy = "merchProduct", cascade = {CascadeType.ALL}, orphanRemoval = true)
     @JsonManagedReference
     private List<Image> images = new ArrayList<>();
@@ -139,7 +145,7 @@ public class MerchProduct {
         return itemsLeft;
     }
 
-    /**
+    /*
      * Gets the images of a merch product.
      *
      * @return the images of the merch
@@ -155,6 +161,24 @@ public class MerchProduct {
      */
     public void setImages(List<Image> images) {
         this.images = images;
+    }
+
+    /*
+     * Returns wheather a merch product is signed or not.
+     *
+     * @return the variable wheather the product is signed or not
+     */
+    public boolean getSigned() {
+        return signed;
+    }
+
+    /**
+     * Sets the signed attribute of a merch product.
+     *
+     * @param signed product is signed or not
+     */
+    public void setSigned(boolean signed) {
+        this.signed = signed;
     }
 
     /**
@@ -294,6 +318,7 @@ public class MerchProduct {
         private List<Order> orders;
         private Artist artist;
         private List<Image> images;
+        private boolean signed;
 
         private MerchProductBuilder() {}
 
@@ -346,6 +371,11 @@ public class MerchProduct {
             return this;
         }
 
+        public MerchProductBuilder withSigned(boolean signed) {
+            this.signed = signed;
+            return this;
+        }
+
         public MerchProduct build() {
             MerchProduct merchProduct = new MerchProduct();
             merchProduct.id = id;
@@ -357,6 +387,7 @@ public class MerchProduct {
             merchProduct.orders = orders;
             merchProduct.artist = artist;
             merchProduct.images = images;
+            merchProduct.signed = signed;
             return merchProduct;
         }
     }
