@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,8 +12,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -71,6 +74,10 @@ public class MerchProduct {
 
     @ManyToOne(optional = true, cascade = CascadeType.MERGE)
     private Artist artist;
+
+    @OneToMany(mappedBy = "merchProduct", cascade = {CascadeType.ALL}, orphanRemoval = true)
+    @JsonManagedReference("merch-product-images")
+    private List<Image> images = new ArrayList<>();
 
     /**
      * Gets the unique identifier of the product.
@@ -190,6 +197,24 @@ public class MerchProduct {
     }
 
     /**
+     * Getter for the images of this merch product.
+     *
+     * @return the images of this merchProduct
+     */
+    public List<Image> getImages() {
+        return images;
+    }
+
+    /**
+     * Sets the images for this merchProduct.
+     *
+     * @param images the image of this merchProduct
+     */
+    public void setImages(List<Image> images) {
+        this.images = images;
+    }
+
+    /**
      * a getter for this products category.
      *
      * @return this products category
@@ -242,6 +267,7 @@ public class MerchProduct {
         private String description;
         private List<Order> orders;
         private Artist artist;
+        private List<Image> images;
 
         private MerchProductBuilder() {}
 
@@ -284,6 +310,11 @@ public class MerchProduct {
             return this;
         }
 
+        public MerchProductBuilder withImages(List<Image> images) {
+            this.images = images;
+            return this;
+        }
+
         public MerchProduct build() {
             MerchProduct merchProduct = new MerchProduct();
             merchProduct.id = id;
@@ -293,6 +324,7 @@ public class MerchProduct {
             merchProduct.description = description;
             merchProduct.orders = orders;
             merchProduct.artist = artist;
+            merchProduct.images = images;
             return merchProduct;
         }
     }
