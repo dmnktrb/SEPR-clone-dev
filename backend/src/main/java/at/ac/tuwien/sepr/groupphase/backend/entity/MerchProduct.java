@@ -168,7 +168,7 @@ public class MerchProduct {
      *
      * @return the variable wheather the product is signed or not
      */
-    public boolean getSigned() {
+    public boolean isSigned() {
         return signed;
     }
 

@@ -36,7 +36,7 @@ public interface MerchProductMapper {
             merch.getItemsLeft(),
             merch.isReward(),
             merch.getCategory(),
-            merch.getSigned(),
+            merch.isSigned(),
             Optional.ofNullable(merch.getArtist()).map(Artist::getArtistName).orElse(""),
             merch.getImages().stream().map(Image::getId).collect(Collectors.toList())
         );

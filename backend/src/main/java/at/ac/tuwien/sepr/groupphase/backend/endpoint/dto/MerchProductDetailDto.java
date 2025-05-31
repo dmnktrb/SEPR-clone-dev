@@ -28,7 +28,7 @@ public record MerchProductDetailDto(
     MerchCategory category,
 
     @NotNull
-    boolean signed,
+    boolean isSigned,
 
     String artistName,
 
