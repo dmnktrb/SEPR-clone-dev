@@ -75,13 +75,13 @@ public class MerchProduct {
     /**
      * The order to which this ticket belongs.
      */
-    @ManyToMany
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
     @JoinTable(
         name = "merch_product_orders",
         joinColumns = @JoinColumn(name = "merch_product_id"),
         inverseJoinColumns = @JoinColumn(name = "order_id")
     )
-    private List<Order> orders;
+    private List<Order> orders = new ArrayList<>();
 
     /**
      * The category of this product.
@@ -241,7 +241,19 @@ public class MerchProduct {
      * @param orders the new order to be set
      */
     public void setOrders(List<Order> orders) {
-        this.orders = orders;
+        if (this.orders == null) {
+            this.orders = new ArrayList<>();
+        } else {
+            this.orders.clear(); // Hibernate bleibt Besitzer der Collection
+        }
+        this.orders.addAll(orders); // Statt: this.orders = new ArrayList<>(...)
+    }
+
+    public void addToOrders(Order order) {
+        if (this.orders == null) {
+            this.orders = new ArrayList<>();
+        }
+        this.orders.add(order);
     }
 
     /**

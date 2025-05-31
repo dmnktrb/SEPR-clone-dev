@@ -221,7 +221,7 @@ class MerchServiceUnitTest {
 
     @Test
     @Transactional
-    void buyMerchProductWithPaymentCard_shouldThrowValidationException_whenDtoIsInvalid() throws ValidationException {
+    void buyMerchProductWithPaymentCard_thenThrowValidationException_whenDtoIsInvalid() throws ValidationException {
         PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
             "John Doe",
             1234567812345670L,
@@ -379,8 +379,6 @@ class MerchServiceUnitTest {
         merchProductService.buyMerchProductWithPaymentCard(dto);
 
         Mockito.verify(orderRepository).save(Mockito.any(Order.class));
-
-        Mockito.verify(merchProductRepository).save(mockMerchProduct);
 
         assertEquals(1, mockMerchProduct.getOrders().size());
     }

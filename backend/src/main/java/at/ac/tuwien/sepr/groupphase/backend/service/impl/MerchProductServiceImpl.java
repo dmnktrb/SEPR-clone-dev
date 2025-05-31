@@ -29,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -164,17 +166,19 @@ public class MerchProductServiceImpl implements MerchProductService {
                 .withZipCode(purchaseMerchandiseDto.zipCode())
                 .build();
 
-            orderRepository.save(o);
+            o = orderRepository.save(o);
 
             for (MerchProduct merch : merchList) {
-                List<Order> orders = merch.getOrders();
-                if (orders != null) {
-                    orders.add(o);
-                    merch.setOrders(orders);
-                } else {
-                    merch.setOrders(List.of(o));
+                if (merch.getItemsLeft() <= 0) {
+                    throw new ValidationException(
+                        "Error Validating!",
+                        List.of("Product with Id " + merch.getId() + " is sold out")
+                    );
                 }
-                merchProductReposity.save(merch);
+
+                merch.addToOrders(o);
+
+                merch.setItemsLeft(merch.getItemsLeft() - 1);
             }
         }
     }
