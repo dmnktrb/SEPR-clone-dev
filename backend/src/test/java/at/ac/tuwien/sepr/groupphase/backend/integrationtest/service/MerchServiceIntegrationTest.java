@@ -54,6 +54,7 @@ public class MerchServiceIntegrationTest {
 
     @BeforeEach
     public void setup() {
+        applicationUserRepository.deleteAll();
         merchProductRepository.deleteAll();
 
         MerchProduct product1 = MerchProduct.MerchProductBuilder.aMerchProduct()
