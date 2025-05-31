@@ -388,6 +388,7 @@ public class MerchProduct {
             merchProduct.artist = artist;
             merchProduct.images = images;
             merchProduct.signed = signed;
+
             return merchProduct;
         }
     }

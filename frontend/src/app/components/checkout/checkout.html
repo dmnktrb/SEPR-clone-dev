@@ -164,7 +164,7 @@
   class="flex items-center justify-center"
 >
   <div
-    class="flex gap-6 md:h-[70vh] md:w-3/4 flex-col md:flex-row p-4 rounded-xl text-white"
+    class="flex gap-6 md:w-3/4 flex-col md:flex-row p-4 rounded-xl text-white"
   >
     <!-- PaymentCardList -->
     <div
@@ -428,85 +428,190 @@
           </tr>
         </tbody>
       </table>
-
-      <!--<div class="max-w-[850px] mx-auto my-4">
-        <div class="flex gap-4 justify-center">
-          <button
-            type="button"
-            (click)="addCard()"
-            class="flex items-center gap-2 bg-[var(--color-color-form)] text-white px-4 py-2 rounded-lg font-semibold flex-1 max-w-xs justify-center"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
+        <div class="mt-8">
+            <h2 class="text-lg font-semibold mb-4 text-white">Billing Address</h2>
+            <form
+                #form="ngForm"
+                class="md:w-full mx-auto p-8 bg-layer-2 rounded-2xl shadow-lg"
+                novalidate
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M3 10h18M7 6h10a2 2 0 012 2v8a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2z"
-              />
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M12 14v-4m0 0H8m4 0h4"
-              />
-            </svg>
-            Add card
-          </button>
+                <div class="grid gap-6 mb-6 md:grid-cols-2">
+                    <div>
+                        <label for="first_name" class="block mb-2 text-sm font-medium text-white"
+                        >First name *</label
+                        >
+                        <input
+                                type="text"
+                                id="first_name"
+                                name="firstName"
+                                [(ngModel)]="user.firstName"
+                                pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+                                #firstNameRef="ngModel"
+                                required
+                                [ngClass]="{
+            'border-red-700 text-red-500': firstNameRef.invalid && firstNameRef.touched,
+            'border-gray-300 text-black': firstNameRef.valid || !firstNameRef.touched
+          }"
+                                class="border-2 bg-white text-sm text-gray-900  rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                                placeholder="John"
+                        />
+                        <div *ngIf="firstNameRef.invalid && firstNameRef.touched" class="text-red-500 text-sm mt-1">
+                            Only letters and spaces allowed
+                        </div>
+                    </div>
 
-          <button
-            type="button"
-            (click)="addCard()"
-            class="flex items-center gap-2 bg-[var(--color-color-form)] text-white px-4 py-2 rounded-lg font-semibold flex-1 max-w-xs justify-center"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <rect x="2" y="5" width="20" height="14" rx="2" ry="2" />
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M2 10h20"
-              />
-            </svg>
-            Pay with different card
-          </button>
+                    <div>
+                        <label for="last_name" class="block mb-2 text-sm font-medium text-white"
+                        >Last name *</label
+                        >
+                        <input
+                                type="text"
+                                id="last_name"
+                                name="lastName"
+                                [(ngModel)]="user.lastName"
+                                pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+                                #lastNameRef="ngModel"
+                                required
+                                [ngClass]="{
+            'border-red-700 text-red-500': lastNameRef.invalid && lastNameRef.touched,
+            'border-gray-300 text-black': lastNameRef.valid || !lastNameRef.touched
+          }"
+                                class="border-2 bg-white text-sm  text-gray-900 rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                                placeholder="Doe"
+                        />
+                        <div *ngIf="lastNameRef.invalid && lastNameRef.touched" class="text-red-500 text-sm mt-1">
+                            Only letters and spaces allowed
+                        </div>
+                    </div>
+                </div>
 
-          <button
-            type="button"
-            (click)="submitSelectedCard()"
-            class="flex items-center gap-2 bg-[var(--color-color-form)] text-white px-4 py-2 rounded-lg font-semibold flex-1 max-w-xs justify-center"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M9 12l2 2 4-4"
-              />
-            </svg>
-            Use selected card
-          </button>
+                <div class="mb-6">
+                    <label for="street" class="block mb-2 text-sm font-medium text-white">Street *</label>
+                    <input
+                            type="text"
+                            id="street"
+                            name="street"
+                            pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+                            [(ngModel)]="user.street"
+                            #streetRef="ngModel"
+                            required
+                            [ngClass]="{
+            'border-red-700 text-red-500': streetRef.invalid && streetRef.touched,
+            'border-gray-300 text-black': streetRef.valid || !streetRef.touched
+          }"
+                            class="bg-white border-2 text-gray-900  border-gray-300 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                            placeholder="Musterstreet"
+                    />
+                    <div *ngIf="streetRef.invalid && streetRef.touched" class="text-red-500 text-sm mt-1">
+                        Only letters and spaces allowed
+                    </div>
+                </div>
+
+                <div class="grid gap-6 mb-6 md:grid-cols-2">
+                    <div>
+                        <label for="city" class="block mb-2 text-sm font-medium text-white">City *</label>
+                        <input
+                                type="text"
+                                id="city"
+                                name="city"
+                                pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+                                [(ngModel)]="user.city"
+                                #cityRef="ngModel"
+                                [ngClass]="{
+            'border-red-700 text-red-500': cityRef.invalid && cityRef.touched,
+            'border-gray-300 text-black': cityRef.valid || !cityRef.touched
+          }"
+                                class="bg-white border border-gray-300 text-gray-900  text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                                placeholder="Vienna" />
+                        <div *ngIf="cityRef.invalid && cityRef.touched" class="text-red-500 text-sm mt-1">
+                            Only letters and spaces allowed
+                        </div>
+                    </div>
+
+
+                    <div>
+                        <label for="houseNr" class="block mb-2 text-sm font-medium text-white">House Nr *</label>
+                        <input
+                                type="text"
+                                id="houseNr"
+                                name="houseNr"
+                                pattern="^[0-9]+(/?[a-zA-Z]*)?$"                                [(ngModel)]="user.houseNr"
+                                #houseNrRef="ngModel"
+                                [ngClass]="{
+            'border-red-700 text-red-500': houseNrRef.invalid && houseNrRef.touched,
+            'border-gray-300 text-black': houseNrRef.valid || !houseNrRef.touched
+          }"
+                                class="bg-white border border-gray-300 text-gray-900  text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                                placeholder="14"
+                        />
+                        <div *ngIf="houseNrRef.invalid && houseNrRef.touched" class="text-red-500 text-sm mt-1">
+                            Only numbers, / and letters allowed
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="grid gap-6 mb-6 md:grid-cols-2">
+                    <div>
+                        <label for="zipCode" class="block mb-2 text-sm font-medium text-white">Zip Code *</label>
+                        <input
+                                type="number"
+                                id="zipCode"
+                                name="zipCode"
+                                [(ngModel)]="user.zipCode"
+                                #zipCodeRef="ngModel"
+                                [ngClass]="{
+      'border-red-700 text-red-500': zipCodeRef.invalid && zipCodeRef.touched,
+      'border-gray-300 text-gray-900': zipCodeRef.valid || !zipCodeRef.touched
+    }"
+                                class="bg-white border border-gray-300 text-gray-900  text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                                placeholder="3340"
+                        />
+                        <div *ngIf="zipCodeRef.invalid && zipCodeRef.touched" class="text-red-500 text-sm mt-1">
+                            Please enter a valid zip code
+                        </div>
+                    </div>
+
+
+                    <div class="relative">
+                        <label for="country" class="block mb-2 text-sm font-medium text-white">Country *</label>
+                        <input
+                                type="text"
+                                id="country"
+                                name="country"
+                                [(ngModel)]="user.country"
+                                (input)="searchCountry($event)"
+                                (focus)="isDropdownVisible = true"
+                                (blur)="validateCountry()"
+                                [ngClass]="{ 'border-red-500': !isCountryValid }"
+                                class="bg-white border text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                                placeholder="Select country"
+                                autocomplete="new-country"
+                        />
+
+                        <ul
+                                *ngIf="isDropdownVisible"
+                                class="absolute z-10 bg-white text-gray-900 px-0 rounded-lg shadow-md max-h-48 overflow-y-auto w-full mt-1"
+                        >
+                            <li
+                                    *ngFor="let country of filteredCountries"
+                                    (mousedown)="selectCountry(country)"
+                                    class="p-2 hover:bg-gray-200 cursor-pointer !text-black"
+                            >
+                                {{ country }}
+                            </li>
+                        </ul>
+
+                        <div *ngIf="!isCountryValid" class="text-red-500 text-sm absolute mt-1 left-0">
+                            Invalid country name
+                        </div>
+                    </div>
+                </div>
+            </form>
         </div>
-      </div>
 
-  -->
+
+
     </div>
     <!-- Form. Warnung! Farben noch nicht angepasst -->
     <form
@@ -762,10 +867,10 @@
 
       <!-- Scrollbarer Sitzbereich -->
       <div
-        class="flex-grow overflow-y-auto border border-gray-600 rounded-lg p-4 mb-4 text-gray-300 text-sm"
+        class="flex-grow overflow-y-auto border border-gray-600 rounded-lg p-4 mb-4 text-gray-300 text-sm md:h-[70vh"
       >
         Your selected Tickets:
-        <ul class="space-y-2 mt-2 p-0">
+        <ul class="space-y-2 mt-2 p-0]">
           <li
             *ngFor="let ticket of tickets"
             class="bg-indigo-700 px-4 py-2 rounded-lg text-white flex flex-row justify-between items-center"

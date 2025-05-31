@@ -35,6 +35,13 @@ export class PurchaseTicketDto {
   createTicketDtos!: CreateTicketDto[];
   paymentCardForPaymentDto!: PaymentCardForPaymentDto;
   saveCard!: boolean;
+  street: string;
+  city: string;
+  country: string;
+  firstname: string;
+  lastname: string;
+  houseNr: string;
+  zipCode: number
 }
 
 export class PurchaseTicketResponseDto {

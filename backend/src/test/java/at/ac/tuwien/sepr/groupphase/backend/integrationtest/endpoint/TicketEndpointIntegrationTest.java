@@ -410,7 +410,14 @@ class TicketEndpointIntegrationTest {
         PurchaseTicketDto toPurchase = new PurchaseTicketDto(
             List.of(createTicketDto),
             paymentCardForPaymentDto,
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         long countBefore = ticketRepository.count();
@@ -462,7 +469,14 @@ class TicketEndpointIntegrationTest {
         PurchaseTicketDto toPurchase = new PurchaseTicketDto(
             List.of(createTicketDto),
             paymentCardForPaymentDto,
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/buy")
@@ -495,7 +509,14 @@ class TicketEndpointIntegrationTest {
         PurchaseTicketDto toPurchase = new PurchaseTicketDto(
             List.of(createTicketDto),
             paymentCardForPaymentDto,
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/buy")
@@ -528,7 +549,14 @@ class TicketEndpointIntegrationTest {
         PurchaseTicketDto toPurchase = new PurchaseTicketDto(
             List.of(createTicketDto),
             paymentCardForPaymentDto,
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/buy")
@@ -683,7 +711,14 @@ class TicketEndpointIntegrationTest {
         PurchaseTicketDto toPurchase = new PurchaseTicketDto(
             List.of(createTicketDto),
             paymentCardForPaymentDto,
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         MvcResult mvcResult = mockMvc.perform(post("/api/v1/tickets/buy")
