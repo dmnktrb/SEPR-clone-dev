@@ -76,7 +76,7 @@ public class MerchServiceIntegrationTest {
         merchProductRepository.saveAll(List.of(product1, product2));
 
         ApplicationUser applicationUser = ApplicationUser.Builder.anApplicationUser()
-            .withEmail("user@email.com")
+            .withEmail("test@email.com")
             .withLastName("Test")
             .withFirstName("Test")
             .withPassword("123")
@@ -164,7 +164,7 @@ public class MerchServiceIntegrationTest {
     }
 
   @Test
-  @WithMockUser(value = "user@email.com")
+  @WithMockUser(value = "test@email.com")
   public void buyMerchProductWithPaymentCard_withValidDto_createsNewOrder() throws ValidationException {
       PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
           "John Doe",
@@ -196,7 +196,7 @@ public class MerchServiceIntegrationTest {
   }
 
     @Test
-    @WithMockUser(value = "user@email.com")
+    @WithMockUser(value = "test@email.com")
     public void buyMerchProductWithPaymentCard_withValidDto_throwsValidationException() throws ValidationException {
         PaymentCardForPaymentDto invalidCard = new PaymentCardForPaymentDto(
             "John Doe",
@@ -253,7 +253,7 @@ public class MerchServiceIntegrationTest {
     }
 
     @Test
-    @WithMockUser(value = "user@email.com")
+    @WithMockUser(value = "test@email.com")
     public void buyMerchProductWithPaymentCard_withInvalidMerchProductId_throwsNotFoundException() throws ValidationException {
         PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
             "John Doe",
@@ -281,7 +281,7 @@ public class MerchServiceIntegrationTest {
     }
 
     @Test
-    @WithMockUser(value = "user@email.com")
+    @WithMockUser(value = "test@email.com")
     public void buyMerchProductWithPaymentCard_withProductWithNoStock_throwsValidationException() throws ValidationException {
         MerchProduct soldOut = merchProductRepository.save(MerchProduct.MerchProductBuilder
             .aMerchProduct()
