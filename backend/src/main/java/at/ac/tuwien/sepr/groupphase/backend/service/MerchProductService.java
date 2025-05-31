@@ -1,7 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
@@ -17,6 +19,15 @@ public interface MerchProductService {
     Stream<MerchInfoDto> getAllMerchProducts();
 
     Stream<MerchInfoDto> getMerchProductsByFilters(SearchForMerchDto dto, String userEmail) throws ValidationException;
+
+    /**
+     * Gets a MerchProduct by Id.
+     *
+     * @param id id of the merch product
+     * @return an instance of MerchProductDetailDto
+     * @throws NotFoundException if the MerchProduct does not exist or is not found
+     */
+    MerchProductDetailDto findById(Long id) throws NotFoundException;
 
     Image findOneImageLinkedToMerchProductByItsId(Long id);
 }

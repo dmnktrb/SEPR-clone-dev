@@ -2,6 +2,10 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -18,12 +22,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,6 +46,23 @@ public class MerchProductEndpoint {
     @Autowired
     public MerchProductEndpoint(MerchProductService merchProductService) {
         this.merchProductService = merchProductService;
+    }
+
+    @PermitAll
+    @GetMapping("/{id}")
+    @Operation(summary = "Find a merchandise product by ID", description = "Returns the merchandise product with the specified ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Found the merchandise product"),
+        @ApiResponse(responseCode = "404", description = "Merchandise product not found")
+    })
+    public ResponseEntity<MerchProductDetailDto> findById(@PathVariable("id") Long id) {
+        try {
+            MerchProductDetailDto dto = merchProductService.findById(id);
+            return ResponseEntity.ok(dto);
+        } catch (NotFoundException e) {
+            LOGGER.error("Merch product could not be found {}", e.getMessage());
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
+        }
     }
 
     @PermitAll

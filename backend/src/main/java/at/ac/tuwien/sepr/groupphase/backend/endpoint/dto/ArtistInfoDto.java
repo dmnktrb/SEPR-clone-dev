@@ -9,10 +9,11 @@ import java.util.List;
  * DTO representing an artist and their associated events.
  */
 public record ArtistInfoDto(
-    @NotNull Long artistId,
+    @NotNull Long id,
     @NotNull List<@Valid EventInfoDto> events,
-    String artistFirstName,
-    String artistSecondName,
-    String bandName,
-    String stageName
+    @NotNull String artistName,
+    String firstName,
+    String secondName
+
+
 ) {}

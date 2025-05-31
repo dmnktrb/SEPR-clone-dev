@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
@@ -88,6 +89,13 @@ public class MerchProductServiceImpl implements MerchProductService {
 
     @Override
     @Transactional
+    public MerchProductDetailDto findById(Long id) throws NotFoundException {
+        LOGGER.trace("findById {}", id);
+        MerchProduct merch = merchProductReposity.findById(id).orElseThrow(() -> new NotFoundException("Merch Product does not exist"));
+
+        return merchProductMapper.entityToDetailDto(merch);
+    }
+
     public Image findOneImageLinkedToMerchProductByItsId(Long id) {
         MerchProduct curr = merchProductReposity.findById(id).orElseThrow(() -> new NotFoundException("Cannot find merchProduct with id " + id));
 
