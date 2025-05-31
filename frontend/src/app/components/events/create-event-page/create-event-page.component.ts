@@ -26,32 +26,105 @@ import { errorFormatterService } from 'src/app/services/errorFormatterService';
   styleUrl: './create-event-page.component.scss',
 })
 export class CreateEventPageComponent implements OnInit {
+
+  /**
+   * Form of the event, used for validation.
+   */
   eventForm: FormGroup;
+
+  /**
+   * Flag used to indicate if a modal regarding performances is being shown.
+   */
   showPerformanceModal = false;
+
+  /**
+   * Index of the currently selected performance.
+   */
   currentPerformanceIndex: number | null = null;
+
+  /**
+   * Form of a performance, used for validation.
+   */
   performanceForm: FormGroup;
+
+  /**
+   * Categories an event can be.
+   */
   categories = ['Theater', 'Concert', 'Festival', 'Opera'];
+
+  /**
+   * Hall plans of different venues. Used for displaying the seating arrangements.
+   */
   hallPlans: string[] = [];
+
+  /**
+   * File used for image upload.
+   */
   selectedFile: File | null = null;
+
+  /**
+   * Name of the image file.
+   */
   fileName = 'No file chosen';
+
+  /**
+   * List of performances associated with the event.
+   */
   performances: PerformanceCreateDto[] = [];
+
+  /**
+   * Id used for adding new performances to the event.
+   */
   nextPerformanceId = 1;
 
-  // Artist search fields for the performance modal
+  /**
+   * Flag used to indicate if a search for an artist is ongoing.
+   */
   showArtistSearch = false;
+
+  /**
+   * List of artists associated with the event.
+   */
   selectedPerformanceArtists: SearchArtistDto[] = [];
 
+  /**
+   * Dto used to query the backend for venues matching the input.
+   */
   venueSearchResults: VenueDto[] = [];
+
+  /**
+   * Flag used to indicate if venues are currently being searched.
+   */
   isLoadingVenues = false;
+
+  /**
+   * Venue selected for the event.
+   */
   selectedVenue: VenueDto | null = null;
+
+  /**
+   * Flag used to indicate if the next venue search will be ignored as a venue is already selected.
+   */
   ignoreNextVenueSearch = false;
 
-
-  constructor(private fb: FormBuilder,
+  /**
+   * Constructor for the create-event-page component.
+   * Creates the form components for the events and performances.
+   * @param fb FormBuilder used to build the event and performance form for validation.
+   * @param authService AuthService used to authenticate the user.
+   * @param venueService VenueService used for venue related queries.
+   * @param eventService EventService used for operations related to events.
+   * @param router Router used for navigation.
+   * @param notification ToastrService used to display success, info and error messages.
+   * @param errorFormatter errorFormatterService used to correctly format errors for displaying them.
+   * @param floorplanService FloorplanService used for FloorPlan related operations.
+   */
+  constructor(
+    private fb: FormBuilder,
     private authService: AuthService,
     private venueService: VenueService,
     private eventService: EventService,
-    private router: Router, 
+    private router: Router,
     private notification: ToastrService,
     private errorFormatter: errorFormatterService,
     private floorplanService: FloorplanService
@@ -62,7 +135,6 @@ export class CreateEventPageComponent implements OnInit {
       category: ['Theater']
     });
 
-    // Create the performance form with the dateTimeValidator
     this.performanceForm = this.fb.group({
       startDateTime: ['', Validators.required],
       endDateTime: ['', Validators.required],
@@ -77,15 +149,25 @@ export class CreateEventPageComponent implements OnInit {
     }, { validators: this.dateTimeValidator() });
   }
 
+  /**
+   * ngOnInit Method runs when the component is initialized.
+   *
+   * Retrieves the list of floorplans from the backend.
+   *
+   * Subscribes to changes in the 'venue' form field:
+   * Debounces input to wait for 300ms of inactivity before reacting.
+   * Ignores duplicate consecutive inputs.
+   * Triggers a venue search if the input has at least 2 characters.
+   * Clears search results if input is too short.
+   * Skips search once if `ignoreNextVenueSearch` is true.
+   */
   ngOnInit(): void {
     this.floorplanService.getAllFloorplans().subscribe({
       next: (floorplans) => {
         this.hallPlans = floorplans.map(fp => fp.name);
       },
       error: (error) => {
-        console.error('Error loading floorplans:', error);
         this.notification.error('Failed to load hall plans', 'Error');
-        // Fallback to hardcoded values if API fails
         this.hallPlans = ['Stage0', 'Stage1', 'Stage2'];
       }
     });
@@ -96,13 +178,10 @@ export class CreateEventPageComponent implements OnInit {
       distinctUntilChanged()
     )
     .subscribe(value => {
-      // If we should ignore this event, reset the flag and return
       if (this.ignoreNextVenueSearch) {
         this.ignoreNextVenueSearch = false;
         return;
       }
-      
-      // Otherwise proceed with normal search
       if (value && value.length >= 2) {
         this.searchVenues(value);
       } else {
@@ -138,15 +217,15 @@ export class CreateEventPageComponent implements OnInit {
 
   selectVenue(venue: VenueDto): void {
     this.selectedVenue = venue;
-  
+
     // Set flag to ignore the next valueChanges event
     this.ignoreNextVenueSearch = true;
-    
+
     // Update form value
     this.performanceForm.patchValue({
       venue: venue.name
     });
-    
+
     // Clear search results
     this.venueSearchResults = [];
   }
@@ -165,12 +244,12 @@ export class CreateEventPageComponent implements OnInit {
   addTicketType(): void {
     const existingTypes = this.ticketsArray.controls.map(control => control.get('name')?.value);
     const availableTypes = [
-      'VIP Seat', 
-      'Standard Seat', 
-      'Economy Seat', 
+      'VIP Seat',
+      'Standard Seat',
+      'Economy Seat',
       'Standing Area'
     ].filter(type => !existingTypes.includes(type));
-    
+
     if (availableTypes.length > 0) {
       this.ticketsArray.push(this.createTicketType(availableTypes[0], 0));
     }
@@ -193,49 +272,49 @@ export class CreateEventPageComponent implements OnInit {
   openPerformanceModal(index?: number): void {
     this.performanceForm.setErrors(null);
     this.showArtistSearch = false;
-    
+
     if (index !== undefined) {
       this.currentPerformanceIndex = index;
       const performance = this.performances[index];
-      
+
       while (this.ticketsArray.length) {
         this.ticketsArray.removeAt(0);
       }
-      
+
       // Set form values - making sure to format the date-time strings correctly
       this.performanceForm.patchValue({
         startDateTime: this.formatDateTimeForInput(performance.startDateTime),
         endDateTime: this.formatDateTimeForInput(performance.endDateTime),
         hallPlan: performance.hallPlan
       });
-      
+
       performance.tickets.forEach(ticket => {
         this.ticketsArray.push(this.createTicketType(ticket.name, ticket.price));
       });
 
       // Set the selected venue
       this.selectedVenue = performance.venue;
-      
+
       // Set the artists for this performance
       this.selectedPerformanceArtists = performance.artists ? [...performance.artists] : [];
     } else {
       this.currentPerformanceIndex = null;
       this.performanceForm.reset();
-      
+
       while (this.ticketsArray.length) {
         this.ticketsArray.removeAt(0);
       }
-      
+
       this.ticketsArray.push(this.createTicketType('VIP Seat', 120));
       this.ticketsArray.push(this.createTicketType('Standard Seat', 80));
       this.ticketsArray.push(this.createTicketType('Economy Seat', 50));
       this.ticketsArray.push(this.createTicketType('Standing Area', 30));
-      
+
       // Reset the selected venue and artists
       this.selectedVenue = null;
       this.selectedPerformanceArtists = [];
     }
-    
+
     this.showPerformanceModal = true;
   }
 
@@ -253,12 +332,12 @@ export class CreateEventPageComponent implements OnInit {
         alert('Please add at least one artist to the performance');
         return;
       }
-      
+
       const formValue = this.performanceForm.value;
-      
+
       const performance: PerformanceCreateDto = {
-        id: this.currentPerformanceIndex !== null ? 
-          this.performances[this.currentPerformanceIndex].id : 
+        id: this.currentPerformanceIndex !== null ?
+          this.performances[this.currentPerformanceIndex].id :
           this.nextPerformanceId++,
         startDateTime: formValue.startDateTime,
         endDateTime: formValue.endDateTime,
@@ -268,7 +347,7 @@ export class CreateEventPageComponent implements OnInit {
         // Add artists to the performance
         artists: [...this.selectedPerformanceArtists]
       };
-      
+
       if (this.currentPerformanceIndex !== null) {
         // Update existing performance
         this.performances[this.currentPerformanceIndex] = performance;
@@ -303,7 +382,7 @@ export class CreateEventPageComponent implements OnInit {
         this.notification.error('All performances must have a Venue', "Error");
         return;
       }
-      
+
       const eventData = {
         title: this.eventForm.value.title,
         details: this.eventForm.value.details,
@@ -317,7 +396,7 @@ export class CreateEventPageComponent implements OnInit {
           };
         }),
       };
-      
+
       this.eventService.createEvent(eventData, this.selectedFile || undefined)
         .subscribe({
           next: (response) => {
@@ -334,7 +413,7 @@ export class CreateEventPageComponent implements OnInit {
     } else {
       // Mark all form controls as touched to show validation errors
       this.markFormGroupTouched(this.eventForm);
-      
+
       if (this.performances.length === 0) {
         alert('Please add at least one performance');
       }
@@ -365,11 +444,11 @@ export class CreateEventPageComponent implements OnInit {
 
   formatDateTime(dateTimeString: string): string {
     if (!dateTimeString) return '';
-    
+
     const [datePart, timePart] = dateTimeString.split('T');
     const [year, month, day] = datePart.split('-');
     const [hours, minutes] = timePart.split(':');
-    
+
     return `${day}.${month}.${year}, ${hours}:${minutes}`;
   }
 
@@ -377,7 +456,7 @@ export class CreateEventPageComponent implements OnInit {
     return (group: FormGroup): ValidationErrors | null => {
       const start = group.get('startDateTime')?.value;
       const end = group.get('endDateTime')?.value;
-      
+
       if (start && end) {
         // Compare as simple strings (works if format is always YYYY-MM-DDTHH:mm)
         if (start >= end) {
@@ -392,7 +471,7 @@ export class CreateEventPageComponent implements OnInit {
     return (control: FormArray): ValidationErrors | null => {
       const ticketTypes = control.controls.map(group => group.get('name')?.value);
       const seen = new Set();
-      
+
       for (const type of ticketTypes) {
         if (seen.has(type)) {
           return { duplicateTicketCategory: true };
@@ -405,7 +484,7 @@ export class CreateEventPageComponent implements OnInit {
 
   isTicketTypeDisabled(option: string, currentIndex: number): boolean {
     const ticketsArray = this.performanceForm.get('tickets') as FormArray;
-    return ticketsArray.controls.some((control, index) => 
+    return ticketsArray.controls.some((control, index) =>
       index !== currentIndex && control.get('name')?.value === option
     );
   }
@@ -431,15 +510,15 @@ export class CreateEventPageComponent implements OnInit {
 
   onPerformanceArtistSelected(artist: SearchArtistDto): void {
     // Check if artist is already in the list
-    const exists = this.selectedPerformanceArtists.some(a => 
-      (a.id && a.id === artist.id) || 
+    const exists = this.selectedPerformanceArtists.some(a =>
+      (a.id && a.id === artist.id) ||
       (a.artistname === artist.artistname && a.firstname === artist.firstname && a.lastname === artist.lastname)
     );
-    
+
     if (!exists) {
       this.selectedPerformanceArtists.push(artist);
     }
-    
+
     this.showArtistSearch = false;
   }
 
@@ -453,11 +532,11 @@ export class CreateEventPageComponent implements OnInit {
     }
     return `${artist.firstname} ${artist.lastname}`.trim();
   }
-  
+
   getVenueDisplay(performance: PerformanceCreateDto): string {
     return performance.venue.name || 'No venue';
   }
-  
+
   // Get artist count for a performance to display in the summary
   getArtistCount(performance: PerformanceCreateDto): number {
     return performance.artists ? performance.artists.length : 0;
