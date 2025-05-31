@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
@@ -29,5 +30,19 @@ public interface MerchProductService {
      */
     MerchProductDetailDto findById(Long id) throws NotFoundException;
 
+    /**
+     * Gets the primary image of a merchProducts by its id.
+     *
+     * @param id the id of the merch product
+     * @return the primary image of the merchProduct
+     */
     Image findOneImageLinkedToMerchProductByItsId(Long id);
+
+    /**
+     * Buy merchProducts with a paymentCard.
+     *
+     * @param purchaseMerchandiseDto the merchProducts + payment details
+     * @throws ValidationException if validation fails
+     */
+    void buyMerchProductWithPaymentCard(PurchaseMerchandiseDto purchaseMerchandiseDto) throws ValidationException;
 }

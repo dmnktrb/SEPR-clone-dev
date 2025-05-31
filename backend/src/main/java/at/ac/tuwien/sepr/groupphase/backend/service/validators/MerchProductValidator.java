@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.validators;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
@@ -8,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.lang.invoke.MethodHandles;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,5 +53,96 @@ public class MerchProductValidator {
         if (!validationErrors.isEmpty()) {
             throw new ValidationException("Invalid merch search", validationErrors);
         }
+    }
+
+    public boolean validatePurchaseMerchandiseDto(PurchaseMerchandiseDto purchaseMerchandiseDto) throws ValidationException {
+        LOG.info("Validating the purchaseTicketDto for purchasing merch");
+
+        List<String> errors = new ArrayList<>();
+
+        if (isNullOrBlank(purchaseMerchandiseDto.firstname())) {
+            errors.add("Firstname is required");
+        }
+        if (isNullOrBlank(purchaseMerchandiseDto.lastname())) {
+            errors.add("Lastname is required");
+        }
+        if (isNullOrBlank(purchaseMerchandiseDto.street())) {
+            errors.add("Street is required");
+        }
+        if (isNullOrBlank(purchaseMerchandiseDto.houseNr())) {
+            errors.add("House number is required");
+        }
+        if (isNullOrBlank(purchaseMerchandiseDto.city())) {
+            errors.add("City is required");
+        }
+        if (isNullOrBlank(purchaseMerchandiseDto.country())) {
+            errors.add("Country is required");
+        }
+        if (purchaseMerchandiseDto.zipCode() <= 0) {
+            errors.add("Zip code must be a positive number");
+        }
+
+        PaymentCardForPaymentDto paymentCardForPaymentDto = purchaseMerchandiseDto.paymentCardForPaymentDto();
+
+        Long cardNumber = paymentCardForPaymentDto.cardNumber();
+
+        if (paymentCardForPaymentDto.expiryDate().isBefore(LocalDate.now())) {
+            errors.add("Card is experied");
+        }
+
+        if (cardNumber == null) {
+            errors.add("No card number given");
+        }
+        if (String.valueOf(cardNumber).length() != 16) {
+            errors.add("Invalid card number");
+        }
+        if (!luhnCheck(cardNumber)) {
+            errors.add("Invalid card number");
+        }
+
+        Long cvvNumber = paymentCardForPaymentDto.cvvNumber();
+
+        if (cvvNumber == null) {
+            errors.add("No cvv number given");
+        }
+        if (String.valueOf(cvvNumber).length() != 3) {
+            errors.add("Invalid cvv number");
+        }
+        if (paymentCardForPaymentDto.cardHolderName() == null) {
+            errors.add("No card holder name given");
+        }
+
+        if (errors.isEmpty()) {
+            return true;
+        } else {
+            throw new ValidationException("Validation for creating tickets failed", errors);
+        }
+    }
+
+    private boolean luhnCheck(Long number) {
+        String numberStr = String.valueOf(Math.abs(number));
+        int[] digits = new int[numberStr.length()];
+
+        for (int i = 0; i < numberStr.length(); i++) {
+            digits[i] = numberStr.charAt(i) - '0';
+        }
+
+        int sum = 0;
+        int length = digits.length;
+
+        for (int i = 0; i < length; i++) {
+            int digit = digits[length - i - 1];
+            if (i % 2 == 1) {
+                digit *= 2;
+            }
+
+            sum += digit > 9 ? digit - 9 : digit;
+        }
+        LOG.info(String.valueOf(sum));
+        return sum % 10 == 0;
+    }
+
+    private boolean isNullOrBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }

@@ -21,6 +21,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -35,6 +36,7 @@ import static org.mockito.Mockito.when;
 
 
 @ExtendWith(MockitoExtension.class)
+@Transactional
 public class PaymentCardServiceUnitTest {
     @Mock
     private PaymentCardRepository paymentCardRepository;
@@ -67,7 +69,7 @@ public class PaymentCardServiceUnitTest {
             new UsernamePasswordAuthenticationToken(testUser.getEmail(), null)
         );
 
-        lenient().when(applicationUserRepository.findUserByEmail(testUser.getEmail()))
+        when(applicationUserRepository.findUserByEmail(any()))
             .thenReturn(testUser);
     }
 
