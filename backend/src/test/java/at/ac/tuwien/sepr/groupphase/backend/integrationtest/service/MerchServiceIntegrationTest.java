@@ -2,29 +2,26 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.service;
 
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.*;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.*;
 import at.ac.tuwien.sepr.groupphase.backend.service.MerchProductService;
-import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
-import at.ac.tuwien.sepr.groupphase.backend.type.Category;
-import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
-import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
-import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
-import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -49,8 +46,15 @@ public class MerchServiceIntegrationTest {
     @Autowired
     private MerchProductMapper merchProductMapper;
 
+    @Autowired
+    private OrderRepository orderRepository;
+
+    @Autowired
+    private ApplicationUserRepository applicationUserRepository;
+
     @BeforeEach
     public void setup() {
+        applicationUserRepository.deleteAll();
         merchProductRepository.deleteAll();
 
         MerchProduct product1 = MerchProduct.MerchProductBuilder.aMerchProduct()
@@ -58,6 +62,7 @@ public class MerchServiceIntegrationTest {
             .withDescription("Shirt Description")
             .withPrice(25L)
             .withReward(false)
+            .withItemsLeft(100)
             .build();
 
         MerchProduct product2 = MerchProduct.MerchProductBuilder.aMerchProduct()
@@ -65,9 +70,22 @@ public class MerchServiceIntegrationTest {
             .withDescription("Poster Description")
             .withPrice(100L)
             .withReward(true)
+            .withItemsLeft(200)
             .build();
 
         merchProductRepository.saveAll(List.of(product1, product2));
+
+        ApplicationUser applicationUser = ApplicationUser.Builder.anApplicationUser()
+            .withEmail("test@email.com")
+            .withLastName("Test")
+            .withFirstName("Test")
+            .withPassword("123")
+            .withAdmin(false)
+            .withBanned(false)
+            .withLoyaltyPoints(0)
+            .build();
+
+        applicationUserRepository.save(applicationUser);
     }
 
     @Test
@@ -142,6 +160,161 @@ public class MerchServiceIntegrationTest {
 
         assertThrows(NotFoundException.class, () ->
             merchProductService.findOneImageLinkedToMerchProductByItsId(nonExistentId)
+        );
+    }
+
+  @Test
+  @WithMockUser(value = "test@email.com")
+  public void buyMerchProductWithPaymentCard_withValidDto_createsNewOrder() throws ValidationException {
+      PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+          "John Doe",
+          1234567812345670L,
+          123L,
+          LocalDate.now().plusMonths(1)
+      );
+
+      PurchaseMerchandiseDto dto = new PurchaseMerchandiseDto(
+          List.of(merchProductRepository.findAll().getFirst().getId()),
+          validCard,
+          false,
+          "Street 1",
+          "City",
+          "Country",
+          "John",
+          "Doe",
+          "12A",
+          1010
+      );
+
+      long countBefore = orderRepository.count();
+
+      this.merchProductService.buyMerchProductWithPaymentCard(dto);
+
+      long countAfter = orderRepository.count();
+
+      assertTrue(countBefore < countAfter);
+  }
+
+    @Test
+    @WithMockUser(value = "test@email.com")
+    public void buyMerchProductWithPaymentCard_withValidDto_throwsValidationException() throws ValidationException {
+        PaymentCardForPaymentDto invalidCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            123467812345670L,
+            12L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseDto dto = new PurchaseMerchandiseDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            invalidCard,
+            false,
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "",
+            1010
+        );
+
+
+        assertThrows(ValidationException.class, () ->
+            this.merchProductService.buyMerchProductWithPaymentCard(dto)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "invalid@email.com")
+    public void buyMerchProductWithPaymentCard_withValidDtoAndInvalidUser_throwsUsernameNotFoundException() throws ValidationException {
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseDto dto = new PurchaseMerchandiseDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            validCard,
+            false,
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        assertThrows(UsernameNotFoundException.class, () ->
+            this.merchProductService.buyMerchProductWithPaymentCard(dto)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "test@email.com")
+    public void buyMerchProductWithPaymentCard_withInvalidMerchProductId_throwsNotFoundException() throws ValidationException {
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseDto dto = new PurchaseMerchandiseDto(
+            List.of(-99L),
+            validCard,
+            false,
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        assertThrows(NotFoundException.class, () ->
+            this.merchProductService.buyMerchProductWithPaymentCard(dto)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "test@email.com")
+    public void buyMerchProductWithPaymentCard_withProductWithNoStock_throwsValidationException() throws ValidationException {
+        MerchProduct soldOut = merchProductRepository.save(MerchProduct.MerchProductBuilder
+            .aMerchProduct()
+            .withDescription("This item is sold out")
+            .withPrice(100L)
+            .withReward(true)
+            .withName("Italian Brainrot Poster")
+            .withSigned(false)
+            .withItemsLeft(0)
+            .build());
+
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseDto dto = new PurchaseMerchandiseDto(
+            List.of(soldOut.getId()),
+            validCard,
+            false,
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        assertThrows(ValidationException.class, () ->
+            this.merchProductService.buyMerchProductWithPaymentCard(dto)
         );
     }
 }

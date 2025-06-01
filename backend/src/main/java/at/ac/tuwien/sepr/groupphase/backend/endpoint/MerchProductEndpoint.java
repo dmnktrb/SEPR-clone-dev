@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
@@ -23,12 +24,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -105,6 +109,41 @@ public class MerchProductEndpoint {
     public Stream<MerchInfoDto> getAllMerchProducts() {
         LOGGER.info("GET /api/v1/merch/all");
         return merchProductService.getAllMerchProducts();
+    }
+
+    @Secured("ROLE_USER")
+    @PostMapping(value = "/buy/card")
+    @Operation(
+        summary = "Buy a MechProduct with a PaymentCard",
+        description = "Create a merchProduct Order and validate payment information"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Order succesfully created and Payment Details succesfully validated"
+            ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "User that made order is not found or merchProducts in the order are not found"
+            ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Validation has failed"
+            )
+    })
+    public void buyMerchProductWithPaymentCard(@RequestBody PurchaseMerchandiseDto purchaseMerchandiseDto) {
+        LOGGER.info("POST /api/v1/merch/buy/PaymentCard", purchaseMerchandiseDto);
+        try {
+            merchProductService.buyMerchProductWithPaymentCard(purchaseMerchandiseDto);
+        } catch (NotFoundException | UsernameNotFoundException e) {
+            LOGGER.warn(e.getMessage());
+            HttpStatus status = HttpStatus.NOT_FOUND;
+            throw new ResponseStatusException(status, e.getMessage(), e);
+        } catch (ValidationException e) {
+            LOGGER.warn(e.getMessage());
+            HttpStatus status = HttpStatus.BAD_REQUEST;
+            throw new ResponseStatusException(status, e.getMessage(), e);
+        }
     }
 
     @PermitAll

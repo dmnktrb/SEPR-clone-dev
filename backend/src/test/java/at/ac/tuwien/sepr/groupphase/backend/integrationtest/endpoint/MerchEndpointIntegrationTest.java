@@ -1,12 +1,20 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
+
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.MerchProductRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,20 +22,27 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.MerchProductService;
 import jakarta.persistence.EntityManager;
@@ -36,6 +51,7 @@ import org.springframework.test.annotation.Rollback;
 
 
 import java.util.Arrays;
+
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -63,10 +79,16 @@ class MerchEndpointIntegrationTest {
     private MerchProductService merchProductService;
 
     @Autowired
+    private ApplicationUserRepository applicationUserRepository;
+
+    @Autowired
     private EntityManager entityManager;
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private OrderRepository orderRepository;
 
     private MerchProduct merchProductWithImage;
 
@@ -77,6 +99,7 @@ class MerchEndpointIntegrationTest {
 
     @BeforeEach
     void setup() {
+        applicationUserRepository.deleteAll();
         merchProductRepository.deleteAll();
         imageRepository.deleteAll();
         artistRepository.deleteAll();
@@ -92,10 +115,25 @@ class MerchEndpointIntegrationTest {
         merchProductWithImage.setPrice(1000L);
         merchProductWithImage.setReward(false);
         merchProductWithImage.setImages(List.of(image));
+        merchProductWithImage.setItemsLeft(100);
 
         merchProductRepository.save(merchProductWithImage);
         setupChrissi();
         entityManager.flush();
+
+        ApplicationUser applicationUser = ApplicationUser.Builder.anApplicationUser()
+            .withEmail("user@email.com")
+            .withLastName("Test")
+            .withFirstName("Test")
+            .withPassword("123")
+            .withAdmin(false)
+            .withBanned(false)
+            .withLoyaltyPoints(0)
+            .build();
+
+        applicationUserRepository.save(applicationUser);
+
+
     }
 
     private void setupChrissi() {
@@ -223,4 +261,139 @@ class MerchEndpointIntegrationTest {
         assertEquals("", responseDto.artistName());
     }
 
+    @Test
+    @WithMockUser(value = "user@email.com")
+    void buyMerchProductWithPaymentCard_validRequest_returns200() throws Exception {
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        long countOrdersOfTicketBefore = merchProductRepository.findAll().getFirst().getOrders().size();
+
+        long countOrderBefore = orderRepository.count();
+
+        List<Long> idList = new ArrayList<>();
+
+        idList.add(merchProductRepository.findAll().getFirst().getId());
+
+        PurchaseMerchandiseDto dto = new PurchaseMerchandiseDto(
+            idList,
+            validCard,
+            false,
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        mockMvc.perform(post(MERCH_BASE_URI + "/buy/card")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andDo(print())
+            .andExpect(status().isOk());
+
+        long countOrderAfter = orderRepository.count();
+
+        long countOrdersOfTicketAfter = merchProductRepository.findAll().getFirst().getOrders().size();
+
+
+        assertAll(
+            () -> assertTrue(countOrderAfter > countOrderBefore),
+            () -> assertTrue(countOrdersOfTicketAfter > countOrdersOfTicketBefore)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "user@email.com")
+    void buyMerchProductWithPaymentCard_merchNotFound_returns404() throws Exception {
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseDto dto = new PurchaseMerchandiseDto(
+            List.of(-99L),
+            validCard,
+            false,
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        mockMvc.perform(post(MERCH_BASE_URI + "/buy/card")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(value = "invalid@email.com")
+    void buyMerchProductWithPaymentCard_userNotFound_returns404() throws Exception {
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseDto dto = new PurchaseMerchandiseDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            validCard,
+            false,
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        mockMvc.perform(post(MERCH_BASE_URI + "/buy/card")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(value = "user@email.com")
+    void buyMerchProductWithPaymentCard_invalidData_returns400() throws Exception {
+        PaymentCardForPaymentDto invalidCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            123467812345670L,
+            12L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseDto dto = new PurchaseMerchandiseDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            invalidCard,
+            false,
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "",
+            1010
+        );
+
+        mockMvc.perform(post(MERCH_BASE_URI + "/buy/card")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isBadRequest());
+    }
 }
+
