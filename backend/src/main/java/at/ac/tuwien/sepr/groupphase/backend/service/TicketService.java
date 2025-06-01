@@ -56,7 +56,7 @@ public interface TicketService {
      * @param ticketIds the ids of the tickets being cancelled.
      * @param orderId the id of the order to which the tickets belong.
      */
-    void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException;
+    void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException, MessagingException;
 
     /**
      * Purchases all tickets form a reserved order.

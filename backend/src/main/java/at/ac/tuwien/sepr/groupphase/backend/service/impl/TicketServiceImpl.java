@@ -340,7 +340,7 @@ public class TicketServiceImpl implements TicketService {
 
     @Override
     @Transactional
-    public void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException {
+    public void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException, MessagingException {
         LOGGER.info("Removing tickets based order id {}", orderId);
         AtomicLong changeInPrice = new AtomicLong(0);
         this.orderService.validateOrder(orderId);
@@ -375,6 +375,12 @@ public class TicketServiceImpl implements TicketService {
         System.out.println(this.ticketRepository.countTicketsByOrderId(orderId));
         if (this.ticketRepository.countTicketsByOrderId(orderId) == 0 && !(PaymentStatus.PAYED.equals(paymentStatus))) {
             this.orderService.deleteOrder(orderId);
+        }
+        else {
+            List<Ticket> tickets = ticketRepository.getAllTicketsMatchingOrderId(orderId);
+            String email = SecurityContextHolder.getContext().getAuthentication().getName();
+            ApplicationUser user = applicationUserRepository.findUserByEmail(email);
+            this.emailService.sendPurchaseEmailForTicketsAsHtml(email, "Ticket Order Modified", user.getFirstName() + " " + user.getLastName(), tickets);
         }
     }
 

@@ -180,7 +180,7 @@ public class TicketEndpoint {
     })
     public void removeTicketsFromOrderBasedOnIds(
         @PathVariable("orderId") Long orderId,
-        @RequestBody List<Long> ticketIds) throws ValidationException {
+        @RequestBody List<Long> ticketIds) throws ValidationException, MessagingException {
         LOGGER.info("PUT /api/v1/tickets/{} for order/{}", ticketIds, orderId);
         this.ticketService.removeTicketsFromOrderBasedOnIds(ticketIds, orderId);
 
