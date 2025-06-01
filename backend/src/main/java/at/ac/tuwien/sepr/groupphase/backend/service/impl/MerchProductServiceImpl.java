@@ -47,15 +47,6 @@ public class MerchProductServiceImpl implements MerchProductService {
         LOGGER.info("getMerchProductsByFilters{}", dto);
         merchProductValidator.validateForFilter(dto);
 
-        // Take care of nullable fields of dto
-        Long artistId = null;
-        if (dto.artistName() != null) {
-            var artist = artistRepository.findArtistsByArtistName(dto.artistName());
-            if (artist != null) {
-                artistId = artist.getId();
-            }
-        }
-
         Integer userPoints = 0;
         if (userEmail != null) {
             var user = applicationUserRepository.findUserByEmail(userEmail);
@@ -71,14 +62,15 @@ public class MerchProductServiceImpl implements MerchProductService {
         }
 
         List<MerchProduct> merchProducts = merchProductReposity.findMerchProductByFilter(
-            artistId,
+            dto.artistName(),
             dto.maxPrice(),
             category,
-            userPoints,
+            Long.valueOf(userPoints) * 10, // User points as cents (1pt = 10L)
             dto.isReward()
         );
 
         return merchProducts.stream()
             .map(merchProductMapper::entityToInfoDto);
     }
+
 }
