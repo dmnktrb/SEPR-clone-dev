@@ -15,6 +15,7 @@ import java.util.stream.Stream;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import jakarta.mail.MessagingException;
 
 
 import java.util.List;
@@ -33,11 +34,11 @@ public interface TicketService {
      */
     List<MyTicketDto> getTicketsOfUserByNameAndCategory(SearchMyTicketsDto searchForEventsDto) throws ValidationException;
 
-    PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException;
+    PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException, MessagingException;
 
     void deleteTicketsBasedOrderId(Long orderId);
 
-    public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) throws ValidationException;
+    public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) throws ValidationException, MessagingException;
 
     List<TicketDto> getAllTicketsBasedOnOrderId(Long orderId);
 
@@ -63,7 +64,7 @@ public interface TicketService {
      * @param orderId the id of the order.
      * @return information about the purchased tickets, in particular the uuid.
      */
-    PurchaseTicketResponseDto purchaseReservedTickets(Long orderId) throws ValidationException;
+    PurchaseTicketResponseDto purchaseReservedTickets(Long orderId) throws ValidationException, MessagingException;
 
 
     List<String> generateQrCodesForTickets(Long orderId, List<Long> ticketIds);

@@ -1,9 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import jakarta.mail.MessagingException;
-import jakarta.mail.internet.AddressException;
-
-import java.io.File;
+import java.util.List;
 
 public interface EmailService {
 
@@ -14,7 +13,7 @@ public interface EmailService {
      * @param subject the subject of the mail
      * @param body the text of the mail in plain string
      */
-    public void sendEmail(String to, String subject, String body);
+    void sendEmail(String to, String subject, String body);
 
     /**
      * Sends an html formatted email to the user when he was blocked on the login.
@@ -33,6 +32,16 @@ public interface EmailService {
      * @param name the name of the recipient
      * @param subject the subject of the mail
      */
-    public void sendRegistrationEmailAsHtml(String to, String subject, String name) throws MessagingException;
+    void sendRegistrationEmailAsHtml(String to, String subject, String name) throws MessagingException;
+
+    /**
+     * Send a html formatted email to the user after purchasing tickets.
+     *
+     * @param to the email address of the recipient
+     * @param name the name of the recipient
+     * @param subject the subject of the mail
+     * @param tickets the tickets purchased
+     */
+    void sendPurchaseEmailForTicketsAsHtml(String to, String subject, String name, List<Ticket> tickets) throws MessagingException;
 
 }

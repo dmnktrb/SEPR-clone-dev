@@ -18,6 +18,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
+import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -146,7 +147,7 @@ public class TicketServiceUnitTest {
     // --- createPaidTicket ---
 
     @Test
-    void createPaidTicket_valid_createsTicket() throws ValidationException {
+    void createPaidTicket_valid_createsTicket() throws ValidationException, MessagingException {
         CreateTicketDto dto = new CreateTicketDto(42L, true, 1, 1, false);
         PaymentCardForPaymentDto cardDto = new PaymentCardForPaymentDto(
             "Holder", 4111_1111_1111_1111L, 123L, LocalDate.now().plusYears(2)
@@ -285,7 +286,7 @@ public class TicketServiceUnitTest {
     // --- createReservedTicket ---
 
     @Test
-    void createReservedTicket_valid_createsTicket() throws ValidationException {
+    void createReservedTicket_valid_createsTicket() throws ValidationException, MessagingException {
         CreateTicketDto dto = new CreateTicketDto(42L, true, 2, 2, true);
         ReserveTicketDto r = new ReserveTicketDto(List.of(dto));
 
@@ -431,7 +432,7 @@ public class TicketServiceUnitTest {
 
     @Test
     @Transactional
-    public void purchaseReservedTickets_validOrder_updatesPaymentStatusAndReturnsUuids() throws ValidationException {
+    public void purchaseReservedTickets_validOrder_updatesPaymentStatusAndReturnsUuids() throws ValidationException, MessagingException {
         Long orderId = 42L;
         UUID expectedUuid = UUID.randomUUID();
         Ticket ticket = new Ticket();
@@ -456,7 +457,7 @@ public class TicketServiceUnitTest {
 
     @Test
     @Transactional
-    public void purchaseReservedTickets_noMatchingTickets_returnsEmptyList() throws ValidationException {
+    public void purchaseReservedTickets_noMatchingTickets_returnsEmptyList() throws ValidationException, MessagingException {
         Long orderId = 99L;
         when(ticketRepository.getAllTicketsMatchingOrderId(orderId)).thenReturn(Collections.emptyList());
         when(ticketRepository.saveAll(Collections.emptyList())).thenReturn(Collections.emptyList());
