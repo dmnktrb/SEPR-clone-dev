@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.validators;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
@@ -118,6 +119,42 @@ public class MerchProductValidator {
             throw new ValidationException("Validation for creating tickets failed", errors);
         }
     }
+
+    public boolean validatePurchaseMerchandiseWithLoyaltyPointsDto(PurchaseMerchandiseWithLoyaltyPointsDto purchaseMerchandiseDto) throws ValidationException {
+        LOG.info("Validating the purchaseTicketWithLoyaltyPointsDto for purchasing merch");
+
+        List<String> errors = new ArrayList<>();
+
+        if (isNullOrBlank(purchaseMerchandiseDto.firstname())) {
+            errors.add("Firstname is required");
+        }
+        if (isNullOrBlank(purchaseMerchandiseDto.lastname())) {
+            errors.add("Lastname is required");
+        }
+        if (isNullOrBlank(purchaseMerchandiseDto.street())) {
+            errors.add("Street is required");
+        }
+        if (isNullOrBlank(purchaseMerchandiseDto.houseNr())) {
+            errors.add("House number is required");
+        }
+        if (isNullOrBlank(purchaseMerchandiseDto.city())) {
+            errors.add("City is required");
+        }
+        if (isNullOrBlank(purchaseMerchandiseDto.country())) {
+            errors.add("Country is required");
+        }
+        if (purchaseMerchandiseDto.zipCode() <= 0) {
+            errors.add("Zip code must be a positive number");
+        }
+
+        if (errors.isEmpty()) {
+            return true;
+        } else {
+            throw new ValidationException("Validation for creating tickets failed", errors);
+        }
+    }
+
+
 
     private boolean luhnCheck(Long number) {
         String numberStr = String.valueOf(Math.abs(number));
