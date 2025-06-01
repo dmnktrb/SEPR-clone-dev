@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 
@@ -113,7 +114,7 @@ class MerchEndpointIntegrationTest {
         merchProductWithImage.setName("Test Product");
         merchProductWithImage.setDescription("Test Description");
         merchProductWithImage.setPrice(1000L);
-        merchProductWithImage.setReward(false);
+        merchProductWithImage.setReward(true);
         merchProductWithImage.setImages(List.of(image));
         merchProductWithImage.setItemsLeft(100);
 
@@ -128,7 +129,7 @@ class MerchEndpointIntegrationTest {
             .withPassword("123")
             .withAdmin(false)
             .withBanned(false)
-            .withLoyaltyPoints(0)
+            .withLoyaltyPoints(100000)
             .build();
 
         applicationUserRepository.save(applicationUser);
@@ -391,6 +392,122 @@ class MerchEndpointIntegrationTest {
         );
 
         mockMvc.perform(post(MERCH_BASE_URI + "/buy/card")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(value = "user@email.com")
+    void buyMerchProductWithLoyaltyPoints_validRequest_returns200() throws Exception {
+
+        long countOrdersOfTicketBefore = merchProductRepository.findAll().getFirst().getOrders().size();
+
+        long countOrderBefore = orderRepository.count();
+
+        List<Long> idList = new ArrayList<>();
+
+        idList.add(merchProductRepository.findAll().getFirst().getId());
+
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            idList,
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        mockMvc.perform(post(MERCH_BASE_URI + "/buy/points")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andDo(print())
+            .andExpect(status().isOk());
+
+        long countOrderAfter = orderRepository.count();
+
+        long countOrdersOfTicketAfter = merchProductRepository.findAll().getFirst().getOrders().size();
+
+
+        assertAll(
+            () -> assertTrue(countOrderAfter > countOrderBefore),
+            () -> assertTrue(countOrdersOfTicketAfter > countOrdersOfTicketBefore)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "user@email.com")
+    void buyMerchProductWithLoyaltyPoints_merchNotFound_returns404() throws Exception {
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(-99L),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        mockMvc.perform(post(MERCH_BASE_URI + "/buy/points")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(value = "invalid@email.com")
+    void buyMerchProductWithLoyaltyPoints_userNotFound_returns404() throws Exception {
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        mockMvc.perform(post(MERCH_BASE_URI + "/buy/points")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(value = "user@email.com")
+    void buyMerchProductWithLoyaltyPoints_invalidData_returns400() throws Exception {
+
+
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "",
+            1010
+        );
+
+        mockMvc.perform(post(MERCH_BASE_URI + "/buy/points")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isBadRequest());

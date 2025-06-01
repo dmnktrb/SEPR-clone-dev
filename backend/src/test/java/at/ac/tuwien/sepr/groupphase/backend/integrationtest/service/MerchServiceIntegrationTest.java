@@ -4,6 +4,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.*;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -61,7 +62,7 @@ public class MerchServiceIntegrationTest {
             .withName("Shirt")
             .withDescription("Shirt Description")
             .withPrice(25L)
-            .withReward(false)
+            .withReward(true)
             .withItemsLeft(100)
             .build();
 
@@ -82,7 +83,7 @@ public class MerchServiceIntegrationTest {
             .withPassword("123")
             .withAdmin(false)
             .withBanned(false)
-            .withLoyaltyPoints(0)
+            .withLoyaltyPoints(100000)
             .build();
 
         applicationUserRepository.save(applicationUser);
@@ -197,7 +198,7 @@ public class MerchServiceIntegrationTest {
 
     @Test
     @WithMockUser(value = "test@email.com")
-    public void buyMerchProductWithPaymentCard_withValidDto_throwsValidationException() throws ValidationException {
+    public void buyMerchProductWithPaymentCard_withInvalidDto_throwsValidationException() throws ValidationException {
         PaymentCardForPaymentDto invalidCard = new PaymentCardForPaymentDto(
             "John Doe",
             123467812345670L,
@@ -315,6 +316,117 @@ public class MerchServiceIntegrationTest {
 
         assertThrows(ValidationException.class, () ->
             this.merchProductService.buyMerchProductWithPaymentCard(dto)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "test@email.com")
+    public void buyMerchProductWithLoyaltyPoints_withValidDto_createsNewOrder() throws ValidationException {
+
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        long countBefore = orderRepository.count();
+
+        this.merchProductService.buyMerchProductWithLoyaltyPoints(dto);
+
+        long countAfter = orderRepository.count();
+
+        assertTrue(countBefore < countAfter);
+    }
+
+    @Test
+    @WithMockUser(value = "test@email.com")
+    public void buyMerchProductWithLoyaltyPoints_withInvalidDto_throwsValidationException() throws ValidationException {
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "",
+            "Doe",
+            "12A",
+            1010
+        );
+
+
+        assertThrows(ValidationException.class, () ->
+            this.merchProductService.buyMerchProductWithLoyaltyPoints(dto)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "invalid@email.com")
+    public void buyMerchProductWithLoyaltyPoints_withValidDtoAndInvalidUser_throwsUsernameNotFoundException() throws ValidationException {
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        assertThrows(UsernameNotFoundException.class, () ->
+            this.merchProductService.buyMerchProductWithLoyaltyPoints(dto)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "test@email.com")
+    public void buyMerchProductWithLoyaltyPoints_withInvalidMerchProductId_throwsNotFoundException() throws ValidationException {
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(-99L),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        assertThrows(NotFoundException.class, () ->
+            this.merchProductService.buyMerchProductWithLoyaltyPoints(dto)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "test@email.com")
+    public void buyMerchProductWithLoyaltyPoints_withProductWithNoStock_throwsValidationException() throws ValidationException {
+        MerchProduct soldOut = merchProductRepository.save(MerchProduct.MerchProductBuilder
+            .aMerchProduct()
+            .withDescription("This item is sold out")
+            .withPrice(100L)
+            .withReward(true)
+            .withName("Italian Brainrot Poster")
+            .withSigned(false)
+            .withItemsLeft(0)
+            .build());
+
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(soldOut.getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        assertThrows(ValidationException.class, () ->
+            this.merchProductService.buyMerchProductWithLoyaltyPoints(dto)
         );
     }
 }

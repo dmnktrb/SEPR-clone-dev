@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
@@ -160,6 +161,84 @@ public class MerchProductServiceImpl implements MerchProductService {
 
             for (MerchProduct merch : merchList) {
                 if (merch.getItemsLeft() <= 0) {
+                    orderRepository.deleteOrder(o.getId());
+                    throw new ValidationException(
+                        "Error Validating!",
+                        List.of("Product with Id " + merch.getId() + " is sold out")
+                    );
+                }
+
+                merch.addToOrders(o);
+
+                merch.setItemsLeft(merch.getItemsLeft() - 1);
+            }
+        }
+    }
+
+    @Override
+    public void buyMerchProductWithLoyaltyPoints(PurchaseMerchandiseWithLoyaltyPointsDto purchaseMerchandiseWithLoyaltyPointsDto) throws ValidationException {
+        if (merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(purchaseMerchandiseWithLoyaltyPointsDto)) {
+            List<MerchProduct> merchList = merchProductReposity.findAllById(purchaseMerchandiseWithLoyaltyPointsDto.idList());
+
+            Set<Long> merchIds = merchList.stream()
+                .map(MerchProduct::getId)
+                .collect(Collectors.toSet());
+
+            List<Long> notFoundIds = purchaseMerchandiseWithLoyaltyPointsDto.idList()
+                .stream()
+                .filter(id -> !merchIds.contains(id))
+                .toList();
+
+            if (!notFoundIds.isEmpty()) {
+                throw new NotFoundException("Could not find MerchProducts with id" + notFoundIds);
+            }
+
+            Long price = 0L;
+
+            List<String> errors = new ArrayList<>();
+
+            for (MerchProduct merch : merchList) {
+                price += merch.getPrice();
+                if (!merch.isReward()) {
+                    errors.add("merchProduct with id " + merch.getId() + " cannot be bought with loyalty points");
+                }
+            }
+
+            String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+            ApplicationUser user = applicationUserRepository.findUserByEmail(email);
+
+            if (user == null) {
+                throw new UsernameNotFoundException("Could not find user with email" + email);
+            }
+
+            if ((user.getLoyaltyPoints() * 10L) < price) {
+                errors.add("Cannot afford products with loyalty points");
+            }
+
+            if (!errors.isEmpty()) {
+                throw new ValidationException("Cannot Validate", errors);
+            }
+
+            Order o = Order.OrderBuilder.anOrder()
+                .withUser(user)
+                .withPrice(0L)
+                .withOrderDate(LocalDateTime.now())
+                .withOrderType(OrderType.MERCH)
+                .withCity(purchaseMerchandiseWithLoyaltyPointsDto.city())
+                .withCountry(purchaseMerchandiseWithLoyaltyPointsDto.country())
+                .withFirstName(purchaseMerchandiseWithLoyaltyPointsDto.firstname())
+                .withLastName(purchaseMerchandiseWithLoyaltyPointsDto.lastname())
+                .withHouseNr(purchaseMerchandiseWithLoyaltyPointsDto.houseNr())
+                .withStreet(purchaseMerchandiseWithLoyaltyPointsDto.street())
+                .withZipCode(purchaseMerchandiseWithLoyaltyPointsDto.zipCode())
+                .build();
+
+            o = orderRepository.save(o);
+
+            for (MerchProduct merch : merchList) {
+                if (merch.getItemsLeft() <= 0) {
+                    orderRepository.deleteOrder(o.getId());
                     throw new ValidationException(
                         "Error Validating!",
                         List.of("Product with Id " + merch.getId() + " is sold out")

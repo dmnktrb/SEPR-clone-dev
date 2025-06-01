@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
@@ -90,6 +91,7 @@ class MerchServiceUnitTest {
         merchProduct = new MerchProduct();
         merchProduct.setId(100L);
         merchProduct.setImages(List.of(image));
+        merchProduct.setReward(true);
 
         setupTestData();
     }
@@ -101,7 +103,7 @@ class MerchServiceUnitTest {
         mockMerchProduct.setDescription("Test Description");
         mockMerchProduct.setPrice(999L);
         mockMerchProduct.setItemsLeft(10);
-        mockMerchProduct.setReward(false);
+        mockMerchProduct.setReward(true);
         mockMerchProduct.setCategory(MerchCategory.CLOTHING);
         mockMerchProduct.setSigned(true);
 
@@ -221,13 +223,240 @@ class MerchServiceUnitTest {
 
     @Test
     @Transactional
+    void buyMerchProductWithLoyaltyPoints_thenThrowValidationException_whenDtoIsInvalid() throws ValidationException {
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(1L),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        when(merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(dto))
+            .thenThrow(new ValidationException("Validation failed", List.of("Firstname is required")));
+
+        assertThrows(ValidationException.class, () ->
+            merchProductService.buyMerchProductWithLoyaltyPoints(dto)
+        );
+    }
+
+    @Test
+    void buyMerchProductWithLoyaltyPoints_shouldThrowNotFoundException_whenMerchProductNotFound() throws ValidationException {
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(-99L),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        when(merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(dto))
+            .thenReturn(true);
+        when(merchProductRepository.findAllById(dto.idList()))
+            .thenReturn(List.of());
+
+        NotFoundException ex = assertThrows(NotFoundException.class, () ->
+            merchProductService.buyMerchProductWithLoyaltyPoints(dto)
+        );
+        assertTrue(ex.getMessage().contains("Could not find MerchProducts with id"));
+    }
+
+    @Test
+    void buyMerchProductWithLoyaltyPoints_shouldThrowUsernameNotFoundException_whenUserNotFound() throws ValidationException {
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(1L),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+
+        when(merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(dto))
+            .thenReturn(true);
+        when(merchProductRepository.findAllById(dto.idList()))
+            .thenReturn(List.of(mockMerchProduct));
+
+        org.springframework.security.core.Authentication auth = mock(org.springframework.security.core.Authentication.class);
+        when(auth.getName()).thenReturn("test@example.com");
+        SecurityContext securityContext = mock(SecurityContext.class);
+        when(securityContext.getAuthentication()).thenReturn(auth);
+        SecurityContextHolder.setContext(securityContext);
+
+        when(applicationUserRepository.findUserByEmail("test@example.com"))
+            .thenReturn(null);
+
+        assertThrows(UsernameNotFoundException.class, () ->
+            merchProductService.buyMerchProductWithLoyaltyPoints(dto)
+        );
+    }
+
+    @Test
+    void BuyMerchProductsWithLoyaltyPoints_shouldSucceed_whenInputIsValid() throws ValidationException {
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(1L),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        when(merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(dto))
+            .thenReturn(true);
+
+        when(merchProductRepository.findAllById(dto.idList()))
+            .thenReturn(List.of(mockMerchProduct));
+
+        org.springframework.security.core.Authentication auth = mock(org.springframework.security.core.Authentication.class);
+        when(auth.getName()).thenReturn("test@example.com");
+        SecurityContext securityContext = mock(SecurityContext.class);
+        when(securityContext.getAuthentication()).thenReturn(auth);
+        SecurityContextHolder.setContext(securityContext);
+
+        ApplicationUser mockUser = new ApplicationUser();
+        mockUser.setEmail("test@example.com");
+        mockUser.setCity(dto.city());
+        mockUser.setCountry(dto.country());
+        mockUser.setFirstName(dto.firstname());
+        mockUser.setLastName(dto.lastname());
+        mockUser.setHouseNr(dto.houseNr());
+        mockUser.setStreet(dto.street());
+        mockUser.setZipCode(dto.zipCode());
+        mockUser.setLoyaltyPoints(1000000);
+
+        when(applicationUserRepository.findUserByEmail("test@example.com"))
+            .thenReturn(mockUser);
+
+
+        when(orderRepository.save(Mockito.any(Order.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+        merchProductService.buyMerchProductWithLoyaltyPoints(dto);
+
+        Mockito.verify(orderRepository).save(Mockito.any(Order.class));
+
+        assertEquals(1, mockMerchProduct.getOrders().size());
+    }
+
+    @Test
+    void BuyMerchProductsWithLoyaltyPoints_shouldThrowValidationException_whenUserCannotAffordWithLoyaltyPoints() throws ValidationException {
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(1L),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        when(merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(dto))
+            .thenReturn(true);
+
+        when(merchProductRepository.findAllById(dto.idList()))
+            .thenReturn(List.of(mockMerchProduct));
+
+        org.springframework.security.core.Authentication auth = mock(org.springframework.security.core.Authentication.class);
+        when(auth.getName()).thenReturn("test@example.com");
+        SecurityContext securityContext = mock(SecurityContext.class);
+        when(securityContext.getAuthentication()).thenReturn(auth);
+        SecurityContextHolder.setContext(securityContext);
+
+        ApplicationUser mockUser = new ApplicationUser();
+        mockUser.setEmail("test@example.com");
+        mockUser.setCity(dto.city());
+        mockUser.setCountry(dto.country());
+        mockUser.setFirstName(dto.firstname());
+        mockUser.setLastName(dto.lastname());
+        mockUser.setHouseNr(dto.houseNr());
+        mockUser.setStreet(dto.street());
+        mockUser.setZipCode(dto.zipCode());
+        mockUser.setLoyaltyPoints(0);
+
+        when(applicationUserRepository.findUserByEmail("test@example.com"))
+            .thenReturn(mockUser);
+
+        assertThrows(ValidationException.class, () -> {
+            merchProductService.buyMerchProductWithLoyaltyPoints(dto);
+        });
+    }
+
+    @Test
+    void BuyMerchProductsWithLoyaltyPoints_shouldThrowValidationException_whenArticleCannotBeBoughtWithLoyaltyPoints() throws ValidationException {
+        mockMerchProduct = new MerchProduct();
+        mockMerchProduct.setId(100L);
+        mockMerchProduct.setName("Test Product");
+        mockMerchProduct.setDescription("Test Description");
+        mockMerchProduct.setPrice(999L);
+        mockMerchProduct.setItemsLeft(10);
+        mockMerchProduct.setReward(false);
+        mockMerchProduct.setCategory(MerchCategory.CLOTHING);
+        mockMerchProduct.setSigned(true);
+
+        PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
+            List.of(mockMerchProduct.getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        when(merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(dto))
+            .thenReturn(true);
+
+        when(merchProductRepository.findAllById(dto.idList()))
+            .thenReturn(List.of(mockMerchProduct));
+
+        org.springframework.security.core.Authentication auth = mock(org.springframework.security.core.Authentication.class);
+        when(auth.getName()).thenReturn("test@example.com");
+        SecurityContext securityContext = mock(SecurityContext.class);
+        when(securityContext.getAuthentication()).thenReturn(auth);
+        SecurityContextHolder.setContext(securityContext);
+
+        ApplicationUser mockUser = new ApplicationUser();
+        mockUser.setEmail("test@example.com");
+        mockUser.setCity(dto.city());
+        mockUser.setCountry(dto.country());
+        mockUser.setFirstName(dto.firstname());
+        mockUser.setLastName(dto.lastname());
+        mockUser.setHouseNr(dto.houseNr());
+        mockUser.setStreet(dto.street());
+        mockUser.setZipCode(dto.zipCode());
+        mockUser.setLoyaltyPoints(0);
+
+        when(applicationUserRepository.findUserByEmail("test@example.com"))
+            .thenReturn(mockUser);
+
+        assertThrows(ValidationException.class, () -> {
+            merchProductService.buyMerchProductWithLoyaltyPoints(dto);
+        });
+    }
+
+    @Test
+    @Transactional
     void buyMerchProductWithPaymentCard_thenThrowValidationException_whenDtoIsInvalid() throws ValidationException {
         PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
             "John Doe",
             1234567812345670L,
             123L,
             LocalDate.now().plusMonths(1)
-            );
+        );
 
         PurchaseMerchandiseDto dto = new PurchaseMerchandiseDto(
             List.of(1L),
