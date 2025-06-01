@@ -286,6 +286,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
     sessionStorage.setItem('tickets', JSON.stringify(toCreate));
     sessionStorage.setItem('type', 'reserve');
+    sessionStorage.setItem('isMerch', 'false')
     this.router.navigate(['/checkout']);
   }
 
@@ -561,6 +562,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
       setTimeout(() => {
         this.isSubmitting = false;
+        sessionStorage.setItem('isMerch', 'false')
         this.router.navigate(['/checkout']);
       }, 1000);
     }

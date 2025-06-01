@@ -132,8 +132,9 @@ class MerchEndpointIntegrationTest {
             .withLoyaltyPoints(100000)
             .build();
 
-        applicationUserRepository.save(applicationUser);
 
+
+        applicationUserRepository.save(applicationUser);
 
     }
 

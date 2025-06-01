@@ -118,7 +118,9 @@ export class HeaderComponent implements OnInit, AfterViewInit {
   }
 
   openDrawer() {
-    this.drawer?.show();
+    //this.drawer?.show();
+    sessionStorage.setItem("isMerch","true")
+    this.router.navigate(["/checkout"]);
   }
 
   closeDrawer() {
