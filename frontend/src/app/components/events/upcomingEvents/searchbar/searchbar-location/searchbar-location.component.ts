@@ -1,8 +1,6 @@
 import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { Router } from "@angular/router";
-
 import { SearchVenueDto } from "src/app/dtos/venueDto";
 import { EventService } from "src/app/services/event.service";
 import { VenueService } from "../../../../../services/venue.service";
@@ -16,7 +14,10 @@ import { PerformanceService } from "../../../../../services/performance.service"
   styleUrl: "./searchbar-location.component.css",
 })
 export class SearchbarLocationComponent implements OnInit {
-  // Holds the values entered by the user for venue search
+
+  /**
+   * Holds the values entered by the user for venue search
+   */
   searchVenueDto: SearchVenueDto = {
     name: "",
     street: "",
@@ -25,17 +26,29 @@ export class SearchbarLocationComponent implements OnInit {
     zipCode: "",
   };
 
-  // List of all available countries from the API
+  /**
+   * List of all available countries from the API
+   */
   countrySuggestions: string[] = null;
 
-  // Filtered suggestions based on the user's input
+  /**
+   * Filtered suggestions based on the user's input
+   */
   filteredCountrySuggestions: string[] = [];
 
-  // Indicates if the country input field is currently focused
+  /**
+   * Indicates if the country input field is currently focused
+   */
   countryInputFocused = false;
 
+  /**
+   * Constructor for component.
+   *
+   * @param eventService EventService for event related queries.
+   * @param venueService VenueService for venue related queries.
+   * @param performanceService PerformanceService for performance related queries.
+   */
   constructor(
-    private router: Router,
     private eventService: EventService,
     private venueService: VenueService,
     private performanceService: PerformanceService
@@ -67,19 +80,6 @@ export class SearchbarLocationComponent implements OnInit {
    * Triggers venue search using form values and navigates with query parameters
    */
   search() {
-    /*this.router.navigate([], {
-      queryParams: {
-        searchEvents: false,
-        searchFilter: "venue",
-        name: this.searchVenueDto.name,
-        street: this.searchVenueDto.street,
-        city: this.searchVenueDto.city,
-        country: this.searchVenueDto.country,
-        zipCode: this.searchVenueDto.zipCode,
-      },
-      queryParamsHandling: "merge", // Keeps other existing query parameters
-    });*/
-
     return this.venueService.getVenuesBySearch(this.searchVenueDto);
   }
 
@@ -88,20 +88,7 @@ export class SearchbarLocationComponent implements OnInit {
    * @param id The ID of the venue
    */
   searchByLocation(id: number) {
-    /*this.router.navigate([], {
-      queryParams: {
-        searchEvents: true,
-        searchFilter: "venue",
-        name: this.searchVenueDto.name,
-        street: this.searchVenueDto.street,
-        city: this.searchVenueDto.city,
-        country: this.searchVenueDto.country,
-        zipCode: this.searchVenueDto.zipCode,
-      },
-      queryParamsHandling: "merge",
-    });*/
-
-    return this.performanceService.getPerformancesByVenue(id);
+        return this.performanceService.getPerformancesByVenue(id);
   }
 
   /**
@@ -156,6 +143,9 @@ export class SearchbarLocationComponent implements OnInit {
       : true;
   }
 
+  /**
+   * Resets the search input for a new search.
+   */
   reset() {
     this.searchVenueDto = {
       name: "",

@@ -300,7 +300,7 @@ export class EventPopularOverviewComponent implements OnInit {
   }
 
   /**
-   * Naviagates back to the previouse page using location.
+   * Navigates back to the previous page using location.
    */
   goBack(): void {
     this.location.back();
