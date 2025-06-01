@@ -4,7 +4,7 @@ import { MatDatepickerModule } from "@angular/material/datepicker";
 import { MatInputModule } from "@angular/material/input";
 import { MatNativeDateModule } from "@angular/material/core";
 import { MatFormFieldModule } from "@angular/material/form-field";
-import { ChartComponente } from "./chart/chart.component";
+import { ChartComponent } from "./chart/chart.component";
 import { ImageComponent } from "./image/image.component";
 import { last } from "lodash";
 import { Location } from "@angular/common";
@@ -25,7 +25,7 @@ import {AuthService} from "../../../services/auth.service";
     MatInputModule,
     MatNativeDateModule,
     MatFormFieldModule,
-    ChartComponente,
+    ChartComponent,
     ImageComponent,
     MatProgressSpinnerModule,
     RouterModule

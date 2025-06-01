@@ -1,4 +1,3 @@
-import { ImageComponent } from "./../image.component";
 import {
   Component,
   OnInit,
@@ -16,19 +15,31 @@ import { NgIf } from "@angular/common";
   styleUrls: ["./carousel.component.css"],
 })
 export class CarouselComponent implements OnInit, OnDestroy, OnChanges {
-  // Input property: receives image data (likely Base64-encoded) from parent component
+
+  /**
+   * Input to receive data from parent component.
+   */
   @Input() currentData: any;
 
-  // Array to store image URLs formatted for display
+  /**
+   * Stores images as a string for displaying them
+   */
   images: string[] = [];
 
-  // Tracks the index of the currently displayed image
+  /**
+   * Tracks the index of the currently shown image.
+   */
   currentIndex = 0;
 
-  // Stores the interval timer ID used for automatic cycling
+  /**
+   * Stores the interval timer for automatic rotation between images.
+   */
   intervalId: any;
 
-  // Lifecycle hook: runs once when component is initialized
+  /**
+   * Lifecycle hook, runs upon initialization.
+   * Maps the images form the currentData to the images array.
+   */
   ngOnInit() {
     if (this.currentData?.imageUrls && this.currentData?.mediaType) {
       this.images = this.currentData.imageUrls.map(
@@ -39,6 +50,12 @@ export class CarouselComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
 
+  /**
+   * Lifecycle hook, runs upon changes.
+   * Updates currentData if the changes necessitate it.
+   *
+   * @param changes the changes made.
+   */
   async ngOnChanges(changes: SimpleChanges) {
     const imagesArr = changes["currentData"]?.currentValue?.imageUrls;
     const mediaArr = changes["currentData"]?.currentValue?.mediaType;
@@ -54,40 +71,56 @@ export class CarouselComponent implements OnInit, OnDestroy, OnChanges {
       this.images = [];
     }
   }
-  // Starts the automatic image carousel with a 5-second interval
+
+  /**
+   * Starts the carousel with a 5-second interval
+   */
   startCarousel() {
     this.intervalId = setInterval(() => {
       this.nextImage();
     }, 5000);
   }
 
-  // Stops the current carousel timer and starts a new one
+  /**
+   * Stops the current carousel, resets it and starts a new one.
+   */
   resetCarousel() {
     clearInterval(this.intervalId);
     this.startCarousel();
   }
 
-  // Moves one step backward in the image array, wrapping to the last image if at the beginning
+  /**
+   * Moves one image back in the carousel.
+   */
   prevImage() {
     this.currentIndex =
       (this.currentIndex - 1 + this.images.length) % this.images.length;
     this.resetCarousel();
   }
 
-  // Moves one step forward in the image array, wrapping to the first image if at the end
+  /**
+   * Moves one image forward in the carousel.
+   */
   nextImage() {
     this.currentIndex = (this.currentIndex + 1) % this.images.length;
     this.resetCarousel();
   }
 
-  // Lifecycle hook: cleans up the interval timer to prevent memory leaks
+  /**
+   * Lifecycle hook, runs upon destruction.
+   * Clears the interval of the carousel.
+   */
   ngOnDestroy() {
     clearInterval(this.intervalId);
   }
 
+  /**
+   * Navigates to a specific event based on its id.
+   *
+   * @param index the index of the event navigating to.
+   */
   navigateTo(index: number): void {
     const id = this.currentData?.eventIds?.[index];
-    // Für Hash-Routing (Angular default mit useHash: true)
     window.location.href = `/#/events?id=${id}`;
   }
 }
