@@ -22,6 +22,7 @@ import {
 import {MerchProductService} from "../../services/merchproduct.service";
 import {MinimalMerchInfoWithPictureDto} from "../../dtos/merchProduct";
 import {AuthService} from "../../services/auth.service";
+import {MinimalMerchInfoWithPictureDto} from "../../dtos/merchProduct";
 
 @Component({
     selector: 'app-checkout',
@@ -122,6 +123,11 @@ export class Checkout implements OnInit {
    * Flag to indicate if the credit card displayed is flipped or showing the front.
    */
   isCardFlipped = false;
+
+    /**
+     * A boolean that shows if there are merch products in the cart
+     */
+    isMerch: boolean = false;
 
     /**
      * A boolean that shows if there are merch products in the cart
@@ -786,6 +792,7 @@ export class Checkout implements OnInit {
             }
         });
     }
+
 
 
     getCountries(): void {
