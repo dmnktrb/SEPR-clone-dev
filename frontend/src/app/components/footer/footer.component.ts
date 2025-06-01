@@ -1,6 +1,4 @@
 import { Component, OnInit } from "@angular/core";
-import { FormControl, FormGroup } from "@angular/forms";
-import { searchByArtistsService } from "../../services/searchByArtist.service";
 import { Events } from "../../dtos/events";
 
 @Component({
@@ -9,31 +7,16 @@ import { Events } from "../../dtos/events";
   styleUrls: ["./footer.component.scss"],
   standalone: false,
 })
-export class FooterComponent implements OnInit {
-  constructor(private service: searchByArtistsService) {}
 
-  ngOnInit() {
-    this.events = [];
-  }
+export class FooterComponent implements OnInit {
 
   events: Events[] = [];
 
-  artistForm = new FormGroup({
-    firstName: new FormControl(""),
-    lastName: new FormControl(""),
-    bandName: new FormControl(""),
-    stageName: new FormControl(""),
-  });
-
-  submitArtist(): void {
-    const artistData = this.artistForm.value;
-    this.service.fetchEventsBySearchingByArtists(artistData).subscribe({
-      next: (events) => {
-        this.events = events;
-      },
-      error: (error) => {
-        console.error("Search failed:", error);
-      },
-    });
+  /**
+   * Angular lifecycle hook that initializes component state.
+   * Sets the events array to an empty list when the component initializes.
+   */
+  ngOnInit() {
+    this.events = [];
   }
 }

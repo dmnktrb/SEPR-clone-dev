@@ -22,21 +22,36 @@ export class HeaderComponent implements OnInit, AfterViewInit {
   private name: string;
   person: boolean = false;
 
+  /**
+   * Constructor for the components.
+   *
+   * @param authService AuthService for authentication.
+   * @param router Router for navigation.
+   */
   constructor(public authService: AuthService, public router: Router) {}
 
+  /**
+   * Angular lifecycle hook that is invoked once after component initialization.
+   */
   ngOnInit(): void {}
 
+  /**
+   * Retrieves the currently authenticated user’s email from the AuthService.
+   * @returns The user’s email as a string.
+   */
   getUserName(): string {
     return this.authService.getUserEmail();
   }
 
-
-  
-
+  /**
+   * Angular lifecycle hook called after the component’s view has been fully initialized.
+   * Sets up Flowbite components: Collapse for the navbar, Dropdown for user menu, and Drawer for side navigation.
+   */
   ngAfterViewInit(): void {
-    // Collapse-Setup
     const $targetElCollapse = document.getElementById("navbar-sticky") as HTMLElement;
-    const $triggerElCollapse = document.querySelector('[data-collapse-toggle="navbar-sticky"]') as HTMLElement;
+    const $triggerElCollapse = document.querySelector(
+      '[data-collapse-toggle="navbar-sticky"]'
+    ) as HTMLElement;
 
     if ($targetElCollapse && $triggerElCollapse) {
       const collapseOptions: CollapseOptions = {
@@ -58,8 +73,6 @@ export class HeaderComponent implements OnInit, AfterViewInit {
       );
     }
 
-    
-    // Dropdown-Setup
     const $targetElDropdown = document.getElementById("dropdownUser") as HTMLElement;
     const $triggerElDropdown = document.getElementById("dropdownUserButton") as HTMLElement;
 
@@ -87,9 +100,7 @@ export class HeaderComponent implements OnInit, AfterViewInit {
         dropdownInstanceOptions
       );
     }
-    
 
-    // Drawer-Setup
     const $targetEl = document.getElementById("drawer-js-example") as HTMLElement;
     if ($targetEl) {
       const options: DrawerOptions = {
@@ -98,7 +109,7 @@ export class HeaderComponent implements OnInit, AfterViewInit {
         bodyScrolling: false,
         edge: false,
         edgeOffset: "",
-        backdropClasses: "fixed inset-0 z-30", // Removed the gray background classes
+        backdropClasses: "fixed inset-0 z-30",
         onHide: () => console.log("drawer is hidden"),
         onShow: () => console.log("drawer is shown"),
         onToggle: () => console.log("drawer has been toggled"),
@@ -113,26 +124,48 @@ export class HeaderComponent implements OnInit, AfterViewInit {
     }
   }
 
-  changePerson(){
-    this.person = !this.person;;
+  /**
+   * Toggles the boolean flag that controls person-specific UI elements.
+   * Flips `person` between true and false.
+   */
+  changePerson(): void {
+    this.person = !this.person;
   }
 
-  openDrawer() {
+  /**
+   * Opens the side drawer by invoking the Flowbite Drawer instance’s show method.
+   */
+  openDrawer(): void {
     this.drawer?.show();
   }
 
-  closeDrawer() {
+  /**
+   * Closes the side drawer by invoking the Flowbite Drawer instance’s hide method.
+   */
+  closeDrawer(): void {
     this.drawer?.hide();
   }
 
-  logout() {
+  /**
+   * Logs out the current user by calling the AuthService’s logout method.
+   */
+  logout(): void {
     this.authService.logoutUser();
   }
 
+  /**
+   * Checks if the currently authenticated user has the 'ADMIN' role.
+   * @returns True if the user’s role is "ADMIN"; otherwise false.
+   */
   isAdmin(): boolean {
     return this.authService.getUserRole() === "ADMIN";
   }
 
+  /**
+   * Determines if the current route is the login page.
+   * Useful for conditionally hiding/showing header elements on the login screen.
+   * @returns True if the router’s URL is exactly "/login"; otherwise false.
+   */
   isLoginPage(): boolean {
     return this.router.url === "/login";
   }
