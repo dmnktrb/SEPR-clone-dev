@@ -10,10 +10,17 @@ import { Location } from "@angular/common";
   styleUrl: "./event-upcoming-overview.component.css",
 })
 export class EventUpcomingOverviewComponent {
-  //Constructor injects Angular's Location service.
+
+  /**
+   * Constructor injects Angular's Location service.
+   *
+   * @param location Location used for navigation.
+   */
   constructor(private location: Location) {}
 
-  //Navigates back to the previous page using browser history.
+  /**
+   * Navigates back to the previous page using browser history.
+   */
   goBack(): void {
     this.location.back();
   }
