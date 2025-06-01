@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import jakarta.mail.MessagingException;
 import java.util.List;
@@ -43,5 +44,16 @@ public interface EmailService {
      * @param tickets the tickets purchased
      */
     void sendPurchaseEmailForTicketsAsHtml(String to, String subject, String name, List<Ticket> tickets) throws MessagingException;
+
+    /**
+     * Sends a confirmation email after merchandise purchase.
+     *
+     * @param to The recipient email address
+     * @param subject The email subject
+     * @param name The customer's name
+     * @param order The order containing merchandise products
+     * @throws MessagingException if email sending fails
+     */
+    void sendPurchaseEmailForMerchandiseAsHtml(String to, String subject, String name, Order order) throws MessagingException;
 
 }

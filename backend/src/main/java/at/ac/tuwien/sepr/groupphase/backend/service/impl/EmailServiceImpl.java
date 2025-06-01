@@ -451,7 +451,6 @@ public class EmailServiceImpl implements EmailService {
         mailSender.send(message);
     }
 
-
     private String getPaymentStatusColor(PaymentStatus status) {
         return switch (status) {
             case PAYED -> "#38a169";
