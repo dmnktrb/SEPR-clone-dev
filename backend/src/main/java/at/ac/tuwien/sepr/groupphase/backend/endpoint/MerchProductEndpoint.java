@@ -168,7 +168,7 @@ public class MerchProductEndpoint {
             )
     })
     public void buyMerchProductWithLoyaltyPoints(@RequestBody PurchaseMerchandiseWithLoyaltyPointsDto purchaseMerchandiseWithLoyaltyPointsDto) {
-        LOGGER.info("POST /api/v1/merch/buy/PaymentCard", purchaseMerchandiseWithLoyaltyPointsDto);
+        LOGGER.info("POST /api/v1/merch/buy/points", purchaseMerchandiseWithLoyaltyPointsDto);
         try {
             merchProductService.buyMerchProductWithLoyaltyPoints(purchaseMerchandiseWithLoyaltyPointsDto);
         } catch (NotFoundException | UsernameNotFoundException e) {
