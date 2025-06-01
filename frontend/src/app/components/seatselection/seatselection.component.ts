@@ -395,6 +395,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
     sessionStorage.setItem('tickets', JSON.stringify(toCreate));
     sessionStorage.setItem('type', 'reserve');
+    sessionStorage.setItem('isMerch', 'false')
     this.router.navigate(['/checkout']);
   }
 
@@ -689,11 +690,12 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
         sessionStorage.setItem('tickets', JSON.stringify(toCreate));
         sessionStorage.setItem('type', 'pay');
 
-        setTimeout(() => {
-          this.isSubmitting = false;
-          this.router.navigate(['/checkout']);
-        }, 1000);
-      }
+      setTimeout(() => {
+        this.isSubmitting = false;
+        sessionStorage.setItem('isMerch', 'false')
+        this.router.navigate(['/checkout']);
+      }, 1000);
+    }
 
     } else {
       this.notification.error("You need to add Seats to buy tickets");

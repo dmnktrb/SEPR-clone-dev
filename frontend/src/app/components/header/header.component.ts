@@ -132,11 +132,13 @@ export class HeaderComponent implements OnInit, AfterViewInit {
     this.person = !this.person;
   }
 
-  /**
-   * Opens the side drawer by invoking the Flowbite Drawer instance’s show method.
-   */
-  openDrawer(): void {
-    this.drawer?.show();
+    /**
+     * Opens the side drawer by invoking the Flowbite Drawer instance’s show method.
+     */
+  openDrawer() {
+    //this.drawer?.show();
+    sessionStorage.setItem("isMerch","true")
+    this.router.navigate(["/checkout"]);
   }
 
   /**

@@ -14,11 +14,13 @@ import { ActivatedRoute } from "@angular/router";
 import {userDataDto, UserUpdateDto} from "../../dtos/applicationUser";
 import {ApplicationuserService} from "../../services/applicationuser.service";
 import {HttpClient} from "@angular/common/http";
+import {MinimalMerchInfoWithPictureDto} from "../../dtos/merchProduct";
 import {AuthService} from "../../services/auth.service";
 
 @Component({
     selector: 'app-checkout',
     templateUrl: './checkout.html',
+    standalone: true,
     imports: [
         FormsModule,
         NgForOf,
@@ -51,9 +53,9 @@ export class Checkout implements OnInit {
    */
   name: string = "";
     /**
-     *
+     * All Merch Articles in the cart
      */
-
+    merchArticles: MinimalMerchInfoWithPictureDto[] = [];
 
     user = {
         firstName: '',
@@ -115,6 +117,15 @@ export class Checkout implements OnInit {
    */
   isCardFlipped = false;
 
+    /**
+     * A boolean that shows if there are merch products in the cart
+     */
+    isMerch: boolean = false;
+
+    /**
+     * Total price of cart
+     */
+    price: number = 0;
   /**
    * Total price of cart
    */
@@ -170,12 +181,24 @@ export class Checkout implements OnInit {
   ) {
   }
 
-  /**
-   * ngOnInit Method runs when the page is first opened.
-   * Starts the timer for checkout.
-   * Checks if tickets are already reserved and displays selected tickets with correct price.
-   */
-  ngOnInit() {
+    /**
+     * ngOnInit Method runs when the page is first opened.
+     * Starts the timer for checkout.
+     * Checks if tickets are already reserved and displays selected tickets with correct price.
+     */
+    ngOnInit() {
+        const isMerchString = sessionStorage.getItem("isMerch");
+        const isMerch = isMerchString === 'true';
+
+        if (isMerch) {
+            this.loadMerch();
+            this.loadCards();
+            this.loadUser();
+            this.getCountries();
+            this.isMerch = true;
+            return;
+        }
+
 
     const raw = sessionStorage.getItem('tickets');
     console.log(raw)
@@ -790,6 +813,51 @@ export class Checkout implements OnInit {
             value !== undefined &&
             !(typeof value === 'string' && value.trim() === '')
         );
+    }
+
+    loadMerch() {
+        this.merchArticles = [
+            {
+                merchId: 1,
+                price: 2999,
+                name: 'Abstract Poster',
+                artistName: 'Samantha Gray',
+                imageUrl: 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'
+            },
+            {
+                merchId: 2,
+                price: 1949,
+                name: 'Minimalist T-Shirt',
+                artistName: 'Leon Becker',
+                imageUrl: 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'
+            },
+            {
+                merchId: 3,
+                price: 4500,
+                name: 'Canvas Print – Waves',
+                artistName: 'Amira Nouri',
+                imageUrl: 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'
+            },
+            {
+                merchId: 4,
+                price: 1500,
+                name: 'Sticker Pack',
+                imageUrl: 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'
+            },
+            {
+                merchId: 5,
+                price: 1500,
+                name: 'Sticker Pack',
+                imageUrl: 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'
+            },
+            {
+                merchId: 6,
+                price: 1500,
+                name: 'Sticker Pack',
+                imageUrl: 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'
+            }
+        ];
+
     }
 
 }
