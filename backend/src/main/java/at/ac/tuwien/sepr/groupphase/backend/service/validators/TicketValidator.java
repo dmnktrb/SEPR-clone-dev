@@ -108,6 +108,29 @@ public class TicketValidator {
 
         List<String> errors = new ArrayList<>();
 
+        // Pflichtfelder validieren
+        if (isNullOrBlank(purchaseTicketDto.firstname())) {
+            errors.add("Firstname is required");
+        }
+        if (isNullOrBlank(purchaseTicketDto.lastname())) {
+            errors.add("Lastname is required");
+        }
+        if (isNullOrBlank(purchaseTicketDto.street())) {
+            errors.add("Street is required");
+        }
+        if (isNullOrBlank(purchaseTicketDto.houseNr())) {
+            errors.add("House number is required");
+        }
+        if (isNullOrBlank(purchaseTicketDto.city())) {
+            errors.add("City is required");
+        }
+        if (isNullOrBlank(purchaseTicketDto.country())) {
+            errors.add("Country is required");
+        }
+        if (purchaseTicketDto.zipCode() <= 0) {
+            errors.add("Zip code must be a positive number");
+        }
+
         List<CreateTicketDto> createTicketDto = purchaseTicketDto.createTicketDtos();
 
         createTicketDto.forEach(ticket -> {
@@ -256,4 +279,7 @@ public class TicketValidator {
         }
     }
 
+    private boolean isNullOrBlank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
 }

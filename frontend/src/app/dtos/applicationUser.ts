@@ -10,7 +10,6 @@ export class ApplicationUser {
   city?: string;
   country?: string;
   zipcode?: number;
-  //cart?: MerchProduct[];
 }
 
 export interface ReadNewsByUser {

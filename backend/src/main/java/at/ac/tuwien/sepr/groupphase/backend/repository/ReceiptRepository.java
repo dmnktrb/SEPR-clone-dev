@@ -95,8 +95,8 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
     @Query("DELETE FROM Receipt r WHERE r.id IN :receiptIds")
     int deleteReceiptsByIds(@Param("receiptIds") List<Long> receiptIds);
 
-    @Query("SELECT r FROM Receipt r WHERE r.order.id = :orderId")
-    Receipt findByOrderId(@Param("orderId") Long orderId);
+    @Query("SELECT r FROM Receipt r WHERE r.order.id = :orderId ORDER BY r.invoiceDate ASC")
+    List<Receipt> findByOrderId(@Param("orderId") Long orderId);
 
 
 }

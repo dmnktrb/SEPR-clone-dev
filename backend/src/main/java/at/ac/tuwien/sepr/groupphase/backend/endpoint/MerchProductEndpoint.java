@@ -1,22 +1,38 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.MerchProductService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.annotation.security.PermitAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.stream.Stream;
@@ -30,6 +46,23 @@ public class MerchProductEndpoint {
     @Autowired
     public MerchProductEndpoint(MerchProductService merchProductService) {
         this.merchProductService = merchProductService;
+    }
+
+    @PermitAll
+    @GetMapping("/{id}")
+    @Operation(summary = "Find a merchandise product by ID", description = "Returns the merchandise product with the specified ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Found the merchandise product"),
+        @ApiResponse(responseCode = "404", description = "Merchandise product not found")
+    })
+    public ResponseEntity<MerchProductDetailDto> findById(@PathVariable("id") Long id) {
+        try {
+            MerchProductDetailDto dto = merchProductService.findById(id);
+            return ResponseEntity.ok(dto);
+        } catch (NotFoundException e) {
+            LOGGER.error("Merch product could not be found {}", e.getMessage());
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
+        }
     }
 
     @PermitAll
@@ -59,4 +92,48 @@ public class MerchProductEndpoint {
         return null; // no user or anonymous
     }
 
+    @PermitAll
+    @GetMapping(value = "/all")
+    @Operation(
+        summary = "Get all MerchProduts",
+        description = "Returns a list of all MerchProducts in a simplified dto that are not sold out"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved list of merchProducts",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = SimplePerformanceDto.class)))),
+    })
+    public Stream<MerchInfoDto> getAllMerchProducts() {
+        LOGGER.info("GET /api/v1/merch/all");
+        return merchProductService.getAllMerchProducts();
+    }
+
+    @PermitAll
+    @GetMapping(value = "/{id}/image")
+    @Operation(
+        summary = "Get image of NewsPage by ID",
+        description = "Returns a single image (byte[]) linked to a NewsPage."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Image successfully retrieved",
+            content = @Content(mediaType = "image/jpeg")),
+        @ApiResponse(responseCode = "404", description = "product not found")
+    })
+    public ResponseEntity<byte[]> getImage(@PathVariable("id") Long id) throws ValidationException {
+        try {
+            Image image = this.merchProductService.findOneImageLinkedToMerchProductByItsId(id);
+            if (image == null) {
+                return null;
+            }
+            return ResponseEntity
+                .ok()
+                .contentType(MediaType.parseMediaType(image.getFiletype()))
+                .body(image.getData());
+        } catch (NotFoundException e) {
+            LOGGER.warn(e.getMessage());
+            HttpStatus status = HttpStatus.NOT_FOUND;
+            throw new ResponseStatusException(status, e.getMessage(), e);
+        }
+    }
 }

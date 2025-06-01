@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,8 +12,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -54,6 +57,22 @@ public class MerchProduct {
     private String description;
 
     /**
+     * The number of items of the merch article that are still left.
+     */
+    @Column(nullable = false)
+    private int itemsLeft;
+
+    /**
+     * Wheather a merch product is signed or not.
+     */
+    @Column(nullable = false)
+    private boolean signed;
+
+    @OneToMany(mappedBy = "merchProduct", cascade = {CascadeType.ALL}, orphanRemoval = true)
+    @JsonManagedReference
+    private List<Image> images = new ArrayList<>();
+
+    /**
      * The order to which this ticket belongs.
      */
     @ManyToMany
@@ -86,7 +105,7 @@ public class MerchProduct {
      *
      * @return the product price in cents
      */
-    public float getPrice() {
+    public Long getPrice() {
         return price;
     }
 
@@ -115,6 +134,51 @@ public class MerchProduct {
      */
     public String getDescription() {
         return description;
+    }
+
+    /**
+     * Gets the number of items that are left of the product.
+     *
+     * @return the number of items list
+     */
+    public int getItemsLeft() {
+        return itemsLeft;
+    }
+
+    /*
+     * Gets the images of a merch product.
+     *
+     * @return the images of the merch
+     */
+    public List<Image> getImages() {
+        return images;
+    }
+
+    /**
+     * Sets the images of the product.
+     *
+     * @param images images of the merch Product
+     */
+    public void setImages(List<Image> images) {
+        this.images = images;
+    }
+
+    /*
+     * Returns wheather a merch product is signed or not.
+     *
+     * @return the variable wheather the product is signed or not
+     */
+    public boolean isSigned() {
+        return signed;
+    }
+
+    /**
+     * Sets the signed attribute of a merch product.
+     *
+     * @param signed product is signed or not
+     */
+    public void setSigned(boolean signed) {
+        this.signed = signed;
     }
 
     /**
@@ -160,6 +224,15 @@ public class MerchProduct {
      */
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    /**
+     * Set the number of items that are left of the product.
+     *
+     * @param itemsLeft the number of items that are left
+     */
+    public void setItemsLeft(int itemsLeft) {
+        this.itemsLeft = itemsLeft;
     }
 
     /**
@@ -214,6 +287,7 @@ public class MerchProduct {
             + ", reward=" + reward
             + ", name='" + name + '\''
             + ", description='" + description + '\''
+            + ", itemsLeft='" + itemsLeft + '\''
             + '}';
     }
 
@@ -240,8 +314,11 @@ public class MerchProduct {
         private boolean reward;
         private String name;
         private String description;
+        private int itemsLeft;
         private List<Order> orders;
         private Artist artist;
+        private List<Image> images;
+        private boolean signed;
 
         private MerchProductBuilder() {}
 
@@ -274,6 +351,11 @@ public class MerchProduct {
             return this;
         }
 
+        public MerchProductBuilder withItemsLeft(int itemsLeft) {
+            this.itemsLeft = itemsLeft;
+            return this;
+        }
+
         public MerchProductBuilder withOrders(List<Order> orders) {
             this.orders = orders;
             return this;
@@ -284,6 +366,16 @@ public class MerchProduct {
             return this;
         }
 
+        public MerchProductBuilder withImages(List<Image> images) {
+            this.images = images;
+            return this;
+        }
+
+        public MerchProductBuilder withSigned(boolean signed) {
+            this.signed = signed;
+            return this;
+        }
+
         public MerchProduct build() {
             MerchProduct merchProduct = new MerchProduct();
             merchProduct.id = id;
@@ -291,8 +383,12 @@ public class MerchProduct {
             merchProduct.reward = reward;
             merchProduct.name = name;
             merchProduct.description = description;
+            merchProduct.itemsLeft = itemsLeft;
             merchProduct.orders = orders;
             merchProduct.artist = artist;
+            merchProduct.images = images;
+            merchProduct.signed = signed;
+
             return merchProduct;
         }
     }

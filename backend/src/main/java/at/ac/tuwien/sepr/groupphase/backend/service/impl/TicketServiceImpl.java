@@ -205,13 +205,13 @@ public class TicketServiceImpl implements TicketService {
             .withOrderType(OrderType.TICKET)
             .withPrice(orderPrice)
             .withUser(user)
-            .withCity("TODO")
-            .withCountry("TODO")
-            .withFirstName("TODO")
-            .withLastName("TODO")
-            .withHouseNr("TODO")
-            .withStreet("TODO")
-            .withZipCode(1)
+            .withCity(purchaseTicketDto.city())
+            .withCountry(purchaseTicketDto.country())
+            .withFirstName(purchaseTicketDto.firstname())
+            .withLastName(purchaseTicketDto.lastname())
+            .withHouseNr(purchaseTicketDto.houseNr())
+            .withStreet(purchaseTicketDto.street())
+            .withZipCode(purchaseTicketDto.zipCode())
             .build();
 
         orderRepository.save(o);
@@ -298,13 +298,13 @@ public class TicketServiceImpl implements TicketService {
             .withOrderType(OrderType.TICKET)
             .withPrice(orderPrice)
             .withUser(user)
-            .withCity("TODO")
-            .withCountry("TODO")
-            .withFirstName("TODO")
-            .withLastName("TODO")
-            .withHouseNr("TODO")
-            .withStreet("TODO")
-            .withZipCode(1)
+            .withCity(user.getCity())
+            .withCountry(user.getCountry())
+            .withFirstName(user.getFirstName())
+            .withLastName(user.getLastName())
+            .withHouseNr(user.getHouseNr())
+            .withStreet(user.getStreet())
+            .withZipCode(user.getZipCode())
             .build();
 
         o = orderRepository.saveAndFlush(o);

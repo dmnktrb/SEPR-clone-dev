@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
+import {MerchInfoDto} from "../dtos/merchProduct";
 
 @Injectable({
   providedIn: 'root'
 })
 export class MerchProductService {
 
-  private merchProductBaseUri: string = this.globals.backendUri + '/merch-products';
+  private merchProductBaseUri: string = this.globals.backendUri + '/merch';
 
   constructor(private httpClient: HttpClient, private globals: Globals) { }
 
@@ -61,5 +62,15 @@ export class MerchProductService {
   /** Sets the description */
   setDescription(id: number, description: string): Observable<void> {
     return this.httpClient.put<void>(`${this.merchProductBaseUri}/${id}/description`, description);
+  }
+
+  getAll(): Observable<MerchInfoDto[]> {
+    return this.httpClient.get<MerchInfoDto[]>(`${this.merchProductBaseUri}/all`)
+  }
+
+  getImageBlob(id: number): Observable<Blob> {
+    return this.httpClient.get(`${this.merchProductBaseUri}/${id}/image`, {
+      responseType: 'blob',
+    });
   }
 }

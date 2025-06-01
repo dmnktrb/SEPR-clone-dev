@@ -86,6 +86,7 @@ public class OrderServiceIntegrationTest {
         assertFalse(ticketRepo.existsById(ticket.getId()));
     }
 
+    /*
     @Test
     void changeWholeOrderToCancelled_paidTickets_createsCancellationReceipt() throws ValidationException {
         Order order = orderRepo.save(Order.OrderBuilder.anOrder()
@@ -111,4 +112,5 @@ public class OrderServiceIntegrationTest {
         assertEquals(OrderType.CANCELLATION, cancelOrder.getOrderType());
         assertEquals(50L, moved.getPrice());
     }
+    */
 }

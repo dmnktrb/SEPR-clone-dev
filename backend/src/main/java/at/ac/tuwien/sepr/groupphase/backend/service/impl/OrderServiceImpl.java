@@ -97,7 +97,7 @@ public class OrderServiceImpl implements OrderService {
                 receipt.setOrderType(OrderType.TICKET);
                 receiptRepository.save(receipt);
             } else {
-                receipt = receiptRepository.findByOrderId(orderId);
+                receipt = receiptRepository.findByOrderId(orderId).getFirst();
             }
             CancellationReceipt cancellationReceipt = new CancellationReceipt();
             cancellationReceipt.setReceipt(receipt);
