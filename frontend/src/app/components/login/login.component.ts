@@ -17,14 +17,39 @@ import { errorFormatterService } from "src/app/services/errorFormatterService";
   standalone: false,
 })
 export class LoginComponent implements OnInit {
+  /**
+   * Form group for login inputs
+   */
   loginForm: UntypedFormGroup;
-  // After first submission attempt, form validation will start
+
+  /**
+   * Tracks form submission state
+   */
   submitted = false;
-  // Error flag
+
+  /**
+   * Error display flag
+   */
   error = false;
+
+  /**
+   * Message to display when an error occurs
+   */
   errorMessage = "";
+
+  /**
+   * Toggles password visibility in the input field
+   */
   showPassword: boolean = false;
 
+  /**
+   * Constructor for the component.
+   *
+   * @param formBuilder UntypedFormBuilder for building forms for validation.
+   * @param authService AuthService for authentication.
+   * @param router Router for navigation.
+   * @param notification ToastrService for displaying success, info or errors.
+   */
   constructor(
     private formBuilder: UntypedFormBuilder,
     private authService: AuthService,
@@ -86,6 +111,10 @@ export class LoginComponent implements OnInit {
     this.error = false;
   }
 
+  /**
+   * Lifecycle hook, runs upon initialisation.
+   * Checks if logged in, if true navigates to the homepage.
+   */
   ngOnInit() {
     if (this.authService.isLoggedIn()) {
       this.router.navigate(["/"]);
