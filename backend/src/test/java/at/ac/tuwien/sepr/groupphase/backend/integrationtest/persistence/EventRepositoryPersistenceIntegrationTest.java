@@ -123,6 +123,7 @@ public class EventRepositoryPersistenceIntegrationTest {
 
     @BeforeEach
     public void beforeEach() {
+        LocalDateTime performanceDate = LocalDateTime.of(2025, 5, 1, 19, 0);
         ApplicationUser applicationUser = applicationUserRepository.save(
             ApplicationUser.Builder.anApplicationUser()
                 .withFirstName("Lorem")
@@ -229,8 +230,8 @@ public class EventRepositoryPersistenceIntegrationTest {
             .build());
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event1)
                 .withVenue(venue)
                 .withSaleFigures(1L)
@@ -243,8 +244,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event2)
                 .withVenue(venue)
                 .withSaleFigures(6000L)
@@ -257,8 +258,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event3)
                 .withVenue(venue)
                 .withSaleFigures(7000L)
@@ -271,8 +272,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event4)
                 .withVenue(venue)
                 .withSaleFigures(8000L)
@@ -285,8 +286,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event5)
                 .withVenue(venue)
                 .withSaleFigures(9000L)
@@ -299,8 +300,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event6)
                 .withVenue(venue)
                 .withSaleFigures(10000L)
@@ -313,8 +314,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event7)
                 .withVenue(venue)
                 .withSaleFigures(11000L)
@@ -327,8 +328,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event8)
                 .withVenue(venue)
                 .withSaleFigures(12000L)
@@ -341,8 +342,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event9)
                 .withVenue(venue)
                 .withSaleFigures(13000L)
@@ -355,8 +356,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event10)
                 .withVenue(venue)
                 .withSaleFigures(17000L)
@@ -369,8 +370,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event11)
                 .withVenue(venue)
                 .withSaleFigures(99000L)
@@ -463,8 +464,8 @@ public class EventRepositoryPersistenceIntegrationTest {
             .build());
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event12)
                 .withVenue(venue)
                 .withSaleFigures(4000L)
@@ -477,8 +478,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event13)
                 .withVenue(venue)
                 .withSaleFigures(5000L)
@@ -491,8 +492,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event14)
                 .withVenue(venue)
                 .withSaleFigures(6000L)
@@ -505,8 +506,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event15)
                 .withVenue(venue)
                 .withSaleFigures(7000L)
@@ -519,8 +520,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event16)
                 .withVenue(venue)
                 .withSaleFigures(8000L)
@@ -533,8 +534,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event17)
                 .withVenue(venue)
                 .withSaleFigures(9000L)
@@ -547,8 +548,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event18)
                 .withVenue(venue)
                 .withSaleFigures(10000L)
@@ -561,8 +562,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event19)
                 .withVenue(venue)
                 .withSaleFigures(11000L)
@@ -575,8 +576,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event20)
                 .withVenue(venue)
                 .withSaleFigures(12000L)
@@ -589,8 +590,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event21)
                 .withVenue(venue)
                 .withSaleFigures(13000L)
@@ -603,8 +604,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event22)
                 .withVenue(venue)
                 .withSaleFigures(100000L)
@@ -697,8 +698,8 @@ public class EventRepositoryPersistenceIntegrationTest {
             .build());
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event23)
                 .withVenue(venue)
                 .withSaleFigures(4000L)
@@ -711,8 +712,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event24)
                 .withVenue(venue)
                 .withSaleFigures(5000L)
@@ -725,8 +726,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event25)
                 .withVenue(venue)
                 .withSaleFigures(6000L)
@@ -739,8 +740,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event26)
                 .withVenue(venue)
                 .withSaleFigures(7000L)
@@ -753,8 +754,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event27)
                 .withVenue(venue)
                 .withSaleFigures(8000L)
@@ -767,8 +768,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event28)
                 .withVenue(venue)
                 .withSaleFigures(9000L)
@@ -781,8 +782,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event29)
                 .withVenue(venue)
                 .withSaleFigures(10000L)
@@ -795,8 +796,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event30)
                 .withVenue(venue)
                 .withSaleFigures(11000L)
@@ -809,8 +810,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event31)
                 .withVenue(venue)
                 .withSaleFigures(12000L)
@@ -823,8 +824,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event32)
                 .withVenue(venue)
                 .withSaleFigures(13000L)
@@ -837,8 +838,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event33)
                 .withVenue(venue)
                 .withSaleFigures(100001L)
@@ -933,8 +934,8 @@ public class EventRepositoryPersistenceIntegrationTest {
             .build());
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event33)
                 .withVenue(venue)
                 .withSaleFigures(4000L)
@@ -947,8 +948,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event34)
                 .withVenue(venue)
                 .withSaleFigures(4000L)
@@ -961,8 +962,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event35)
                 .withVenue(venue)
                 .withSaleFigures(5000L)
@@ -975,8 +976,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event36)
                 .withVenue(venue)
                 .withSaleFigures(999992L)
@@ -989,8 +990,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event37)
                 .withVenue(venue)
                 .withSaleFigures(999993L)
@@ -1003,8 +1004,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event38)
                 .withVenue(venue)
                 .withSaleFigures(999994L)
@@ -1017,8 +1018,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event39)
                 .withVenue(venue)
                 .withSaleFigures(999995L)
@@ -1031,8 +1032,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event40)
                 .withVenue(venue)
                 .withSaleFigures(999996L)
@@ -1045,8 +1046,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event41)
                 .withVenue(venue)
                 .withSaleFigures(999997L)
@@ -1059,8 +1060,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event42)
                 .withVenue(venue)
                 .withSaleFigures(999998L)
@@ -1073,8 +1074,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event43)
                 .withVenue(venue)
                 .withSaleFigures(999999L)
@@ -1087,8 +1088,8 @@ public class EventRepositoryPersistenceIntegrationTest {
         );
         performanceRepository.save(
             Performance.PerformanceBuilder.aPerformance()
-                .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                .withStartDate(performanceDate)
+                .withEndDate(performanceDate.plusHours(2))
                 .withEvent(event44)
                 .withVenue(venue)
                 .withSaleFigures(1000000L)

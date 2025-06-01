@@ -13,16 +13,16 @@ import java.util.List;
 public interface MerchProductRepository extends JpaRepository<MerchProduct, Long> {
 
     @Query("SELECT m from MerchProduct m WHERE "
-        + "(:artistId IS NULL OR m.artist.id >= :artistId) "
+        + "(:artistName IS NULL OR LOWER(m.artist.artistName) LIKE LOWER(CONCAT('%', :artistName, '%'))) "
         + "AND (:maxPrice IS NULL OR m.price <= :maxPrice) "
         + "AND (:category IS NULL OR m.category = :category) "
-        + "AND (:onlyAffordableRewards = false OR (m.price <= :userPoints/10)) " // if boolean is true then price has to match
+        + "AND (:onlyAffordableRewards = false OR (m.reward = true AND  m.price <= :userPoints)) " //10pts = 100Cent => 1pt = 10ct
     )
     List<MerchProduct> findMerchProductByFilter(
-        @Param("artistId") Long artistId,
+        @Param("artistName") String artistName,
         @Param("maxPrice") Long maxPrice,
         @Param("category") MerchCategory category,
-        @Param("userPoints") Integer userPoints, // amount of loyalty points the user has, taken into account if user activates option to see prods he can buy with his points
-        @Param("onlyAffordableRewards") boolean onlyAffordableRewards
+        @Param("userPoints") Long userPointsAsMoney, // amount of loyalty points the user has, taken into account if user activates option to see prods he can buy with his points
+        @Param("onlyAffordableRewards") boolean onlyAffordableRewards // if true, only products marked as rewards and with enough points for them will be displayed
     );
 }
