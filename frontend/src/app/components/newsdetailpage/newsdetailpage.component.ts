@@ -40,16 +40,66 @@ export class FilterPipe implements PipeTransform {
   standalone: true,
   imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule],
 })
+/**
+ * Component used for displaying details about a NewsPage but also for editing this NewsPage if it is still a Draft.
+ */
 export class DetailedNewsComponent implements OnInit, AfterViewInit {
-  newsPage?: NewsPage;
-  imageUrls: string[];
-  activeSlideIndex = 0;
-  linkedEvents: Events[] = [];
-  allEvents: Events[] = [];
-  eventSearch = '';
-  selectedEventIds = new Set<number>();
-  showSuccessMessage = false;
 
+  /**
+   * The NewsPage being shown.
+   */
+  newsPage?: NewsPage;
+
+  /**
+   * The URLs for displaying the images of the NewsPage.
+   */
+  imageUrls: string[];
+
+  /**
+   * Index for displaying the images in the carousel.
+   */
+  activeSlideIndex = 0;
+
+  /**
+   * List of events linked to this NewsPage
+   */
+  linkedEvents: Events[] = [];
+
+  /**
+   * List of all Events from the backend, needed for filtering events when eddeting the NewsPage.
+   */
+  allEvents: Events[] = [];
+
+  /**
+   * The input for the event-search.
+   */
+  eventSearch = '';
+
+  /**
+   * The IDs of the events selected to link to this NewsPage.
+   */
+  selectedEventIds = new Set<number>();
+
+  /**
+   * Makes text title editable when in Draft Mode
+   */
+  @ViewChild('editableContent', { static: false }) editableContent!: ElementRef;
+
+  /**
+   * Makes the title editable when in Draft Mode
+   */
+  @ViewChild('editableTitle', { static: false }) editableTitle!: ElementRef;
+
+  /**
+   * Constructor for the component.
+   * @param route ActivatedRoute for RouteParameters.
+   * @param newsPageService NewsPageService for NewsPage related queries.
+   * @param eventService EventService for Event related queries.
+   * @param authService AuthService for authentication.
+   * @param router Router for navigation.
+   * @param modalService ModalService for confirmation modals
+   * @param toastr ToastrService for success, info and error display.
+   */
   constructor(
     private route: ActivatedRoute,
     private newsPageService: NewsPageService,
@@ -60,8 +110,11 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     private toastr: ToastrService
   ) { }
 
+  /**
+   * Lifecycle hook, runs upon initialisation.
+   * Retrieves route parameters and uses them to get information from the backend.
+   */
   ngOnInit(): void {
-    this.showSuccessMessage = false;
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (id) {
       this.newsPageService.getNewsPageByIdSimple(id).subscribe({
@@ -79,8 +132,10 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     }
   }
 
-  @ViewChild('editableContent', { static: false }) editableContent!: ElementRef;
-
+  /**
+   * Lifecycle hook, runs after full initialisation is complete.
+   * Sets the fields of text and title to editable for draft mode.
+   */
   ngAfterViewInit(): void {
     this.setEditableFields();
     if (this.newsPage?.text) {
@@ -88,20 +143,9 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     }
   }
 
-  updateText(): void {
-    if (this.editableContent?.nativeElement) {
-      this.newsPage.text = this.editableContent.nativeElement.innerText;
-    }
-  }
-
-  @ViewChild('editableTitle', { static: false }) editableTitle!: ElementRef;
-
-  updateTitle(): void {
-    if (this.editableTitle?.nativeElement) {
-      this.newsPage.title = this.editableTitle.nativeElement.innerText;
-    }
-  }
-
+  /**
+   * Sets the fields of text and title into an editable format.
+   */
   setEditableFields(): void {
     if (this.newsPage?.text && this.editableContent?.nativeElement) {
       this.editableContent.nativeElement.innerText = this.newsPage.text;
@@ -112,6 +156,27 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     }
   }
 
+  /**
+   * Updates the text to match the new input
+   */
+  updateText(): void {
+    if (this.editableContent?.nativeElement) {
+      this.newsPage.text = this.editableContent.nativeElement.innerText;
+    }
+  }
+
+  /**
+   * Updates the title to match the new input
+   */
+  updateTitle(): void {
+    if (this.editableTitle?.nativeElement) {
+      this.newsPage.title = this.editableTitle.nativeElement.innerText;
+    }
+  }
+
+  /**
+   * Filters the events to match the search results for selciton of new linked events.
+   */
   mergedEvents(): Events[] {
     const searchResults = this.eventSearch
       ? this.allEvents.filter(e =>
@@ -128,14 +193,15 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     return Array.from(map.values());
   }
 
-
-
+  /**
+   * Loads linked events for the NewsPage from the backend.
+   */
   loadLinkedEvents(): void {
     if (this.newsPage?.id) {
       this.newsPageService.getLinkedEvents(this.newsPage.id).subscribe({
         next: (events) => {
           this.linkedEvents = events;
-          this.selectedEventIds = new Set(events.map(e => e.id)); // initialize set
+          this.selectedEventIds = new Set(events.map(e => e.id));
         },
         error: (err) => {
           console.error('Error loading linked events', err)
@@ -145,6 +211,9 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     }
   }
 
+  /**
+   * Loads all events for filtering.
+   */
   loadAllEvents(): void {
     this.eventService.getAllEventsInFuture().subscribe({
       next: (events) => this.allEvents = events,
@@ -152,6 +221,11 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  /**
+   * When in draft mode used to select and unselect new events to link them.
+   *
+   * @param event the event selected
+   */
   toggleEvent(event: Events): void {
     if (!this.newsPage) return;
 
@@ -163,15 +237,28 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     this.newsPage.eventIds = Array.from(this.selectedEventIds);
   }
 
+  /**
+   * Checks if a date is a valid date.
+   * Dates are set up such that drafts do not have a valid date.
+   *
+   * @param date the date being checked.
+   */
   isValidDate(date: string): boolean {
     return !isNaN(Date.parse(date));
   }
 
+  /**
+   * Returns true if the user is an admin, false otherwise.
+   * Used to show edit buttons for draft mode to admins and authentication.
+   */
   isAdmin(): boolean {
     console.log(this.authService.getUserRole());
     return this.authService.getUserRole() === 'ADMIN';
   }
 
+  /**
+   * Loads the linked images from the backend and initializes the carousel.
+   */
   loadImagesAndInitCarousel(): void {
     this.imageUrls = [];
 
@@ -192,6 +279,9 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  /**
+   * Starts the carousel to display the images of the NewsPage.
+   */
   initCarousel(): void {
     const carouselElement = document.getElementById('carousel-example');
     if (!carouselElement) return;
@@ -265,6 +355,10 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     }
   }
 
+  /**
+   * Publishes the NewsPage with all changes made.
+   * If no changes were made during draft mode the original NewsPage is published.
+   */
   publishWithChanges() {
     let page = this.newsPage;
     page.isDraft = false;
@@ -281,7 +375,9 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  /** Universal error handler using Toastr */
+  /**
+   * Universal error handler using Toastr
+   */
   private handleError(error: any): void {
     console.error("Backend error:", error);
     let msg = "An unexpected error occurred.";
