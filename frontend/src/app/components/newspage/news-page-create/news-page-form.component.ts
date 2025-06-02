@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import {FormsModule, NgForm, UntypedFormBuilder} from "@angular/forms";
-import { NgClass, NgForOf, NgIf } from "@angular/common";
+import { Component, OnInit } from '@angular/core';
+import {FormsModule, NgForm} from "@angular/forms";
+import { NgForOf, NgIf } from "@angular/common";
 import { NewsPageService } from "../../../services/news-page.service";
 import { EventService } from "../../../services/event.service";
 import { AuthService } from "../../../services/auth.service";
@@ -16,22 +16,57 @@ import {ToastrService} from "ngx-toastr";
     FormsModule,
     NgForOf,
     NgIf,
-    NgClass,
     RouterLink
   ]
 })
+/**
+ * Component used to create new NewsPages.
+ */
 export class NewsPageFormComponent implements OnInit {
 
+  /**
+   * Flag used for error handling.
+   */
   error = false;
-  errorMessage = '';
+
+  /**
+   * The NewsPage being created.
+   */
   currentNewsPage: NewsPage;
+
+  /**
+   * Flag to indicate if NewsPage is being submitted for publishing.
+   */
   submitted = false;
+
+  /**
+   * List of all events needed to link new Events to the NewsPage.
+   */
   allEvents: Events[] = [];
+
+  /**
+   * The search term to add new events to the NewsPage.
+   */
   searchTerm: string = '';
+
+  /**
+   * Filtered subgroup of allevents matched to the searchTerm.
+   */
   filteredEvents: Events[] = [];
+
+  /**
+   * All Events selected to be linked to this NewsPage.
+   */
   selectedEvents: Events[] = [];
 
-
+  /**
+   * Constructor for the component.
+   * @param newsPageService NewsPageService for NewsPage related queries.
+   * @param router Router for navigation.
+   * @param eventService EventService for Event related queries.
+   * @param authService AuthService for authentication.
+   * @param toastr ToastrService for success, info and error display.
+   */
   constructor(
     private newsPageService: NewsPageService,
     private router: Router,
@@ -40,6 +75,10 @@ export class NewsPageFormComponent implements OnInit {
     private toastr: ToastrService
   ) {}
 
+  /**
+   * Lifecycle hook, runs upon initialization.
+   * Initialises the NewsPage being created and fetches events from backend.
+   */
   ngOnInit(): void {
     this.currentNewsPage = new NewsPage();
     this.submitted = false;
@@ -47,9 +86,9 @@ export class NewsPageFormComponent implements OnInit {
   }
 
   /**
-   * Validates the newspage has the correct form
+   * Validates the NewsPage has the correct form
    *
-   * @param form the form of the newspage
+   * @param form the form of the NewsPage
    */
   onSubmit(form: NgForm): void {
     this.submitted = true;
@@ -233,7 +272,9 @@ export class NewsPageFormComponent implements OnInit {
     this.currentNewsPage.eventIds = this.currentNewsPage.eventIds?.filter(id => id !== event.id);
   }
 
-  /** Universal error handler using Toastr */
+  /**
+   * Universal error handler using Toastr
+   */
   private handleError(error: any): void {
     console.error("Backend error:", error);
     let msg = "An unexpected error occurred.";
