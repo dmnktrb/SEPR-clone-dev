@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
-import {MerchInfoDto} from "../dtos/merchProduct";
+import {MerchInfoDto, MerchProductDetailDto} from "../dtos/merchProduct";
 
 @Injectable({
   providedIn: 'root'
@@ -68,8 +68,12 @@ export class MerchProductService {
     return this.httpClient.get<MerchInfoDto[]>(`${this.merchProductBaseUri}/all`)
   }
 
+  getById(id: number): Observable<MerchProductDetailDto> {
+    return this.httpClient.get<MerchProductDetailDto>(`${this.merchProductBaseUri}/${id}`);
+  }
+
   getImageBlob(id: number): Observable<Blob> {
-    return this.httpClient.get(`${this.merchProductBaseUri}/${id}/image`, {
+    return this.httpClient.get(`http://localhost:8080/api/v1/newsPages/image/${id}`, {
       responseType: 'blob',
     });
   }

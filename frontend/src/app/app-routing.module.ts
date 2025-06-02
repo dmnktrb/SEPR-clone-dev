@@ -38,7 +38,7 @@ const routes: Routes = [
     component: MerchandiseComponent,
   },
   {
-    path: "merchandise/detailed",
+    path: "merchandise/:merchandiseId",
     component: MerchandiseDetailedComponent,
   },
   {
