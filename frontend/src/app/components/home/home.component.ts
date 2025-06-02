@@ -79,7 +79,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  
+
 
   extractImagesFromFeaturedEvents(events: EventInfoDto[]) {
     this.imagesForFeaturedEvents = [];
@@ -144,7 +144,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
 
   fetchData() {
-    this.service.getTop10EventsByMonth('May', 'All').subscribe({
+    this.service.getTop10EventsByMonth('June', 'All').subscribe({
       next: (data) => {
         this.currentData = data;
         this.extractImagesFromCurrentData(this.currentData);

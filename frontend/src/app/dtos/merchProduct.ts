@@ -17,6 +17,19 @@ export class MerchInfoDtoWithPicture {
     imageUrl: string;
 }
 
+export class MerchProductDetailDto {
+  merchId!: number;
+  price!: number;
+  itemsLeft: number;
+  isReward!: boolean;
+  name!: string;
+  description!: string;
+  artistName?: string;
+  imageIds: number[];
+  category: string;
+  isSigned: boolean;
+}
+
 export function mapToMerchInfoDtoWithPicture(
     dto: MerchInfoDto,
     base64Image: string
