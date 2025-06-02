@@ -1,10 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
@@ -16,10 +12,13 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.MerchProductRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.MerchProductService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.MerchProductValidator;
+import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
 import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -47,13 +47,19 @@ public class MerchProductServiceImpl implements MerchProductService {
     private final MerchProductMapper merchProductMapper;
     private final MerchProductValidator merchProductValidator;
     private final OrderRepository orderRepository;
+    private final TicketValidator ticketValidator;
+    private final TicketRepository ticketRepository;
 
     @Autowired
     public MerchProductServiceImpl(MerchProductRepository merchProductRepository,
                                    ArtistRepository artistRepository,
+                                   TicketRepository ticketRepository,
+                                   TicketValidator ticketValidator,
                                    ApplicationUserRepository applicationUserRepository,
                                    MerchProductMapper merchProductMapper,
                                    MerchProductValidator merchProductValidator, OrderRepository orderRepository) {
+        this.ticketRepository = ticketRepository;
+        this.ticketValidator = ticketValidator;
         this.merchProductReposity = merchProductRepository;
         this.artistRepository = artistRepository;
         this.applicationUserRepository = applicationUserRepository;
@@ -259,5 +265,49 @@ public class MerchProductServiceImpl implements MerchProductService {
 
         return merchList.stream()
             .map(merchProductMapper::entityToInfoDto);
+    }
+
+    public List<MyMerchandiseDto> getMyMerchandise(SearchMyTicketsDto searchForMerchandiseDto) throws ValidationException {
+        this.ticketValidator.validateForSearch(searchForMerchandiseDto);
+
+        List<MyMerchandiseDto> listOfMyMerchandiseDtos = new ArrayList<>();
+        List<Order> orders = this.merchProductReposity.findMerchOrderIdsAndDatesByUserEmailAndOptionalInput(
+            searchForMerchandiseDto.email(), searchForMerchandiseDto.input()
+        );
+
+
+        List<Long> orderIds = orders.stream()
+            .map(Order::getId)
+            .collect(Collectors.toList());
+
+        System.out.println("Halloooooooo");
+        System.out.println(orderIds);
+
+        if (orderIds != null && !orderIds.isEmpty()) {
+            LOGGER.info("Found merch order IDs: " + orderIds);
+
+            for (Long orderId : orderIds) {
+                // Lade alle zugehörigen Produkte
+                List<MerchProduct> merchProducts = this.merchProductReposity.findMerchProductsByOrderId(orderId);
+
+                System.out.println("hallo2");
+                System.out.println(merchProducts);
+                LOGGER.info("Products for order " + orderId + ": " + merchProducts);
+
+                if (merchProducts != null && !merchProducts.isEmpty()) {
+                    System.out.println("hallo3");
+                    List<SimpleMerchProductDto> merchDtos = merchProductMapper.merchProductsToSimpleDtos(merchProducts);
+                    Long totalPrice = this.merchProductReposity.findTotalPriceByOrderId(orderId);
+
+                    LocalDateTime orderDate = this.merchProductReposity.getDateOfOrder(orderId);
+                    System.out.println("hallo4");
+                    listOfMyMerchandiseDtos.add(new MyMerchandiseDto(orderId, merchDtos, totalPrice, orderDate));
+                    System.out.println("hallo5");
+                }
+            }
+        }
+        System.out.println("hallo6");
+        return listOfMyMerchandiseDtos;
+
     }
 }

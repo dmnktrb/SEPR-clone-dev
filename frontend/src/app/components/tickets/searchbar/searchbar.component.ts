@@ -8,10 +8,18 @@ import { TicketService } from "src/app/services/ticket.service";
 import { AuthService } from "src/app/services/auth.service";
 import { myTicketDto } from "src/app/dtos/ticketDto";
 import { TicketContainerComponent } from "./ticketContainer/ticket-container.component";
+import { MerchContainerComponent } from "./merchContainer/merch-container.component";
+import { MerchProductService } from "src/app/services/merchproduct.service";
+import { myMerchandiseDto } from "src/app/dtos/merchProduct";
 
 @Component({
   selector: "app-searchbar",
-  imports: [CommonModule, FormsModule, TicketContainerComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TicketContainerComponent,
+    MerchContainerComponent,
+  ],
   templateUrl: "./searchbar.component.html",
   styleUrl: "./searchbar.component.css",
 })
@@ -22,6 +30,8 @@ export class SearchbarComponent {
     input: "",
     category: "",
   };
+
+  inputMerchandise = "";
 
   //Button configuration for filtering tickets by category.
   buttonsFilterCategoryPerformance = [
@@ -34,13 +44,19 @@ export class SearchbarComponent {
   //Index of the currently selected category filter button.
   selectedIndexFilterCategory = 0;
 
+  isLoading = false;
+
+  flagSearchMerchandise = false;
+
   //Array containing the user's tickets returned from the backend.
   myTicketsContainer: myTicketDto[] = [];
+  myMerchandiseContainer: myMerchandiseDto[] = [];
 
   constructor(
     private location: Location,
     private service: TicketService,
-    private autService: AuthService
+    private autService: AuthService,
+    private serviceMerch: MerchProductService
   ) {}
 
   /**
@@ -48,27 +64,53 @@ export class SearchbarComponent {
    * It triggers the initial fetch of the user's tickets.
    */
   ngOnInit() {
-    this.fetchTickets();
+    if (!this.flagSearchMerchandise) {
+      this.fetchTickets();
+    } else {
+      this.fetchMerchandise();
+    }
   }
 
-  /**
-   * Fetches the user's tickets based on the current search input and selected category.
-   * It populates the `myTicketsContainer` array with the result.
-   */
   fetchTickets() {
+    this.isLoading = true;
     this.searchMyTicketsDto.category =
       this.buttonsFilterCategoryPerformance[
         this.selectedIndexFilterCategory
       ].name;
+    if (this.searchMyTicketsDto.category === "TICKETS") {
+      this.searchMyTicketsDto.category = "ALL";
+    }
     this.searchMyTicketsDto.input = this.searchMyTicketsDto.input.trim();
-
     this.searchMyTicketsDto.email = this.autService.getUserEmail();
 
     this.service
       .getTicketsOfUserByNameAndCategory(this.searchMyTicketsDto)
-      .subscribe((response) => {
-        this.myTicketsContainer = response;
+      .subscribe({
+        next: (response) => {
+          this.myTicketsContainer = response;
+          this.isLoading = false;
+        },
+        error: () => {
+          this.isLoading = false;
+        },
       });
+  }
+
+  fetchMerchandise() {
+    this.searchMyTicketsDto.input = this.searchMyTicketsDto.input.trim();
+    this.searchMyTicketsDto.email = this.autService.getUserEmail();
+    this.searchMyTicketsDto.category = "ALL";
+
+    this.serviceMerch.getMerchandiseOfUser(this.searchMyTicketsDto).subscribe({
+      next: (response) => {
+        this.myMerchandiseContainer = response;
+        this.isLoading = false;
+        console.log(this.myMerchandiseContainer);
+      },
+      error: () => {
+        this.isLoading = false;
+      },
+    });
   }
 
   /**
@@ -76,12 +118,26 @@ export class SearchbarComponent {
    * @param index - The index of the selected category button.
    */
   toggleButton(index: number) {
-    this.myTicketsContainer = [];
     this.selectedIndexFilterCategory = index;
     this.buttonsFilterCategoryPerformance.forEach((button, i) => {
       button.clicked = i === index;
     });
-    this.fetchTickets();
+
+    this.myTicketsContainer = [];
+    this.myMerchandiseContainer = [];
+
+    if (!this.flagSearchMerchandise) {
+      this.fetchTickets();
+    } else {
+      this.fetchMerchandise();
+    }
+  }
+
+  toggleButtonMerchandise() {
+    this.flagSearchMerchandise = !this.flagSearchMerchandise;
+    if (this.flagSearchMerchandise) {
+      this.fetchMerchandise();
+    }
   }
 
   /**
@@ -89,7 +145,11 @@ export class SearchbarComponent {
    * Triggers a new fetch with the updated input filter.
    */
   onInputChange() {
-    this.fetchTickets();
+    if (!this.flagSearchMerchandise) {
+      this.fetchTickets();
+    } else {
+      this.fetchMerchandise();
+    }
   }
 
   /**
@@ -97,6 +157,10 @@ export class SearchbarComponent {
    */
   goBack() {
     this.location.back();
-    this.fetchTickets();
+    if (!this.flagSearchMerchandise) {
+      this.fetchTickets();
+    } else {
+      this.fetchMerchandise();
+    }
   }
 }

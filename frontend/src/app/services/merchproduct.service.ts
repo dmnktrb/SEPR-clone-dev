@@ -1,17 +1,16 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { Globals } from '../global/globals';
-import {MerchInfoDto} from "../dtos/merchProduct";
+import { Injectable } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { Observable } from "rxjs";
+import { Globals } from "../global/globals";
+import { MerchInfoDto } from "../dtos/merchProduct";
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root",
 })
 export class MerchProductService {
+  private merchProductBaseUri: string = this.globals.backendUri + "/merch";
 
-  private merchProductBaseUri: string = this.globals.backendUri + '/merch';
-
-  constructor(private httpClient: HttpClient, private globals: Globals) { }
+  constructor(private httpClient: HttpClient, private globals: Globals) {}
 
   /** Gets full MerchProduct object */
   /**
@@ -26,51 +25,82 @@ export class MerchProductService {
 
   /** Gets the price */
   getPrice(id: number): Observable<number> {
-    return this.httpClient.get<number>(`${this.merchProductBaseUri}/${id}/price`);
+    return this.httpClient.get<number>(
+      `${this.merchProductBaseUri}/${id}/price`
+    );
   }
 
   /** Sets the price */
   setPrice(id: number, price: number): Observable<void> {
-    return this.httpClient.put<void>(`${this.merchProductBaseUri}/${id}/price`, price);
+    return this.httpClient.put<void>(
+      `${this.merchProductBaseUri}/${id}/price`,
+      price
+    );
   }
 
   /** Gets the loyalty point price */
   getLoyaltyPointPrice(id: number): Observable<number> {
-    return this.httpClient.get<number>(`${this.merchProductBaseUri}/${id}/loyaltyPointPrice`);
+    return this.httpClient.get<number>(
+      `${this.merchProductBaseUri}/${id}/loyaltyPointPrice`
+    );
   }
 
   /** Sets the loyalty point price */
   setLoyaltyPointPrice(id: number, points: number): Observable<void> {
-    return this.httpClient.put<void>(`${this.merchProductBaseUri}/${id}/loyaltyPointPrice`, points);
+    return this.httpClient.put<void>(
+      `${this.merchProductBaseUri}/${id}/loyaltyPointPrice`,
+      points
+    );
   }
 
   /** Gets the name */
   getName(id: number): Observable<string> {
-    return this.httpClient.get<string>(`${this.merchProductBaseUri}/${id}/name`);
+    return this.httpClient.get<string>(
+      `${this.merchProductBaseUri}/${id}/name`
+    );
   }
 
   /** Sets the name */
   setName(id: number, name: string): Observable<void> {
-    return this.httpClient.put<void>(`${this.merchProductBaseUri}/${id}/name`, name);
+    return this.httpClient.put<void>(
+      `${this.merchProductBaseUri}/${id}/name`,
+      name
+    );
   }
 
   /** Gets the description */
   getDescription(id: number): Observable<string> {
-    return this.httpClient.get<string>(`${this.merchProductBaseUri}/${id}/description`);
+    return this.httpClient.get<string>(
+      `${this.merchProductBaseUri}/${id}/description`
+    );
   }
 
   /** Sets the description */
   setDescription(id: number, description: string): Observable<void> {
-    return this.httpClient.put<void>(`${this.merchProductBaseUri}/${id}/description`, description);
+    return this.httpClient.put<void>(
+      `${this.merchProductBaseUri}/${id}/description`,
+      description
+    );
   }
 
   getAll(): Observable<MerchInfoDto[]> {
-    return this.httpClient.get<MerchInfoDto[]>(`${this.merchProductBaseUri}/all`)
+    return this.httpClient.get<MerchInfoDto[]>(
+      `${this.merchProductBaseUri}/all`
+    );
   }
 
   getImageBlob(id: number): Observable<Blob> {
     return this.httpClient.get(`${this.merchProductBaseUri}/${id}/image`, {
-      responseType: 'blob',
+      responseType: "blob",
     });
+  }
+
+  getMerchandiseOfUser(searchMyTicketsDto: any): Observable<any[]> {
+    console.log("API call for the Merch with the DTO:", searchMyTicketsDto);
+
+    return this.httpClient.post<any[]>(
+      `${this.merchProductBaseUri}/search`,
+      searchMyTicketsDto
+    );
   }
 }

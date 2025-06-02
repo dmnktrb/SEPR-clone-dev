@@ -1,12 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -25,4 +28,32 @@ public interface MerchProductRepository extends JpaRepository<MerchProduct, Long
         @Param("userPoints") Long userPointsAsMoney, // amount of loyalty points the user has, taken into account if user activates option to see prods he can buy with his points
         @Param("onlyAffordableRewards") boolean onlyAffordableRewards // if true, only products marked as rewards and with enough points for them will be displayed
     );
+
+    @Query("""
+            SELECT o
+            FROM Order o
+            JOIN o.user u
+            JOIN MerchProduct mp ON o MEMBER OF mp.orders
+            WHERE u.email = :email
+              AND o.orderType = 'MERCH'
+              AND (:input IS NULL OR LOWER(REPLACE(mp.name, ' ', '')) LIKE LOWER(CONCAT('%', REPLACE(:input, ' ', ''), '%')))
+            ORDER BY o.orderDate
+        """)
+    List<Order> findMerchOrderIdsAndDatesByUserEmailAndOptionalInput(
+        @Param("email") String email,
+        @Param("input") String input
+    );
+
+
+    @Query("SELECT mp FROM MerchProduct mp JOIN mp.orders o WHERE o.id = :orderId")
+    List<MerchProduct> findMerchProductsByOrderId(@Param("orderId") Long orderId);
+
+    @Query("SELECT o.price FROM Order o WHERE o.id = :orderId")
+    Long findTotalPriceByOrderId(@Param("orderId") Long orderId);
+
+    @Query("SELECT m.orderDate FROM Order m WHERE m.id = :orderId")
+    LocalDateTime getDateOfOrder(@Param("orderId") Long orderId);
+
+
+
 }
