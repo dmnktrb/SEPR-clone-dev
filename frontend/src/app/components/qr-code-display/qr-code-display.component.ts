@@ -10,7 +10,6 @@ import {detailedTicketDto, ticketDto} from "../../dtos/ticketDto";
   selector: 'app-qr-code-display',
   imports: [
     NgIf,
-    NgClass,
     DatePipe
   ],
   templateUrl: './qr-code-display.component.html',
@@ -18,16 +17,55 @@ import {detailedTicketDto, ticketDto} from "../../dtos/ticketDto";
 })
 export class QrCodeDisplayComponent implements OnInit {
 
-  constructor(private route: ActivatedRoute, private authService: AuthService, private location: Location, private ticketService: TicketService) {}
-
+  /**
+   * Flag to indicate if the user is an admin or not.
+   * @private
+   */
   private isAdmin: boolean = false;
 
+  /**
+   * The hash of the QR-Code as a String.
+   */
   hash: String = "";
+
+  /**
+   * The UUID of the QR-Code
+   */
   qrUuid: String = "";
+
+  /**
+   * The UUID of the ticket.
+   */
   ticketUuid: String = "";
+
+  /**
+   * String to indicate if the ticket is valid.
+   */
   ticketValid: String = "";
+
+  /**
+   * Details about the ticket being checked.
+   */
   thisTicket: detailedTicketDto;
 
+  /**
+   * Constructor for the component.
+   * @param route ActivatedRoute for route parameters.
+   * @param authService AuthService for authentication.
+   * @param location Location for navigation.
+   * @param ticketService TicketService for ticket related queries.
+   */
+  constructor(
+    private route: ActivatedRoute,
+    private authService: AuthService,
+    private location: Location,
+    private ticketService: TicketService
+  ) {}
+
+  /**
+   * Lifecycle hook, runs upon initialization.
+   * Retrieves the data connected to the QR-Code from the backend.
+   */
   ngOnInit() {
     this.isAdmin = this.authService.isAdmin();
     if (!this.isAdmin){
@@ -49,10 +87,16 @@ export class QrCodeDisplayComponent implements OnInit {
     });
   }
 
+  /**
+   * Method returns true if the user is an admin, false otherwise.
+   */
   getIsAdmin(): boolean {
     return this.isAdmin;
   }
 
+  /**
+   * Checks the validity of the ticket selected by querying the backend.
+   */
   validateTicket() {
     const link = `${this.hash}/${this.qrUuid}/${this.ticketUuid}`;
     this.ticketService.validateTickets(link).subscribe({
@@ -67,15 +111,23 @@ export class QrCodeDisplayComponent implements OnInit {
     });
   }
 
+  /**
+   * Method called if a ticket is invalid.
+   * This does nothing currently.
+   */
   callHelp(){
     console.log("ALARM! ALARM!")
   }
 
+  /**
+   * Resets the page for the next ticket.
+   */
   reset() {
     this.hash = "";
     this.qrUuid = "";
     this.ticketUuid = "";
     this.ticketValid = "";
+    this.thisTicket = null;
   }
 
 
