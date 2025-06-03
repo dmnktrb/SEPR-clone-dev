@@ -34,7 +34,18 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
   @ViewChild("zoomImage") zoomImageRef: ElementRef;
 
   merchandiseId: number;
-  merchProduct: MerchProductDetailDto;
+  merchProduct: MerchProductDetailDto = {
+    merchId: 0,
+    price: 0,
+    itemsLeft: 0,
+    isReward: false,
+    name: '',
+    description: '',
+    imageIds: [],
+    category: '',
+    isSigned: false
+  };
+
   sizes: string[] = ['XS', 'S', 'M', 'L'];
   selectedSize: string = 'M';
   isSubmitting = false;
@@ -51,6 +62,7 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
   selectedQuantity: number = 1;
 
   constructor(
+    private newsPageService: NewsPageService,
     private service: MerchProductService,
     private authService: AuthService,
     private applicationUserService: ApplicationuserService,
@@ -58,6 +70,36 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
     private route: ActivatedRoute,
     private notification: ToastrService
   ) { }
+
+  private cleanUp(): void {
+    // Clear any existing auto-slide interval
+    if (this.autoSlideInterval) {
+      clearInterval(this.autoSlideInterval);
+      this.autoSlideInterval = null;
+    }
+
+    // Revoke all existing image URLs to prevent memory leaks
+    this.imageUrls.forEach(url => URL.revokeObjectURL(url));
+    
+    // Reset image-related state
+    this.imageUrls = [];
+    this.selectedImage = null;
+    
+    // Reset product-related state
+    this.merchProduct = null;
+    this.selectedQuantity = 1;
+  }
+
+  ngOnDestroy(): void {
+    if (this.autoSlideInterval) {
+      clearInterval(this.autoSlideInterval);
+    }
+    
+    // Clean up object URLs to prevent memory leaks
+    this.imageUrls.forEach(url => URL.revokeObjectURL(url));
+    this.imageUrls = [];
+  }
+
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
@@ -67,7 +109,7 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
         this.router.navigate(['/']);
         return;
       }
-
+      this.cleanUp();
       this.merchandiseId = id;
 
       this.service.getById(id).subscribe({
@@ -115,22 +157,44 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
   }
 
   loadImages(): void {
-    let loadedCount = 0;
-    const noDuplicates = new Set(this.merchProduct?.imageIds ?? []);
-    const imageIds = Array.from(noDuplicates);
+  let loadedCount = 0;
+  const noDuplicates = new Set(this.merchProduct?.imageIds ?? []);
+  const imageIds = Array.from(noDuplicates);
 
-    imageIds.forEach((id, index) => {
-      this.service.getImageBlob(id).subscribe(blob => {
+  if (imageIds.length === 0) {
+    this.selectedImage = null;
+    return;
+  }
+
+  imageIds.forEach((id, index) => {
+    // Use here newpage service because it already implments functionality to get image blob by its id
+
+    this.newsPageService.getImageBlob(id).subscribe({
+      next: (blob) => {
         const objectUrl = URL.createObjectURL(blob);
         this.imageUrls.push(objectUrl);
         loadedCount++;
-        if (this.imageUrls.length === 1) {
-          this.selectedImage = objectUrl;
+        
+        // Set first image as selected only if we haven't selected one yet
+        if (this.selectedImage === null && this.imageUrls.length > 0) {
+          this.selectedImage = this.imageUrls[0];
+        }
+        
+        // Start auto-slide only after all images are loaded
+        if (loadedCount === imageIds.length && this.imageUrls.length > 0) {
           this.startAutoSlide();
         }
-      });
+      },
+      error: (err) => {
+        console.error('Error loading image:', err);
+        loadedCount++;
+        // Even if some images fail, we might still have others
+        if (loadedCount === imageIds.length && this.imageUrls.length > 0) {
+          this.startAutoSlide();
+        }
+      }
     });
-
+  });
   }
 
   startAutoSlide(): void {
@@ -148,13 +212,6 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
       this.selectedImage = this.imageUrls[nextIndex];
     }, 3000);
   }
-
-  ngOnDestroy(): void {
-    if (this.autoSlideInterval) {
-      clearInterval(this.autoSlideInterval);
-    }
-  }
-
 
   ngAfterViewInit(): void {
     if (!this.zoomContainerRef?.nativeElement) return;

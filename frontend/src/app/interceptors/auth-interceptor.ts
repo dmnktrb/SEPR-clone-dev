@@ -34,6 +34,7 @@ export class AuthInterceptor implements HttpInterceptor {
     this.regexPatterns = [
       new RegExp(`${this.globals.backendUri}/newsPages/\\d+/simple$`),
       new RegExp(`${this.globals.backendUri}/newsPages/image/\\d+$`),
+      new RegExp(`${this.globals.backendUri}/merch/\\d+$/image`),
       new RegExp(`${this.globals.backendUri}/events/top10(/[^/]+(/[^/]+)?)?$`),
       new RegExp(`^${this.globals.backendUri}/performance/search/events`),
       new RegExp(

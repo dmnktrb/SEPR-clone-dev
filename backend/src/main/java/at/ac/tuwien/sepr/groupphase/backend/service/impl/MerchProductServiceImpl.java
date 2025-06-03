@@ -101,6 +101,8 @@ public class MerchProductServiceImpl implements MerchProductService {
         return merchProductMapper.entityToDetailDto(merch);
     }
 
+    @Override
+    @Transactional
     public Image findOneImageLinkedToMerchProductByItsId(Long id) {
         MerchProduct curr = merchProductReposity.findById(id).orElseThrow(() -> new NotFoundException("Cannot find merchProduct with id " + id));
 
