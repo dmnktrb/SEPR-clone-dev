@@ -73,7 +73,7 @@ export class MerchProductService {
   }
 
   getImageBlob(id: number): Observable<Blob> {
-    return this.httpClient.get(`http://localhost:8080/api/v1/newsPages/image/${id}`, {
+    return this.httpClient.get(`${this.merchProductBaseUri}/${id}/image`, {
       responseType: 'blob',
     });
   }

@@ -69,32 +69,32 @@
             CONCERT
           </span>
           <span
-            *ngIf="merchProduct.itemsLeft === 0"
+            *ngIf="merchProduct?.itemsLeft === 0"
             class="bg-red-900 text-red-100 border border-red-800 rounded-full px-3 py-1 text-xs font-semibold select-none"
           >
             Out of Stock
           </span>
           <span
-            *ngIf="merchProduct.itemsLeft <= 5"
+            *ngIf="merchProduct?.itemsLeft <= 5"
             class="bg-red-900 text-red-100 border border-red-800 rounded-full px-3 py-1 text-xs font-semibold select-none"
           >
-            {{merchProduct.itemsLeft}} left
+            {{merchProduct?.itemsLeft}} left
           </span>
           <span
-            *ngIf="merchProduct.itemsLeft <= 10"
+            *ngIf="merchProduct?.itemsLeft <= 10"
             class="bg-red-900 text-gray-800 border bg-yellow-400 rounded-full px-3 py-1 text-xs font-semibold select-none"
           >
             Selling Fast
           </span>
         </div>
 
-        <h1 class="text-3xl font-light mb-2">{{merchProduct.name}}</h1>
-        <p *ngIf="merchProduct.artistName !== ''" class="text-lg text-gray-400 mb-4">by {{merchProduct.artistName}}</p>
+        <h1 class="text-3xl font-light mb-2">{{merchProduct?.name}}</h1>
+        <p *ngIf="merchProduct?.artistName !== ''" class="text-lg text-gray-400 mb-4">by {{merchProduct?.artistName}}</p>
 
         <p class="text-xl font-semibold">
-          € {{merchProduct.price}}</p>
+          € {{merchProduct?.price}}</p>
         <p class="text-gray-400 leading-relaxed">
-          {{merchProduct.description}}
+          {{merchProduct?.description}}
         </p>
       </div>
 

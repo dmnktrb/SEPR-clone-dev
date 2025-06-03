@@ -57,6 +57,8 @@ export class MerchandiseComponent implements OnInit {
       next: (merchList) => {
         this.merchListNoPicture = merchList;
         this.loadImages();
+        console.log(merchList);
+
       },
       error: (err) => {
         this.toastr.error(err.message);
