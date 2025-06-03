@@ -1,4 +1,6 @@
 import { ticketDto } from "./ticketDto";
+import { SimpleMerchProductDto } from "./merchProduct";
+import { MerchInfoDto } from "./merchProduct";
 
 export class InvoiceDto {
   invoiceId: number;
@@ -6,7 +8,6 @@ export class InvoiceDto {
   customerId: number;
   customerName: string;
   customerEmail: string;
-
   customerCountry: string;
   customerStreet: string;
   customerHouseNumber: string;
@@ -19,6 +20,22 @@ export class InvoiceDto {
   totalPrice: number;
   order: ticketDto[];
   paymentStatusEnum: string;
+}
+
+export class InvoiceMerchDto {
+  invoiceId: number;
+  orderId: number;
+  customerId: number;
+  customerName: string;
+  customerEmail: string;
+  customerCountry: string;
+  customerStreet: string;
+  customerHouseNumber: string;
+  customerCity: string;
+  invoiceDate: Date;
+  orderDate: Date;
+  totalPrice: number;
+  order: MerchInfoDto[];
 }
 
 export class InvoiceCancellationDto {

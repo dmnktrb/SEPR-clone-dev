@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceProjection;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Receipt;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -97,6 +98,11 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
 
     @Query("SELECT r FROM Receipt r WHERE r.order.id = :orderId ORDER BY r.invoiceDate ASC")
     List<Receipt> findByOrderId(@Param("orderId") Long orderId);
+
+    @Query("SELECT mp FROM MerchProduct mp JOIN mp.orders o WHERE o.id = :orderId")
+    List<MerchProduct> findMerchProductsByOrderId(@Param("orderId") Long orderId);
+
+
 
 
 }

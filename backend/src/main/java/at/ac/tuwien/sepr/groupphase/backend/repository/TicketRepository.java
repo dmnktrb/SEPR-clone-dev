@@ -45,8 +45,6 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     );
 
 
-
-
     @Query("""
         SELECT DISTINCT t.order.id
         FROM Ticket t
