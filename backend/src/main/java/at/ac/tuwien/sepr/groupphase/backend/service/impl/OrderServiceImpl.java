@@ -47,6 +47,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -79,33 +80,48 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public void changeWholeOrderToCancelled(Long orderId) throws ValidationException {
         LOGGER.info("DELETE /api/v1/orders/{id}");
-        this.orderValidator.validateForCancellation(this.orderRepository.getOrderById(orderId));
-        PaymentStatus paymentStatus = ticketRepository.getPaymentStatusesByOrderId(orderId).getFirst();
-        ticketRepository.changeToCancelledBasedOnOrderId(orderId);
-        List<Order> ordersToChangeToCancled = orderRepository.findAllBasedOnId(orderId);
-        for (Order order : ordersToChangeToCancled) {
-            order.setOrderType(OrderType.CANCELLATION);
+
+        Order order = orderRepository.getOrderById(orderId);
+        orderValidator.validateForCancellation(order);
+
+        List<PaymentStatus> paymentStatuses = ticketRepository.getPaymentStatusesByOrderId(orderId);
+        if (paymentStatuses.isEmpty()) {
+            throw new NoSuchElementException("No payment status found for order ID: " + orderId);
         }
+
+        ticketRepository.changeToCancelledBasedOnOrderId(orderId);
+
+        List<Order> ordersToChangeToCancelled = orderRepository.findAllBasedOnId(orderId);
+        if (ordersToChangeToCancelled.isEmpty()) {
+            throw new NoSuchElementException("No orders found for cancellation for order ID: " + orderId);
+        }
+
+        for (Order o : ordersToChangeToCancelled) {
+            o.setOrderType(OrderType.CANCELLATION);
+        }
+
+        PaymentStatus paymentStatus = paymentStatuses.get(0);
+
         if (paymentStatus == PaymentStatus.PAYED) {
-            orderRepository.saveAll(ordersToChangeToCancled);
-            Receipt receipt;
-            if (receiptRepository.findByOrderId(orderId) == null) {
+            orderRepository.saveAll(ordersToChangeToCancelled);
+
+            Receipt receipt = receiptRepository.findByOrderId(orderId).stream().findFirst().orElse(null);
+            if (receipt == null) {
                 receipt = new Receipt();
                 receipt.setReceiptDate(LocalDateTime.now());
-                receipt.setOrder(orderRepository.findById(orderId).get());
-                receipt.setUser(orderRepository.findById(orderId).get().getUser());
+                receipt.setOrder(order);
+                receipt.setUser(order.getUser());
                 receipt.setOrderType(OrderType.TICKET);
                 receiptRepository.save(receipt);
-            } else {
-                receipt = receiptRepository.findByOrderId(orderId).getFirst();
             }
+
             CancellationReceipt cancellationReceipt = new CancellationReceipt();
             cancellationReceipt.setReceipt(receipt);
             cancellationReceipt.setInvoiceCancellationDate(LocalDateTime.now());
             cancellationReceiptRepository.save(cancellationReceipt);
         } else {
             ticketRepository.deleteAllTicketsByOrderId(orderId);
-            orderRepository.delete(ordersToChangeToCancled.getFirst());
+            orderRepository.delete(ordersToChangeToCancelled.get(0));
         }
     }
 
@@ -125,6 +141,13 @@ public class OrderServiceImpl implements OrderService {
         cancelledOrder.setOrderType(OrderType.CANCELLATION);
         cancelledOrder.setOrderDate(oldOrder.get().getOrderDate());
         cancelledOrder.setPrice(oldOrder.get().getPrice() - changeInPrice);
+        cancelledOrder.setFirstName(oldOrder.get().getFirstName());
+        cancelledOrder.setLastName(oldOrder.get().getLastName());
+        cancelledOrder.setCity(oldOrder.get().getCity());
+        cancelledOrder.setCountry(oldOrder.get().getCountry());
+        cancelledOrder.setZipCode(oldOrder.get().getZipCode());
+        cancelledOrder.setStreet(oldOrder.get().getStreet());
+        cancelledOrder.setHouseNr(oldOrder.get().getHouseNr());
         ApplicationUser managedUser = applicationUserRepository.findById(oldOrder.get().getUser().getId())
             .orElseThrow(() -> new NullPointerException("User not found"));
         cancelledOrder.setUser(managedUser);

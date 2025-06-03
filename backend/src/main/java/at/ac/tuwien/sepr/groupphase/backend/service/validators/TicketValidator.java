@@ -262,6 +262,7 @@ public class TicketValidator {
         LOG.info("Validating Ticket for Cancellation {}", ticket);
         List<String> errors = new ArrayList<>();
 
+        /*
         if (ticket.getPerformance().getStartDate().isBefore(LocalDateTime.now())) {
             errors.add("Ticket lies in the past and cannot be canceled");
         }
@@ -269,6 +270,7 @@ public class TicketValidator {
         if (ticket.getPerformance().getStartDate().isAfter(LocalDateTime.now().minusDays(1)) && ticket.getPerformance().getEndDate().isBefore(LocalDateTime.now())) {
             errors.add("Tickets can at the latest be cancelled 24h before the Start of the Event");
         }
+        */
 
         if (ticket.getPaymentStatus().equals(PaymentStatus.CANCELLED)) {
             errors.add("Ticket is already cancelled");
