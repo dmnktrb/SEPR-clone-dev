@@ -63,8 +63,7 @@ public class    OrderServiceUnitTest {
         when(ticketRepository.getPaymentStatusesByOrderId(100L)).thenReturn(statuses);
         doNothing().when(ticketRepository).changeToCancelledBasedOnOrderId(100L);
         when(orderRepository.findAllBasedOnId(100L)).thenReturn(List.of(existingOrder));
-        when(receiptRepository.findByOrderId(100L)).thenReturn(null);
-        when(orderRepository.findById(100L)).thenReturn(Optional.of(existingOrder));
+        when(receiptRepository.findByOrderId(100L)).thenReturn(Collections.emptyList());
 
         service.changeWholeOrderToCancelled(100L);
 
