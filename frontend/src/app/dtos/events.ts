@@ -1,3 +1,6 @@
+/**
+ * Class containing all information about an Event.
+ */
 export class Events {
   id: number;
   name: string;
@@ -9,6 +12,9 @@ export class Events {
   performances?: string[];
 }
 
+/**
+ * DTO used to get limited information about an event.
+ */
 export interface EventDto {
   id?: number;
   title: string;
@@ -18,11 +24,17 @@ export interface EventDto {
   stageName: string;
 }
 
+/**
+ * DTO used to get minimal information about an event - only the name and Id.
+ */
 export interface MinimalEventInfoDto {
   id?: number;
   name: string;
 }
 
+/**
+ * DTO to get basic information about an event.
+ */
 export interface EventInfoDto {
   id?: number;
   title: string;
@@ -34,6 +46,9 @@ export interface EventInfoDto {
   mediaType: string;
 }
 
+/**
+ * DTO used to search an event based on certain properties of the event.
+ */
 export interface searchEventDto {
   title: string;
   duration: number;

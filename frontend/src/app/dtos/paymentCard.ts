@@ -1,5 +1,8 @@
 import {ApplicationUser} from "./applicationUser";
 
+/**
+ * DTO used to send information about a payment card.
+ */
 export interface PaymentCard {
     id: number;
     cardHolderName: string;
@@ -9,6 +12,9 @@ export interface PaymentCard {
     applicationUser: ApplicationUser;
 }
 
+/**
+ * Class containing information about a already saved card being displayed.
+ */
 export class SavedPaymentCardForDisplay {
     id: number;
     lastFourDigits: string;
@@ -17,6 +23,9 @@ export class SavedPaymentCardForDisplay {
     paymentCardType: PaymentCardType;
 }
 
+/**
+ * Class used for a payment card to be only used once and not saved.
+ */
 export class PaymentCardForPaymentDto {
     cardHolderName: string;
     cardNumber: number;
@@ -24,6 +33,9 @@ export class PaymentCardForPaymentDto {
     expiryDate: Date;
 }
 
+/**
+ * Enum for the different payment providers of credit cards.
+ */
 export enum PaymentCardType {
     VISA = 'VISA',
     MASTERCARD = 'MASTERCARD',

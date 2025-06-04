@@ -5,7 +5,7 @@ import {
   Input,
   type OnChanges,
   type SimpleChanges,
-  type OnInit,
+  type OnInit, OnDestroy,
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Chart } from "chart.js/auto";
@@ -17,14 +17,24 @@ import { Chart } from "chart.js/auto";
   imports: [CommonModule],
   standalone: true,
 })
-export class ChartComponente implements OnInit, OnChanges {
-  // Input property to receive data from a parent component
+export class ChartComponent implements OnInit, OnChanges, OnDestroy {
+
+  /**
+   * Input to receive data from parent component.
+   */
   @Input() currentData: any;
 
-  // Holds the Chart.js instance
+  /**
+   * The chart instance.
+   */
   chart: any;
 
-  constructor(private router: Router) {}
+  /**
+   * Array with the indices of the top ten events.
+   */
+  top10Indices = Array.from({ length: 10 }, (_, i) => i);
+
+  constructor() {}
 
   /**
    * Lifecycle hook that runs once after the component is initialized.
@@ -42,7 +52,6 @@ export class ChartComponente implements OnInit, OnChanges {
     if (changes["currentData"]) {
       let data = changes["currentData"].currentValue || {};
 
-      // Normalize saleFigures to exactly 10 values
       if (!data.saleFigures || data.saleFigures.length === 0) {
         data.saleFigures = Array(10).fill(0);
       } else if (data.saleFigures.length < 10) {
@@ -52,7 +61,6 @@ export class ChartComponente implements OnInit, OnChanges {
         ];
       }
 
-      // Normalize titles to exactly 10 values
       if (!data.titles || data.titles.length === 0) {
         data.titles = Array(10).fill("No data available");
       } else if (data.titles.length < 10) {
@@ -64,7 +72,6 @@ export class ChartComponente implements OnInit, OnChanges {
 
       this.currentData = data;
 
-      // If chart exists, update it; otherwise, create a new one
       if (this.chart) {
         this.updateChart();
       } else {
@@ -81,6 +88,7 @@ export class ChartComponente implements OnInit, OnChanges {
     this.chart.data.datasets[0].data = this.currentData.saleFigures;
     this.chart.update();
   }
+
   /**
    * Lifecycle hook that runs when the component is destroyed.
    * Destroys the Chart.js instance to free up resources.
@@ -101,7 +109,7 @@ export class ChartComponente implements OnInit, OnChanges {
     }
 
     if (!this.currentData || !this.currentData.saleFigures) {
-      return; // Should not occur due to earlier fallback
+      return;
     }
 
     this.chart = new Chart("MyChart", {
@@ -164,8 +172,11 @@ export class ChartComponente implements OnInit, OnChanges {
     });
   }
 
-  top10Indices = Array.from({ length: 10 }, (_, i) => i);
-
+  /**
+   * Navigates to a specific event page based on id.
+   *
+   * @param index the index of the event where user would like to naviagte to.
+   */
   navigateTo(index: number): void {
     const id = this.currentData?.eventIds?.[index];
     window.location.href = `/#/events?id=${id}`;

@@ -12,6 +12,10 @@ export class artistSearchService {
 
   constructor(private httpClient: HttpClient, private globals: Globals) {}
 
+  /**
+   * Returns a List of Artists matching the search parameters.
+   * @param filter the input of the search.
+   */
   getMatchingArtists(filter: SearchArtistDto): Observable<SearchArtistDto[]> {
     const params = {
       firstname: filter.firstname ?? "",
