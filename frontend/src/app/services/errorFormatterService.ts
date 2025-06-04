@@ -33,8 +33,7 @@ export class errorFormatterService {
           SecurityContext.HTML,
           errorData.detail || errorData.title || 'An error occurred'
         ) ?? '';
-    }
-    else if (typeof errorData === 'string') {
+    } else if (typeof errorData === 'string') {
       message = errorData;
     }
     if (Array.isArray(errorData.errors)) {
