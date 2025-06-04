@@ -614,7 +614,7 @@ class MerchServiceUnitTest {
 
     @Test
     void getMerchProductsByFilters_withAllFilters_returnsFilteredProducts() throws ValidationException {
-        // Setup test data
+
         Artist artist1 = new Artist();
         artist1.setArtistName("Test Artist 1");
         Artist artist2 = new Artist();
@@ -636,7 +636,7 @@ class MerchServiceUnitTest {
             .withReward(false)
             .build();
 
-        // Setup DTO
+
         SearchForMerchDto dto = new SearchForMerchDto(
             "Test Artist 1",  // artistName
             800L,             // maxPrice
@@ -644,25 +644,25 @@ class MerchServiceUnitTest {
             true              // isReward
         );
 
-        // Setup expected DTOs
+
         MerchInfoDto expectedDto = new MerchInfoDto(1L, 500L, true, null, null, "Test Artist 1");
 
-        // Mock repository and mapper
+
         when(merchProductRepository.findMerchProductByFilter(
             "Test Artist 1",
             800L,
             MerchCategory.CLOTHING,
-            0L,  // userPoints (not relevant for this test)
+            0L,  // (not relevant for this test)
             true  // onlyAffordableRewards
         )).thenReturn(List.of(merch1));
 
         when(merchProductMapper.entityToInfoDto(merch1)).thenReturn(expectedDto);
 
-        // Call method
+
         Stream<MerchInfoDto> result = merchProductService.getMerchProductsByFilters(dto, "user@example.com");
         List<MerchInfoDto> resultList = result.toList();
 
-        // Assertions
+
         assertAll(
             () -> assertEquals(1, resultList.size()),
             () -> assertEquals(1L, resultList.get(0).merchId()),
@@ -674,7 +674,7 @@ class MerchServiceUnitTest {
 
     @Test
     void getMerchProductsByFilters_withPartialFilters_returnsMatchingProducts() throws ValidationException {
-        // Setup test data
+
         Artist artist1 = new Artist();
         artist1.setArtistName("Test Artist");
         Artist artist2 = new Artist();
@@ -696,19 +696,19 @@ class MerchServiceUnitTest {
             .withReward(false)
             .build();
 
-        // Setup DTO with only category filter
+
         SearchForMerchDto dto = new SearchForMerchDto(
-            null,       // artistName
-            null,       // maxPrice
-            "CLOTHING", // category
-            false       // isReward
+            null,
+            null,
+            "CLOTHING",
+            false
         );
 
-        // Setup expected DTOs
+
         MerchInfoDto expectedDto1 = new MerchInfoDto(1L, 500L, true, null, null, "Test Artist");
         MerchInfoDto expectedDto2 = new MerchInfoDto(2L, 300L, false, null, null, "Another Artist");
 
-        // Mock repository and mapper
+
         when(merchProductRepository.findMerchProductByFilter(
             null,
             null,
@@ -720,11 +720,11 @@ class MerchServiceUnitTest {
         when(merchProductMapper.entityToInfoDto(merch1)).thenReturn(expectedDto1);
         when(merchProductMapper.entityToInfoDto(merch2)).thenReturn(expectedDto2);
 
-        // Call method
+
         Stream<MerchInfoDto> result = merchProductService.getMerchProductsByFilters(dto, "user@example.com");
         List<MerchInfoDto> resultList = result.toList();
 
-        // Assertions
+
         assertAll(
             () -> assertEquals(2, resultList.size()),
             () -> assertTrue(resultList.stream().anyMatch(d -> d.merchId().equals(1L))),
@@ -734,7 +734,7 @@ class MerchServiceUnitTest {
 
     @Test
     void getMerchProductsByFilters_withOnlyRewardFilter_returnsRewardProducts() throws ValidationException {
-        // Setup test data
+
         MerchProduct merch1 = MerchProduct.MerchProductBuilder.aMerchProduct()
             .withId(1L)
             .withPrice(500L)
@@ -747,33 +747,32 @@ class MerchServiceUnitTest {
             .withReward(false)
             .build();
 
-        // Setup DTO
         SearchForMerchDto dto = new SearchForMerchDto(
-            null,  // artistName
-            null,  // maxPrice
-            null,  // category
-            true   // isReward
+            null,
+            null,
+            null,
+            true
         );
 
-        // Setup expected DTO
+
         MerchInfoDto expectedDto = new MerchInfoDto(1L, 500L, true, null, null, null);
 
-        // Mock repository and mapper
+
         when(merchProductRepository.findMerchProductByFilter(
             null,
             null,
             null,
-            0L,   // userPoints
-            true   // onlyAffordableRewards
+            0L,
+            true
         )).thenReturn(List.of(merch1));
 
         when(merchProductMapper.entityToInfoDto(merch1)).thenReturn(expectedDto);
 
-        // Call method
+
         Stream<MerchInfoDto> result = merchProductService.getMerchProductsByFilters(dto, "user@example.com");
         List<MerchInfoDto> resultList = result.toList();
 
-        // Assertions
+
         assertAll(
             () -> assertEquals(1, resultList.size()),
             () -> assertEquals(1L, resultList.get(0).merchId()),
@@ -783,7 +782,7 @@ class MerchServiceUnitTest {
 
     @Test
     void getMerchProductsByFilters_withUserPoints_returnsAffordableRewards() throws ValidationException {
-        // Setup test data
+
         MerchProduct merch1 = MerchProduct.MerchProductBuilder.aMerchProduct()
             .withId(1L)
             .withPrice(500L)  // 50 points (since 10pts = 100Cent)
@@ -796,25 +795,25 @@ class MerchServiceUnitTest {
             .withReward(true)
             .build();
 
-        // Setup DTO
+
         SearchForMerchDto dto = new SearchForMerchDto(
-            null,  // artistName
-            null,  // maxPrice
-            null,  // category
-            true   // isReward
+            null,
+            null,
+            null,
+            true
         );
 
-        // Setup expected DTO
+
         MerchInfoDto expectedDto = new MerchInfoDto(1L, 500L, true, null, null, null);
 
-        // Mock user with 100 points (1000 cents)
+
         ApplicationUser user = new ApplicationUser();
         user.setLoyaltyPoints(100);
 
         when(applicationUserRepository.findUserByEmail("user@example.com"))
             .thenReturn(user);
 
-        // Mock repository and mapper
+
         when(merchProductRepository.findMerchProductByFilter(
             null,
             null,
@@ -825,11 +824,11 @@ class MerchServiceUnitTest {
 
         when(merchProductMapper.entityToInfoDto(merch1)).thenReturn(expectedDto);
 
-        // Call method
+
         Stream<MerchInfoDto> result = merchProductService.getMerchProductsByFilters(dto, "user@example.com");
         List<MerchInfoDto> resultList = result.toList();
 
-        // Assertions
+    
         assertAll(
             () -> assertEquals(1, resultList.size()),
             () -> assertEquals(1L, resultList.get(0).merchId()),
