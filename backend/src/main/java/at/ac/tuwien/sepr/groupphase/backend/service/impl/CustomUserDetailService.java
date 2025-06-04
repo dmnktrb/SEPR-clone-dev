@@ -14,7 +14,9 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.CustomUserDetails;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
+import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.RegistrationValidator;
+import jakarta.mail.MessagingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +41,7 @@ public class CustomUserDetailService implements ApplicationUserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
     private final NewsPageRepository newsPageRepository;
+    private final EmailService emailService;
 
     @Autowired
     public CustomUserDetailService(
@@ -47,13 +50,15 @@ public class CustomUserDetailService implements ApplicationUserService {
         RegistrationValidator registrationValidator,
         PasswordEncoder passwordEncoder,
         JwtTokenizer jwtTokenizer,
-        NewsPageRepository newsPageRepository) {
+        NewsPageRepository newsPageRepository,
+        EmailService emailService) {
         this.userRepository = userRepository;
         this.userMapper = applicationUserMapper;
         this.registrationValidator = registrationValidator;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
         this.newsPageRepository = newsPageRepository;
+        this.emailService = emailService;
     }
 
     @Override
@@ -93,9 +98,8 @@ public class CustomUserDetailService implements ApplicationUserService {
         }
 
         if (!passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())) {
-            boolean gotBanned = increaseFailedAttempts(((CustomUserDetails) userDetails).getApplicationUser());
-            String banMess = gotBanned ? ". Your account got banned, please contact Support" : "";
-            throw new BadCredentialsException(GENERIC_LOGIN_ERROR + banMess);
+            boolean gotBanned = handleFailedLoginAttempt(((CustomUserDetails) userDetails).getApplicationUser());
+            throw new BadCredentialsException(GENERIC_LOGIN_ERROR);
         }
 
         // At this point, email + password are correct — now check account status
@@ -191,11 +195,19 @@ public class CustomUserDetailService implements ApplicationUserService {
         userRepository.save(user);
     }
 
-    private boolean increaseFailedAttempts(ApplicationUser user) {
+    private boolean handleFailedLoginAttempt(ApplicationUser user) {
         boolean gotBanned = false;
         int newFailAttempts = user.getFailedLoginAttempts() + 1;
         user.setFailedLoginAttempts(newFailAttempts);
         if (newFailAttempts >= MAX_FAILED_ATTEMPTS) {
+            if (newFailAttempts == MAX_FAILED_ATTEMPTS) {
+                try {
+                    emailService.sendEmailWhenUsergetsBlocked(user.getEmail(), "Account blocked", user.getFirstName() + " " + user.getLastName());
+                    LOGGER.debug("Sent email to user {} to notify him that his account got blocked", user.getEmail());
+                } catch (MessagingException e) {
+                    LOGGER.error("Could not send email to notify user that his account got blocked");
+                }
+            }
             user.setBanned(true);
             gotBanned = true;
 

@@ -240,7 +240,7 @@ public class UserServiceIntegrationTest {
 
         BadCredentialsException exception = assertThrows(BadCredentialsException.class,
             () -> userService.login(loginDto));
-        assertThat(exception.getMessage()).contains("banned");
+        assertThat(exception.getMessage()).contains("Invalid");
 
         ApplicationUser bannedUser = userRepository.findUserByEmail("test@example.com");
         assertAll(
