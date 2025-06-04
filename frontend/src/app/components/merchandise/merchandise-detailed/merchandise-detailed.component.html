@@ -131,7 +131,7 @@
       <!-- Add to Cart Button -->
       <button
         class="hidden md:block w-full bg-button text-black rounded text-white py-3 font-semibold hover:bg-button-hover transition"
-        disabled
+        (click)="onAddToCart()"
       >
         Add to Cart
       </button>
@@ -161,7 +161,8 @@
 
   <!-- Main Buttons -->
   <button
-    class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+    class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400"
+    (click)="onAddToCart()"
   >
     <div *ngIf="!isSubmitting">Add to cart</div>
     <div *ngIf="isSubmitting" class="spinner"></div>
