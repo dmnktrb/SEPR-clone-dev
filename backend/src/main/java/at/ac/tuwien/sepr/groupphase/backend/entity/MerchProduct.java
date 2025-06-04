@@ -331,6 +331,7 @@ public class MerchProduct {
         private Artist artist;
         private List<Image> images;
         private boolean signed;
+        private MerchCategory category;
 
         private MerchProductBuilder() {}
 
@@ -340,6 +341,11 @@ public class MerchProduct {
 
         public MerchProductBuilder withId(Long id) {
             this.id = id;
+            return this;
+        }
+
+        public MerchProductBuilder withCategory(MerchCategory category) {
+            this.category = category;
             return this;
         }
 
