@@ -22,6 +22,7 @@ import {
     PurchaseMerchandiseWithLoyaltyPointsDto
 } from "../../dtos/merchProduct";
 import {MerchProductService} from "../../services/merchproduct.service";
+import {MinimalMerchInfoWithPictureDto} from "../../dtos/merchProduct";
 
 @Component({
     selector: 'app-checkout',
@@ -709,6 +710,7 @@ export class Checkout implements OnInit {
             }
         });
     }
+
 
 
     getCountries(): void {

@@ -65,6 +65,7 @@ export interface PurchaseMerchandiseWithLoyaltyPointsDto {
     zipCode: number;
 }
 
+
 export function mapToMerchInfoDtoWithPicture(
     dto: MerchInfoDto,
     base64Image: string
