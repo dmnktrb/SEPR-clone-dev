@@ -14,6 +14,12 @@ import { ActivatedRoute } from "@angular/router";
 import {userDataDto, UserUpdateDto} from "../../dtos/applicationUser";
 import {ApplicationuserService} from "../../services/applicationuser.service";
 import {HttpClient} from "@angular/common/http";
+import {
+    MinimalMerchInfoWithPictureDto,
+    PurchaseMerchandiseDto,
+    PurchaseMerchandiseWithLoyaltyPointsDto
+} from "../../dtos/merchProduct";
+import {MerchProductService} from "../../services/merchproduct.service";
 import {MinimalMerchInfoWithPictureDto} from "../../dtos/merchProduct";
 import {AuthService} from "../../services/auth.service";
 
@@ -141,6 +147,24 @@ export class Checkout implements OnInit {
    */
   isInAddCreditCard = false;
 
+    merchProductMode = "onlyReward"
+
+    constructor(
+        private newsPageService: NewsPageService,
+        public router: Router,
+        private paymentCardService: PaymentCardService,
+        private ticketService: TicketService,
+        private authService: AuthService,
+        public modalService: ModalService,
+        public applicationUserService: ApplicationuserService,
+        private route: ActivatedRoute,
+        public notification: ToastrService,
+        private location: Location,
+        private toastr: ToastrService,
+        private http: HttpClient,
+        private merchProductService: MerchProductService
+    ) {
+    }
   /**
    * Flag to indicate if the user is in the process of buying tickets right now.
    */
@@ -764,7 +788,6 @@ export class Checkout implements OnInit {
     }
 
 
-
     getCountries(): void {
         this.http.get('https://restcountries.com/v3.1/all').subscribe((data: any) => {
             this.countries = data.map((country: any) => country.name.common);
@@ -816,48 +839,167 @@ export class Checkout implements OnInit {
     }
 
     loadMerch() {
-        this.merchArticles = [
-            {
-                merchId: 1,
-                price: 2999,
-                name: 'Abstract Poster',
-                artistName: 'Samantha Gray',
-                imageUrl: 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'
-            },
-            {
-                merchId: 2,
-                price: 1949,
-                name: 'Minimalist T-Shirt',
-                artistName: 'Leon Becker',
-                imageUrl: 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'
-            },
-            {
-                merchId: 3,
-                price: 4500,
-                name: 'Canvas Print – Waves',
-                artistName: 'Amira Nouri',
-                imageUrl: 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'
-            },
-            {
-                merchId: 4,
-                price: 1500,
-                name: 'Sticker Pack',
-                imageUrl: 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'
-            },
-            {
-                merchId: 5,
-                price: 1500,
-                name: 'Sticker Pack',
-                imageUrl: 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'
-            },
-            {
-                merchId: 6,
-                price: 1500,
-                name: 'Sticker Pack',
-                imageUrl: 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'
-            }
-        ];
-
+        const raw = sessionStorage.getItem('merch');
+        console.log(raw)
+        this.merchArticles = raw ? JSON.parse(raw) : [];
+        this.calculateMerchPrice();
+        this.checkLoyaltyPointAvailable()
     }
 
+    calculateMerchPrice() {
+        this.merchArticles.forEach((article: MinimalMerchInfoWithPictureDto) => {
+            this.price += article.price
+        })
+    }
+
+    async deleteMerchProduct(article: MinimalMerchInfoWithPictureDto) {
+        const confirmed = await this.modalService.confirm({
+            message:
+                'Do you really want to delete this article? There will be no more chance to reverse your decision',
+            title: 'Please Confirm',
+            confirmText: 'Delete',
+            cancelText: 'Cancel',
+            confirmColor: 'bg-blue-600 hover:bg-blue-700'
+        });
+
+        if (!confirmed) {
+            this.toastr.info('Article deletion cancelled');
+            return;
+        }
+
+        // Debug: Log before filtering
+        console.log('Before deletion - merchArticles:', this.merchArticles);
+        console.log('Article to delete:', article);
+        console.log('Article merchId:', article.merchId);
+
+        // Remove the article from the local array
+        const originalLength = this.merchArticles.length;
+        this.merchArticles = this.merchArticles.filter(t => {
+            console.log('Comparing:', t.merchId, '!==', article.merchId, '=', t.merchId !== article.merchId);
+            return t.merchId !== article.merchId;
+        });
+
+        // Debug: Log after filtering
+        console.log('After deletion - merchArticles:', this.merchArticles);
+        console.log('Items removed:', originalLength - this.merchArticles.length);
+
+        // Update sessionStorage with the modified array
+        sessionStorage.setItem('merch', JSON.stringify(this.merchArticles));
+        console.log('Updated sessionStorage:', sessionStorage.getItem('merch'));
+
+        this.price = 0;
+        this.calculateMerchPrice();
+        this.checkLoyaltyPointAvailable()
+
+        // Navigate to home if no articles left
+        if (this.merchArticles.length <= 0) {
+            sessionStorage.removeItem('merch'); // Clean up empty cart
+            this.router.navigate(['/']);
+        }
+
+        this.toastr.success('Article removed from cart');
+    }
+
+    onBuyMerchArticles() {
+        console.log(this.user)
+        if (!this.selectedCardId) {
+            this.toastr.error('Please choose a card first');
+            return;
+        }
+
+        if (!this.isUserDataComplete()) {
+            this.toastr.error('Please fill out the billing adress');
+            return;
+        }
+
+        this.isBuying = true;
+
+        this.paymentCardService.getCard(this.selectedCardId).subscribe({
+            next: (card) => {
+                console.log(card);
+                const merchIdForPayment = this.merchArticles.map(merch => merch.merchId);
+                console.log(merchIdForPayment);
+                const purchaseMerchandiseDto: PurchaseMerchandiseDto = {
+                    idList: merchIdForPayment,
+                    paymentCardForPaymentDto: card,
+                    saveCard: false,
+                    street: this.user.street,
+                    city: this.user.city,
+                    firstname: this.user.firstName,
+                    lastname: this.user.lastName,
+                    houseNr: this.user.houseNr,
+                    zipCode: this.user.zipCode,
+                    country: this.user.country
+                };
+                this.merchProductService.buyWithPaymentCard(purchaseMerchandiseDto).subscribe({
+                    next: (response) => {
+                        setTimeout(() => {
+                            sessionStorage.deleteItem('merch');
+                            this.activeTab = "paymentSuccess";
+                            this.isBuying = false;
+                        }, 1000);
+                    },
+                    error: (err) => {
+                        if (err.error?.message) {
+                            this.notification.error(err.error.message, "Payment failed");
+                        } else {
+                            this.notification.error("Payment failed. Please try again.", "Error");
+                        }
+                        this.isBuying = false;
+                    }
+                });
+            },
+            error: (err) => {
+                console.error("Failed to retrieve payment card:", err);
+                this.toastr.error('Failed to retrieve payment card');
+                this.isBuying = false;
+            }
+        });
+    }
+
+    onBuyMerchArticlesWithLoyaltyPoints() {
+        const merchIdForPayment = this.merchArticles.map(merch => merch.merchId);
+        console.log(merchIdForPayment);
+        const PurchaseMerchandiseWithLoyaltyPointsDto: PurchaseMerchandiseWithLoyaltyPointsDto = {
+            idList: merchIdForPayment,
+            street: this.user.street,
+            city: this.user.city,
+            firstname: this.user.firstName,
+            lastname: this.user.lastName,
+            houseNr: this.user.houseNr,
+            zipCode: this.user.zipCode,
+            country: this.user.country
+        };
+        this.merchProductService.buyWithLoyaltyPoints(PurchaseMerchandiseWithLoyaltyPointsDto).subscribe({
+            next: (response) => {
+                setTimeout(() => {
+                    sessionStorage.deleteItem('merch');
+                    this.activeTab = "paymentSuccess";
+                    this.isBuying = false;
+                }, 1000);
+            },
+            error: (err) => {
+                if (err.error?.message) {
+                    this.notification.error(err.error.message, "Payment failed");
+                } else {
+                    this.notification.error("Payment failed. Please try again.", "Error");
+                }
+                this.isBuying = false;
+            }
+        })
+    }
+
+    checkLoyaltyPointAvailable() {
+        const boolList = this.merchArticles.map(merch => merch.isReward);
+        console.log(boolList)
+        if (boolList.includes(false)){
+            this.merchProductMode = "hasRewards"
+            if (!boolList.includes(true)){
+                this.merchProductMode = "noRewards"
+            }
+        } else {
+            this.merchProductMode = "onlyRewards"
+        }
+        console.log(this.merchProductMode);
+    }
 }
