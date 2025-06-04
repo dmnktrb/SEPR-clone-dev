@@ -1,5 +1,8 @@
 import {NewsPage} from "./newsPage";
 
+/**
+ * Class containing all information about a user
+ */
 export class ApplicationUser {
   id: number;
   email: string;
@@ -12,11 +15,17 @@ export class ApplicationUser {
   zipcode?: number;
 }
 
+/**
+ * DTO to receive all NewsPages already read by a user by his/her Id.
+ */
 export interface ReadNewsByUser {
   id: number;
   readNews : NewsPage[];
 }
 
+/**
+ * Class to receive information about the address details of a user.
+ */
 export class userDataDto {
   firstName: string;
   lastName: string;
@@ -28,6 +37,9 @@ export class userDataDto {
   zipCode?: number;
 }
 
+/**
+ * Class to update information about the address details of a user.
+ */
 export class UserUpdateDto {
   firstName: string;
   lastName: string;
@@ -38,6 +50,9 @@ export class UserUpdateDto {
   zipCode?: number;
 }
 
+/**
+ * Class used for redistering users.
+ */
 export class RegisterUserDto {
   firstName: string;
   lastName: string;

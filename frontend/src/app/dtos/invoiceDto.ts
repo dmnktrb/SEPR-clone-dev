@@ -1,5 +1,8 @@
 import { ticketDto } from "./ticketDto";
 
+/**
+ * Class containing all information about a generated Invoice.
+ */
 export class InvoiceDto {
   invoiceId: number;
   orderId: number;
@@ -21,6 +24,9 @@ export class InvoiceDto {
   paymentStatusEnum: string;
 }
 
+/**
+ * Class containing all information about a generated Cancellationinvoice.
+ */
 export class InvoiceCancellationDto {
   invoiceCancellationId: number;
   invoiceId: number;
