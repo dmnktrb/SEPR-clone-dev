@@ -5,13 +5,11 @@ import { Observable } from "rxjs";
 import { ToastrService } from "ngx-toastr";
 
 import { NewsPageService } from "../../services/news-page.service";
-import { EventService } from "../../services/event.service";
 import { AuthService } from "../../services/auth.service";
 import { ApplicationuserService } from "../../services/applicationuser.service";
 import { ModalService } from "../../services/modal.service";
 
 import { NewsPage } from "../../dtos/newsPage";
-import { Events } from "../../dtos/events";
 import { ReadNewsByUser } from "../../dtos/applicationUser";
 import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
 
@@ -168,7 +166,7 @@ export class NewspageComponent implements OnInit {
    * Loads news pages based on login state, read/unread & tab
    */
   private loadNewsPage() {
-    if (this.isLoggedIn()) {
+    if (this.isLoggedIn() && !this.isAdmin()) {
       this.readIds = [];
       this.getReadNewsByUser().subscribe({
         next: (user) => {
@@ -186,14 +184,38 @@ export class NewspageComponent implements OnInit {
               error: (err) => this.handleError(err),
             });
           } else {
-            this.newsPageService.getNewspageSimple().subscribe({
-              next: (pages) => (this.newsPage = pages),
-              error: (err) => this.handleError(err),
-            });
+              this.newsPageService.getNewspageSimpleNonDraft().subscribe({
+                next: (pages) => (this.newsPage = pages),
+                error: (err) => this.handleError(err),
+              });
           }
         },
         error: (err) => this.handleError(err),
       });
+    } else if (this.isAdmin() && this.isLoggedIn()){
+      this.newsPageService.getNewspageSimple().subscribe({
+        next: (pages) => {
+          this.newsPage = pages;
+          this.getReadNewsByUser().subscribe({
+            next: (user) => {
+              this.readIds = user.readNews.map((r) => r.id);
+
+              if (this.activeTab === 'news') {
+                this.newsPage = this.newsPage.filter(
+                  (p) => !this.readIds.includes(p.id) && !p.isDraft
+                );
+              } else if (this.activeTab === 'past') {
+                this.newsPage = this.newsPage.filter(
+                  (p) => this.readIds.includes(p.id) && !p.isDraft
+                );
+              }
+            },
+            error: (err) => this.handleError(err),
+          });
+        },
+        error: (err) => this.handleError(err),
+      });
+
     } else {
       this.newsPageService.getNewspageSimpleNonDraft().subscribe({
         next: (pages) => (this.newsPage = pages),
