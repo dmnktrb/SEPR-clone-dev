@@ -2,9 +2,18 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
-import {ReserveTicketDto} from "../dtos/ticketDto";
-import {detailedTicketDto, PurchaseTicketDto, PurchaseTicketResponseDto, ticketDto} from "../dtos/ticketDto";
+import { ReserveTicketDto } from "../dtos/ticketDto";
+import {
+  detailedTicketDto,
+  PurchaseTicketDto,
+  PurchaseTicketResponseDto,
+  ticketDto,
+} from "../dtos/ticketDto";
 
+/**
+ * Service for handling all ticket-related operations including purchasing,
+ * reserving, querying details, and validating tickets.
+ */
 @Injectable({
   providedIn: "root",
 })
@@ -13,135 +22,121 @@ export class TicketService {
 
   constructor(private httpClient: HttpClient, private globals: Globals) {}
 
-  /**
-   * Gets ticket by ID
-   * @param id of the ticket
-   */
-  /**
-  getTicketById(id: number): Observable<Ticket> {
-    console.log('Load ticket with ID ' + id);
-    return this.httpClient.get<Ticket>(`${this.ticketBaseUri}/${id}`);
-  }
-    */
-
-  /**
-   * Gets the seat of a ticket
-   * @param id of the ticket
-   */
+  /** Gets the seat number of a specific ticket */
   getSeat(id: number): Observable<number> {
     return this.httpClient.get<number>(`${this.ticketBaseUri}/${id}/seat`);
   }
 
-  /**
-   * Gets the person (customer) of a ticket
-   * @param id of the ticket
-   */
+  /** Gets the person/customer associated with a specific ticket */
   getPerson(id: number): Observable<any> {
     return this.httpClient.get<any>(`${this.ticketBaseUri}/${id}/person`);
   }
 
-  /**
-   * Gets the seat category of a ticket
-   * @param id of the ticket
-   */
+  /** Gets the seat category (e.g., VIP, regular) of a ticket */
   getSeatCategory(id: number): Observable<string> {
-    return this.httpClient.get<string>(
-      `${this.ticketBaseUri}/${id}/seatCategory`
-    );
+    return this.httpClient.get<string>(`${this.ticketBaseUri}/${id}/seatCategory`);
   }
 
-  /**
-   * Gets the event of a ticket
-   * @param id of the ticket
-   */
+  /** Gets the event associated with a ticket */
   getEvent(id: number): Observable<any> {
     return this.httpClient.get<any>(`${this.ticketBaseUri}/${id}/event`);
   }
 
-  /**
-   * Gets the price of a ticket
-   * @param id of the ticket
-   */
+  /** Gets the price of a specific ticket */
   getPrice(id: number): Observable<number> {
     return this.httpClient.get<number>(`${this.ticketBaseUri}/${id}/price`);
   }
 
-  /**
-   * Gets the payment status of a ticket
-   * @param id of the ticket
-   */
+  /** Gets the payment status of a ticket (e.g., PAID, UNPAID) */
   getPaymentStatus(id: number): Observable<string> {
-    return this.httpClient.get<string>(
-      `${this.ticketBaseUri}/${id}/paymentStatus`
-    );
+    return this.httpClient.get<string>(`${this.ticketBaseUri}/${id}/paymentStatus`);
   }
 
-  getTicketsOfUserByNameAndCategory(
-    searchMyTicketsDto: any
-  ): Observable<any[]> {
+  /**
+   * Searches tickets owned by the user, filtered by name and category.
+   * @param searchMyTicketsDto DTO containing filter criteria
+   */
+  getTicketsOfUserByNameAndCategory(searchMyTicketsDto: any): Observable<any[]> {
     console.log("API call for the tickets with the DTO:", searchMyTicketsDto);
-
-    return this.httpClient.post<any[]>(
-      `${this.ticketBaseUri}/search`,
-      searchMyTicketsDto
-    );
+    return this.httpClient.post<any[]>(`${this.ticketBaseUri}/search`, searchMyTicketsDto);
   }
 
-  generateQrCodeForTickets(ticketIds: number[], orderId: number): Observable<String[]>{
+  /**
+   * Generates QR codes for selected tickets within a specific order.
+   * @param ticketIds Array of ticket IDs
+   * @param orderId ID of the order
+   */
+  generateQrCodeForTickets(ticketIds: number[], orderId: number): Observable<String[]> {
     return this.httpClient.post<any>(`${this.ticketBaseUri}/qrCode/${orderId}`, ticketIds);
   }
 
+  /**
+   * Validates a ticket using a UUID-based link.
+   * @param link UUID link for validation
+   */
   validateTickets(link: string): Observable<any> {
     return this.httpClient.put(`${this.ticketBaseUri}/validate/ticket/${link}`, {}, {
       responseType: 'text' as 'json'
     });
   }
 
+  /**
+   * Retrieves a ticket's full details based on its UUID.
+   * @param uuid The UUID of the ticket
+   */
   getTicketBasedOnUuid(uuid: String): Observable<detailedTicketDto> {
     return this.httpClient.get<detailedTicketDto>(`${this.ticketBaseUri}/ticket/basedOn/uuid/${uuid}`);
   }
 
   /**
-   * Sends a request to purchase tickets with payment.
-   * @param purchaseTicketDto the full purchase DTO including tickets, card, and save option
+   * Purchases tickets immediately with payment details.
+   * @param purchaseTicketDto Purchase information including ticket and payment data
    */
   buyTickets(purchaseTicketDto: PurchaseTicketDto): Observable<PurchaseTicketResponseDto> {
     return this.httpClient.post<PurchaseTicketResponseDto>(
-        `${this.ticketBaseUri}/buy`,
-        purchaseTicketDto
+      `${this.ticketBaseUri}/buy`,
+      purchaseTicketDto
     );
   }
 
   /**
-   * Sends a request to purchase tickets with payment.
-   * @param reserveTicketDto the full purchase DTO including tickets
+   * Reserves tickets for a customer without immediate payment.
+   * @param reserveTicketDto Reservation information including ticket data
    */
   reserveTickets(reserveTicketDto: ReserveTicketDto): Observable<PurchaseTicketResponseDto> {
     return this.httpClient.post<PurchaseTicketResponseDto>(
-        `${this.ticketBaseUri}/reserve`,
-        reserveTicketDto
+      `${this.ticketBaseUri}/reserve`,
+      reserveTicketDto
     );
   }
 
   /**
-   * Sends a request to purchase reserved tickets with payment.
-   * @param orderId the Id of the order being bought
+   * Purchases tickets that were previously reserved.
+   * @param orderId The ID of the reserved order to finalize purchase for
    */
   buyReservedTicket(orderId: number): Observable<PurchaseTicketResponseDto> {
     return this.httpClient.put<PurchaseTicketResponseDto>(
-      `${this.ticketBaseUri}/buy/reserved/${orderId}`, null);
+      `${this.ticketBaseUri}/buy/reserved/${orderId}`, null
+    );
   }
 
-
+  /**
+   * Retrieves all reserved tickets associated with a given order.
+   * @param orderId ID of the order
+   */
   getAlLReservedTicketsOfOrderByOrderId(orderId: number): Observable<ticketDto[]> {
     return this.httpClient.get<ticketDto[]>(`${this.ticketBaseUri}/allTickest/fromOrderId/${orderId}`);
   }
 
+  /**
+   * Removes specific tickets from an order by ID.
+   * @param ticketIds Array of ticket IDs to remove
+   * @param orderId ID of the order the tickets belong to
+   */
   removeTicketsFromOrderBasedOnTicketIds(ticketIds: number[], orderId: number): Observable<void> {
     return this.httpClient.put<void>(
       `${this.ticketBaseUri}/cancelTicketsBasedOnId/${orderId}`,
       ticketIds
     );
   }
-
 }
