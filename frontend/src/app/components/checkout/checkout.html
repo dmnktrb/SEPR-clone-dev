@@ -72,7 +72,7 @@
 </div>
 
 <nav
-  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess' && activeTab !== 'loading' && !isMerch"
+  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess' && activeTab !== 'paymentSuccessMerch' && activeTab !== 'loading' && !isMerch"
   class="inline-flex rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-gray-400 ml-5"
   aria-label="Breadcrumb"
 >
@@ -160,7 +160,7 @@
 </nav>
 
 <div
-  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess'"
+  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess' && activeTab !== 'paymentSuccessMerch'"
   class="flex items-center justify-center"
 >
   <div
@@ -931,7 +931,7 @@
                       class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2 cursor-pointer disabled:cursor-not-allowed"
                       [disabled]="isInAddCreditCard"
                       *ngIf="this.merchProductMode === 'hasRewards'"
-                      (click)="onBuyMerchArticlesWithLoyaltyPoints()"
+                      (click)="onBuyMerchArticlesMixed()"
               >
                   Buy Rewards with Loyalty Points and other articles with card
               </button>
@@ -1021,6 +1021,41 @@
       </div>
     </div>
   </div>
+</div>
+<div
+        *ngIf="activeTab === 'paymentSuccessMerch'"
+        class="pt-16 pb-16 px-4 max-w-3xl mx-auto justify-center text-center align-items-center relative top-0 rounded-md shadow"
+        style="background-color: var(--color-layer-2)"
+>
+    <h2 class="text-4xl font-extrabold dark:text-green-500">
+        Payment successful!
+    </h2>
+
+    <p class="my-4 text-lg text-gray-500">
+        You can see an overview of your order in the "My Orders" section of your
+        profile.
+    </p>
+    <button
+            class="my-6 max-w-100 w-full mx-auto flex items-center justify-center gap-2 px-4 py-3 text-white bg-blue-500 hover:bg-blue-600 rounded-md transition"
+            (click)="router.navigate(['/'])"
+    >
+        <!-- Heroicon: Home -->
+        <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="w-5 h-5"
+        >
+            <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3 12l9-9 9 9M4.5 10.5v9a.75.75 0 00.75.75H9.75a.75.75 0 00.75-.75V15a.75.75 0 01.75-.75h1.5a.75.75 0 01.75.75v4.5a.75.75 0 00.75.75h4.5a.75.75 0 00.75-.75v-9"
+            />
+        </svg>
+        Back to the homepage
+    </button>
 </div>
 <div
   *ngIf="activeTab === 'paymentSuccess'"
@@ -1119,6 +1154,8 @@
     </table>
   </div>
 
+
+
   <!-- Button -->
   <button
     class="my-6 max-w-100 w-full mx-auto flex items-center justify-center gap-2 px-4 py-3 text-white bg-blue-500 hover:bg-blue-600 rounded-md transition"
@@ -1146,7 +1183,7 @@
 <!-- Bottom Section mobile -->
 <div
   class="md:hidden sticky bottom-0 z-50 bg-black p-4 rounded-t-xl shadow flex flex-col"
-  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess'"
+  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess' && activeTab !== 'paymentSuccessMerch'"
 >
   <div
     class="flex justify-start items-center text-white font-semibold text-base gap-2"

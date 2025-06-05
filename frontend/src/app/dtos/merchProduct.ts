@@ -19,6 +19,20 @@ export class MerchInfoDtoWithPicture {
     imageUrl: string;
 }
 
+export interface PurchaseMerchandiseMixedDto {
+    idListCard: number[];
+    paymentCardForPaymentDto: PaymentCardForPaymentDto;
+    saveCard: boolean;
+    idListPoints: number[];
+    street: string;
+    city: string;
+    country: string;
+    firstname: string;
+    lastname: string;
+    houseNr: string;
+    zipCode: number;
+}
+
 export class MerchProductDetailDto {
   merchId!: number;
   price!: number;

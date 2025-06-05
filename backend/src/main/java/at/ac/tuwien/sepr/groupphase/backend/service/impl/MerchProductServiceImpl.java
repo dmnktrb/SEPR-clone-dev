@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseMixedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
@@ -178,6 +179,7 @@ public class MerchProductServiceImpl implements MerchProductService {
     }
 
     @Override
+    @Transactional
     public void buyMerchProductWithLoyaltyPoints(PurchaseMerchandiseWithLoyaltyPointsDto purchaseMerchandiseWithLoyaltyPointsDto) throws ValidationException {
         if (merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(purchaseMerchandiseWithLoyaltyPointsDto)) {
             List<MerchProduct> merchList = merchProductReposity.findAllById(purchaseMerchandiseWithLoyaltyPointsDto.idList());
@@ -215,7 +217,7 @@ public class MerchProductServiceImpl implements MerchProductService {
             }
 
             if ((user.getLoyaltyPoints() * 10L) < price) {
-                errors.add("Cannot afford products with loyalty points");
+                errors.add("Cannot afford products with loyalty points" + user.getLoyaltyPoints());
             }
 
             if (!errors.isEmpty()) {
@@ -255,11 +257,101 @@ public class MerchProductServiceImpl implements MerchProductService {
     }
 
     @Override
+    @Transactional
+    public void buyMerchProductsWithLoyaltyPointsAndPaymentCard(PurchaseMerchandiseMixedDto purchaseMerchandiseMixedDto) throws ValidationException {
+        this.merchProductValidator.validatePurchaseMerchandiseMixedDto(purchaseMerchandiseMixedDto);
+        List<MerchProduct> cardList = merchProductReposity.findAllById(purchaseMerchandiseMixedDto.idListCard());
+        List<MerchProduct> pointList = merchProductReposity.findAllById(purchaseMerchandiseMixedDto.idListPoints());
+        List<MerchProduct> totalList = new ArrayList<>(List.copyOf(cardList));
+        totalList.addAll(pointList);
+
+        Set<Long> merchIds = totalList.stream()
+            .map(MerchProduct::getId)
+            .collect(Collectors.toSet());
+
+        List<Long> notFound = new ArrayList<>(purchaseMerchandiseMixedDto.idListCard());
+
+        notFound.addAll(purchaseMerchandiseMixedDto.idListPoints());
+
+        List<Long> notFoundIds = notFound
+            .stream()
+            .filter(id -> !merchIds.contains(id))
+            .toList();
+
+        if (!notFoundIds.isEmpty()) {
+            throw new NotFoundException("Could not find MerchProducts with id" + notFoundIds);
+        }
+
+        Long totalPrice = 0L;
+
+        for (MerchProduct merch : cardList) {
+            totalPrice += merch.getPrice();
+        }
+
+        Long totalLoyaltyPointPrice = 0L;
+
+        for (MerchProduct merch : pointList) {
+            totalLoyaltyPointPrice += merch.getPrice();
+        }
+
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        ApplicationUser user = applicationUserRepository.findUserByEmail(email);
+
+        if (user == null) {
+            throw new UsernameNotFoundException("Could not find user with email" + email);
+        }
+
+        List<String> errors = new ArrayList<>();
+
+        if ((user.getLoyaltyPoints() * 10L) < totalLoyaltyPointPrice) {
+            System.out.println(user.getLoyaltyPoints());
+            errors.add("Cannot afford products with loyalty points" + user.getLoyaltyPoints());
+        }
+
+        if (!errors.isEmpty()) {
+            throw new ValidationException("Cannot Validate", errors);
+        }
+
+        Order o = Order.OrderBuilder.anOrder()
+            .withUser(user)
+            .withPrice(totalPrice)
+            .withOrderDate(LocalDateTime.now())
+            .withOrderType(OrderType.MERCH)
+            .withCity(purchaseMerchandiseMixedDto.city())
+            .withCountry(purchaseMerchandiseMixedDto.country())
+            .withFirstName(purchaseMerchandiseMixedDto.firstname())
+            .withLastName(purchaseMerchandiseMixedDto.lastname())
+            .withHouseNr(purchaseMerchandiseMixedDto.houseNr())
+            .withStreet(purchaseMerchandiseMixedDto.street())
+            .withZipCode(purchaseMerchandiseMixedDto.zipCode())
+            .build();
+
+        o = orderRepository.save(o);
+
+        for (MerchProduct merch : totalList) {
+            if (merch.getItemsLeft() <= 0) {
+                orderRepository.deleteOrder(o.getId());
+                throw new ValidationException(
+                    "Error Validating!",
+                    List.of("Product with Id " + merch.getId() + " is sold out")
+                );
+            }
+
+            merch.addToOrders(o);
+
+            merch.setItemsLeft(merch.getItemsLeft() - 1);
+        }
+    }
+
+    @Override
     public Stream<MerchInfoDto> getAllMerchProducts() {
         LOGGER.trace("GET /api/v1/merch/all");
         List<MerchProduct> merchList = merchProductReposity.findAll();
 
         return merchList.stream()
             .map(merchProductMapper::entityToInfoDto);
+
+
     }
 }

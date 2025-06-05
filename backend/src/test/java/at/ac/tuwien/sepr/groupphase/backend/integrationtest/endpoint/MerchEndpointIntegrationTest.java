@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseMixedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
@@ -503,6 +504,145 @@ class MerchEndpointIntegrationTest {
             "City",
             "Country",
             "John",
+            "Doe",
+            "",
+            1010
+        );
+
+        mockMvc.perform(post(MERCH_BASE_URI + "/buy/points")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(value = "user@email.com")
+    void buyMerchProductWithLoyaltyPointsAndPaymentCard_validRequest_returns200() throws Exception {
+
+        long countOrdersOfTicketBefore = merchProductRepository.findAll().getFirst().getOrders().size();
+
+        long countOrderBefore = orderRepository.count();
+
+
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            validCard,
+            false,
+            List.of(merchProductRepository.findAll().getLast().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        mockMvc.perform(post(MERCH_BASE_URI + "/buy/mixed")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andDo(print())
+            .andExpect(status().isOk());
+
+        long countOrderAfter = orderRepository.count();
+
+        long countOrdersOfTicketAfter = merchProductRepository.findAll().getFirst().getOrders().size();
+
+
+        assertAll(
+            () -> assertTrue(countOrderAfter > countOrderBefore),
+            () -> assertTrue(countOrdersOfTicketAfter > countOrdersOfTicketBefore)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "user@email.com")
+    void buyMerchProductWithLoyaltyPointsAndPaymentCard_merchNotFound_returns404() throws Exception {
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(-99L),
+            validCard,
+            false,
+            List.of(merchProductRepository.findAll().getLast().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        mockMvc.perform(post(MERCH_BASE_URI + "/buy/mixed")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(value = "invalid@email.com")
+    void buyMerchProductWithLoyaltyPointsAndPaymentCard_userNotFound_returns404() throws Exception {
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            validCard,
+            false,
+            List.of(merchProductRepository.findAll().getLast().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        mockMvc.perform(post(MERCH_BASE_URI + "/buy/mixed")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(value = "user@email.com")
+    void buyMerchProductWithLoyaltyPointsAndPaymentCard_invalidData_returns400() throws Exception {
+
+
+        PaymentCardForPaymentDto invalid = new PaymentCardForPaymentDto(
+            "John Doe",
+            123456812345670L,
+            13L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            invalid,
+            false,
+            List.of(merchProductRepository.findAll().getLast().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "",
             "Doe",
             "",
             1010

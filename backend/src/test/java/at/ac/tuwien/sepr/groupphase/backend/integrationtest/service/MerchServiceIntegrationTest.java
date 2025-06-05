@@ -4,6 +4,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseMixedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.*;
@@ -70,7 +71,7 @@ public class MerchServiceIntegrationTest {
             .withName("Poster")
             .withDescription("Poster Description")
             .withPrice(100L)
-            .withReward(true)
+            .withReward(false)
             .withItemsLeft(200)
             .build();
 
@@ -427,6 +428,170 @@ public class MerchServiceIntegrationTest {
 
         assertThrows(ValidationException.class, () ->
             this.merchProductService.buyMerchProductWithLoyaltyPoints(dto)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "test@email.com")
+    public void buyMerchProductWithLoyaltyPointsAndPaymentCard_withValidDto_createsNewOrder() throws ValidationException {
+
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            validCard,
+            false,
+            List.of(merchProductRepository.findAll().getLast().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        long countBefore = orderRepository.count();
+
+        this.merchProductService.buyMerchProductsWithLoyaltyPointsAndPaymentCard(dto);
+
+        long countAfter = orderRepository.count();
+
+        assertTrue(countBefore < countAfter);
+    }
+
+    @Test
+    @WithMockUser(value = "test@email.com")
+    public void buyMerchProductWithLoyaltyPointsAndPaymentCard_withInvalidDto_throwsValidationException() throws ValidationException {
+        PaymentCardForPaymentDto invalid = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            12L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            invalid,
+            false,
+            List.of(merchProductRepository.findAll().getLast().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "",
+            1010
+        );
+
+
+        assertThrows(ValidationException.class, () ->
+            this.merchProductService.buyMerchProductsWithLoyaltyPointsAndPaymentCard(dto)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "invalid@email.com")
+    public void buyMerchProductWithLoyaltyPointsAndPaymentCard_withValidDtoAndInvalidUser_throwsUsernameNotFoundException() throws ValidationException {
+
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(merchProductRepository.findAll().getFirst().getId()),
+            validCard,
+            false,
+            List.of(merchProductRepository.findAll().getLast().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        assertThrows(UsernameNotFoundException.class, () ->
+            this.merchProductService.buyMerchProductsWithLoyaltyPointsAndPaymentCard(dto)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "test@email.com")
+    public void buyMerchProductWithLoyaltyPointsAndPaymentCard_withInvalidMerchProductId_throwsNotFoundException() throws ValidationException {
+
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(-99L),
+            validCard,
+            false,
+            List.of(merchProductRepository.findAll().getLast().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        assertThrows(NotFoundException.class, () ->
+            this.merchProductService.buyMerchProductsWithLoyaltyPointsAndPaymentCard(dto)
+        );
+    }
+
+    @Test
+    @WithMockUser(value = "test@email.com")
+    public void buyMerchProductWithLoyaltyPointsAndPaymentCard_withProductWithNoStock_throwsValidationException() throws ValidationException {
+        MerchProduct soldOut = merchProductRepository.save(MerchProduct.MerchProductBuilder
+            .aMerchProduct()
+            .withDescription("This item is sold out")
+            .withPrice(100L)
+            .withReward(true)
+            .withName("Italian Brainrot Poster")
+            .withSigned(false)
+            .withItemsLeft(0)
+            .build());
+
+
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(soldOut.getId()),
+            validCard,
+            false,
+            List.of(merchProductRepository.findAll().getLast().getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        assertThrows(ValidationException.class, () ->
+            this.merchProductService.buyMerchProductsWithLoyaltyPointsAndPaymentCard(dto)
         );
     }
 }

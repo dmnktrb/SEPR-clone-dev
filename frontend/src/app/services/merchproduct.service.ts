@@ -5,7 +5,7 @@ import { Globals } from '../global/globals';
 import {
   MerchInfoDto,
   MerchProductDetailDto,
-  PurchaseMerchandiseDto,
+  PurchaseMerchandiseDto, PurchaseMerchandiseMixedDto,
   PurchaseMerchandiseWithLoyaltyPointsDto
 } from "../dtos/merchProduct";
 
@@ -98,5 +98,9 @@ export class MerchProductService {
   buyWithLoyaltyPoints(dto: PurchaseMerchandiseWithLoyaltyPointsDto): Observable<void> {
     return this.httpClient.post<void>(`${this.merchProductBaseUri}/buy/points`, dto);
   }
+
+    buyWithLoyaltyPointsAndPaymentCard(dto: PurchaseMerchandiseMixedDto) {
+      return this.httpClient.post<void>(`${this.merchProductBaseUri}/buy/mixed`, dto);
+    }
 }
 
