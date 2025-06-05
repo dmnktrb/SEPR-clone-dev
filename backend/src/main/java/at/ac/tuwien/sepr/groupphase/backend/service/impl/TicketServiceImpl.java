@@ -53,7 +53,13 @@ import java.lang.invoke.MethodHandles;
 import java.math.BigDecimal;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.List;
+import java.util.UUID;
+import java.util.ArrayList;
+import java.util.Optional;
+import java.util.Objects;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -468,14 +474,14 @@ public class TicketServiceImpl implements TicketService {
     }
 
     @Override
-    public void sendPurchaseEmail(Long[] tickedIds, MultipartFile[] Qr) throws MessagingException {
+    public void sendPurchaseEmail(Long[] tickedIds, MultipartFile[] qr) throws MessagingException {
         LOGGER.info("Sending purchase confirmation Mail for tickets {}", Arrays.toString(tickedIds));
         List<Ticket> tickets = Arrays.stream(tickedIds)
             .map(ticketRepository::getTicketById)
             .collect(Collectors.toList());
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         ApplicationUser user = applicationUserRepository.findUserByEmail(email);
-        this.emailService.sendPurchaseEmailWithAttachedQrCodes(email, "Ticket Purchase Confirmed", user.getFirstName() + " " +  user.getLastName(), tickets, Qr);
+        this.emailService.sendPurchaseEmailWithAttachedQrCodes(email, "Ticket Purchase Confirmed", user.getFirstName() + " " +  user.getLastName(), tickets, qr);
     }
 
     /**

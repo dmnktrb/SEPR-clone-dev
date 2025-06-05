@@ -84,8 +84,9 @@ public interface TicketService {
 
     /**
      * Sends a mail for purchase confirmation with the Qr-Codes attached.
+     *
      * @param tickedIds the ids of the tickets purchased.
-     * @param Qr the pdfs containing the generated Qr-Codes
+     * @param qr the pdfs containing the generated Qr-Codes
      */
-    void sendPurchaseEmail(Long[] tickedIds, MultipartFile[] Qr) throws MessagingException;
+    void sendPurchaseEmail(Long[] tickedIds, MultipartFile[] qr) throws MessagingException;
 }

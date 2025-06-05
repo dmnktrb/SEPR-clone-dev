@@ -223,7 +223,7 @@ public class TicketServiceIntegrationTest {
 
     @Test
     void removeTickets_reservation_deletesTicketsAndAdjustsOrder()
-        throws ValidationException {
+        throws ValidationException, MessagingException {
 
         Order o = orderRepo.save(Order.OrderBuilder.anOrder()
             .withUser(user)

@@ -206,6 +206,7 @@ public class EmailServiceImpl implements EmailService {
         mailSender.send(message);
     }
 
+    @Async
     @Override
     public void sendReservationMailAsHtml(String to, String subject, String name, List<Ticket> tickets) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
@@ -294,7 +295,7 @@ public class EmailServiceImpl implements EmailService {
         <p style="margin: 8px 0 0; color: #2d3748; font-size: 22px; font-weight: 700;">€%.2f</p>
     </div>
 </div>
-            """,
+                """,
                 getPaymentStatusColor(ticket.getPaymentStatus()),
                 getPaymentStatusText(ticket.getPaymentStatus()),
                 performanceTitle,
@@ -453,7 +454,7 @@ public class EmailServiceImpl implements EmailService {
     </div>
 </body>
 </html>
-        """,
+            """,
             tickets.size(),
             totalPrice / 100.0,
             name,
@@ -464,8 +465,9 @@ public class EmailServiceImpl implements EmailService {
         mailSender.send(message);
     }
 
+    @Async
     @Override
-    public void sendPurchaseEmailWithAttachedQrCodes(String to, String subject, String name, List<Ticket> tickets, MultipartFile[] Qr) throws MessagingException {
+    public void sendPurchaseEmailWithAttachedQrCodes(String to, String subject, String name, List<Ticket> tickets, MultipartFile[] qr) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
@@ -491,7 +493,7 @@ public class EmailServiceImpl implements EmailService {
             String seatCategory = ticket.getSeat() != null && ticket.getSeat().getSeatCategory() != null
                 ? ticket.getSeat().getSeatCategory().toString()
                 : "Standard";
-            String qrCodeReference = (i < Qr.length) ? String.format("QR-Code-%s.pdf", ticket.getUuid().toString().substring(0, 8).toUpperCase()) : "";
+            String qrCodeReference = (i < qr.length) ? String.format("QR-Code-%s.pdf", ticket.getUuid().toString().substring(0, 8).toUpperCase()) : "";
 
             ticketDetailsHtml.append(String.format("""
 <div style="background-color: #f0fff4; border: 2px solid #68d391; padding: 30px; margin: 0 auto 30px; border-radius: 12px; max-width: 500px; position: relative; text-align: center;">
@@ -559,7 +561,7 @@ public class EmailServiceImpl implements EmailService {
     <!-- QR Code Reference -->
     %s
 </div>
-            """,
+                """,
                 performanceTitle,
                 ticket.getUuid().toString().substring(0, 8).toUpperCase(),
                 performanceDate,
@@ -747,7 +749,7 @@ public class EmailServiceImpl implements EmailService {
     </div>
 </body>
 </html>
-        """,
+            """,
             tickets.size(),
             totalPrice / 100.0,
             name,
@@ -756,9 +758,9 @@ public class EmailServiceImpl implements EmailService {
 
         helper.setText(htmlContent, true);
 
-        if (Qr != null && Qr.length > 0) {
-            for (int i = 0; i < Qr.length && i < tickets.size(); i++) {
-                MultipartFile qrFile = Qr[i];
+        if (qr != null && qr.length > 0) {
+            for (int i = 0; i < qr.length && i < tickets.size(); i++) {
+                MultipartFile qrFile = qr[i];
                 if (qrFile != null && !qrFile.isEmpty()) {
                     String ticketId = tickets.get(i).getUuid().toString().substring(0, 8).toUpperCase();
                     String attachmentName = String.format("QR-Code-%s.pdf", ticketId); // Changed to .pdf
@@ -779,6 +781,7 @@ public class EmailServiceImpl implements EmailService {
         mailSender.send(message);
     }
 
+    @Async
     @Override
     public void sendPurchaseEmailForMerchandiseAsHtml(String to, String subject, String name, Order order) throws MessagingException {
     }

@@ -12,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.*;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.*;
+import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TicketServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
@@ -59,12 +60,13 @@ public class TicketServiceUnitTest {
     @Mock private PerformanceRepository performanceRepository;
     @Mock private SeatRepository seatRepository;
     @Mock private ApplicationUserRepository userRepository;
-    @Mock private TicketValidator           ticketValidator;
-    @Mock private OrderService              orderService;
-    @Mock private TicketMapper              ticketMapper;
-    @Mock private SeatMapper                seatMapper;
-    @Mock private PaymentCardRepository     paymentCardRepository;
-    @Mock private  OrderRepository            orderRepository;
+    @Mock private TicketValidator ticketValidator;
+    @Mock private OrderService orderService;
+    @Mock private TicketMapper ticketMapper;
+    @Mock private SeatMapper seatMapper;
+    @Mock private PaymentCardRepository paymentCardRepository;
+    @Mock private  OrderRepository orderRepository;
+    @Mock private EmailService emailService;
 
     @InjectMocks private TicketServiceImpl service;
 
@@ -105,7 +107,7 @@ public class TicketServiceUnitTest {
     // --- removeTicketsFromOrderBasedOnIds ---
 
     @Test
-    void removeReserved_deletesAndUpdatesOrder() throws ValidationException {
+    void removeReserved_deletesAndUpdatesOrder() throws ValidationException, MessagingException {
         long orderId = 10L;
         when(ticketRepository.getPaymentStatusesByOrderId(orderId))
             .thenReturn(List.of(PaymentStatus.RESERVED));
@@ -125,7 +127,7 @@ public class TicketServiceUnitTest {
     }
 
     @Test
-    void removePayed_createsCancellationOrder() throws ValidationException {
+    void removePayed_createsCancellationOrder() throws ValidationException, MessagingException {
         long orderId = 20L;
         when(ticketRepository.getPaymentStatusesByOrderId(orderId))
             .thenReturn(List.of(PaymentStatus.PAYED));
@@ -307,6 +309,14 @@ public class TicketServiceUnitTest {
         when(ticketMapper.uuidsToPurchaseTicketResponseDto(anyList()))
             .thenReturn(new PurchaseTicketResponseDto(List.of(uuid)));
 
+        // Add this mock for the EmailService
+        doNothing().when(emailService).sendReservationMailAsHtml(
+            anyString(),
+            anyString(),
+            anyString(),
+            anyList()
+        );
+
         PurchaseTicketResponseDto resp = service.createReservedTicket(r);
 
         assertEquals(1, resp.uuids().size());
@@ -314,6 +324,14 @@ public class TicketServiceUnitTest {
             t.getPaymentStatus() == PaymentStatus.RESERVED &&
                 t.getSeat().getSeatCategory() == testSeat.getSeatCategory()
         ));
+
+        // Optionally verify that the email service was called
+        verify(emailService).sendReservationMailAsHtml(
+            anyString(),
+            anyString(),
+            anyString(),
+            anyList()
+        );
     }
 
     @Test

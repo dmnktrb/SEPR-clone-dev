@@ -427,24 +427,55 @@ export class Checkout implements OnInit {
 
                 if (this.purchasingReservedTickets) {
                     this.ticketService.buyReservedTicket(this.orderId).subscribe({
-                        next: (response) => {
-                            this.uuids = response.uuids;
-                            this.toastr.success(
-                                'Reserved tickets purchased successfully'
-                            );
-                            setTimeout(() => {
-                                this.activeTab = "paymentSuccess";
-                                this.isBuying = false;
-                            }, 1000);
-                        },
-                        error: (err) => {
-                            if (err.error?.message) {
-                                this.notification.error(err.error.message, "Payment failed");
-                            } else {
-                                this.notification.error("Reservation failed. Please try again.", "Error");
+                      next: (response) => {
+                        this.uuids = response.uuids;
+                        const ticketObservables = this.uuids.map(uuid =>
+                          this.ticketService.getTicketBasedOnUuid(uuid)
+                        );
+                        forkJoin(ticketObservables).subscribe((ticketDtos: detailedTicketDto[]) => {
+                          const ticketIds = ticketDtos.map(ticket => ticket.id);
+                          this.ticketService.getOrderIdFromTicketId(ticketIds[0]).subscribe({
+                            next: (orderId) => {
+                              this.ticketService.generateQrCodeForTickets(ticketIds, orderId).subscribe({
+                                next: async (hashes) => {
+                                  const pdfArray: jsPDF[] = [];
+                                  const promises = hashes.map(async (qrText) => {
+                                    const parts = qrText.split('/');
+                                    try {
+                                      const ticket = await firstValueFrom(this.ticketService.getTicketBasedOnUuid(parts[2]));
+                                      const qrUrl = `${window.location.origin}/#/qrCode/ofTicket/${qrText}`;
+                                      const pdf = await this.pdfService.generateQrPdfFromTextReturn(qrUrl, ticket);
+                                      pdfArray.push(pdf);
+                                    } catch (error) {
+                                      console.error(`Failed to process ticket for UUID: ${parts[2]}`, error);
+                                    }
+                                  });
+                                  await Promise.all(promises);
+                                  this.ticketService.sendPurchaseEmail(ticketIds, pdfArray);
+                                },
+                                error: (err) => {
+                                  console.error("Failed to generate QR codes", err);
+                                }
+                              });
+                            },
+                            error: (err) => {
+                              console.error("Failed to fetch order ID", err);
                             }
-                            this.isBuying = false;
+                          });
+                        });
+                        setTimeout(() => {
+                          this.activeTab = "paymentSuccess";
+                          this.isBuying = false;
+                        }, 1000);
+                      },
+                      error: (err) => {
+                        if (err.error?.message) {
+                          this.notification.error(err.error.message, "Payment failed");
+                        } else {
+                          this.notification.error("Payment failed. Please try again.", "Error");
                         }
+                        this.isBuying = false;
+                      }
                     });
                 } else {
                     const purchaseTicketsDto: PurchaseTicketDto = {

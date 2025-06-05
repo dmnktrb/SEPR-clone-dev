@@ -55,7 +55,7 @@ public interface EmailService {
      * @param subject the subject of the mail
      * @param tickets the tickets purchased
      */
-    void sendPurchaseEmailWithAttachedQrCodes(String to, String subject, String name, List<Ticket> tickets, MultipartFile [] Qr) throws MessagingException;
+    void sendPurchaseEmailWithAttachedQrCodes(String to, String subject, String name, List<Ticket> tickets, MultipartFile [] qr) throws MessagingException;
 
     /**
      * Sends a confirmation email after merchandise purchase.
