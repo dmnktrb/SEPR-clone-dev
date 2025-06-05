@@ -9,6 +9,9 @@ import {
   PurchaseTicketResponseDto,
   ticketDto,
 } from "../dtos/ticketDto";
+import {ReserveTicketDto} from "../dtos/ticketDto";
+import {detailedTicketDto, PurchaseTicketDto, PurchaseTicketResponseDto, ticketDto} from "../dtos/ticketDto";
+import jsPDF from "jspdf";
 
 /**
  * Service for handling all ticket-related operations including purchasing,
@@ -138,5 +141,27 @@ export class TicketService {
       `${this.ticketBaseUri}/cancelTicketsBasedOnId/${orderId}`,
       ticketIds
     );
+  }
+
+  /**
+   * Gets the orderId associated with a ticket based on the id of the ticket.
+   */
+  getOrderIdFromTicketId(ticketId: number): Observable<number>{
+    return this.httpClient.get<number>(`${this.ticketBaseUri}/orderId/FromTicketId/${ticketId}`);
+  }
+
+  /**
+   * Sends a mail confirming the purchase of tickets by the user
+   */
+  sendPurchaseEmail(ticketIds: number[], pdfArray: jsPDF[]): void {
+    const formData = new FormData();
+    formData.append('ticketIds', JSON.stringify(ticketIds));
+    pdfArray.forEach((pdf, index) => {
+      const blob = pdf.output('blob');
+      formData.append('files', blob, `ticket-${index}.pdf`);
+    });
+    this.httpClient.post(`${this.ticketBaseUri}/purchase/email`, formData).subscribe({
+        error: (err) => console.error("Email request failed:", err)
+      });
   }
 }

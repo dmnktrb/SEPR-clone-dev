@@ -5,7 +5,13 @@ import { DatePipe, NgClass, NgForOf, NgIf } from "@angular/common";
 import { Router } from "@angular/router";
 import { PaymentCardForPaymentDto, SavedPaymentCardForDisplay } from "../../dtos/paymentCard";
 import { PaymentCardService } from "../../services/paymentCard.service";
-import { mapTicketsToCreateDtos, PurchaseTicketDto, ReserveTicketDto, ticketDto } from "src/app/dtos/ticketDto";
+import {
+  detailedTicketDto,
+  mapTicketsToCreateDtos,
+  PurchaseTicketDto,
+  ReserveTicketDto,
+  ticketDto
+} from "src/app/dtos/ticketDto";
 import { TicketService } from "../../services/ticket.service";
 import { ModalService } from '../../services/modal.service';
 import { ToastrService } from "ngx-toastr";
@@ -22,6 +28,10 @@ import {
 import {MerchProductService} from "../../services/merchproduct.service";
 import {AuthService} from "../../services/auth.service";
 import { Globals } from "src/app/global/globals";
+import {firstValueFrom, forkJoin} from "rxjs";
+import next from "ajv/dist/vocabularies/next";
+import {PdfGeneratorService} from "../../services/pdfGenerator.service";
+import jsPDF from "jspdf";
 
 @Component({
     selector: 'app-checkout',
@@ -191,7 +201,8 @@ export class Checkout implements OnInit {
     private toastr: ToastrService,
     private http: HttpClient,
     private merchProductService: MerchProductService,
-    private globals: Globals
+    private globals: Globals,
+    private pdfService: PdfGeneratorService
   ) {
   }
 
@@ -414,66 +425,101 @@ export class Checkout implements OnInit {
         const ticketsForPayment = mapTicketsToCreateDtos(this.tickets, false);
         console.log(ticketsForPayment);
 
-        if (this.purchasingReservedTickets) {
-          this.ticketService.buyReservedTicket(this.orderId).subscribe({
-            next: (response) => {
-              this.uuids = response.uuids;
-              this.toastr.success(
-                'Reserved tickets purchased successfully'
-              );
-              setTimeout(() => {
-                this.activeTab = "paymentSuccess";
-                this.isBuying = false;
-              }, 1000);
+                if (this.purchasingReservedTickets) {
+                    this.ticketService.buyReservedTicket(this.orderId).subscribe({
+                        next: (response) => {
+                            this.uuids = response.uuids;
+                            this.toastr.success(
+                                'Reserved tickets purchased successfully'
+                            );
+                            setTimeout(() => {
+                                this.activeTab = "paymentSuccess";
+                                this.isBuying = false;
+                            }, 1000);
+                        },
+                        error: (err) => {
+                            if (err.error?.message) {
+                                this.notification.error(err.error.message, "Payment failed");
+                            } else {
+                                this.notification.error("Reservation failed. Please try again.", "Error");
+                            }
+                            this.isBuying = false;
+                        }
+                    });
+                } else {
+                    const purchaseTicketsDto: PurchaseTicketDto = {
+                        createTicketDtos: ticketsForPayment,
+                        paymentCardForPaymentDto: card,
+                        saveCard: false,
+                        street: this.user.street,
+                        city: this.user.city,
+                        firstname: this.user.firstName,
+                        lastname: this.user.lastName,
+                        houseNr: this.user.houseNr,
+                        zipCode: this.user.zipCode,
+                        country: this.user.country
+                    };
+                    this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
+                        next: (response) => {
+                          this.uuids = response.uuids;
+
+                          const ticketObservables = this.uuids.map(uuid =>
+                            this.ticketService.getTicketBasedOnUuid(uuid)
+                          );
+                          forkJoin(ticketObservables).subscribe((ticketDtos: detailedTicketDto[]) => {
+                            const ticketIds = ticketDtos.map(ticket => ticket.id);
+                            this.ticketService.getOrderIdFromTicketId(ticketIds[0]).subscribe({
+                              next: (orderId) => {
+                                this.ticketService.generateQrCodeForTickets(ticketIds, orderId).subscribe({
+                                  next: async (hashes) => {
+                                    const pdfArray: jsPDF[] = [];
+                                    const promises = hashes.map(async (qrText) => {
+                                      const parts = qrText.split('/');
+                                      try {
+                                        const ticket = await firstValueFrom(this.ticketService.getTicketBasedOnUuid(parts[2]));
+                                        const qrUrl = `${window.location.origin}/#/qrCode/ofTicket/${qrText}`;
+                                        const pdf = await this.pdfService.generateQrPdfFromTextReturn(qrUrl, ticket);
+                                        pdfArray.push(pdf);
+                                      } catch (error) {
+                                        console.error(`Failed to process ticket for UUID: ${parts[2]}`, error);
+                                      }
+                                    });
+                                    await Promise.all(promises);
+                                    this.ticketService.sendPurchaseEmail(ticketIds, pdfArray);
+                                  },
+                                  error: (err) => {
+                                    console.error("Failed to generate QR codes", err);
+                                  }
+                                });
+                              },
+                              error: (err) => {
+                                console.error("Failed to fetch order ID", err);
+                              }
+                            });
+                          });
+                          setTimeout(() => {
+                            this.activeTab = "paymentSuccess";
+                            this.isBuying = false;
+                          }, 1000);
+                        },
+                        error: (err) => {
+                            if (err.error?.message) {
+                                this.notification.error(err.error.message, "Payment failed");
+                            } else {
+                                this.notification.error("Payment failed. Please try again.", "Error");
+                            }
+                            this.isBuying = false;
+                        }
+                    });
+                }
             },
             error: (err) => {
-              if (err.error?.message) {
-                this.notification.error(err.error.message, "Payment failed");
-              } else {
-                this.notification.error("Reservation failed. Please try again.", "Error");
-              }
-              this.isBuying = false;
-            }
-          });
-        } else {
-          const purchaseTicketsDto: PurchaseTicketDto = {
-            createTicketDtos: ticketsForPayment,
-            paymentCardForPaymentDto: card,
-            saveCard: false,
-            street: this.user.street,
-            city: this.user.city,
-            firstname: this.user.firstName,
-            lastname: this.user.lastName,
-            houseNr: this.user.houseNr,
-            zipCode: this.user.zipCode,
-            country: this.user.country
-          };
-          this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
-            next: (response) => {
-              this.uuids = response.uuids;
-              setTimeout(() => {
-                this.activeTab = "paymentSuccess";
+                console.error("Failed to retrieve payment card:", err);
+                this.toastr.error('Failed to retrieve payment card');
                 this.isBuying = false;
-              }, 1000);
-            },
-            error: (err) => {
-              if (err.error?.message) {
-                this.notification.error(err.error.message, "Payment failed");
-              } else {
-                this.notification.error("Payment failed. Please try again.", "Error");
-              }
-              this.isBuying = false;
             }
-          });
-        }
-      },
-      error: (err) => {
-        console.error("Failed to retrieve payment card:", err);
-        this.toastr.error('Failed to retrieve payment card');
-        this.isBuying = false;
-      }
-    });
-  }
+        });
+    }
 
   /**
    * Loads the cards of the user already saved in the system.

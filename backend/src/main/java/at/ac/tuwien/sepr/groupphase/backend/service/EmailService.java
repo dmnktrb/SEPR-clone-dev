@@ -3,6 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import jakarta.mail.MessagingException;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.List;
 
 public interface EmailService {
@@ -36,14 +38,24 @@ public interface EmailService {
     void sendRegistrationEmailAsHtml(String to, String subject, String name) throws MessagingException;
 
     /**
-     * Send a html formatted email to the user after purchasing tickets.
+     * Send a html formatted email to the user after reserving tickets.
      *
      * @param to the email address of the recipient
      * @param name the name of the recipient
      * @param subject the subject of the mail
      * @param tickets the tickets purchased
      */
-    void sendPurchaseEmailForTicketsAsHtml(String to, String subject, String name, List<Ticket> tickets) throws MessagingException;
+    void sendReservationMailAsHtml(String to, String subject, String name, List<Ticket> tickets) throws MessagingException;
+
+    /**
+     * Send a html formatted email to the user after purchasing tickets with the Qr-Codes for the tickets attached.
+     *
+     * @param to the email address of the recipient
+     * @param name the name of the recipient
+     * @param subject the subject of the mail
+     * @param tickets the tickets purchased
+     */
+    void sendPurchaseEmailWithAttachedQrCodes(String to, String subject, String name, List<Ticket> tickets, MultipartFile [] Qr) throws MessagingException;
 
     /**
      * Sends a confirmation email after merchandise purchase.

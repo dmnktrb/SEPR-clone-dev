@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import jakarta.mail.MessagingException;
+import org.springframework.web.multipart.MultipartFile;
 
 
 import java.util.List;
@@ -72,4 +73,19 @@ public interface TicketService {
     String validateTicket(String hash, String ticketUuid, String qrCodeUuid);
 
     DetailedTicketDto getTicketByUuid(String ticketUuid);
+
+    /**
+     * Returns the orderId of a given ticket based on the ticketId.
+     *
+     * @param ticketId the id of the ticket.
+     * @return the id of ther order as a long.
+     */
+    Long getOrderIdByTicketId(Long ticketId);
+
+    /**
+     * Sends a mail for purchase confirmation with the Qr-Codes attached.
+     * @param tickedIds the ids of the tickets purchased.
+     * @param Qr the pdfs containing the generated Qr-Codes
+     */
+    void sendPurchaseEmail(Long[] tickedIds, MultipartFile[] Qr) throws MessagingException;
 }

@@ -46,19 +46,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.lang.invoke.MethodHandles;
 
 import java.math.BigDecimal;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
-import java.util.ArrayList;
-import java.util.Optional;
-import java.util.Base64;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static java.util.UUID.fromString;
@@ -227,8 +224,6 @@ public class TicketServiceImpl implements TicketService {
             uuids.add(ticket.getUuid());
         }
 
-        this.emailService.sendPurchaseEmailForTicketsAsHtml(email, "Tickets purchased", user.getFirstName() + " " + user.getLastName(), ticketList);
-
         return ticketMapper.uuidsToPurchaseTicketResponseDto(uuids);
     }
 
@@ -328,7 +323,7 @@ public class TicketServiceImpl implements TicketService {
         LOGGER.info(String.valueOf(orderRepository.count()));
 
 
-        this.emailService.sendPurchaseEmailForTicketsAsHtml(email, "Tickets reserved", user.getFirstName() + " " + user.getLastName(), ticketList);
+        this.emailService.sendReservationMailAsHtml(email, "Ticket Reservation Confirmed", user.getFirstName() + " " + user.getLastName(), ticketList);
         return ticketMapper.uuidsToPurchaseTicketResponseDto(uuids);
     }
 
@@ -376,12 +371,6 @@ public class TicketServiceImpl implements TicketService {
         if (this.ticketRepository.countTicketsByOrderId(orderId) == 0 && !(PaymentStatus.PAYED.equals(paymentStatus))) {
             this.orderService.deleteOrder(orderId);
         }
-        else {
-            List<Ticket> tickets = ticketRepository.getAllTicketsMatchingOrderId(orderId);
-            String email = SecurityContextHolder.getContext().getAuthentication().getName();
-            ApplicationUser user = applicationUserRepository.findUserByEmail(email);
-            this.emailService.sendPurchaseEmailForTicketsAsHtml(email, "Ticket Order Modified", user.getFirstName() + " " + user.getLastName(), tickets);
-        }
     }
 
     @Override
@@ -405,9 +394,6 @@ public class TicketServiceImpl implements TicketService {
         List<Ticket> matchingTickets = this.ticketRepository.getAllTicketsMatchingOrderId(orderId);
         matchingTickets.forEach(ticket -> ticket.setPaymentStatus(PaymentStatus.PAYED));
         ticketRepository.saveAll(matchingTickets);
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        ApplicationUser user = applicationUserRepository.findUserByEmail(email);
-        this.emailService.sendPurchaseEmailForTicketsAsHtml(email, "Tickets purchased", user.getFirstName() + " " + user.getLastName(), matchingTickets);
         return new PurchaseTicketResponseDto(this.ticketRepository.getUuidsByTicketId(orderId));
     }
 
@@ -472,6 +458,24 @@ public class TicketServiceImpl implements TicketService {
             ticket.getPrice(),
             nameOfEvent,
             ticket.getPerformance().getStartDate());
+    }
+
+    @Override
+    public Long getOrderIdByTicketId(Long ticketId) {
+        LOGGER.info("Getting orderId for ticket {}", ticketId);
+        Order order =  this.ticketRepository.getOrderByTicketId(ticketId);
+        return order.getId();
+    }
+
+    @Override
+    public void sendPurchaseEmail(Long[] tickedIds, MultipartFile[] Qr) throws MessagingException {
+        LOGGER.info("Sending purchase confirmation Mail for tickets {}", Arrays.toString(tickedIds));
+        List<Ticket> tickets = Arrays.stream(tickedIds)
+            .map(ticketRepository::getTicketById)
+            .collect(Collectors.toList());
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        ApplicationUser user = applicationUserRepository.findUserByEmail(email);
+        this.emailService.sendPurchaseEmailWithAttachedQrCodes(email, "Ticket Purchase Confirmed", user.getFirstName() + " " +  user.getLastName(), tickets, Qr);
     }
 
     /**
@@ -552,5 +556,7 @@ public class TicketServiceImpl implements TicketService {
             throw new RuntimeException("Could not generate QR code hash", e);
         }
     }
+
+
 
 }
