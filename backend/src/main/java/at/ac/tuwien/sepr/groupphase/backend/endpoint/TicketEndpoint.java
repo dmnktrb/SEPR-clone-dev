@@ -1,17 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -142,7 +138,7 @@ public class TicketEndpoint {
         @ApiResponse(responseCode = "400", description = "Validation failed"),
         @ApiResponse(responseCode = "404", description = "Order not found")
     })
-    public PurchaseTicketResponseDto purchaseReservedTicket(@PathVariable(name = "orderId") Long orderId) throws ValidationException, MessagingException {
+    public PurchaseTicketResponseDto purchaseReservedTicket(@PathVariable(name = "orderId") Long orderId, @RequestBody PaymentCardForPaymentDto paymentCardForPaymentDto) throws ValidationException, MessagingException {
         return this.ticketService.purchaseReservedTickets(orderId);
     }
 

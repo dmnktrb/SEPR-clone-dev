@@ -12,6 +12,7 @@ import {
 import {ReserveTicketDto} from "../dtos/ticketDto";
 import {detailedTicketDto, PurchaseTicketDto, PurchaseTicketResponseDto, ticketDto} from "../dtos/ticketDto";
 import jsPDF from "jspdf";
+import {PaymentCardForPaymentDto} from "../dtos/paymentCard";
 
 /**
  * Service for handling all ticket-related operations including purchasing,
@@ -114,13 +115,12 @@ export class TicketService {
   }
 
   /**
-   * Purchases tickets that were previously reserved.
-   * @param orderId The ID of the reserved order to finalize purchase for
+   * Sends a request to purchase reserved tickets with payment.
+   * @param paymentCardForPaymentDto information about the paymentcard used
+   * @param orderId the Id of the order being bought
    */
-  buyReservedTicket(orderId: number): Observable<PurchaseTicketResponseDto> {
-    return this.httpClient.put<PurchaseTicketResponseDto>(
-      `${this.ticketBaseUri}/buy/reserved/${orderId}`, null
-    );
+  buyReservedTicket(paymentCardForPaymentDto: PaymentCardForPaymentDto, orderId: number): Observable<PurchaseTicketResponseDto> {
+    return this.httpClient.put<PurchaseTicketResponseDto>(`${this.ticketBaseUri}/buy/reserved/${orderId}`, paymentCardForPaymentDto);
   }
 
   /**

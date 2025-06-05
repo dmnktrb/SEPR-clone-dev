@@ -426,7 +426,7 @@ export class Checkout implements OnInit {
         console.log(ticketsForPayment);
 
                 if (this.purchasingReservedTickets) {
-                    this.ticketService.buyReservedTicket(this.orderId).subscribe({
+                    this.ticketService.buyReservedTicket(card, this.orderId).subscribe({
                       next: (response) => {
                         this.uuids = response.uuids;
                         const ticketObservables = this.uuids.map(uuid =>
