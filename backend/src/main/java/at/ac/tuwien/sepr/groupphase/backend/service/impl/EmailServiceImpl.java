@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
+import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
@@ -22,6 +24,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
 
 @Service
@@ -783,7 +786,258 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     @Override
-    public void sendPurchaseEmailForMerchandiseAsHtml(String to, String subject, String name, Order order) throws MessagingException {
+    public void sendPurchaseEmailForMerchandiseAsHtml(String to, String subject, String name, List<MerchProduct> merch) throws MessagingException {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setFrom("ticketline.officialcontact@gmail.com");
+
+            long totalPrice = merch.stream()
+                .mapToLong(MerchProduct::getPrice)
+                .sum();
+
+            StringBuilder htmlContent = new StringBuilder();
+            htmlContent.append("""
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Purchase Confirmation</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        line-height: 1.6;
+                        color: #333;
+                        max-width: 600px;
+                        margin: 0 auto;
+                        padding: 20px;
+                        background-color: #f4f4f4;
+                    }
+                    .container {
+                        background-color: white;
+                        padding: 30px;
+                        border-radius: 10px;
+                        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+                    }
+                    .header {
+                        text-align: center;
+                        border-bottom: 2px solid #007bff;
+                        padding-bottom: 20px;
+                        margin-bottom: 30px;
+                    }
+                    .header h1 {
+                        color: #007bff;
+                        margin: 0;
+                        font-size: 28px;
+                    }
+                    .greeting {
+                        font-size: 18px;
+                        margin-bottom: 20px;
+                    }
+                    .product-item {
+                        border: 1px solid #ddd;
+                        border-radius: 8px;
+                        padding: 20px;
+                        margin-bottom: 20px;
+                        background-color: #fafafa;
+                    }
+                    .product-header {
+                        display: flex;
+                        align-items: center;
+                        margin-bottom: 15px;
+                    }
+                    .product-image {
+                        max-width: 100px;
+                        max-height: 100px;
+                        border-radius: 5px;
+                        margin-right: 20px;
+                        object-fit: cover;
+                    }
+                    .product-info h3 {
+                        margin: 0 0 10px 0;
+                        color: #333;
+                        font-size: 20px;
+                    }
+                    .product-price {
+                        font-size: 18px;
+                        font-weight: bold;
+                        color: #007bff;
+                    }
+                    .product-description {
+                        margin-top: 10px;
+                        color: #666;
+                        font-style: italic;
+                    }
+                    .product-badges {
+                        margin-top: 10px;
+                    }
+                    .badge {
+                        display: inline-block;
+                        padding: 4px 8px;
+                        border-radius: 4px;
+                        font-size: 12px;
+                        font-weight: bold;
+                        margin-right: 5px;
+                    }
+                    .badge-signed {
+                        background-color: #28a745;
+                        color: white;
+                    }
+                    .badge-reward {
+                        background-color: #ffc107;
+                        color: #333;
+                    }
+                    .total-section {
+                        border-top: 2px solid #007bff;
+                        padding-top: 20px;
+                        margin-top: 30px;
+                        text-align: right;
+                    }
+                    .total-price {
+                        font-size: 24px;
+                        font-weight: bold;
+                        color: #007bff;
+                    }
+                    .footer {
+                        text-align: center;
+                        margin-top: 30px;
+                        padding-top: 20px;
+                        border-top: 1px solid #ddd;
+                        color: #666;
+                        font-size: 14px;
+                    }
+                    .no-image {
+                        width: 100px;
+                        height: 100px;
+                        background-color: #e9ecef;
+                        border: 1px solid #ddd;
+                        border-radius: 5px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: #6c757d;
+                        font-size: 12px;
+                        margin-right: 20px;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <div class="header">
+                        <h1>🎉 Purchase Confirmation</h1>
+                    </div>
+
+                    <div class="greeting">
+                        Hello """).append(escapeHtml(name)).append("""
+                        ,<br><br>
+                        Thank you for your purchase! We're excited to confirm that your order has been successfully processed.
+                    </div>
+
+                    <h2>📦 Your Items:</h2>
+                """);
+
+            for (MerchProduct product : merch) {
+                htmlContent.append("<div class=\"product-item\">");
+                htmlContent.append("<div class=\"product-header\">");
+
+                if (product.getImages() != null && !product.getImages().isEmpty()) {
+                    Image firstImage = product.getImages().get(0);
+                    String base64Image = Base64.getEncoder().encodeToString(firstImage.getData());
+                    String mimeType = getMimeType(firstImage.getFiletype());
+                    htmlContent.append("<img src=\"data:").append(mimeType).append(";base64,")
+                        .append(base64Image).append("\" alt=\"").append(escapeHtml(product.getName()))
+                        .append("\" class=\"product-image\">");
+                } else {
+                    htmlContent.append("<div class=\"no-image\">No Image</div>");
+                }
+
+                htmlContent.append("<div class=\"product-info\">");
+                htmlContent.append("<h3>").append(escapeHtml(product.getName())).append("</h3>");
+                htmlContent.append("<div class=\"product-price\">$")
+                    .append(String.format("%.2f", product.getPrice() / 100.0))
+                    .append("</div>");
+                htmlContent.append("</div>");
+                htmlContent.append("</div>");
+
+                if (product.getDescription() != null && !product.getDescription().trim().isEmpty()) {
+                    htmlContent.append("<div class=\"product-description\">")
+                        .append(escapeHtml(product.getDescription()))
+                        .append("</div>");
+                }
+
+                htmlContent.append("<div class=\"product-badges\">");
+                if (product.isSigned()) {
+                    htmlContent.append("<span class=\"badge badge-signed\">✍️ Signed</span>");
+                }
+                if (product.isReward()) {
+                    htmlContent.append("<span class=\"badge badge-reward\">🎁 Reward Item</span>");
+                }
+                htmlContent.append("</div>");
+
+                htmlContent.append("</div>");
+            }
+
+            htmlContent.append("""
+                <div class="total-section">
+                    <h3>Total: <span class="total-price">$""")
+                .append(String.format("%.2f", totalPrice / 100.0))
+                .append("""
+                    </span></h3>
+                </div>
+
+                <div class="footer">
+                    <p>If you have any questions about your order, please don't hesitate to contact our support team.</p>
+                    <p>Thank you for your business! 🛍️</p>
+                </div>
+            </div>
+        </body>
+        </html>
+                    """);
+
+            helper.setText(htmlContent.toString(), true);
+
+            mailSender.send(message);
+
+        } catch (Exception e) {
+            throw new MessagingException("Failed to send purchase confirmation email", e);
+        }
+    }
+
+    /**
+     * Helper method to escape HTML characters to prevent XSS.
+     */
+    private String escapeHtml(String input) {
+        if (input == null) {
+            return "";
+        }
+        return input.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\"", "&quot;")
+            .replace("'", "&#39;");
+    }
+
+    /**
+     * Helper method to get MIME type from file extension.
+     */
+    private String getMimeType(String filetype) {
+        if (filetype == null) {
+            return "image/jpeg";
+        }
+
+
+        return switch (filetype.toLowerCase()) {
+            case "jpg", "jpeg" -> "image/jpeg";
+            case "png" -> "image/png";
+            case "gif" -> "image/gif";
+            case "webp" -> "image/webp";
+            case "bmp" -> "image/bmp";
+            default -> "image/jpeg";
+        };
     }
 
     private String getPaymentStatusColor(PaymentStatus status) {

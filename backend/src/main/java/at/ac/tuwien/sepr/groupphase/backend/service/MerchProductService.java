@@ -11,6 +11,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import jakarta.mail.MessagingException;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -49,7 +50,7 @@ public interface MerchProductService {
      * @param purchaseMerchandiseDto the merchProducts + payment details
      * @throws ValidationException if validation fails
      */
-    void buyMerchProductWithPaymentCard(PurchaseMerchandiseDto purchaseMerchandiseDto) throws ValidationException;
+    void buyMerchProductWithPaymentCard(PurchaseMerchandiseDto purchaseMerchandiseDto) throws ValidationException, MessagingException;
 
     /**
      * Buys merchProducts with Loyalty Points.

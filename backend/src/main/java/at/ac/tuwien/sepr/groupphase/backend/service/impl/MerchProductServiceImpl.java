@@ -27,6 +27,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
 import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import jakarta.mail.MessagingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,6 +58,7 @@ public class MerchProductServiceImpl implements MerchProductService {
     private final OrderRepository orderRepository;
     private final TicketValidator ticketValidator;
     private final TicketRepository ticketRepository;
+    private final EmailServiceImpl emailService;
 
     @Autowired
     public MerchProductServiceImpl(MerchProductRepository merchProductRepository,
@@ -74,6 +76,7 @@ public class MerchProductServiceImpl implements MerchProductService {
         this.merchProductMapper = merchProductMapper;
         this.merchProductValidator = merchProductValidator;
         this.orderRepository = orderRepository;
+        this.emailService = emailService;
     }
 
     public Stream<MerchInfoDto> getMerchProductsByFilters(SearchForMerchDto dto, String userEmail) throws ValidationException {
@@ -128,7 +131,7 @@ public class MerchProductServiceImpl implements MerchProductService {
 
     @Override
     @Transactional
-    public void buyMerchProductWithPaymentCard(PurchaseMerchandiseDto purchaseMerchandiseDto) throws ValidationException {
+    public void buyMerchProductWithPaymentCard(PurchaseMerchandiseDto purchaseMerchandiseDto) throws ValidationException, MessagingException {
         if (merchProductValidator.validatePurchaseMerchandiseDto(purchaseMerchandiseDto)) {
             List<MerchProduct> merchList = merchProductReposity.findAllById(purchaseMerchandiseDto.idList());
 
@@ -266,6 +269,7 @@ public class MerchProductServiceImpl implements MerchProductService {
 
                 merch.setItemsLeft(merch.getItemsLeft() - 1);
             }
+            this.emailService.sendPurchaseEmailForMerchandiseAsHtml(email, "Merch Purchase Confirmed", user.getFirstName() + " " + user.getLastName(), merchList);
         }
     }
 
@@ -354,6 +358,7 @@ public class MerchProductServiceImpl implements MerchProductService {
             merch.addToOrders(o);
 
             merch.setItemsLeft(merch.getItemsLeft() - 1);
+            this.emailService.sendPurchaseEmailForMerchandiseAsHtml(email, "Merch Purchase Confirmed", user.getFirstName() + " " + user.getLastName(), merchList);
         }
     }
 

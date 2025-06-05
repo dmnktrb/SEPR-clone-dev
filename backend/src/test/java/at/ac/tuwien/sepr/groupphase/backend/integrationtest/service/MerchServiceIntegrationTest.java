@@ -12,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.*;
 import at.ac.tuwien.sepr.groupphase.backend.service.MerchProductService;
+import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -167,7 +168,7 @@ public class MerchServiceIntegrationTest {
 
   @Test
   @WithMockUser(value = "test@email.com")
-  public void buyMerchProductWithPaymentCard_withValidDto_createsNewOrder() throws ValidationException {
+  public void buyMerchProductWithPaymentCard_withValidDto_createsNewOrder() throws ValidationException, MessagingException {
       PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
           "John Doe",
           1234567812345670L,

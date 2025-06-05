@@ -22,6 +22,8 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.MerchProductValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
+import jakarta.mail.MessagingException;
+import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -558,7 +560,7 @@ class MerchServiceUnitTest {
     }
 
     @Test
-    void buyMerchProductWithPaymentCard_shouldSucceed_whenInputIsValid() throws ValidationException {
+    void buyMerchProductWithPaymentCard_shouldSucceed_whenInputIsValid() throws ValidationException, MessagingException {
         PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
             "John Doe",
             1234567812345670L,
@@ -831,7 +833,7 @@ class MerchServiceUnitTest {
         Stream<MerchInfoDto> result = merchProductService.getMerchProductsByFilters(dto, "user@example.com");
         List<MerchInfoDto> resultList = result.toList();
 
-    
+
         assertAll(
             () -> assertEquals(1, resultList.size()),
             () -> assertEquals(1L, resultList.get(0).merchId()),
