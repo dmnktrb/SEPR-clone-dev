@@ -5,6 +5,7 @@ import { SearchVenueDto } from "src/app/dtos/venueDto";
 import { EventService } from "src/app/services/event.service";
 import { VenueService } from "../../../../../services/venue.service";
 import { PerformanceService } from "../../../../../services/performance.service";
+import { Globals } from "src/app/global/globals";
 
 @Component({
   selector: "app-searchbar-location",
@@ -13,7 +14,7 @@ import { PerformanceService } from "../../../../../services/performance.service"
   templateUrl: "./searchbar-location.component.html",
   styleUrl: "./searchbar-location.component.css",
 })
-export class SearchbarLocationComponent implements OnInit {
+export class SearchbarLocationComponent {
 
   /**
    * Holds the values entered by the user for venue search
@@ -29,7 +30,7 @@ export class SearchbarLocationComponent implements OnInit {
   /**
    * List of all available countries from the API
    */
-  countrySuggestions: string[] = null;
+  countrySuggestions: string[] = this.globals.validCountries;
 
   /**
    * Filtered suggestions based on the user's input
@@ -51,22 +52,9 @@ export class SearchbarLocationComponent implements OnInit {
   constructor(
     private eventService: EventService,
     private venueService: VenueService,
-    private performanceService: PerformanceService
+    private performanceService: PerformanceService,
+    private globals: Globals
   ) {}
-
-  /**
-   * On component initialization, fetch available countries for suggestions
-   */
-  ngOnInit(): void {
-    this.eventService.getAllCountries().subscribe({
-      next: (data: string[]) => {
-        this.countrySuggestions = data;
-      },
-      error: (err) => {
-        console.error("Error loading countries:", err);
-      },
-    });
-  }
 
   /**
    * Clears the field's current value when it receives focus

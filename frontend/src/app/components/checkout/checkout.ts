@@ -15,6 +15,7 @@ import {userDataDto, UserUpdateDto} from "../../dtos/applicationUser";
 import {ApplicationuserService} from "../../services/applicationuser.service";
 import {HttpClient} from "@angular/common/http";
 import {AuthService} from "../../services/auth.service";
+import { Globals } from "src/app/global/globals";
 
 @Component({
     selector: 'app-checkout',
@@ -67,7 +68,7 @@ export class Checkout implements OnInit {
 
     isDropdownVisible = false;
     isCountryValid = true;
-    countries: String[] = [];
+    countries: String[] = this.globals.validCountries;
     filteredCountries = [...this.countries];
 
   /**
@@ -166,7 +167,8 @@ export class Checkout implements OnInit {
     public notification: ToastrService,
     private location: Location,
     private toastr: ToastrService,
-    private http: HttpClient
+    private http: HttpClient,
+    private globals: Globals
   ) {
   }
 
@@ -196,8 +198,6 @@ export class Checkout implements OnInit {
     this.loadCards()
 
     this.loadUser()
-
-    this.getCountries();
 
     this.route.queryParams.subscribe({
       next: params => {
@@ -737,14 +737,6 @@ export class Checkout implements OnInit {
                 console.error('Error loading user data', error);
                 this.router.navigate(['/']);
             }
-        });
-    }
-
-
-
-    getCountries(): void {
-        this.http.get('https://restcountries.com/v3.1/all').subscribe((data: any) => {
-            this.countries = data.map((country: any) => country.name.common);
         });
     }
 

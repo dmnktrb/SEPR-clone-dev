@@ -7,6 +7,7 @@ import {AuthRequest} from '../../dtos/auth-request';
 import { HttpClient } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
 import { errorFormatterService } from 'src/app/services/errorFormatterService';
+import { Globals } from 'src/app/global/globals';
 
 
 @Component({
@@ -53,7 +54,7 @@ export class RegisterComponent implements OnInit {
   /**
    * List of countries for registration.
    */
-  countries: string[] = [];
+  countries: string[] = this.globals.validCountries;
 
   /**
    * Filtered list of countries based on user input.
@@ -83,7 +84,8 @@ export class RegisterComponent implements OnInit {
     private router: Router,
     private http: HttpClient,
     private notification: ToastrService,
-    private errorFormatter: errorFormatterService) {}
+    private errorFormatter: errorFormatterService,
+    private globals: Globals) {}
 
   /**
    * Lifecycle hook, runs upon initialization.
@@ -93,16 +95,6 @@ export class RegisterComponent implements OnInit {
     if (this.service.isLoggedIn()) {
       this.router.navigate(['/']);
     }
-    this.getCountries();
-  }
-
-  /**
-   * Fetches a list of countries and extracts their common names.
-   */
-  getCountries(): void {
-    this.http.get('https://restcountries.com/v3.1/all').subscribe((data: any) => {
-      this.countries = data.map((country: any) => country.name.common);
-    });
   }
 
   /**
