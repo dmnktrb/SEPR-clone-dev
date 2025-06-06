@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseMixedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
@@ -54,4 +55,12 @@ public interface MerchProductService {
      * @throws ValidationException if validation fails
      */
     void buyMerchProductWithLoyaltyPoints(PurchaseMerchandiseWithLoyaltyPointsDto purchaseMerchandiseWithLoyaltyPointsDto) throws ValidationException;
+
+    /**
+     * Buy all possible merchProducts with loyalty points and all others with a payment card.
+     *
+     * @param purchaseMerchandiseMixedDto the merchProducts + payment details
+     * @throws ValidationException if validation fails
+     */
+    void buyMerchProductsWithLoyaltyPointsAndPaymentCard(PurchaseMerchandiseMixedDto purchaseMerchandiseMixedDto) throws ValidationException;
 }

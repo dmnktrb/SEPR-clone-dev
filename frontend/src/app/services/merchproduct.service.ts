@@ -2,7 +2,12 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
-import {MerchInfoDto, MerchProductDetailDto} from "../dtos/merchProduct";
+import {
+  MerchInfoDto,
+  MerchProductDetailDto,
+  PurchaseMerchandiseDto, PurchaseMerchandiseMixedDto,
+  PurchaseMerchandiseWithLoyaltyPointsDto
+} from "../dtos/merchProduct";
 
 @Injectable({
   providedIn: 'root'
@@ -77,4 +82,25 @@ export class MerchProductService {
       responseType: 'blob',
     });
   }
+
+  /**
+   * Sends a request to buy a merch product using a payment card.
+   * @returns Observable<void>
+   */
+  buyWithPaymentCard(dto: PurchaseMerchandiseDto): Observable<void> {
+    return this.httpClient.post<void>(`${this.merchProductBaseUri}/buy/card`, dto);
+  }
+
+  /**
+   * Sends a request to buy a merch product using loyalty points.
+   * @param dto - PurchaseMerchandiseWithLoyaltyPointsDto containing order details and loyalty points
+   */
+  buyWithLoyaltyPoints(dto: PurchaseMerchandiseWithLoyaltyPointsDto): Observable<void> {
+    return this.httpClient.post<void>(`${this.merchProductBaseUri}/buy/points`, dto);
+  }
+
+    buyWithLoyaltyPointsAndPaymentCard(dto: PurchaseMerchandiseMixedDto) {
+      return this.httpClient.post<void>(`${this.merchProductBaseUri}/buy/mixed`, dto);
+    }
 }
+

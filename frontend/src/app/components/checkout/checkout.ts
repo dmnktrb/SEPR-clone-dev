@@ -14,12 +14,19 @@ import { ActivatedRoute } from "@angular/router";
 import {userDataDto, UserUpdateDto} from "../../dtos/applicationUser";
 import {ApplicationuserService} from "../../services/applicationuser.service";
 import {HttpClient} from "@angular/common/http";
+import {
+    MinimalMerchInfoWithPictureDto,
+    PurchaseMerchandiseDto, PurchaseMerchandiseMixedDto,
+    PurchaseMerchandiseWithLoyaltyPointsDto
+} from "../../dtos/merchProduct";
+import {MerchProductService} from "../../services/merchproduct.service";
 import {AuthService} from "../../services/auth.service";
 import { Globals } from "src/app/global/globals";
 
 @Component({
     selector: 'app-checkout',
     templateUrl: './checkout.html',
+    standalone: true,
     imports: [
         FormsModule,
         NgForOf,
@@ -52,9 +59,9 @@ export class Checkout implements OnInit {
    */
   name: string = "";
     /**
-     *
+     * All Merch Articles in the cart
      */
-
+    merchArticles: MinimalMerchInfoWithPictureDto[] = [];
 
     user = {
         firstName: '',
@@ -116,10 +123,18 @@ export class Checkout implements OnInit {
    */
   isCardFlipped = false;
 
-  /**
-   * Total price of cart
-   */
-  price: number = 0;
+    /**
+     * A boolean that shows if there are merch products in the cart
+     */
+    isMerch: boolean = false;
+
+
+
+    /**
+     * Total price of cart
+     */
+    price: number = 0;
+
 
   /**
    * Flag to show if the modal is open, used to make sure that no elements are visible through the blur.
@@ -130,6 +145,12 @@ export class Checkout implements OnInit {
    * Flag to indicate if a new card is currently being added.
    */
   isInAddCreditCard = false;
+
+  /**
+   * Flag than indicates which merch articles are in the cart
+   */
+  merchProductMode = "onlyReward"
+
 
   /**
    * Flag to indicate if the user is in the process of buying tickets right now.
@@ -155,6 +176,7 @@ export class Checkout implements OnInit {
    * @param route ActivatedRoute used to pass route parameters into checkout.
    * @param location Location used to navigate back to previous page.
    * @param toastr ToastrService to display error and success messages.
+   * @param merchProductService the service used for operations to merch products
    */
   constructor(
     public router: Router,
@@ -168,16 +190,28 @@ export class Checkout implements OnInit {
     private location: Location,
     private toastr: ToastrService,
     private http: HttpClient,
+    private merchProductService: MerchProductService,
     private globals: Globals
   ) {
   }
 
-  /**
-   * ngOnInit Method runs when the page is first opened.
-   * Starts the timer for checkout.
-   * Checks if tickets are already reserved and displays selected tickets with correct price.
-   */
-  ngOnInit() {
+    /**
+     * ngOnInit Method runs when the page is first opened.
+     * Starts the timer for checkout.
+     * Checks if tickets are already reserved and displays selected tickets with correct price.
+     */
+    ngOnInit() {
+        const isMerchString = sessionStorage.getItem("isMerch");
+        const isMerch = isMerchString === 'true';
+
+        if (isMerch) {
+            this.loadMerch();
+            this.loadCards();
+            this.loadUser();
+            this.isMerch = true;
+            return;
+        }
+
 
     const raw = sessionStorage.getItem('tickets');
     console.log(raw)
@@ -719,8 +753,10 @@ export class Checkout implements OnInit {
     this.location.back();
   }
 
-
-    private loadUser() {
+    /**
+     * Method that loads in this users data
+     */
+  private loadUser() {
         this.authService.getUserProfile().subscribe({
             next: (data: userDataDto) => {
                 console.log('Received user data:', data);
@@ -747,7 +783,17 @@ export class Checkout implements OnInit {
         );
         this.isDropdownVisible = this.filteredCountries.length > 0;
     }
-
+/**
+     * Method that searches for a specific country
+     *
+     * @param event th event that triggers the search
+     *
+ */
+    /**
+     * Sets a country name as this users country
+     *
+     * @param country the country to be set
+     */
     selectCountry(country: string): void {
         this.user.country = country;
         this.filteredCountries = [];
@@ -755,10 +801,16 @@ export class Checkout implements OnInit {
         this.isCountryValid = true;
     }
 
+    /**
+     * Validates existance of the slected country
+     */
     validateCountry(): void {
         this.isCountryValid = this.countries.includes(this.user.country);
     }
 
+    /**
+     * helper function for selection
+     */
     onCountryBlur() {
         setTimeout(() => {
             this.isDropdownVisible = false;
@@ -766,6 +818,10 @@ export class Checkout implements OnInit {
         }, 150);
     }
 
+    /**
+     * Method that checks if user data is complete
+     *
+     */
     isUserDataComplete(): boolean {
         const requiredFields = [
             this.user.firstName,
@@ -784,4 +840,240 @@ export class Checkout implements OnInit {
         );
     }
 
+    /**
+     * Loads all merch articles in the local storage in the cart
+     */
+    loadMerch() {
+        const raw = sessionStorage.getItem('merch');
+        console.log(raw)
+        this.merchArticles = raw ? JSON.parse(raw) : [];
+        this.calculateMerchPrice();
+        this.checkLoyaltyPointAvailable()
+    }
+
+    /**
+     * Calculates the price of the merch cart
+     */
+    calculateMerchPrice() {
+        this.merchArticles.forEach((article: MinimalMerchInfoWithPictureDto) => {
+            this.price += article.price
+        })
+    }
+
+    /**
+     * deletes a merch prdouct out of the cart
+     *
+     * @param article the product to be deleted
+     */
+    async deleteMerchProduct(article: MinimalMerchInfoWithPictureDto) {
+        const confirmed = await this.modalService.confirm({
+            message:
+                'Do you really want to delete this article? There will be no more chance to reverse your decision',
+            title: 'Please Confirm',
+            confirmText: 'Delete',
+            cancelText: 'Cancel',
+            confirmColor: 'bg-blue-600 hover:bg-blue-700'
+        });
+
+        if (!confirmed) {
+            this.toastr.info('Article deletion cancelled');
+            return;
+        }
+
+        const originalLength = this.merchArticles.length;
+        this.merchArticles = this.merchArticles.filter(t => {
+            return t.merchId !== article.merchId;
+        });
+
+        sessionStorage.setItem('merch', JSON.stringify(this.merchArticles));
+
+        this.price = 0;
+        this.calculateMerchPrice();
+        this.checkLoyaltyPointAvailable()
+
+        if (this.merchArticles.length <= 0) {
+            sessionStorage.removeItem('merch');
+            this.router.navigate(['/']);
+        }
+
+        this.toastr.success('Article removed from cart');
+    }
+
+    /**
+     * Method used to buy merch products
+     */
+    onBuyMerchArticles() {
+        console.log(this.user)
+        if (!this.selectedCardId) {
+            this.toastr.error('Please choose a card first');
+            return;
+        }
+
+        if (!this.isUserDataComplete()) {
+            this.toastr.error('Please fill out the billing adress');
+            return;
+        }
+
+        this.isBuying = true;
+
+        this.paymentCardService.getCard(this.selectedCardId).subscribe({
+            next: (card) => {
+                console.log(card);
+                const merchIdForPayment = this.merchArticles.map(merch => merch.merchId);
+                console.log(merchIdForPayment);
+                const purchaseMerchandiseDto: PurchaseMerchandiseDto = {
+                    idList: merchIdForPayment,
+                    paymentCardForPaymentDto: card,
+                    saveCard: false,
+                    street: this.user.street,
+                    city: this.user.city,
+                    firstname: this.user.firstName,
+                    lastname: this.user.lastName,
+                    houseNr: this.user.houseNr,
+                    zipCode: this.user.zipCode,
+                    country: this.user.country
+                };
+                this.merchProductService.buyWithPaymentCard(purchaseMerchandiseDto).subscribe({
+                    next: (response) => {
+                        setTimeout(() => {
+                            sessionStorage.removeItem('merch');
+                            this.activeTab = "paymentSuccessMerch";
+                            this.isBuying = false;
+                        }, 1000);
+                    },
+                    error: (err) => {
+                        if (err.error?.message) {
+                            this.notification.error(err.error.message, "Payment failed");
+                        } else {
+                            this.notification.error("Payment failed. Please try again.", "Error");
+                        }
+                        this.isBuying = false;
+                    }
+                });
+            },
+            error: (err) => {
+                console.error("Failed to retrieve payment card:", err);
+                this.toastr.error('Failed to retrieve payment card');
+                this.isBuying = false;
+            }
+        });
+    }
+
+    /**
+     * Method used to buy merch products with loyalty points
+     */
+    onBuyMerchArticlesWithLoyaltyPoints() {
+        const merchIdForPayment = this.merchArticles.map(merch => merch.merchId);
+        console.log(merchIdForPayment);
+        const PurchaseMerchandiseWithLoyaltyPointsDto: PurchaseMerchandiseWithLoyaltyPointsDto = {
+            idList: merchIdForPayment,
+            street: this.user.street,
+            city: this.user.city,
+            firstname: this.user.firstName,
+            lastname: this.user.lastName,
+            houseNr: this.user.houseNr,
+            zipCode: this.user.zipCode,
+            country: this.user.country
+        };
+        this.merchProductService.buyWithLoyaltyPoints(PurchaseMerchandiseWithLoyaltyPointsDto).subscribe({
+            next: (response) => {
+                setTimeout(() => {
+                    sessionStorage.removeItem('merch');
+                    this.activeTab = "paymentSuccessMerch";
+                    this.isBuying = false;
+                }, 1000);
+            },
+            error: (err) => {
+                if (err.error?.message) {
+                    this.notification.error(err.error.message, "Payment failed");
+                } else {
+                    this.notification.error("Payment failed. Please try again.", "Error");
+                }
+                this.isBuying = false;
+            }
+        })
+    }
+
+    /**
+     * Method that buys all possible merch products with loyalty points and the rest with card
+     */
+    onBuyMerchArticlesMixed() {
+        console.log(this.user)
+        if (!this.selectedCardId) {
+            this.toastr.error('Please choose a card first');
+            return;
+        }
+
+        if (!this.isUserDataComplete()) {
+            this.toastr.error('Please fill out the billing adress');
+            return;
+        }
+
+        this.isBuying = true;
+
+        this.paymentCardService.getCard(this.selectedCardId).subscribe({
+            next: (card) => {
+                const merchForLoyaltyPoints = this.merchArticles.filter(merch => merch.isReward);
+                const merchForPayment = this.merchArticles.filter(merch => !merch.isReward);
+                const merchIdForPayment = merchForPayment.map(merch => merch.merchId);
+                const merchIdForLoyaltyPoints = merchForLoyaltyPoints.map(merch => merch.merchId);
+                console.log(merchIdForPayment);
+                const purchaseMerchandiseMixedDto: PurchaseMerchandiseMixedDto = {
+                    idListCard: merchIdForPayment,
+                    paymentCardForPaymentDto: card,
+                    saveCard: false,
+                    street: this.user.street,
+                    idListPoints: merchIdForLoyaltyPoints,
+                    city: this.user.city,
+                    firstname: this.user.firstName,
+                    lastname: this.user.lastName,
+                    houseNr: this.user.houseNr,
+                    zipCode: this.user.zipCode,
+                    country: this.user.country
+                };
+                this.merchProductService.buyWithLoyaltyPointsAndPaymentCard(purchaseMerchandiseMixedDto).subscribe({
+                    next: (response) => {
+                        setTimeout(() => {
+                            sessionStorage.removeItem('merch');
+                            this.activeTab = "paymentSuccessMerch";
+                            this.isBuying = false;
+                        }, 1000);
+                    },
+                    error: (err) => {
+                        if (err.error?.message) {
+                            this.notification.error(err.error.message, "Payment failed");
+                        } else {
+                            this.notification.error("Payment failed. Please try again.", "Error");
+                        }
+                        this.isBuying = false;
+                    }
+                });
+            },
+            error: (err) => {
+                if (err.error?.message) {
+                    this.notification.error(err.error.message, "Failed to retrieve payment card:");
+                } else {
+                    this.notification.error("Failed to retrieve payment card:.", "Error");
+                }
+                this.isBuying = false;
+            }
+        });
+    }
+
+    /**
+     * Method that checks which kind of merch articles are in the cart
+     */
+    checkLoyaltyPointAvailable() {
+        const boolList = this.merchArticles.map(merch => merch.isReward);
+        console.log(boolList)
+        if (boolList.includes(false)){
+            this.merchProductMode = "hasRewards"
+            if (!boolList.includes(true)){
+                this.merchProductMode = "noRewards"
+            }
+        } else {
+            this.merchProductMode = "onlyRewards"
+        }
+        console.log(this.merchProductMode);
+    }
 }

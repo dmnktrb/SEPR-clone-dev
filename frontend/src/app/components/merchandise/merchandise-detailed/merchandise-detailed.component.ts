@@ -256,4 +256,24 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
       image.style.transformOrigin = "center center";
     });
   }
+
+  onAddToCart() {
+    console.log("called")
+
+    const toAdd = {
+      merchId: this.merchandiseId,
+      price: this.merchProduct.price,
+      name: this.merchProduct.name,
+      artistName: this.merchProduct.artistName,
+      imageUrl: this.imageUrls.pop(),
+      isReward: this.merchProduct.isReward,
+    };
+
+    const currentMerch = JSON.parse(sessionStorage.getItem('merch')) ?? [];
+    currentMerch.push(toAdd);
+    sessionStorage.setItem('merch', JSON.stringify(currentMerch));
+
+    console.log(toAdd)
+  }
+
 }
