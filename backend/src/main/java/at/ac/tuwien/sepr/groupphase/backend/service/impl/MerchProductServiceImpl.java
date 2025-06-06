@@ -67,7 +67,7 @@ public class MerchProductServiceImpl implements MerchProductService {
         LOGGER.info("getMerchProductsByFilters{}", dto);
         merchProductValidator.validateForFilter(dto);
 
-        Integer userPoints = 0;
+        Integer userPoints = 0; // thus, if anonymus user, he has 0 points and any comparison with "only affordable with loyalty points" will return nothing
         if (userEmail != null) {
             var user = applicationUserRepository.findUserByEmail(userEmail);
             if (user != null && dto.isReward()) { //when user has enabled "show me awards i can afford"
