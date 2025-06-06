@@ -323,7 +323,7 @@ public class MerchServiceIntegrationTest {
 
     @Test
     @WithMockUser(value = "test@email.com")
-    public void buyMerchProductWithLoyaltyPoints_withValidDto_createsNewOrder() throws ValidationException {
+    public void buyMerchProductWithLoyaltyPoints_withValidDto_createsNewOrder() throws ValidationException, MessagingException {
 
         PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
             List.of(merchProductRepository.findAll().getFirst().getId()),

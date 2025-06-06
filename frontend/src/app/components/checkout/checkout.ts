@@ -1,6 +1,6 @@
 import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import {FormControl, FormGroup, FormsModule, NgForm, ReactiveFormsModule} from "@angular/forms";
+import { FormsModule, ReactiveFormsModule} from "@angular/forms";
 import { DatePipe, NgClass, NgForOf, NgIf } from "@angular/common";
 import { Router } from "@angular/router";
 import { PaymentCardForPaymentDto, SavedPaymentCardForDisplay } from "../../dtos/paymentCard";
@@ -17,7 +17,7 @@ import { ModalService } from '../../services/modal.service';
 import { ToastrService } from "ngx-toastr";
 import { Location } from "@angular/common";
 import { ActivatedRoute } from "@angular/router";
-import {userDataDto, UserUpdateDto} from "../../dtos/applicationUser";
+import {userDataDto} from "../../dtos/applicationUser";
 import {ApplicationuserService} from "../../services/applicationuser.service";
 import {HttpClient} from "@angular/common/http";
 import {
@@ -29,7 +29,6 @@ import {MerchProductService} from "../../services/merchproduct.service";
 import {AuthService} from "../../services/auth.service";
 import { Globals } from "src/app/global/globals";
 import {firstValueFrom, forkJoin} from "rxjs";
-import next from "ajv/dist/vocabularies/next";
 import {PdfGeneratorService} from "../../services/pdfGenerator.service";
 import jsPDF from "jspdf";
 

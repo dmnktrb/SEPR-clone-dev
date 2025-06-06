@@ -7,8 +7,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseMixedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleMerchProductDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
@@ -86,12 +84,11 @@ public class MerchProductServiceImpl implements MerchProductService {
         Integer userPoints = 0; // thus, if anonymus user, he has 0 points and any comparison with "only affordable with loyalty points" will return nothing
         if (userEmail != null) {
             var user = applicationUserRepository.findUserByEmail(userEmail);
-            if (user != null && dto.isReward()) { //when user has enabled "show me awards i can afford"
+            if (user != null && dto.isReward()) {
                 userPoints = user.getLoyaltyPoints();
             }
         }
 
-        // Handle null category
         MerchCategory category = null;
         if (dto.category() != null) {
             category = MerchCategory.valueOf(dto.category());
@@ -101,7 +98,7 @@ public class MerchProductServiceImpl implements MerchProductService {
             dto.artistName(),
             dto.maxPrice(),
             category,
-            Long.valueOf(userPoints) * 10, // User points as cents (1pt = 10L)
+            Long.valueOf(userPoints) * 10,
             dto.isReward()
         );
 

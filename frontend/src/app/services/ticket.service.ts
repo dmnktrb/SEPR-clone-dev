@@ -2,13 +2,6 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
-import { ReserveTicketDto } from "../dtos/ticketDto";
-import {
-  detailedTicketDto,
-  PurchaseTicketDto,
-  PurchaseTicketResponseDto,
-  ticketDto,
-} from "../dtos/ticketDto";
 import {ReserveTicketDto} from "../dtos/ticketDto";
 import {detailedTicketDto, PurchaseTicketDto, PurchaseTicketResponseDto, ticketDto} from "../dtos/ticketDto";
 import jsPDF from "jspdf";

@@ -16,6 +16,8 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.MerchProductRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.EmailServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.MerchProductServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
@@ -75,6 +77,9 @@ class MerchServiceUnitTest {
 
     @Mock
     private OrderRepository orderRepository;
+
+    @Mock
+    private EmailServiceImpl emailService;
 
     @InjectMocks
     private MerchProductServiceImpl merchProductService;
@@ -306,7 +311,7 @@ class MerchServiceUnitTest {
     }
 
     @Test
-    void BuyMerchProductsWithLoyaltyPoints_shouldSucceed_whenInputIsValid() throws ValidationException {
+    void BuyMerchProductsWithLoyaltyPoints_shouldSucceed_whenInputIsValid() throws ValidationException, MessagingException {
         PurchaseMerchandiseWithLoyaltyPointsDto dto = new PurchaseMerchandiseWithLoyaltyPointsDto(
             List.of(1L),
             "Street 1",
@@ -344,13 +349,98 @@ class MerchServiceUnitTest {
         when(applicationUserRepository.findUserByEmail("test@example.com"))
             .thenReturn(mockUser);
 
-
         when(orderRepository.save(Mockito.any(Order.class)))
             .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Mock the email service to avoid NullPointerException
+        Mockito.doNothing().when(emailService)
+            .sendPurchaseEmailForMerchandiseAsHtml(
+                Mockito.anyString(),
+                Mockito.anyString(),
+                Mockito.anyString(),
+                Mockito.anyList()
+            );
 
         merchProductService.buyMerchProductWithLoyaltyPoints(dto);
 
         Mockito.verify(orderRepository).save(Mockito.any(Order.class));
+        Mockito.verify(emailService).sendPurchaseEmailForMerchandiseAsHtml(
+            Mockito.anyString(),
+            Mockito.anyString(),
+            Mockito.anyString(),
+            Mockito.anyList()
+        );
+
+        assertEquals(1, mockMerchProduct.getOrders().size());
+    }
+
+    @Test
+    void buyMerchProductWithPaymentCard_shouldSucceed_whenInputIsValid() throws ValidationException, MessagingException {
+        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
+            "John Doe",
+            1234567812345670L,
+            123L,
+            LocalDate.now().plusMonths(1)
+        );
+
+        PurchaseMerchandiseDto dto = new PurchaseMerchandiseDto(
+            List.of(1L),
+            validCard,
+            false,
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        when(merchProductValidator.validatePurchaseMerchandiseDto(dto))
+            .thenReturn(true);
+
+        when(merchProductRepository.findAllById(dto.idList()))
+            .thenReturn(List.of(mockMerchProduct));
+
+        org.springframework.security.core.Authentication auth = mock(org.springframework.security.core.Authentication.class);
+        when(auth.getName()).thenReturn("test@example.com");
+        SecurityContext securityContext = mock(SecurityContext.class);
+        when(securityContext.getAuthentication()).thenReturn(auth);
+        SecurityContextHolder.setContext(securityContext);
+
+        ApplicationUser mockUser = new ApplicationUser();
+        mockUser.setEmail("test@example.com");
+        mockUser.setCity(dto.city());
+        mockUser.setCountry(dto.country());
+        mockUser.setFirstName(dto.firstname());
+        mockUser.setLastName(dto.lastname());
+        mockUser.setHouseNr(dto.houseNr());
+        mockUser.setStreet(dto.street());
+        mockUser.setZipCode(dto.zipCode());
+
+        when(applicationUserRepository.findUserByEmail("test@example.com"))
+            .thenReturn(mockUser);
+
+        when(orderRepository.save(Mockito.any(Order.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Mockito.doNothing().when(emailService)
+            .sendPurchaseEmailForMerchandiseAsHtml(
+                Mockito.anyString(),
+                Mockito.anyString(),
+                Mockito.anyString(),
+                Mockito.anyList()
+            );
+
+        merchProductService.buyMerchProductWithPaymentCard(dto);
+
+        Mockito.verify(orderRepository).save(Mockito.any(Order.class));
+        Mockito.verify(emailService).sendPurchaseEmailForMerchandiseAsHtml(
+            Mockito.anyString(),
+            Mockito.anyString(),
+            Mockito.anyString(),
+            Mockito.anyList()
+        );
 
         assertEquals(1, mockMerchProduct.getOrders().size());
     }
@@ -557,64 +647,6 @@ class MerchServiceUnitTest {
         assertThrows(UsernameNotFoundException.class, () ->
             merchProductService.buyMerchProductWithPaymentCard(dto)
         );
-    }
-
-    @Test
-    void buyMerchProductWithPaymentCard_shouldSucceed_whenInputIsValid() throws ValidationException, MessagingException {
-        PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
-            "John Doe",
-            1234567812345670L,
-            123L,
-            LocalDate.now().plusMonths(1)
-        );
-
-        PurchaseMerchandiseDto dto = new PurchaseMerchandiseDto(
-            List.of(1L),
-            validCard,
-            false,
-            "Street 1",
-            "City",
-            "Country",
-            "John",
-            "Doe",
-            "12A",
-            1010
-        );
-
-        when(merchProductValidator.validatePurchaseMerchandiseDto(dto))
-            .thenReturn(true);
-
-        when(merchProductRepository.findAllById(dto.idList()))
-            .thenReturn(List.of(mockMerchProduct));
-
-        org.springframework.security.core.Authentication auth = mock(org.springframework.security.core.Authentication.class);
-        when(auth.getName()).thenReturn("test@example.com");
-        SecurityContext securityContext = mock(SecurityContext.class);
-        when(securityContext.getAuthentication()).thenReturn(auth);
-        SecurityContextHolder.setContext(securityContext);
-
-        ApplicationUser mockUser = new ApplicationUser();
-        mockUser.setEmail("test@example.com");
-        mockUser.setCity(dto.city());
-        mockUser.setCountry(dto.country());
-        mockUser.setFirstName(dto.firstname());
-        mockUser.setLastName(dto.lastname());
-        mockUser.setHouseNr(dto.houseNr());
-        mockUser.setStreet(dto.street());
-        mockUser.setZipCode(dto.zipCode());
-
-        when(applicationUserRepository.findUserByEmail("test@example.com"))
-            .thenReturn(mockUser);
-
-
-        when(orderRepository.save(Mockito.any(Order.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
-
-        merchProductService.buyMerchProductWithPaymentCard(dto);
-
-        Mockito.verify(orderRepository).save(Mockito.any(Order.class));
-
-        assertEquals(1, mockMerchProduct.getOrders().size());
     }
 
     @Test

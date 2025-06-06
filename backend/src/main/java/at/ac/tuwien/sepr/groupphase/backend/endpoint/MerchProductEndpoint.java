@@ -1,19 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyMerchandiseDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
-
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseMixedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
-
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
@@ -181,15 +177,15 @@ public class MerchProductEndpoint {
         @ApiResponse(
             responseCode = "200",
             description = "Order succesfully created"
-        ),
+            ),
         @ApiResponse(
             responseCode = "404",
             description = "User that made order is not found or merchProducts in the order are not found"
-        ),
+            ),
         @ApiResponse(
             responseCode = "400",
             description = "Validation has failed"
-        )
+            )
     })
     public void buyMerchProductWithLoyaltyPoints(@RequestBody PurchaseMerchandiseWithLoyaltyPointsDto purchaseMerchandiseWithLoyaltyPointsDto) {
         LOGGER.info("POST /api/v1/merch/buy/points", purchaseMerchandiseWithLoyaltyPointsDto);
@@ -203,6 +199,8 @@ public class MerchProductEndpoint {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.BAD_REQUEST;
             throw new ResponseStatusException(status, e.getMessage(), e);
+        } catch (MessagingException e) {
+            throw new RuntimeException(e);
         }
     }
 

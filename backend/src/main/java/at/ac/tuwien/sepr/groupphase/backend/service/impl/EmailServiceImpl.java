@@ -218,7 +218,7 @@ public class EmailServiceImpl implements EmailService {
         message.setRecipients(Message.RecipientType.TO, to);
         message.setSubject(subject);
 
-        long totalPrice = tickets.stream().mapToLong(Ticket::getPrice).sum()/100;
+        long totalPrice = tickets.stream().mapToLong(Ticket::getPrice).sum() / 100;
 
         StringBuilder ticketDetailsHtml = new StringBuilder();
         for (Ticket ticket : tickets) {
@@ -479,7 +479,7 @@ public class EmailServiceImpl implements EmailService {
         helper.setTo(to);
         helper.setSubject(subject);
 
-        long totalPrice = tickets.stream().mapToLong(Ticket::getPrice).sum()/100;
+        long totalPrice = tickets.stream().mapToLong(Ticket::getPrice).sum() / 100;
 
         StringBuilder ticketDetailsHtml = new StringBuilder();
         for (int i = 0; i < tickets.size(); i++) {
@@ -798,7 +798,7 @@ public class EmailServiceImpl implements EmailService {
 
             long totalPrice = merch.stream()
                 .mapToLong(MerchProduct::getPrice)
-                .sum()/100;
+                .sum() / 100;
 
             StringBuilder htmlContent = new StringBuilder();
             htmlContent.append("""
