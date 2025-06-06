@@ -181,15 +181,15 @@ public class MerchProductEndpoint {
         @ApiResponse(
             responseCode = "200",
             description = "Order succesfully created"
-            ),
+        ),
         @ApiResponse(
             responseCode = "404",
             description = "User that made order is not found or merchProducts in the order are not found"
-            ),
+        ),
         @ApiResponse(
             responseCode = "400",
             description = "Validation has failed"
-            )
+        )
     })
     public void buyMerchProductWithLoyaltyPoints(@RequestBody PurchaseMerchandiseWithLoyaltyPointsDto purchaseMerchandiseWithLoyaltyPointsDto) {
         LOGGER.info("POST /api/v1/merch/buy/points", purchaseMerchandiseWithLoyaltyPointsDto);
@@ -205,6 +205,7 @@ public class MerchProductEndpoint {
             throw new ResponseStatusException(status, e.getMessage(), e);
         }
     }
+
 
     @PermitAll
     @GetMapping(value = "/{id}/image")

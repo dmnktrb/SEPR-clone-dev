@@ -191,6 +191,7 @@ public class MerchProductServiceImpl implements MerchProductService {
 
                 merch.setItemsLeft(merch.getItemsLeft() - 1);
             }
+            this.emailService.sendPurchaseEmailForMerchandiseAsHtml(email, "Merch Purchase Confirmed", user.getFirstName() + " " + user.getLastName(), merchList);
         }
     }
 

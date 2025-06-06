@@ -22,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Base64;
@@ -217,7 +218,7 @@ public class EmailServiceImpl implements EmailService {
         message.setRecipients(Message.RecipientType.TO, to);
         message.setSubject(subject);
 
-        long totalPrice = tickets.stream().mapToLong(Ticket::getPrice).sum();
+        long totalPrice = tickets.stream().mapToLong(Ticket::getPrice).sum()/100;
 
         StringBuilder ticketDetailsHtml = new StringBuilder();
         for (Ticket ticket : tickets) {
@@ -478,7 +479,7 @@ public class EmailServiceImpl implements EmailService {
         helper.setTo(to);
         helper.setSubject(subject);
 
-        long totalPrice = tickets.stream().mapToLong(Ticket::getPrice).sum();
+        long totalPrice = tickets.stream().mapToLong(Ticket::getPrice).sum()/100;
 
         StringBuilder ticketDetailsHtml = new StringBuilder();
         for (int i = 0; i < tickets.size(); i++) {
@@ -797,7 +798,7 @@ public class EmailServiceImpl implements EmailService {
 
             long totalPrice = merch.stream()
                 .mapToLong(MerchProduct::getPrice)
-                .sum();
+                .sum()/100;
 
             StringBuilder htmlContent = new StringBuilder();
             htmlContent.append("""
