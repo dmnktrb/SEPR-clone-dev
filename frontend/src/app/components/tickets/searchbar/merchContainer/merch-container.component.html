@@ -2,9 +2,9 @@
     <div class="ticket-grid">
         <div *ngFor="let merchOrder of myMerchandiseContainer" class="ticket-card">
             <div class="event-header">
-                <h2 class="event-title">Order #{{ merchOrder.orderId }}</h2>
-                <h1 class="performance-date">
-                    Order: {{ merchOrder.orderDate | date:'dd MMM HH:mm' }}
+
+                <h1 class="event-title">
+                    Order-Date: {{ merchOrder.orderDate | date:'dd MMM HH:mm' }}
                 </h1>
             </div>
 
