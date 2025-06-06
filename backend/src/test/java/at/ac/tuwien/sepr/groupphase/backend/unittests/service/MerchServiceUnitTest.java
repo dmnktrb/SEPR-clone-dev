@@ -3,7 +3,9 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseMixedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
@@ -20,7 +22,6 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.MerchProductValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
-import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,12 +34,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -611,6 +614,459 @@ class MerchServiceUnitTest {
 
         assertEquals(1, mockMerchProduct.getOrders().size());
     }
+
+    @Test
+    void getMerchProductsByFilters_withAllFilters_returnsFilteredProducts() throws ValidationException {
+
+        Artist artist1 = new Artist();
+        artist1.setArtistName("Test Artist 1");
+        Artist artist2 = new Artist();
+        artist2.setArtistName("Test Artist 2");
+
+        MerchProduct merch1 = MerchProduct.MerchProductBuilder.aMerchProduct()
+            .withId(1L)
+            .withArtist(artist1)
+            .withPrice(500L)
+            .withCategory(MerchCategory.CLOTHING)
+            .withReward(true)
+            .build();
+
+        MerchProduct merch2 = MerchProduct.MerchProductBuilder.aMerchProduct()
+            .withId(2L)
+            .withArtist(artist2)
+            .withPrice(1000L)
+            .withCategory(MerchCategory.ACCESSOIRE)
+            .withReward(false)
+            .build();
+
+
+        SearchForMerchDto dto = new SearchForMerchDto(
+            "Test Artist 1",  // artistName
+            800L,             // maxPrice
+            "CLOTHING",      // category
+            true              // isReward
+        );
+
+
+        MerchInfoDto expectedDto = new MerchInfoDto(1L, 500L, true, null, null, "Test Artist 1");
+
+
+        when(merchProductRepository.findMerchProductByFilter(
+            "Test Artist 1",
+            800L,
+            MerchCategory.CLOTHING,
+            0L,  // (not relevant for this test)
+            true  // onlyAffordableRewards
+        )).thenReturn(List.of(merch1));
+
+        when(merchProductMapper.entityToInfoDto(merch1)).thenReturn(expectedDto);
+
+
+        Stream<MerchInfoDto> result = merchProductService.getMerchProductsByFilters(dto, "user@example.com");
+        List<MerchInfoDto> resultList = result.toList();
+
+
+        assertAll(
+            () -> assertEquals(1, resultList.size()),
+            () -> assertEquals(1L, resultList.get(0).merchId()),
+            () -> assertEquals("Test Artist 1", resultList.get(0).artistName()),
+            () -> assertEquals(500L, resultList.get(0).price()),
+            () -> assertTrue(resultList.get(0).isReward())
+        );
+    }
+
+    @Test
+    void getMerchProductsByFilters_withPartialFilters_returnsMatchingProducts() throws ValidationException {
+
+        Artist artist1 = new Artist();
+        artist1.setArtistName("Test Artist");
+        Artist artist2 = new Artist();
+        artist2.setArtistName("Another Artist");
+
+        MerchProduct merch1 = MerchProduct.MerchProductBuilder.aMerchProduct()
+            .withId(1L)
+            .withArtist(artist1)
+            .withPrice(500L)
+            .withCategory(MerchCategory.CLOTHING)
+            .withReward(true)
+            .build();
+
+        MerchProduct merch2 = MerchProduct.MerchProductBuilder.aMerchProduct()
+            .withId(2L)
+            .withArtist(artist2)
+            .withPrice(300L)
+            .withCategory(MerchCategory.CLOTHING)
+            .withReward(false)
+            .build();
+
+
+        SearchForMerchDto dto = new SearchForMerchDto(
+            null,
+            null,
+            "CLOTHING",
+            false
+        );
+
+
+        MerchInfoDto expectedDto1 = new MerchInfoDto(1L, 500L, true, null, null, "Test Artist");
+        MerchInfoDto expectedDto2 = new MerchInfoDto(2L, 300L, false, null, null, "Another Artist");
+
+
+        when(merchProductRepository.findMerchProductByFilter(
+            null,
+            null,
+            MerchCategory.CLOTHING,
+            0L,   // userPoints
+            false // onlyAffordableRewards
+        )).thenReturn(List.of(merch1, merch2));
+
+        when(merchProductMapper.entityToInfoDto(merch1)).thenReturn(expectedDto1);
+        when(merchProductMapper.entityToInfoDto(merch2)).thenReturn(expectedDto2);
+
+
+        Stream<MerchInfoDto> result = merchProductService.getMerchProductsByFilters(dto, "user@example.com");
+        List<MerchInfoDto> resultList = result.toList();
+
+
+        assertAll(
+            () -> assertEquals(2, resultList.size()),
+            () -> assertTrue(resultList.stream().anyMatch(d -> d.merchId().equals(1L))),
+            () -> assertTrue(resultList.stream().anyMatch(d -> d.merchId().equals(2L)))
+        );
+    }
+
+    @Test
+    void getMerchProductsByFilters_withOnlyRewardFilter_returnsRewardProducts() throws ValidationException {
+
+        MerchProduct merch1 = MerchProduct.MerchProductBuilder.aMerchProduct()
+            .withId(1L)
+            .withPrice(500L)
+            .withReward(true)
+            .build();
+
+        MerchProduct merch2 = MerchProduct.MerchProductBuilder.aMerchProduct()
+            .withId(2L)
+            .withPrice(1000L)
+            .withReward(false)
+            .build();
+
+        SearchForMerchDto dto = new SearchForMerchDto(
+            null,
+            null,
+            null,
+            true
+        );
+
+
+        MerchInfoDto expectedDto = new MerchInfoDto(1L, 500L, true, null, null, null);
+
+
+        when(merchProductRepository.findMerchProductByFilter(
+            null,
+            null,
+            null,
+            0L,
+            true
+        )).thenReturn(List.of(merch1));
+
+        when(merchProductMapper.entityToInfoDto(merch1)).thenReturn(expectedDto);
+
+
+        Stream<MerchInfoDto> result = merchProductService.getMerchProductsByFilters(dto, "user@example.com");
+        List<MerchInfoDto> resultList = result.toList();
+
+
+        assertAll(
+            () -> assertEquals(1, resultList.size()),
+            () -> assertEquals(1L, resultList.get(0).merchId()),
+            () -> assertTrue(resultList.get(0).isReward())
+        );
+    }
+
+    @Test
+    void getMerchProductsByFilters_withUserPoints_returnsAffordableRewards() throws ValidationException {
+
+        MerchProduct merch1 = MerchProduct.MerchProductBuilder.aMerchProduct()
+            .withId(1L)
+            .withPrice(500L)  // 50 points (since 10pts = 100Cent)
+            .withReward(true)
+            .build();
+
+        MerchProduct merch2 = MerchProduct.MerchProductBuilder.aMerchProduct()
+            .withId(2L)
+            .withPrice(1500L) // 150 points - too expensive
+            .withReward(true)
+            .build();
+
+
+        SearchForMerchDto dto = new SearchForMerchDto(
+            null,
+            null,
+            null,
+            true
+        );
+
+
+        MerchInfoDto expectedDto = new MerchInfoDto(1L, 500L, true, null, null, null);
+
+
+        ApplicationUser user = new ApplicationUser();
+        user.setLoyaltyPoints(100);
+
+        when(applicationUserRepository.findUserByEmail("user@example.com"))
+            .thenReturn(user);
+
+
+        when(merchProductRepository.findMerchProductByFilter(
+            null,
+            null,
+            null,
+            1000L, // userPoints in cents (100 * 10)
+            true   // onlyAffordableRewards
+        )).thenReturn(List.of(merch1));
+
+        when(merchProductMapper.entityToInfoDto(merch1)).thenReturn(expectedDto);
+
+
+        Stream<MerchInfoDto> result = merchProductService.getMerchProductsByFilters(dto, "user@example.com");
+        List<MerchInfoDto> resultList = result.toList();
+
+    
+        assertAll(
+            () -> assertEquals(1, resultList.size()),
+            () -> assertEquals(1L, resultList.get(0).merchId()),
+            () -> assertTrue(resultList.get(0).isReward()),
+            () -> assertEquals(500L, resultList.get(0).price())
+        );
+    }
+
+    @Test
+    void buyMerchProductsWithLoyaltyPointsAndPaymentCard_shouldThrowNotFoundException_whenMerchProductsMissing() {
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(1L),
+            new PaymentCardForPaymentDto("test", 5555555555554444L, 123L, LocalDate.now().plusYears(2)),
+            true,
+            List.of(2L),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        when(merchProductRepository.findAllById(dto.idListCard())).thenReturn(List.of());
+        when(merchProductRepository.findAllById(dto.idListPoints())).thenReturn(List.of());
+
+        assertThrows(NotFoundException.class,
+            () -> merchProductService.buyMerchProductsWithLoyaltyPointsAndPaymentCard(dto));
+    }
+
+    @Test
+    void buyMerchProductsWithLoyaltyPointsAndPaymentCard_shouldThrowUsernameNotFoundException_whenUserNotFound() {
+        MerchProduct cardProduct = new MerchProduct();
+        cardProduct.setId(10L);
+        cardProduct.setPrice(500L);
+        cardProduct.setItemsLeft(3);
+        cardProduct.setReward(false);
+        cardProduct.setName("test");
+        cardProduct.setCategory(MerchCategory.CLOTHING);
+        cardProduct.setSigned(true);
+
+        MerchProduct pointsProduct = new MerchProduct();
+        pointsProduct.setId(20L);
+        pointsProduct.setPrice(300L);
+        pointsProduct.setItemsLeft(2);
+        cardProduct.setReward(true);
+        cardProduct.setName("test");
+        cardProduct.setCategory(MerchCategory.CLOTHING);
+        cardProduct.setSigned(true);
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(10L),
+            new PaymentCardForPaymentDto("test", 5555555555554444L, 123L, LocalDate.now().plusYears(2)),
+            true,
+            List.of(20L),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        when(merchProductRepository.findAllById(dto.idListCard())).thenReturn(new ArrayList<>(List.of(cardProduct)));
+        when(merchProductRepository.findAllById(dto.idListPoints())).thenReturn(new ArrayList<>(List.of(pointsProduct)));
+
+        Authentication auth = mock(Authentication.class);
+        when(auth.getName()).thenReturn("unknown@example.com");
+        SecurityContext context = mock(SecurityContext.class);
+        when(context.getAuthentication()).thenReturn(auth);
+        SecurityContextHolder.setContext(context);
+
+        when(applicationUserRepository.findUserByEmail("unknown@example.com")).thenReturn(null);
+
+        assertThrows(UsernameNotFoundException.class,
+            () -> merchProductService.buyMerchProductsWithLoyaltyPointsAndPaymentCard(dto));
+    }
+
+    @Test
+    void buyMerchProductsWithLoyaltyPointsAndPaymentCard_shouldThrowValidationException_whenUserCannotAffordWithLoyaltyPoints() {
+        MerchProduct cardProduct = new MerchProduct();
+        cardProduct.setId(10L);
+        cardProduct.setPrice(500L);
+        cardProduct.setItemsLeft(3);
+        cardProduct.setReward(false);
+        cardProduct.setName("test");
+        cardProduct.setCategory(MerchCategory.CLOTHING);
+        cardProduct.setSigned(true);
+
+        MerchProduct pointsProduct = new MerchProduct();
+        pointsProduct.setId(20L);
+        pointsProduct.setPrice(3000000000L);
+        pointsProduct.setItemsLeft(2);
+        cardProduct.setReward(true);
+        cardProduct.setName("test");
+        cardProduct.setCategory(MerchCategory.CLOTHING);
+        cardProduct.setSigned(true);
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(10L),
+            new PaymentCardForPaymentDto("test", 5555555555554444L, 123L, LocalDate.now().plusYears(2)),
+            false,
+            List.of(20L),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        when(merchProductRepository.findAllById(dto.idListCard())).thenReturn(List.of(cardProduct));
+        when(merchProductRepository.findAllById(dto.idListPoints())).thenReturn(List.of(pointsProduct));
+
+        Authentication auth = mock(Authentication.class);
+        when(auth.getName()).thenReturn("test@example.com");
+        SecurityContext context = mock(SecurityContext.class);
+        when(context.getAuthentication()).thenReturn(auth);
+        SecurityContextHolder.setContext(context);
+
+        ApplicationUser user = new ApplicationUser();
+        user.setEmail("test@example.com");
+        user.setLoyaltyPoints(0);
+        when(applicationUserRepository.findUserByEmail("test@example.com")).thenReturn(user);
+
+        assertThrows(ValidationException.class,
+            () -> merchProductService.buyMerchProductsWithLoyaltyPointsAndPaymentCard(dto));
+    }
+
+    @Test
+    void buyMerchProductsWithLoyaltyPointsAndPaymentCard_shouldThrowValidationException_whenProductSoldOut() {
+        mockMerchProduct.setItemsLeft(0);
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(mockMerchProduct.getId()),
+            new PaymentCardForPaymentDto("test", 5555555555554444L, 123L, LocalDate.now().plusYears(2)),
+            false,
+            List.of(),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        when(merchProductRepository.findAllById(dto.idListCard()))
+            .thenReturn(List.of(mockMerchProduct));
+
+        Authentication auth = mock(Authentication.class);
+        when(auth.getName()).thenReturn("test@example.com");
+        SecurityContext context = mock(SecurityContext.class);
+        when(context.getAuthentication()).thenReturn(auth);
+        SecurityContextHolder.setContext(context);
+
+        ApplicationUser user = new ApplicationUser();
+        user.setEmail("test@example.com");
+        user.setLoyaltyPoints(1000);
+        when(applicationUserRepository.findUserByEmail("test@example.com")).thenReturn(user);
+
+        when(orderRepository.save(any(Order.class)))
+            .thenAnswer(inv -> { Order o = inv.getArgument(0); o.setId(1L); return o; });
+
+        assertThrows(ValidationException.class,
+            () -> merchProductService.buyMerchProductsWithLoyaltyPointsAndPaymentCard(dto));
+
+        verify(orderRepository).deleteOrder(1L);
+    }
+
+    @Test
+    void buyMerchProductsWithLoyaltyPointsAndPaymentCard_shouldSucceed_whenInputIsValid() throws ValidationException {
+        MerchProduct cardProduct = new MerchProduct();
+        cardProduct.setId(10L);
+        cardProduct.setPrice(500L);
+        cardProduct.setItemsLeft(3);
+        cardProduct.setReward(false);
+        cardProduct.setName("test");
+        cardProduct.setCategory(MerchCategory.CLOTHING);
+        cardProduct.setSigned(true);
+
+        MerchProduct pointsProduct = new MerchProduct();
+        pointsProduct.setId(20L);
+        pointsProduct.setPrice(300L);
+        pointsProduct.setItemsLeft(2);
+        cardProduct.setReward(true);
+        cardProduct.setName("test");
+        cardProduct.setCategory(MerchCategory.CLOTHING);
+        cardProduct.setSigned(true);
+
+        PurchaseMerchandiseMixedDto dto = new PurchaseMerchandiseMixedDto(
+            List.of(cardProduct.getId()),
+            new PaymentCardForPaymentDto("test", 5555555555554444L, 123L, LocalDate.now().plusYears(2)),
+            true,
+            List.of(pointsProduct.getId()),
+            "Street 1",
+            "City",
+            "Country",
+            "John",
+            "Doe",
+            "12A",
+            1010
+        );
+
+        when(merchProductRepository.findAllById(dto.idListCard())).thenReturn(List.of(cardProduct));
+        when(merchProductRepository.findAllById(dto.idListPoints())).thenReturn(List.of(pointsProduct));
+
+        Authentication auth = mock(Authentication.class);
+        when(auth.getName()).thenReturn("test@example.com");
+        SecurityContext context = mock(SecurityContext.class);
+        when(context.getAuthentication()).thenReturn(auth);
+        SecurityContextHolder.setContext(context);
+
+        ApplicationUser user = new ApplicationUser();
+        user.setEmail("test@example.com");
+        user.setLoyaltyPoints(100);
+        when(applicationUserRepository.findUserByEmail("test@example.com")).thenReturn(user);
+
+        when(orderRepository.save(any(Order.class)))
+            .thenAnswer(inv -> { Order o = inv.getArgument(0); o.setId(99L); return o; });
+
+        merchProductService.buyMerchProductsWithLoyaltyPointsAndPaymentCard(dto);
+
+        verify(orderRepository).save(any(Order.class));
+        assertAll(
+            () -> assertEquals(1, cardProduct.getOrders().size()),
+            () -> assertEquals(1, pointsProduct.getOrders().size()),
+            () -> assertEquals(2, cardProduct.getItemsLeft()),
+            () -> assertEquals(1, pointsProduct.getItemsLeft())
+        );
+    }
+
 
 }
 

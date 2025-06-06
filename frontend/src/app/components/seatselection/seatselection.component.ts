@@ -22,11 +22,30 @@ import { Location } from "@angular/common";
   imports: [CommonModule]
 })
 export class SeatSelectionComponent implements OnInit, AfterViewInit {
+
+  /**
+   * List of seats selected.
+   */
   public selectedSeats: SeatDto[] = [];
+
+  /**
+   * Flag to indicate if the seats are being shown right now.
+   */
   showSeats: boolean = false;
+
+  /**
+   * Information about the performance selected.
+   */
   performanceInfo: PerformanceSeatingSelectionInfoDto | null = null;
+
+  /**
+   * Flag to indicate if the venue has standing tickets.
+   */
   hasStanding: boolean = true;
 
+  /**
+   * Map of prices to seat categories.
+   */
   seatPrices: { [key: string]: number } = {
     'VIP': null,
     'STANDARD': null,
@@ -34,22 +53,87 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     'STANDING': null,
   };
 
+  /**
+   * Rows of the venue saved as a number.
+   */
   rows = 0;
+
+  /**
+   * Columns of the venue saved as a number.
+   */
   cols = 0;
-  aisleCols: number[] = []; // Gänge an diesen Spalten
+
+  /**
+   * Array containing all columns of seats of the venue.
+   */
+  aisleCols: number[] = [];
+
+  /**
+   * 2D-Array of seats representing the seats.
+   */
   seats: (SeatDto | null)[][] = [];
+
+  /**
+   * Array of seats for stand-only tickets.
+   */
   standingSeats: SeatDto[] = [];
+
+  /**
+   * Set containing all seats of the performance.
+   */
   seatSet: Set<string> = new Set<string>();
+
+  /**
+   * The Id of the performance currenlty selected.
+   */
   performanceId: number = 0;
+
+  /**
+   * The price of the selected seats.
+   */
   price = 0;
 
+  /**
+   * The HTML element containing the seats.
+   */
   private seatContainer: HTMLElement | null = null;
+
+  /**
+   * The HTML element containing the summary.
+   */
   summaryElement: HTMLElement | null = null;
+
+  /**
+   * The HTMl element containing the total price.
+   */
   totalElement: HTMLElement | null = null;
 
+  /**
+   * Flag to indicate if a modal is currenlty open.
+   */
   isModalOpen = false;
+
+  /**
+   * Percentage of seats still available.
+   */
   availablePercentage: number = 0;
 
+  /**
+   * Flag to indicate if the request is being submitted right now.
+   */
+  isSubmitting: boolean = false;
+
+  /**
+   * Constructor for the component.
+   * @param authService AuthService for authentication.
+   * @param performanceService PerformanceService for performance related queries.
+   * @param router Router for navigation.
+   * @param route ActivatedRoute for route parameters.
+   * @param ticketService TicketService for ticket related queries.
+   * @param notification ToastrService for success, info and error display.
+   * @param modalService ModalService for modal display.
+   * @param location Location for navigation.
+   */
   constructor(public authService: AuthService,
               public performanceService: PerformanceService,
               public router: Router,
@@ -60,9 +144,28 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
               private location: Location
   ) { }
 
+  /**
+   * Lifecycle hook, runs upon initialisation.
+   * Loads performance info.
+   */
+  ngOnInit(): void {
+    this.route.paramMap.subscribe(params => {
+      const id = Number(params.get('performanceId'));
+      if (!id) {
+        this.router.navigate(['/']);
+        return;
+      }
+      this.resetComponentState();
 
+      this.performanceId = id;
+      this.loadPerformanceData();
+    });
+  }
 
-
+  /**
+   * Removes a selected seat, resets its state, updates pricing and UI.
+   * @param selectedSeat The seat to be removed.
+   */
   removeSeat(selectedSeat: SeatDto): void {
     if (selectedSeat.type === "STANDING"){
       this.selectedSeats = this.selectedSeats.filter(s => s !== selectedSeat);
@@ -71,10 +174,8 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       this.price -= this.seatPrices[selectedSeat.type];
       return;
     }
-    // Seat aus selectedSeats entfernen
     this.selectedSeats = this.selectedSeats.filter(s => s !== selectedSeat);
 
-    // Auch im seats-Array den Status zurücksetzen
     for (let row of this.seats) {
       for (let seat of row) {
         if (!seat) continue;
@@ -88,7 +189,9 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     this.renderSeats();
   }
 
-
+  /**
+   * Calculates the availability percentage based on total and unoccupied seats.
+   */
   private calculateAvailability(): void {
     let totalSeats = 0;
     let availableSeats = 0;
@@ -107,6 +210,10 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     this.availablePercentage = totalSeats > 0 ? Math.round((availableSeats / totalSeats) * 100) : 0;
   }
 
+
+  /**
+   * Selects a standing seat if available, updates pricing and UI.
+   */
   onStandingClick(): void {
     if (this.standingSeats.length > 0) {
       const curr = this.standingSeats.pop();
@@ -116,10 +223,19 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     this.updateStandingAreaDisplay();
   }
 
+
+  /**
+   * Generates a unique string key for a seat based on its row and column.
+   * @param seat The seat info.
+   * @returns A string key in the format "row-col".
+   */
   makeSeatKey(seat: SeatInfoDto): string {
     return `${seat.rowNr}-${seat.colNr}`;
   }
 
+  /**
+   * Resets all component state including seat selection, layout, and pricing.
+   */
   private resetComponentState(): void {
     this.selectedSeats = [];
     this.showSeats = false;
@@ -129,6 +245,9 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     this.price = 0;
   }
 
+  /**
+   * Loads performance-related data and sets up seat layout and prices.
+   */
   private loadPerformanceData(): void {
     this.performanceService.getPerformanceSeatingSelectionInformation(this.performanceId).subscribe({
       next: (data: PerformanceSeatingSelectionInfoDto) => {
@@ -140,11 +259,6 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
           this.aisleCols = this.calculateAislePositions(this.cols);
 
           this.setupSeatPrices(this.performanceInfo);
-
-          console.log('Performance Info:', this.performanceInfo);
-          console.log(`Dynamic layout: ${this.rows} rows x ${this.cols} cols`);
-          console.log('Aisle positions:', this.aisleCols);
-
           this.loadSeatInformation();
         } else {
           console.error('No performance seating selection information found');
@@ -158,38 +272,23 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     });
   }
 
-  ngOnInit(): void {
-    this.route.paramMap.subscribe(params => {
-      const id = Number(params.get('performanceId'));
-      if (!id) {
-        this.router.navigate(['/']);
-        return;
-      }
-
-      // Reset component state
-      this.resetComponentState();
-
-      this.performanceId = id;
-      this.loadPerformanceData();
-    });
-  }
-
+  /**
+   * Loads seating info for the performance and renders the seat grid.
+   */
   private loadSeatInformation(): void {
     this.performanceService.getPerformanceSeatingInformation(this.performanceId).subscribe({
       next: (data: SeatInfoDto[]) => {
         console.log('Received seat data:', data);
 
-        // Build seat set from occupied seats
         for (const seat of data) {
           const seatKey = this.makeSeatKey(seat);
           this.seatSet.add(seatKey);
         }
         console.log('Unique seat keys:', this.seatSet);
 
-        // Create seats array with dynamic dimensions and aisle positions
         this.seats = Array.from({ length: this.rows }, (_, row: number) =>
           Array.from({ length: this.cols + this.aisleCols.length }, (_, col: number): SeatDto | null => {
-            if (this.aisleCols.includes(col)) return null; // Aisle position
+            if (this.aisleCols.includes(col)) return null;
 
             const offset = this.aisleCols.filter(aisleCol => aisleCol < col).length;
             const realCol = col - offset;
@@ -217,13 +316,17 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     });
   }
 
+  /**
+   * Determines positions of aisle columns based on total columns.
+   * @param totalCols Total columns including seating sections.
+   * @returns Array of aisle column indexes.
+   */
   private calculateAislePositions(totalCols: number): number[] {
-    const sideSize = Math.floor(totalCols / 3);  // Size of left and right sections
-    const middleSize = totalCols - (2 * sideSize);  // Middle gets the remainder
+    const sideSize = Math.floor(totalCols / 3);
+    const middleSize = totalCols - (2 * sideSize);
 
-    // Aisle positions in the visual grid (0-based)
-    const firstAisle = sideSize;  // After left section
-    const secondAisle = sideSize + 1 + middleSize;  // After middle section (+1 for first aisle)
+    const firstAisle = sideSize;
+    const secondAisle = sideSize + 1 + middleSize;
 
     console.log(`Sections: Left=${sideSize}, Middle=${middleSize}, Right=${sideSize}`);
     console.log(`Aisles at positions: ${firstAisle}, ${secondAisle}`);
@@ -231,9 +334,12 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     return [firstAisle, secondAisle];
   }
 
-
+  /**
+   * Maps a row index to a seat category type (VIP, STANDARD, etc.).
+   * @param row Row index.
+   * @returns The type of the seat.
+   */
   private determineSeatType(row: number): SeatDto['type'] {
-    // Determine seat type based on row position
     if (row <= this.performanceInfo!.endVipRow) {
       return 'VIP';
     } else if (row <= this.performanceInfo!.endStandardRow) {
@@ -245,6 +351,9 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     }
   }
 
+  /**
+   * Handles reservation flow: verifies selection, shows confirmation modal, creates reservation.
+   */
   async onReserveTickets() {
     if (this.selectedSeats.length <= 0) {
       this.notification.error("You need to add Seats to reserve tickets");
@@ -286,9 +395,13 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
     sessionStorage.setItem('tickets', JSON.stringify(toCreate));
     sessionStorage.setItem('type', 'reserve');
+    sessionStorage.setItem('isMerch', 'false')
     this.router.navigate(['/checkout']);
   }
 
+  /**
+   * Angular lifecycle hook: After view is initialized, render seat layout.
+   */
   ngAfterViewInit(): void {
     this.seatContainer = document.getElementById('seat-container');
     this.summaryElement = document.querySelector('.text-gray-400.text-sm.mb-6') as HTMLElement;
@@ -300,15 +413,26 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     }
   }
 
-  //to open modal
+  /**
+   * Opens the seat detail modal.
+   */
   openModal(): void {
     this.isModalOpen = true;
   }
 
+  /**
+   * Closes the seat detail modal.
+   */
   closeModal(): void {
     this.isModalOpen = false;
   }
 
+
+  /**
+   * Toggles seat selection, updates pricing and triggers UI re-render.
+   * @param rowIndex Index of the seat's row.
+   * @param seatIndex Index of the seat in the row.
+   */
   selectSeat(rowIndex: number, seatIndex: number): void {
     const seat = this.seats[rowIndex][seatIndex];
     if (!seat || seat.occupied) return;
@@ -324,20 +448,24 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
 
     if (seat.selected) {
-      // Hinzufügen, wenn noch nicht vorhanden
       if (!this.selectedSeats.includes(seat)) {
         this.selectedSeats.push(seat);
       }
       this.price += this.seatPrices[seat.type];
 
     } else {
-      // Entfernen, falls vorhanden
       this.selectedSeats = this.selectedSeats.filter(s => s !== seat);
       this.price -= this.seatPrices[seat.type];
     }
     this.renderSeats();
   }
 
+  /**
+   * Formats performance datetime and venue for display.
+   * @param date Performance date as Date or string.
+   * @param venueName Name of the venue.
+   * @returns Formatted display string.
+   */
   formatPerformanceDateTime(date: Date | string, venueName: string): string {
     const dateObj = typeof date === 'string' ? new Date(date) : date;
 
@@ -358,6 +486,10 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     return `${formattedDate} · ${formattedTime} · ${venueName}`;
   }
 
+  /**
+   * Initializes pricing map for each seat category.
+   * @param info Seating pricing info DTO.
+   */
   private setupSeatPrices(info: PerformanceSeatingSelectionInfoDto): void {
     this.seatPrices = {
       'VIP': info.vipPrice / 100,
@@ -367,6 +499,9 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     };
   }
 
+  /**
+   * Renders the seat layout grid and standing area UI elements.
+   */
   private renderSeats(): void {
     if (!this.seatContainer) return;
     this.seatContainer.innerHTML = '';
@@ -375,16 +510,12 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     topBorder.className = 'border-t-2 border-white w-full mb-4';
     this.seatContainer.appendChild(topBorder);
 
-    // Clear standing seats array before re-rendering
     this.standingSeats = [];
 
-    // Render regular seats
     this.seats.forEach((row, rowIndex) => {
       const seatType = this.determineSeatType(rowIndex);
 
-      // Skip individual standing seat rendering - we'll handle them as a block
       if (seatType === 'STANDING') {
-        // Collect all standing seats
         row.forEach((seat, seatIndex) => {
           if (seat && seat.type === 'STANDING' && !seat.occupied) {
             this.standingSeats.push(seat);
@@ -494,7 +625,6 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
       this.seatContainer!.appendChild(rowDiv);
     });
 
-    // Add standing area as a single block at the bottom
     if (this.performanceInfo?.standingPrice !== undefined) {
       const standingBlock = document.createElement('div');
       standingBlock.className = 'mt-8 mb-4';
@@ -534,44 +664,48 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
     }
   }
 
-  isSubmitting: boolean = false;
-
+  /**
+   * Handles the ticket purchase flow: validates seats, creates tickets, and redirects to checkout.
+   */
   onBuyTickets() {
-  if (this.selectedSeats.length > 0) {
-    this.isSubmitting = true;
-    let toCreate: ticketDto[] = [];
+    if (this.selectedSeats.length > 0) {
+      this.isSubmitting = true;
+      let toCreate: ticketDto[] = [];
 
-    this.selectedSeats.forEach(seat => {
-      const seatAsTicket: ticketDto = {
-        performanceId: Number(this.route.snapshot.paramMap.get('performanceId')),
-        seatRowNumber: seat.row,
-        seatColNumber: seat.col,
-        seatCategory: seat.type,
-        price: this.seatPrices[seat.type]
-      };
-      toCreate.push(seatAsTicket);
-    });
+      this.selectedSeats.forEach(seat => {
+        const seatAsTicket: ticketDto = {
+          performanceId: Number(this.route.snapshot.paramMap.get('performanceId')),
+          seatRowNumber: seat.row,
+          seatColNumber: seat.col,
+          seatCategory: seat.type,
+          price: this.seatPrices[seat.type]
+        };
+        toCreate.push(seatAsTicket);
+      });
 
-    if (toCreate.length === 0) {
-      console.log("Error, creating tickets failed");
-      this.isSubmitting = false;
-    } else {
-      sessionStorage.setItem('tickets', JSON.stringify(toCreate));
-      sessionStorage.setItem('type', 'pay');
+      if (toCreate.length === 0) {
+        console.log("Error, creating tickets failed");
+        this.isSubmitting = false;
+      } else {
+        sessionStorage.setItem('tickets', JSON.stringify(toCreate));
+        sessionStorage.setItem('type', 'pay');
 
       setTimeout(() => {
         this.isSubmitting = false;
+        sessionStorage.setItem('isMerch', 'false')
         this.router.navigate(['/checkout']);
       }, 1000);
     }
 
-  } else {
-    this.notification.error("You need to add Seats to buy tickets");
-    return;
+    } else {
+      this.notification.error("You need to add Seats to buy tickets");
+      return;
+    }
   }
-}
 
-
+  /**
+   * Navigates back to the previous page using browser history.
+   */
   goBack(): void {
     this.location.back();
   }

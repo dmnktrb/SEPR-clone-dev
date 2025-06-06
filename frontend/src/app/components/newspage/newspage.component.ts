@@ -5,13 +5,11 @@ import { Observable } from "rxjs";
 import { ToastrService } from "ngx-toastr";
 
 import { NewsPageService } from "../../services/news-page.service";
-import { EventService } from "../../services/event.service";
 import { AuthService } from "../../services/auth.service";
 import { ApplicationuserService } from "../../services/applicationuser.service";
 import { ModalService } from "../../services/modal.service";
 
 import { NewsPage } from "../../dtos/newsPage";
-import { Events } from "../../dtos/events";
 import { ReadNewsByUser } from "../../dtos/applicationUser";
 import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
 
@@ -27,20 +25,58 @@ import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
     NgIf
   ]
 })
+/**
+ * Component used to display all NewsPages
+ */
 export class NewspageComponent implements OnInit {
-  showDrafts = false;
-  currentNewsPage: NewsPage;
-  allEvents: Events[] = [];
 
+  /**
+   * Flag to indicate if drafts or published NewsPages are being shown.
+   */
+  showDrafts = false;
+
+  /**
+   * The NewsPage currently selected.
+   */
+  currentNewsPage: NewsPage;
+
+  /**
+   * Array of NewsPages being shown in the grid.
+   */
   private newsPage: NewsPage[];
+
+  /**
+   * List of Ids of NewsPages the User has already read.
+   */
   private readIds: number[] = [];
+
+  /**
+   * Number indicating how many drafts remain unpublished.
+   */
   numberOfDrafts: number;
+
+  /**
+   * Number indicating how mand NewsPages are published and unread.
+   */
   numberOfNewsPages: number;
+
+  /**
+   * Tab for navigating between the different view modes.
+   */
   activeTab: string = "news";
 
+  /**
+   * Constructor for the component.
+   *
+   * @param newsPageService NewsPageService for NewsPage related queries.
+   * @param authService AuthService for authentication.
+   * @param applicationUserService ApplicationuserService for user related queries.
+   * @param router Router for navigation.
+   * @param modalService ModalService for confirmation modal display.
+   * @param toastr ToastrService for success, info and error display.
+   */
   constructor(
     private newsPageService: NewsPageService,
-    private eventService: EventService,
     private authService: AuthService,
     private applicationUserService: ApplicationuserService,
     private router: Router,
@@ -48,36 +84,37 @@ export class NewspageComponent implements OnInit {
     private toastr: ToastrService
   ) {}
 
+  /**
+   * Lifecycle hook, runs upon initialization.
+   * Fetches all needed data from the backend.
+   */
   ngOnInit() {
     this.showDrafts = false;
     this.currentNewsPage = new NewsPage();
     this.currentNewsPage.isDraft = true;
     this.loadNewsPage();
-    this.getAllEvents();
     this.getNewsPage();
   }
 
-  /** Retrieves all upcoming events. */
-  private getAllEvents(): void {
-    this.eventService.getAllEventsInFuture().subscribe({
-      next: (events: Events[]) => (this.allEvents = events),
-      error: (err) => this.handleError(err),
-    });
-  }
-
-  /** @return true if user has ADMIN role */
+  /**
+   * @return true if user has ADMIN role
+   */
   isAdmin(): boolean {
     return this.authService.getUserRole() === "ADMIN";
   }
 
-  /** @return observable of ReadNewsByUser */
+  /**
+   * @return observable of ReadNewsByUser
+   */
   getReadNewsByUser(): Observable<ReadNewsByUser> {
     return this.applicationUserService.getReadNewsByEmail(
       this.authService.getUserEmail()
     );
   }
 
-  /** Switches between 'news' and 'past' tabs */
+  /**
+   * Switches between 'news' and 'past' tabs
+   */
   changeActiveTab(newTab: string) {
     if (this.activeTab !== newTab) {
       this.activeTab = newTab;
@@ -86,11 +123,16 @@ export class NewspageComponent implements OnInit {
     }
   }
 
+  /**
+   * Checks if a user is logged in.
+   */
   isLoggedIn(): boolean {
     return this.authService.isLoggedIn();
   }
 
-  /** Filters out drafts/published, updates counts */
+  /**
+   * Filters out drafts/published, updates counts
+   */
   getNewsPage(): NewsPage[] {
     if (!this.newsPage) return [];
     this.numberOfDrafts = this.newsPage.filter(
@@ -102,7 +144,9 @@ export class NewspageComponent implements OnInit {
       : this.newsPage.filter((np) => this.isValidDate(np.publishedAt));
   }
 
-  /** Marks a news item as read and navigates to its detail */
+  /**
+   * Marks a news item as read and navigates to its detail
+   */
   public markNewsPageAsRead(id: number) {
     if (!this.readIds.includes(id) && this.isLoggedIn()) {
       this.applicationUserService
@@ -118,9 +162,11 @@ export class NewspageComponent implements OnInit {
     }
   }
 
-  /** Loads news pages based on login state, read/unread & tab */
+  /**
+   * Loads news pages based on login state, read/unread & tab
+   */
   private loadNewsPage() {
-    if (this.isLoggedIn()) {
+    if (this.isLoggedIn() && !this.isAdmin()) {
       this.readIds = [];
       this.getReadNewsByUser().subscribe({
         next: (user) => {
@@ -138,14 +184,38 @@ export class NewspageComponent implements OnInit {
               error: (err) => this.handleError(err),
             });
           } else {
-            this.newsPageService.getNewspageSimple().subscribe({
-              next: (pages) => (this.newsPage = pages),
-              error: (err) => this.handleError(err),
-            });
+              this.newsPageService.getNewspageSimpleNonDraft().subscribe({
+                next: (pages) => (this.newsPage = pages),
+                error: (err) => this.handleError(err),
+              });
           }
         },
         error: (err) => this.handleError(err),
       });
+    } else if (this.isAdmin() && this.isLoggedIn()){
+      this.newsPageService.getNewspageSimple().subscribe({
+        next: (pages) => {
+          this.newsPage = pages;
+          this.getReadNewsByUser().subscribe({
+            next: (user) => {
+              this.readIds = user.readNews.map((r) => r.id);
+
+              if (this.activeTab === 'news') {
+                this.newsPage = this.newsPage.filter(
+                  (p) => !this.readIds.includes(p.id) && !p.isDraft
+                );
+              } else if (this.activeTab === 'past') {
+                this.newsPage = this.newsPage.filter(
+                  (p) => this.readIds.includes(p.id) && !p.isDraft
+                );
+              }
+            },
+            error: (err) => this.handleError(err),
+          });
+        },
+        error: (err) => this.handleError(err),
+      });
+
     } else {
       this.newsPageService.getNewspageSimpleNonDraft().subscribe({
         next: (pages) => (this.newsPage = pages),
@@ -154,7 +224,9 @@ export class NewspageComponent implements OnInit {
     }
   }
 
-  /** Deletes a draft after confirmation */
+  /**
+   * Deletes a draft after confirmation
+   */
   async deleteDraft(id: number): Promise<void> {
     const confirmed = await this.modalService.confirm({
       message: "Do you really want to delete this draft?",
@@ -167,7 +239,6 @@ export class NewspageComponent implements OnInit {
       this.newsPageService.deleteNewsPage(id).subscribe({
         next: () => {
           this.toastr.success("Draft deleted", "Success");
-          this.getAllEvents();
           this.loadNewsPage();
         },
         error: (err) => this.handleError(err),
@@ -175,19 +246,22 @@ export class NewspageComponent implements OnInit {
     }
   }
 
-  /** Publishes a draft and shows a toast */
+  /**
+   * Publishes a draft and shows a toast
+   */
   publish(id: number) {
     this.newsPageService.publish(id).subscribe({
       next: () => {
         this.toastr.success("News published successfully", "Success");
-        this.getAllEvents();
         this.loadNewsPage();
       },
       error: (err) => this.handleError(err),
     });
   }
 
-  /** Universal error handler using Toastr */
+  /**
+   * Universal error handler using Toastr
+   */
   private handleError(error: any): void {
     console.error("Backend error:", error);
     let msg = "An unexpected error occurred.";
@@ -203,12 +277,17 @@ export class NewspageComponent implements OnInit {
     this.toastr.error(msg, "Error");
   }
 
-  /** Checks if string is a valid date */
+  /**
+   * Checks if string is a valid date
+   * Date will only be valid if the NewsPage is no draft.
+   */
   isValidDate(date: string): boolean {
     return !isNaN(Date.parse(date));
   }
 
-  /** Toggles between draft/published view */
+  /**
+   * Toggles between draft/published view
+   */
   changeBetweenDraft() {
     this.showDrafts = !this.showDrafts;
     this.loadNewsPage();

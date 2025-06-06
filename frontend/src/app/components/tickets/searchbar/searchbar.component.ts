@@ -3,7 +3,6 @@ import { Location } from "@angular/common";
 import { searchMyTicketsDto } from "src/app/dtos/ticketDto";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { EventService } from "src/app/services/event.service";
 import { TicketService } from "src/app/services/ticket.service";
 import { AuthService } from "src/app/services/auth.service";
 import { myTicketDto } from "src/app/dtos/ticketDto";
@@ -24,16 +23,18 @@ import { myMerchandiseDto } from "src/app/dtos/merchProduct";
   styleUrl: "./searchbar.component.css",
 })
 export class SearchbarComponent {
-  //DTO used to search for tickets belonging to the currently logged-in user.
+  /**
+   * DTO used to search for tickets belonging to the currently logged-in user.
+   */
   searchMyTicketsDto: searchMyTicketsDto = {
     email: "",
     input: "",
     category: "",
   };
 
-  inputMerchandise = "";
-
-  //Button configuration for filtering tickets by category.
+  /**
+   * Button configuration for filtering tickets by category.
+   */
   buttonsFilterCategoryPerformance = [
     { name: "ALL", clicked: true },
     { name: "PAYED", clicked: false },
@@ -41,7 +42,9 @@ export class SearchbarComponent {
     { name: "CANCELLED", clicked: false },
   ];
 
-  //Index of the currently selected category filter button.
+  /**
+   * Index of the currently selected category filter button.
+   */
   selectedIndexFilterCategory = 0;
 
   isLoading = false;
@@ -52,6 +55,12 @@ export class SearchbarComponent {
   myTicketsContainer: myTicketDto[] = [];
   myMerchandiseContainer: myMerchandiseDto[] = [];
 
+  /**
+   * Constructor for the component.
+   * @param location Location for navigation.
+   * @param service TicketService for ticket related queries.
+   * @param autService AuthService for authentication.
+   */
   constructor(
     private location: Location,
     private service: TicketService,

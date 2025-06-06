@@ -24,44 +24,42 @@ import java.util.stream.Collectors;
 public class RegistrationValidator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    private static final String COUNTRY_API_URL = "https://restcountries.com/v3.1/all";
-
-    private Set<String> validCountries = null;
-
-    /*
-     * Fetches a list of country names from the REST API https://restcountries.com/v3.1/all.
-     *
-     * @param restTemplate the RestTemplate used to perform the HTTP request
-     * @return a list of country names (in English), or an empty list if an error occurs
-     */
-    private void loadValidCountries() {
-        if (validCountries != null) {
-            return;
-        }
-
-        try {
-            RestTemplate restTemplate = new RestTemplate();
-            String response = restTemplate.getForObject(COUNTRY_API_URL, String.class);
-
-            ObjectMapper objectMapper = new ObjectMapper();
-            JsonNode root = objectMapper.readTree(response);
-
-            Set<String> countrySet = new HashSet<>();
-            for (JsonNode country : root) {
-                String name = country.path("name").path("common").asText(null);
-                if (name != null && !name.isBlank()) {
-                    countrySet.add(name);
-                }
-            }
-
-            validCountries = countrySet;
-            LOGGER.info("Loaded {} countries from API", validCountries.size());
-
-        } catch (Exception e) {
-            LOGGER.error("Failed to load countries from API: {}", e.getMessage());
-            validCountries = Set.of(); // fallback to empty list
-        }
-    }
+    private final Set<String> validCountries = Set.of(
+        "Afghanistan", "Albania", "Algeria", "American Samoa", "Andorra", "Angola", "Anguilla",
+            "Antarctica", "Antigua and Barbuda", "Argentina", "Armenia", "Aruba", "Australia", "Austria",
+            "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize",
+            "Benin", "Bermuda", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil",
+            "British Indian Ocean Territory", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde",
+            "Cambodia", "Cameroon", "Canada", "Cayman Islands", "Central African Republic", "Chad", "Chile",
+            "China", "Christmas Island", "Cocos (Keeling) Islands", "Colombia", "Comoros", "Congo",
+            "Congo (Democratic Republic)", "Cook Islands", "Costa Rica", "Croatia", "Cuba", "Cyprus",
+            "Czechia", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt",
+            "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia",
+            "Falkland Islands", "Faroe Islands", "Fiji", "Finland", "France", "French Guiana",
+            "French Polynesia", "French Southern Territories", "Gabon", "Gambia", "Georgia", "Germany",
+            "Ghana", "Gibraltar", "Greece", "Greenland", "Grenada", "Guadeloupe", "Guam", "Guatemala",
+            "Guernsey", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hong Kong", "Hungary",
+            "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Isle of Man", "Israel", "Italy",
+            "Ivory Coast", "Jamaica", "Japan", "Jersey", "Jordan", "Kazakhstan", "Kenya", "Kiribati",
+            "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya",
+            "Liechtenstein", "Lithuania", "Luxembourg", "Macao", "Madagascar", "Malawi", "Malaysia",
+            "Maldives", "Mali", "Malta", "Marshall Islands", "Martinique", "Mauritania", "Mauritius",
+            "Mayotte", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Montserrat",
+            "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands",
+            "New Caledonia", "New Zealand", "Nicaragua", "Niger", "Nigeria", "Niue", "Norfolk Island",
+            "North Korea", "North Macedonia", "Northern Mariana Islands", "Norway", "Oman", "Pakistan",
+            "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines",
+            "Pitcairn Islands", "Poland", "Portugal", "Puerto Rico", "Qatar", "Réunion", "Romania",
+            "Russia", "Rwanda", "Saint Barthélemy", "Saint Helena", "Saint Kitts and Nevis", "Saint Lucia",
+            "Saint Martin", "Saint Pierre and Miquelon", "Saint Vincent and the Grenadines", "Samoa",
+            "San Marino", "São Tomé and Príncipe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles",
+            "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia",
+            "South Africa", "South Georgia and the South Sandwich Islands", "South Korea", "South Sudan",
+            "Spain", "Sri Lanka", "Sudan", "Suriname", "Svalbard and Jan Mayen", "Sweden", "Switzerland",
+            "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tokelau",
+            "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu", "Uganda",
+            "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan",
+            "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Western Sahara", "Yemen", "Zambia", "Zimbabwe");
 
 
     /**
@@ -73,7 +71,6 @@ public class RegistrationValidator {
     public void validateForRegistration(UserRegistrationDto data) throws ValidationException {
 
         LOGGER.trace("validateForRegistration({})", data);
-        loadValidCountries();
         List<String> validationErrors = new ArrayList<>();
 
         if (!data.password().equals(data.confirmPassword())) {
@@ -101,7 +98,6 @@ public class RegistrationValidator {
     public void validateForUpdatingProfile(UserUpdateDto data) throws ValidationException {
 
         LOGGER.trace("validateForUpdateProfile({})", data);
-        loadValidCountries();
         List<String> validationErrors = new ArrayList<>();
 
         // Country validation (if provided)

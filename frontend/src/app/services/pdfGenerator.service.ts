@@ -12,6 +12,12 @@ import "svg2pdf.js";
   providedIn: "root",
 })
 export class PdfGeneratorService {
+
+  /**
+   * Generates a PDF ticket containing a QR-Code for validation.
+   * @param text the URL encoded in the QR-Code
+   * @param ticketInfo inforamtion about the ticket being created.
+   */
   async generateQrPdfFromText(text: string, ticketInfo: detailedTicketDto) {
     const qrDataUrl = await QRCode.toDataURL(text);
     const pdf = new jsPDF();

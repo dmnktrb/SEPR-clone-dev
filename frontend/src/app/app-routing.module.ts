@@ -21,6 +21,10 @@ import { SeatSelectionComponent } from "./components/seatselection/seatselection
 import { MerchandiseComponent } from "./components/merchandise/merchandise.component";
 import { MerchandiseDetailedComponent } from "./components/merchandise/merchandise-detailed/merchandise-detailed.component";
 
+/**
+ * Application routes defining navigation paths and their corresponding components.
+ * Includes route protection via AuthGuard and AdminGuard where applicable.
+ */
 const routes: Routes = [
   { path: "", component: HomeComponent },
   { path: "login", component: LoginComponent },
@@ -38,7 +42,7 @@ const routes: Routes = [
     component: MerchandiseComponent,
   },
   {
-    path: "merchandise/detailed",
+    path: "merchandise/:merchandiseId",
     component: MerchandiseDetailedComponent,
   },
   {

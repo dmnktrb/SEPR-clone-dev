@@ -22,6 +22,15 @@ import { NewsPage } from 'src/app/dtos/newsPage';
   standalone: false,
 })
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
+
+  /**
+   * Constructor for the component.
+   *
+   * @param authService AuthService for authentication.
+   * @param service EventService for event related queries.
+   * @param router Router for navigation.
+   * @param newsservice NewsPageService for NewsPage related queries.
+   */
   constructor(
     public authService: AuthService,
     public service: EventService,
@@ -29,10 +38,14 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     private newsservice: NewsPageService
   ) { }
 
-  searchbarEventComponent?: SearchbarEventsComponent;
-
+  /**
+   * A list of NewsPages, randomly selected.
+   */
   randomNewsPages: NewsPage[] = [];
 
+  /**
+   * Search input for searching an event.
+   */
   searchEventDto: searchEventDto = {
     title: '',
     duration: null,
@@ -40,16 +53,54 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     content: ' null',
   };
 
+  /**
+   * Array containing the URLs of the images for display.
+   */
   images: string[] = [];
+
+  /**
+   * The data currently displayed
+   */
   currentData: any[] = [];
+
+  /**
+   * A list of events used to promote them further by displaying them in the homepage.
+   */
   featuredEvents: EventInfoDto[] = [];
+
+  /**
+   * Array containing the URLs of the images for display of the featured events.
+   */
   imagesForFeaturedEvents: string[] = [];
 
+  /**
+   * Different categories for search.
+   */
+  categories = ['Theater', 'Opera', 'Concert', 'Festival'];
+
+  /**
+   * The category currently selected for search.
+   */
+  selectedCategory: string = this.categories[0];
+
+  /**
+   * The search input as a string.
+   */
+  searchText: string = '';
+
+  /**
+   * Lifecycle hook, runs upon initialisation.
+   * Fetches data for display puropses.
+   */
   ngOnInit() {
     this.fetchData();
     this.fetchRandomNewsPages();
   }
 
+  /**
+   * Lifecycle hook that is called after Angular has fully initialized the component's view.
+   * This is used here to trigger a delayed reinitialization of the scroll animation manager.
+   */
   ngAfterViewInit() {
     setTimeout(() => {
       if ((window as any).scrollAnimationManager) {
@@ -58,12 +109,22 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }, 100);
   }
 
+  /**
+   * Lifecycle hook that is called just before the component is destroyed.
+   * This ensures that any scroll-related animations or listeners are properly cleaned up by destroying the scroll animation manager.
+   */
   ngOnDestroy() {
     if ((window as any).scrollAnimationManager) {
       (window as any).scrollAnimationManager.destroy();
     }
   }
 
+  /**
+   * Method to extract images form the data.
+   * Saves them as URLS.
+   *
+   * @param data the data fetched from the backend.
+   */
   extractImagesFromCurrentData(data: any) {
     this.images = [];
     const imageUrls: string[] = data.imageUrls || [];
@@ -79,8 +140,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  
-
+  /**
+   * Method to extract images from the featured Events.
+   * Saves them as base64 String.
+   *
+   * @param events a list containing information about the events.
+   */
   extractImagesFromFeaturedEvents(events: EventInfoDto[]) {
     this.imagesForFeaturedEvents = [];
 
@@ -101,6 +166,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * Fetches a list of non-draft news pages and selects 3 at random.
+   */
   fetchRandomNewsPages() {
     this.newsservice.getNewspageSimpleNonDraft().subscribe({
       next: (newsPages: NewsPage[]) => {
@@ -115,18 +183,23 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  /**
+   * Navigates to the detail view of a specific news page.
+   */
   goToNews(id: number) {
     this.router.navigate(['/newspages', id]);
   }
 
-  categories = ['Theater', 'Opera', 'Concert', 'Festival'];
-  selectedCategory: string = this.categories[0];
-  searchText: string = '';
-1
+  /**
+   * Selects or deselects a category for filtering.
+   */
   selectCategory(category: string) {
     this.selectedCategory = category === this.selectedCategory ? null : category;
   }
 
+  /**
+   * Submits the event search form with filters.
+   */
   onSubmit(): void {
     this.searchEventDto.title = this.searchText;
     this.searchEventDto.type = this.selectedCategory;
@@ -141,10 +214,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.searchEventDto.type = '';
   }
 
-
-
+  /**
+   * Fetches top 10 events for the current month and processes data.
+   */
   fetchData() {
-    this.service.getTop10EventsByMonth('May', 'All').subscribe({
+    this.service.getTop10EventsByMonth('June', 'All').subscribe({
       next: (data) => {
         this.currentData = data;
         this.extractImagesFromCurrentData(this.currentData);
@@ -156,10 +230,16 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  /**
+   * Navigates to the event detail page.
+   */
   goToEvent(event: { id: string }) {
     this.router.navigate(['/events', event.id]);
   }
 
+  /**
+   * Returns images for a specific column in a 3-column layout.
+   */
   getImagesForColumn(colIndex: number): string[] {
     const colCount = 3;
     const totalImages = this.images.length;
@@ -169,6 +249,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.images.slice(startIndex, endIndex);
   }
 
+  /**
+   * Loads detailed info for featured events and extracts their images.
+   */
   fetchFeaturedEvents(data: any) {
     const randomIds = this.getFeaturedEvents(data);
     this.featuredEvents = [];
@@ -191,6 +274,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  /**
+   * Selects 3 random event IDs from the list of available IDs.
+   */
   getFeaturedEvents(data: any): number[] {
     if (!data || !Array.isArray(data.eventIds) || data.eventIds.length === 0) {
       return [];
@@ -204,6 +290,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     return eventIdsCopy.slice(0, 3);
   }
+
 
 
 }

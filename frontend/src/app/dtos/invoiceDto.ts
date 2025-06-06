@@ -2,6 +2,9 @@ import { ticketDto } from "./ticketDto";
 import { SimpleMerchProductDto } from "./merchProduct";
 import { MerchInfoDto } from "./merchProduct";
 
+/**
+ * Class containing all information about a generated Invoice.
+ */
 export class InvoiceDto {
   invoiceId: number;
   orderId: number;

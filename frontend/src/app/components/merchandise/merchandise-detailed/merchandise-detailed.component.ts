@@ -4,7 +4,7 @@ import { NewsPage } from "../../../dtos/newsPage";
 import { AuthService } from "../../../services/auth.service";
 import { Events } from "../../../dtos/events";
 import { EventService } from "../../../services/event.service";
-import { Router, RouterLink } from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import { ReadNewsByUser } from "../../../dtos/applicationUser";
 import { ApplicationuserService } from "../../../services/applicationuser.service";
 import { Observable } from "rxjs";
@@ -17,8 +17,10 @@ import {
   ElementRef,
   ViewChild,
 } from "@angular/core";
-
-// ... (deine anderen Importe)
+import {MerchProductDetailDto} from "../../../dtos/merchProduct";
+import {MerchProductService} from "../../../services/merchproduct.service";
+import {ToastrService} from "ngx-toastr";
+import {errorFormatterService} from "../../../services/errorFormatterService";
 
 @Component({
   selector: "app-merchandisedetailed",
@@ -31,22 +33,26 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
   @ViewChild("zoomContainer") zoomContainerRef: ElementRef;
   @ViewChild("zoomImage") zoomImageRef: ElementRef;
 
-  // ... (deine anderen Variablen)
-
-  constructor(
-    private newsPageService: NewsPageService,
-    private eventService: EventService,
-    private authService: AuthService,
-    private applicationUserService: ApplicationuserService,
-    private router: Router,
-    private modalService: ModalService
-  ) { }
-
-  ngOnInit(): void { }
+  merchandiseId: number;
+  merchProduct: MerchProductDetailDto = {
+    merchId: 0,
+    price: 0,
+    itemsLeft: 0,
+    isReward: false,
+    name: '',
+    description: '',
+    imageIds: [],
+    category: '',
+    isSigned: false
+  };
 
   sizes: string[] = ['XS', 'S', 'M', 'L'];
   selectedSize: string = 'M';
   isSubmitting = false;
+  imageUrls = [];
+  selectedImage = null;
+  private autoSlideInterval: any;
+
 
   selectSize(size: string): void {
     this.selectedSize = size;
@@ -55,30 +61,179 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
   quantities: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   selectedQuantity: number = 1;
 
-  imageList: string[] = [
-  "https://www.11teamsports.com/cdn-cgi/image/format=webp,width=601/media/47/65/e6/1626728300/nike-tee-t-shirt-schwarz-weiss-f013-lifestyle-textilien-t-shirts-ar4997.png",
-  "https://www.11teamsports.com/cdn-cgi/image/format=webp,width=1400/media/8f/72/c5/1626851547/nike-park-t-shirt-weiss-schwarz-f100-cw6952-fussballtextilien-front.png",
-  "https://static.nike.com/a/images/t_default/1a424349-4264-4358-9a6e-681418cf54b6/SAS+M+NK+ES+NN+SS+TEE.png",
-  "https://static.nike.com/a/images/t_default/ad1bfbdc-b7f0-42d5-9f23-ae3f801f9a5c/BOS+M+NK+ES+LOGO1+SS+TEE.png"
-];
+  constructor(
+    private newsPageService: NewsPageService,
+    private service: MerchProductService,
+    private authService: AuthService,
+    private applicationUserService: ApplicationuserService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private notification: ToastrService
+  ) { }
 
-selectedImage: string = this.imageList[0];
+  private cleanUp(): void {
+    // Clear any existing auto-slide interval
+    if (this.autoSlideInterval) {
+      clearInterval(this.autoSlideInterval);
+      this.autoSlideInterval = null;
+    }
 
-selectImage(image: string): void {
-  this.selectedImage = image;
-}
-
-scrollToEditPurchase() {
-  const element = document.getElementById('editPurchase');
-  if (element) {
-    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Revoke all existing image URLs to prevent memory leaks
+    this.imageUrls.forEach(url => URL.revokeObjectURL(url));
+    
+    // Reset image-related state
+    this.imageUrls = [];
+    this.selectedImage = null;
+    
+    // Reset product-related state
+    this.merchProduct = null;
+    this.selectedQuantity = 1;
   }
-}
 
+  ngOnDestroy(): void {
+    if (this.autoSlideInterval) {
+      clearInterval(this.autoSlideInterval);
+    }
+    
+    // Clean up object URLs to prevent memory leaks
+    this.imageUrls.forEach(url => URL.revokeObjectURL(url));
+    this.imageUrls = [];
+  }
+
+
+  ngOnInit(): void {
+    this.route.paramMap.subscribe(params => {
+      const id = Number(params.get('merchandiseId'));
+
+      if (!id) {
+        this.router.navigate(['/']);
+        return;
+      }
+      this.cleanUp();
+      this.merchandiseId = id;
+
+      this.service.getById(id).subscribe({
+        next: (merchProduct: MerchProductDetailDto) => {
+          this.merchProduct = merchProduct;
+          this.updateQuantitiesBasedOnStock();
+          this.loadImages();
+
+        },
+        error: (err) => {
+          this.notification.error('Error fetching merchandise details:', err);
+          this.router.navigate(['/']);
+        }
+      });
+    });
+  }
+
+  updateQuantitiesBasedOnStock(): void {
+    if (!this.merchProduct?.itemsLeft) {
+      this.quantities = [0];
+      return;
+    }
+
+    const maxAvailable = Math.min(this.merchProduct.itemsLeft, 10);
+    this.quantities = Array.from({length: maxAvailable}, (_, i) => i + 1);
+
+    // Reset selected quantity if it's now invalid
+    if (!this.quantities.includes(this.selectedQuantity)) {
+      this.selectedQuantity = 1;
+    }
+  }
+
+  selectImage(image: string): void {
+    this.selectedImage = image;
+
+  }
+
+
+
+  scrollToEditPurchase() {
+    const element = document.getElementById('editPurchase');
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  loadImages(): void {
+  let loadedCount = 0;
+  const noDuplicates = new Set(this.merchProduct?.imageIds ?? []);
+  const imageIds = Array.from(noDuplicates);
+
+  if (imageIds.length === 0) {
+    this.selectedImage = null;
+    return;
+  }
+
+  imageIds.forEach((id, index) => {
+    // Use here newpage service because it already implments functionality to get image blob by its id
+
+    this.newsPageService.getImageBlob(id).subscribe({
+      next: (blob) => {
+        const objectUrl = URL.createObjectURL(blob);
+        this.imageUrls.push(objectUrl);
+        loadedCount++;
+        
+        // Set first image as selected only if we haven't selected one yet
+        if (this.selectedImage === null && this.imageUrls.length > 0) {
+          this.selectedImage = this.imageUrls[0];
+        }
+        
+        // Start auto-slide only after all images are loaded
+        if (loadedCount === imageIds.length && this.imageUrls.length > 0) {
+          this.startAutoSlide();
+        }
+      },
+      error: (err) => {
+        console.error('Error loading image:', err);
+        loadedCount++;
+        // Even if some images fail, we might still have others
+        if (loadedCount === imageIds.length && this.imageUrls.length > 0) {
+          this.startAutoSlide();
+        }
+      }
+    });
+  });
+  }
+
+  startAutoSlide(): void {
+    if (this.autoSlideInterval) {
+      clearInterval(this.autoSlideInterval);
+    }
+
+    this.autoSlideInterval = setInterval(() => {
+      if (this.imageUrls.length === 0) return;
+
+      const currentIndex = this.imageUrls.indexOf(this.selectedImage);
+
+      const nextIndex = (currentIndex + 1) % this.imageUrls.length;
+
+      this.selectedImage = this.imageUrls[nextIndex];
+    }, 3000);
+  }
 
   ngAfterViewInit(): void {
+    if (!this.zoomContainerRef?.nativeElement) return;
+
     const container = this.zoomContainerRef.nativeElement as HTMLElement;
-    const image = this.zoomImageRef.nativeElement as HTMLImageElement;
+
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.type === 'childList') {
+          const image = this.zoomImageRef?.nativeElement as HTMLImageElement;
+          if (image) {
+            this.setupZoom(container, image);
+            observer.disconnect();
+          }
+        }
+      }
+    });
+
+    observer.observe(container, { childList: true, subtree: true });
+  }
+
+  private setupZoom(container: HTMLElement, image: HTMLImageElement): void {
     const scale = 1.4; // Zoom-Factor
 
     container.addEventListener("mouseenter", () => {
@@ -101,4 +256,24 @@ scrollToEditPurchase() {
       image.style.transformOrigin = "center center";
     });
   }
+
+  onAddToCart() {
+    console.log("called")
+
+    const toAdd = {
+      merchId: this.merchandiseId,
+      price: this.merchProduct.price,
+      name: this.merchProduct.name,
+      artistName: this.merchProduct.artistName,
+      imageUrl: this.imageUrls.pop(),
+      isReward: this.merchProduct.isReward,
+    };
+
+    const currentMerch = JSON.parse(sessionStorage.getItem('merch')) ?? [];
+    currentMerch.push(toAdd);
+    sessionStorage.setItem('merch', JSON.stringify(currentMerch));
+
+    console.log(toAdd)
+  }
+
 }

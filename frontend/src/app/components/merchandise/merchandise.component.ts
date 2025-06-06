@@ -45,7 +45,7 @@ export class MerchandiseComponent implements OnInit {
 
   ngOnInit() {
     this.loadData()
-    console.log(this.merchList)
+
 
   }
 
@@ -57,6 +57,8 @@ export class MerchandiseComponent implements OnInit {
       next: (merchList) => {
         this.merchListNoPicture = merchList;
         this.loadImages();
+        console.log(merchList);
+
       },
       error: (err) => {
         this.toastr.error(err.message);
@@ -66,6 +68,7 @@ export class MerchandiseComponent implements OnInit {
   }
 
   loadImages() {
+    this.merchList = [];
     if (this.merchListNoPicture) {
       this.merchListNoPicture.forEach(merch => {
         this.merchService.getImageBlob(merch.merchId).subscribe({
@@ -76,6 +79,7 @@ export class MerchandiseComponent implements OnInit {
             } else {
               this.merchList.push(mapToMerchInfoDtoWithPicture(merch, 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'));
             }
+            console.log(this.merchList)
           },
           error: () => {
             this.merchList.push(mapToMerchInfoDtoWithPicture(merch, 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'));
@@ -88,6 +92,4 @@ export class MerchandiseComponent implements OnInit {
       this.toastr.error("Error loading pictures");
     }
   }
-
-
 }

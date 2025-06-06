@@ -12,6 +12,7 @@ import { EventService } from "src/app/services/event.service";
   styleUrl: "./searchbar-artist.component.css",
 })
 export class SearchbarArtistComponent {
+
   /**
    * Model representing an artist.
    * Includes first name, last name, and stage name.
@@ -30,52 +31,44 @@ export class SearchbarArtistComponent {
    */
   constructor(private router: Router, private service: EventService) {}
 
-  //Triggers an API search for artists based on input fields.
+  /**
+   * Triggers an API search for artists based on input fields.
+   */
   search() {
-    /*this.router.navigate([], {
-      queryParams: {
-        searchEvents: false,
-        searchFilter: "artist",
-        firstname: this.artist.firstname,
-        lastname: this.artist.lastname,
-        artistname: this.artist.artistname,
-      },
-      queryParamsHandling: "merge",
-    });*/
-
     return this.service.getArtistsBySearch(this.artist);
   }
 
-  //Searches for events associated with a given artist ID.
+  /**
+   * Searches for events associated with a given artist ID.
+   */
   searchEventsByArtist(id: number) {
-    /*this.router.navigate([], {
-      queryParams: {
-        searchEvents: true,
-        searchFilter: "events",
-        firstname: this.artist.firstname,
-        lastname: this.artist.lastname,
-        artistname: this.artist.artistname,
-      },
-      queryParamsHandling: "merge",
-    });*/
     return this.service.getEventsByArtist(id);
   }
 
-  //clears the input field for artist name.
+  /**
+   * Clears the input field for artist name.
+   */
   onFocusInputArtistname() {
     this.artist.artistname = "";
   }
 
-  //clears the input field for firstm name.
+  /**
+   * Clears the input field for first name.
+   */
   onFocusInputFirstname() {
     this.artist.firstname = "";
   }
 
-  //clears the input field for last name.
+  /**
+   * Clears the input field for last name.
+   */
   onFocusInputLastname() {
     this.artist.lastname = "";
   }
 
+  /**
+   * Resets the search parameters for a new search.
+   */
   reset() {
     this.artist = {
       firstname: "",

@@ -16,5 +16,8 @@ import {
   styleUrls: ["./image.component.css"],
 })
 export class ImageComponent {
+  /**
+   * Input to receive the data from the parent component.
+   */
   @Input() currentData: any;
 }

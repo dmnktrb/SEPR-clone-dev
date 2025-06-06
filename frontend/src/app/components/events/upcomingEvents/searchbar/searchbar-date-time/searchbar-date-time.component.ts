@@ -1,8 +1,6 @@
 import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { Router } from "@angular/router";
-import { EventService } from "src/app/services/event.service";
 import { FloorplanService } from "src/app/services/floorplan.service";
 
 import { searchDateDto } from "src/app/dtos/performanceDto";
@@ -15,7 +13,12 @@ import { PerformanceService } from "src/app/services/performance.service";
   templateUrl: "./searchbar-date-time.component.html",
   styleUrls: ["./searchbar-date-time.component.css"],
 })
+
 export class SearchbarDateTimeComponent implements OnInit {
+
+  /**
+   * Search input.
+   */
   searchDateDto: searchDateDto = {
     startDate: null,
     endDate: null,
@@ -24,30 +27,51 @@ export class SearchbarDateTimeComponent implements OnInit {
     title: null,
   };
 
+  /**
+   * Array containing hall suggestions.
+   */
   hallSuggestions: string[] = ["Stadthalle A", "", "", "", ""];
 
+  /**
+   * Array containing the filtered results of hall suggestions.
+   * */
   filteredHallSuggestions: string[] = [];
+
+  /**
+   * Flag to indicate if the input is currently in focus.
+   */
   inputFocused: boolean = false;
 
+  /**
+   * Constructor for the component.
+   *
+   * @param service PerformanceService for performance related queries.
+   * @param floorplanService FloorplanService for FloorPlan related queries.
+   */
   constructor(
-    private router: Router,
     private service: PerformanceService,
     private floorplanService: FloorplanService
   ) {
     this.filteredHallSuggestions = [...this.hallSuggestions];
   }
+
+  /**
+   * Lifecycle hook, runs upon initialization.
+   * Fetches needed data from backend.
+   */
   ngOnInit(): void {
     this.floorplanService.getAllFloorplans().subscribe({
       next: (floorplans) => {
         this.hallSuggestions = floorplans.map((fp) => fp.name);
       },
-      error: (error) => {},
+      error: (error) => {
+        console.log(error)
+      },
     });
   }
 
   /**
    * Filters the hall suggestions based on the user's input
-
    */
   filterHallSuggestions() {
     const query = this.searchDateDto.hall?.toLowerCase() || "";
@@ -134,21 +158,12 @@ export class SearchbarDateTimeComponent implements OnInit {
    * @returns The API service call result
    */
   searchPerformances() {
-    /*this.router.navigate([], {
-      queryParams: {
-        searchEvents: true,
-        searchFilter: "date",
-        date: this.searchDateDto.startDate,
-        price: this.searchDateDto.price,
-        hall: this.searchDateDto.hall,
-        title: this.searchDateDto.title,
-      },
-      queryParamsHandling: "merge", // Preserve other query parameters if needed
-    });*/
-
     return this.service.getPerformancesByDate(this.searchDateDto);
   }
 
+  /**
+   * Resets the search parameters for a new search
+   */
   reset() {
     this.searchDateDto = {
       startDate: null,

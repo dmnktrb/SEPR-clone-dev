@@ -15,16 +15,45 @@ import {ToastrService} from "ngx-toastr";
   templateUrl: './news-page-image-edit.component.html',
   styleUrl: './news-page-image-edit.component.css'
 })
+/**
+ * Component used to edit the linked Images of a NewsPage when in draft mode.
+ */
 export class NewsPageImageEditComponent implements OnInit {
 
+  /**
+   * The NewsPage being edited.
+   */
   pageData: NewsPage;
+
+  /**
+   * A list containing all images, old and newly linked of the NewsPage.
+   */
   imageList: { url: string, id?: number, file?: File }[] = [];
+
+  /**
+   * Ids of the images the user wants to remove from the NewsPage.
+   */
   deletedImageIds: number[] = [];
+
+  /**
+   * Flag used for error display.
+   */
   error = false;
-  errorMessage = '';
 
-
-  constructor(private route: ActivatedRoute, private router: Router, private newsPageService: NewsPageService, private toastr: ToastrService) {}
+  /**
+   * Constructor for the component.
+   *
+   * @param route ActivatedRoute for route parameters.
+   * @param router Router for navigation.
+   * @param newsPageService NewsPageService for NewsPage related queries.
+   * @param toastr ToastrService for displaying success, info or errors.
+   */
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private newsPageService: NewsPageService,
+    private toastr: ToastrService
+  ) {}
 
   /**
    * Initializes the component and loads the existing news page and its images.
@@ -186,7 +215,9 @@ export class NewsPageImageEditComponent implements OnInit {
     this.router.navigate(['/newspages', this.pageData.id]);
   }
 
-  /** Universal error handler using Toastr */
+  /**
+   * Universal error handler using Toastr
+   */
   private handleError(error: any): void {
     console.error("Backend error:", error);
     let msg = "An unexpected error occurred.";

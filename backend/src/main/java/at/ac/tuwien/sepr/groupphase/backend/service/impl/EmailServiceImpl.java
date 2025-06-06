@@ -36,6 +36,56 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     @Override
+    public void sendEmailWhenUsergetsBlocked(String to, String subject, String name) throws MessagingException {
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, "utf-8");
+
+        String htmlContent = String.format("""
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Account Blocked</title>
+            </head>
+            <body style="font-family: Arial, sans-serif; background-color: #f8fafc; padding: 20px;">
+                <div style="max-width: 600px; margin: auto; background-color: #ffffff; border-radius: 10px;
+                            box-shadow: 0 4px 20px rgba(0,0,0,0.1); padding: 30px;">
+                    <h2 style="color: #e53e3e;">⚠️ Account Blocked</h2>
+                    <p>Dear %s,</p>
+                    <p>We noticed multiple unsuccessful login attempts to your account, which triggered our security protocol.</p>
+                    <p><strong>As a result, your account has been temporarily blocked.</strong></p>
+
+                    <p>If this was not you, we strongly recommend contacting our support team as soon as possible to restore your access and secure your account.</p>
+
+                    <div style="margin: 30px 0; text-align: center;">
+                        <a href="mailto:support@ticketline.com"
+                           style="background-color: #667eea; color: white; padding: 12px 25px; border-radius: 5px;
+                                  text-decoration: none; font-weight: bold;">📧 Contact Support</a>
+                    </div>
+
+                    <p style="font-size: 14px; color: #718096;">
+                        If you blocked the account by mistake please contact support to unblock it manually.
+                    </p>
+
+                    <hr style="margin-top: 40px;">
+                    <p style="font-size: 12px; color: #a0aec0; text-align: center;">
+                        © 2025 Ticketline. All rights reserved.
+                    </p>
+                </div>
+            </body>
+            </html>
+            """, name);
+
+        helper.setTo(to);
+        helper.setSubject(subject);
+        helper.setFrom("ticketline.officialcontact@gmail.com");
+        helper.setText(htmlContent, true);
+        mailSender.send(message);
+    }
+
+    @Async
+    @Override
     public void sendRegistrationEmailAsHtml(String to, String subject, String name) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
         message.setFrom(new InternetAddress("ticketline.officialcontact@gmail.com"));

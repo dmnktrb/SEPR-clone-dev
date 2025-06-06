@@ -1,8 +1,10 @@
-import { MinimalEventInfoDto } from "./events";
 import {VenueDto} from "./venueDto";
 import {SearchArtistDto} from "./artist";
 import {TicketType} from "./ticketDto";
 
+/**
+ * DTO containing all information about a performance.
+ */
 export interface PerformanceDto {
   id?: number;
   title: string;
@@ -16,6 +18,9 @@ export interface PerformanceDto {
   standingPrice: number;
 }
 
+/**
+ * DTO containing all information needed to create a performance
+ */
 export interface PerformanceCreateDto {
   id: number;
   startDateTime: string;
@@ -26,6 +31,9 @@ export interface PerformanceCreateDto {
   tickets: TicketType[];
 }
 
+/**
+ * DTO used to search for a performance based on parameters.
+ */
 export interface searchDateDto {
   startDate: Date;
   endDate: Date;

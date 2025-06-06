@@ -2,10 +2,8 @@ import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import {FormControl, FormGroup, FormsModule, NgForm, ReactiveFormsModule} from "@angular/forms";
 import { DatePipe, NgClass, NgForOf, NgIf } from "@angular/common";
-import { Router, RouterLink } from "@angular/router";
-import { NewsPageService } from "../../services/news-page.service";
-import { AuthService } from "../../services/auth.service";
-import { PaymentCard, PaymentCardForPaymentDto, SavedPaymentCardForDisplay } from "../../dtos/paymentCard";
+import { Router } from "@angular/router";
+import { PaymentCardForPaymentDto, SavedPaymentCardForDisplay } from "../../dtos/paymentCard";
 import { PaymentCardService } from "../../services/paymentCard.service";
 import { mapTicketsToCreateDtos, PurchaseTicketDto, ReserveTicketDto, ticketDto } from "src/app/dtos/ticketDto";
 import { TicketService } from "../../services/ticket.service";
@@ -16,10 +14,19 @@ import { ActivatedRoute } from "@angular/router";
 import {userDataDto, UserUpdateDto} from "../../dtos/applicationUser";
 import {ApplicationuserService} from "../../services/applicationuser.service";
 import {HttpClient} from "@angular/common/http";
+import {
+    MinimalMerchInfoWithPictureDto,
+    PurchaseMerchandiseDto, PurchaseMerchandiseMixedDto,
+    PurchaseMerchandiseWithLoyaltyPointsDto
+} from "../../dtos/merchProduct";
+import {MerchProductService} from "../../services/merchproduct.service";
+import {AuthService} from "../../services/auth.service";
+import { Globals } from "src/app/global/globals";
 
 @Component({
     selector: 'app-checkout',
     templateUrl: './checkout.html',
+    standalone: true,
     imports: [
         FormsModule,
         NgForOf,
@@ -32,15 +39,29 @@ import {HttpClient} from "@angular/common/http";
 })
 export class Checkout implements OnInit {
 
-    /**
-     * Carts of a user that are saved
-     */
-    paymentCards: SavedPaymentCardForDisplay[] | null = null;
+  /**
+   * Carts of a user that are saved.
+   */
+  paymentCards: SavedPaymentCardForDisplay[] | null = null;
 
-    /**
-     *
-     */
+  /**
+   * Sets the active tab to buying with a card as a default.
+   */
+  activeTab: String = "buyWithCard";
 
+  /**
+   * if a new card is added, this is used to save the new card in the backend.
+   */
+  paymentDetails: PaymentCardForPaymentDto = new PaymentCardForPaymentDto();
+
+  /**
+   * name of Cardholder, used to build paymentDetails.
+   */
+  name: string = "";
+    /**
+     * All Merch Articles in the cart
+     */
+    merchArticles: MinimalMerchInfoWithPictureDto[] = [];
 
     user = {
         firstName: '',
@@ -54,616 +75,688 @@ export class Checkout implements OnInit {
 
     isDropdownVisible = false;
     isCountryValid = true;
-    countries: String[] = [];
+    countries: String[] = this.globals.validCountries;
     filteredCountries = [...this.countries];
 
+  /**
+   * Expiry date as a string, used to build paymentDetails.
+   */
+  expiryInput: string = "";
 
-    activeTab: String = "buyWithCard";
+  /**
+   * Variables used to set a timer for entering payment details. After 20 minutes unpaid tickets are released again.
+   */
+  private selectionTimer: any = null;
+  private SELECTION_TIMEOUT_MS = 20 * 60 * 1000;
+  countdownSeconds: number = this.SELECTION_TIMEOUT_MS / 1000;
+  intervalId: any = null;
+
+
+  /**
+   * Tickets selected for checkout.
+   * Either received from backend or from previous frontend page.
+   */
+  tickets: ticketDto[] = []
+
+  /**
+   * Id of the card currently selected.
+   */
+  selectedCardId: number | null = null;
+
+  /**
+   * Uuids to display when payment finishes.
+   */
+  uuids: String[] | null = null;
+
+  /**
+   * Flag to indicate weather already reserved tickets or new tickets are being bought.
+   */
+  purchasingReservedTickets: boolean = false;
+
+  /**
+   * If purchasing already reserved tickets this id is used to receive them from the backend and save them as paid.
+   */
+  orderId: number = 0;
+
+  /**
+   * Flag to indicate if the credit card displayed is flipped or showing the front.
+   */
+  isCardFlipped = false;
+
     /**
-     * if a new card is added, this is used to sa
+     * A boolean that shows if there are merch products in the cart
      */
-    paymentDetails: PaymentCardForPaymentDto = new PaymentCardForPaymentDto();
-    /**
-     * name of Cardholder, used to build paymentDetails
-     */
-    name: string = "";
-
-    /**
-     * Expiry date as a string, used to build paymentDetails
-     */
-    expiryInput: string = "";
-
-    private selectionTimer: any = null;
-    private SELECTION_TIMEOUT_MS = 20 * 60 * 1000;
-    countdownSeconds: number = this.SELECTION_TIMEOUT_MS / 1000;
-    intervalId: any = null;
+    isMerch: boolean = false;
 
 
-    /**
-     * hardcoded tickets to display
-     */
-    tickets: ticketDto[] = []
-    /**
-     * Card currenctly selected
-     */
-    selectedCardId: number | null = null;
-
-    /**
-     * uuids to display when payment finishes
-     */
-    uuids: String[] | null = null;
-    purchasingReservedTickets: boolean = false;
-    orderId: number = 0;
-
-
-    isCardFlipped = false;
 
     /**
      * Total price of cart
      */
     price: number = 0;
 
-    isModalOpen = false;
-    isInAddCreditCard = false;
 
-    constructor(
-        private newsPageService: NewsPageService,
-        public router: Router,
-        private paymentCardService: PaymentCardService,
-        private ticketService: TicketService,
-        private authService: AuthService,
-        public modalService: ModalService,
-        public applicationUserService: ApplicationuserService,
-        private route: ActivatedRoute,
-        public notification: ToastrService,
-        private location: Location,
-        private toastr: ToastrService,
-        private http: HttpClient
-) {
-    }
+  /**
+   * Flag to show if the modal is open, used to make sure that no elements are visible through the blur.
+   */
+  isModalOpen = false;
 
+  /**
+   * Flag to indicate if a new card is currently being added.
+   */
+  isInAddCreditCard = false;
+
+  /**
+   * Flag than indicates which merch articles are in the cart
+   */
+  merchProductMode = "onlyReward"
+
+
+  /**
+   * Flag to indicate if the user is in the process of buying tickets right now.
+   */
+  isBuying: boolean = false;
+
+  /**
+   * Flag to indicate if the timeout modal (after 20 minutes) is open.
+   */
+  timeoutModalOpen = false;
+
+  /**
+   * Card number saved as a string so "-" can be added aswell.
+   */
+  cardNumber: string = '';
+
+  /**
+   * Constructor for checkout.
+   * @param router Router used for navigation.
+   * @param paymentCardService service used for operations related to paymentcards.
+   * @param ticketService service used for operations related to tickets.
+   * @param modalService service used for displaying modals when making important desicions.
+   * @param route ActivatedRoute used to pass route parameters into checkout.
+   * @param location Location used to navigate back to previous page.
+   * @param toastr ToastrService to display error and success messages.
+   * @param merchProductService the service used for operations to merch products
+   */
+  constructor(
+    public router: Router,
+    private paymentCardService: PaymentCardService,
+    private ticketService: TicketService,
+    private authService: AuthService,
+    public modalService: ModalService,
+    public applicationUserService: ApplicationuserService,
+    private route: ActivatedRoute,
+    public notification: ToastrService,
+    private location: Location,
+    private toastr: ToastrService,
+    private http: HttpClient,
+    private merchProductService: MerchProductService,
+    private globals: Globals
+  ) {
+  }
+
+    /**
+     * ngOnInit Method runs when the page is first opened.
+     * Starts the timer for checkout.
+     * Checks if tickets are already reserved and displays selected tickets with correct price.
+     */
     ngOnInit() {
+        const isMerchString = sessionStorage.getItem("isMerch");
+        const isMerch = isMerchString === 'true';
 
-        const raw = sessionStorage.getItem('tickets');
-        console.log(raw)
-        this.tickets = raw ? JSON.parse(raw) : [];
-        sessionStorage.removeItem('tickets');
-        this.startSelectionTimer();
-
-        this.updatePrice();
-
-        const type = sessionStorage.getItem('type');
-        if (type === "reserve") {
-            sessionStorage.removeItem('type');
-            this.onReserve()
-        }
-
-        sessionStorage.removeItem('type');
-
-        this.loadCards()
-
-        this.loadUser()
-
-        this.getCountries();
-
-        this.route.queryParams.subscribe({
-            next: params => {
-                this.orderId = params['orderId'];
-                if (this.orderId) {
-                    this.ticketService
-                        .getAlLReservedTicketsOfOrderByOrderId(this.orderId)
-                        .subscribe({
-                            next: tickets => {
-                                this.tickets = tickets;
-                                this.purchasingReservedTickets = true;
-                                this.updatePrice();
-                            },
-                            error: err => {
-                                console.error("Failed to load reserved tickets", err);
-                                this.toastr.error("Failed to load reserved tickets");
-                            }
-                        });
-                }
-            },
-            error: err => {
-                console.error("Failed to read route params", err);
-                this.toastr.error("Routing error");
-            }
-        });
-    }
-
-    /**
-     * Submit card to save
-     */
-    submitCard() {
-        if (!this.name || !this.expiryInput) {
-            console.error("Missing required fields");
-            this.notification.error("Missing required fields");
+        if (isMerch) {
+            this.loadMerch();
+            this.loadCards();
+            this.loadUser();
+            this.isMerch = true;
             return;
         }
 
-        const cardHolder = this.name;
 
-        const expiryDate = new Date(this.expiryInput);
+    const raw = sessionStorage.getItem('tickets');
+    console.log(raw)
+    this.tickets = raw ? JSON.parse(raw) : [];
+    sessionStorage.removeItem('tickets');
+    this.startSelectionTimer();
 
-        this.paymentDetails = {
-            cardHolderName: cardHolder,
-            cardNumber: Number(this.cardNumber),
-            cvvNumber: this.paymentDetails.cvvNumber,
-            expiryDate: expiryDate
-        };
+    this.updatePrice();
 
-        this.paymentCardService.saveCard(this.paymentDetails).subscribe({
-            next: () => {
-                console.log("Card saved successfully");
-                this.notification.success("Payment saved successfully");
-                this.loadCards();
-                this.name = "";
-                this.expiryInput = "";
-                this.activeTab = "hasCards";
-            },
-            error: (err) => {
-                console.error("Failed to save card", err);
-            }
-        });
-
-        this.paymentDetails = new PaymentCardForPaymentDto();
-        this.isInAddCreditCard = false;
+    const type = sessionStorage.getItem('type');
+    if (type === "reserve") {
+      sessionStorage.removeItem('type');
+      this.onReserve()
     }
 
-    /**
-     * Decides wheter cardNumber is valid
-     */
-    isCardNumberValid(): boolean {
-        // Prüfe hier die reine Ziffernzahl, z.B. 16 Stellen
-        if (this.cardNumber.length !== 16) return false;
+    sessionStorage.removeItem('type');
 
-        // Luhn Check erwartet number, also parseInt
-        return this.luhnCheck(Number(this.cardNumber));
-    }
+    this.loadCards()
 
+    this.loadUser()
 
-    /**
-     * Decides wheter cvv is valid
-     */
-    isCvvValid(): boolean {
-        return this.paymentDetails.cvvNumber?.toString().length === 3;
-    }
-
-    onCvvFocus(): void {
-        this.isCardFlipped = true;
-    }
-
-    onCvvBlur(): void {
-        this.isCardFlipped = false;
-    }
-
-    /**
-     * Algorithm that is used to decide if cardnumber is valid
-     *
-     * @param cardNumber cardnumber that should be checked
-     */
-    luhnCheck(cardNumber: number): boolean {
-        if (cardNumber == null) {
-            return false;
+    this.route.queryParams.subscribe({
+      next: params => {
+        this.orderId = params['orderId'];
+        if (this.orderId) {
+          this.ticketService
+            .getAlLReservedTicketsOfOrderByOrderId(this.orderId)
+            .subscribe({
+              next: tickets => {
+                this.tickets = tickets;
+                this.purchasingReservedTickets = true;
+                this.updatePrice();
+              },
+              error: err => {
+                console.error("Failed to load reserved tickets", err);
+                this.toastr.error("Failed to load reserved tickets");
+              }
+            });
         }
-        const numberStr = Math.abs(cardNumber).toString();
-        const digits = numberStr.split('').map(d => parseInt(d, 10));
+      },
+      error: err => {
+        console.error("Failed to read route params", err);
+        this.toastr.error("Routing error");
+      }
+    });
+  }
 
-        let sum = 0;
-        const length = digits.length;
-
-        for (let i = 0; i < length; i++) {
-            let digit = digits[length - i - 1];
-            if (i % 2 === 1) {
-                digit *= 2;
-            }
-
-            sum += digit > 9 ? digit - 9 : digit;
-        }
-        console.log(sum)
-        return sum % 10 === 0;
+  /**
+   * Submits a new credit card for payment.
+   * Creates a new dto to submit the details of the card to the backend.
+   */
+  submitCard() {
+    if (!this.name || !this.expiryInput) {
+        console.error("Missing required fields");
+        this.toastr.error("Missing required fields");
+        return;
     }
 
+    const cardHolder = this.name;
 
-    onKeyDown(event: KeyboardEvent) {
-        const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Tab', 'Delete'];
+    const expiryDate = new Date(this.expiryInput);
 
-        if (
-            !allowedKeys.includes(event.key) &&
-            !/^\d$/.test(event.key)
-        ) {
-            event.preventDefault();
+    this.paymentDetails = {
+        cardHolderName: cardHolder,
+        cardNumber: Number(this.cardNumber),
+        cvvNumber: this.paymentDetails.cvvNumber,
+        expiryDate: expiryDate
+    };
+
+    this.paymentCardService.saveCard(this.paymentDetails).subscribe({
+        next: () => {
+            this.toastr.success("Payment saved successfully");
+            this.loadCards();
+            this.name = "";
+            this.expiryInput = "";
+            this.activeTab = "hasCards";
+        },
+        error: (err) => {
+            console.error("Failed to save card", err);
         }
+    });
+
+    this.paymentDetails = new PaymentCardForPaymentDto();
+    this.isInAddCreditCard = false;
+  }
+
+  /**
+   * Decides whether cardNumber is valid.
+   * Checks for 16 digit length and if the luhnCheck is valid.
+   */
+  isCardNumberValid(): boolean {
+    if (this.cardNumber.length !== 16) return false;
+
+    return this.luhnCheck(Number(this.cardNumber));
+  }
+
+  /**
+   * Decides whether CVV is valid.
+   * Checks for 3 digit length.
+   */
+  isCvvValid(): boolean {
+    return this.paymentDetails.cvvNumber?.toString().length === 3;
+  }
+
+  /**
+   * Changes to flag isCardFlipped to true.
+   * The card now displays the backside and the CVV is visible.
+   */
+  onCvvFocus(): void {
+    this.isCardFlipped = true;
+  }
+
+  /**
+   * Changes to flag isCardFlipped to false.
+   * The card now displays the front and the number is visible.
+   */
+  onCvvBlur(): void {
+    this.isCardFlipped = false;
+  }
+
+  /**
+   * Algorithm that decides if card number is valid.
+   *
+   * @param cardNumber card number that should be checked.
+   */
+  luhnCheck(cardNumber: number): boolean {
+    if (cardNumber == null) {
+        return false;
     }
+    const numberStr = Math.abs(cardNumber).toString();
+    const digits = numberStr.split('').map(d => parseInt(d, 10));
 
-    onPaste(event: ClipboardEvent) {
-        const pastedText = event.clipboardData?.getData('text') ?? '';
-        if (!/^\d+$/.test(pastedText)) {
-            event.preventDefault();
-        }
-    }
+    let sum = 0;
+    const length = digits.length;
 
-    async confirmDelete(card: SavedPaymentCardForDisplay) {
-        this.isModalOpen = true;
-        const confirmed = await this.modalService.confirm({
-            message: `Are you sure you want to delete the credit card ending with ${card.lastFourDigits}? This action cannot be undone.`,
-            title: 'Please Confirm',
-            confirmText: 'Delete',
-            cancelText: 'Cancel',
-            confirmColor: 'bg-red-600 hover:bg-red-700'
-        });
-
-        if (confirmed) {
-            this.deleteCard(card)
-        }
-        this.isModalOpen = false;
-    }
-
-    submitSelectedCard(): void {
-        if (!this.selectedCardId) {
-            this.toastr.error('Please choose a card first');
-            return;
-        }
-
-        this.paymentCardService.getCard(this.selectedCardId).subscribe({
-            next: card => {
-                const ticketsForPayment = mapTicketsToCreateDtos(
-                    this.tickets,
-                    false
-                );
-
-                if (this.purchasingReservedTickets) {
-                    this.ticketService.buyReservedTicket(this.orderId).subscribe({
-                        next: (response) => {
-                            this.uuids = response.uuids;
-                            this.toastr.success(
-                                'Reserved tickets purchased successfully'
-                            );
-                            this.router.navigate(['/tickets']);
-                        },
-                        error: err => {
-                            console.error("Failed to purchase reserved tickets", err);
-                            this.toastr.error('Failed to purchase reserved tickets');
-                        }
-                    });
-                } else {
-                    const purchaseTicketsDto: PurchaseTicketDto = {
-                        createTicketDtos: ticketsForPayment,
-                        paymentCardForPaymentDto: card,
-                        saveCard: false,
-                        street: this.user.street,
-                        city: this.user.city,
-                        firstname: this.user.firstName,
-                        lastname: this.user.lastName,
-                        houseNr: this.user.houseNr,
-                        zipCode: this.user.zipCode,
-                        country: this.user.country
-                    };
-                    // if buyTickets were implemented:
-                    // this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
-                    //   next: response => {
-                    //     this.uuids = response.uuids;
-                    //     this.toastr.success('Tickets purchased successfully');
-                    //   },
-                    //   error: err => {
-                    //     console.error('Failed to purchase tickets', err);
-                    //     this.toastr.error('Failed to purchase tickets');
-                    //   }
-                    // });
-                    this.toastr.info(
-                        'Purchase flow not yet implemented (see console)'
-                    );
-                }
-            },
-            error: err => {
-                console.error('Failed to retrieve card', err);
-                this.toastr.error('Failed to retrieve card details');
-            }
-        });
-    }
-
-
-    isBuying: boolean = false;
-
-    /**
-     * Used to buy tickets, not yet fully implemented
-     */
-    buyTickets(): void {
-        console.log(this.user)
-        if (!this.selectedCardId) {
-            this.toastr.error('Please choose a card first');
-            return;
+    for (let i = 0; i < length; i++) {
+        let digit = digits[length - i - 1];
+        if (i % 2 === 1) {
+            digit *= 2;
         }
 
-        if (!this.isUserDataComplete()) {
-            this.toastr.error('Please fill out the billing adress');
-            return;
-        }
+        sum += digit > 9 ? digit - 9 : digit;
+    }
+    return sum % 10 === 0;
+  }
 
-        this.isBuying = true;
+  /**
+   * Ensures that only certain keyboard events are allowed.
+   * Allowed actions: Backspace, ArrowLeft, ArrowRight, Tab, Delete.
+   * If the event is none of the above it is blocked.
+   *
+   * @param event the input event from the keyboard.
+   */
+  onKeyDown(event: KeyboardEvent) {
+    const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Tab', 'Delete'];
 
-        this.paymentCardService.getCard(this.selectedCardId).subscribe({
-            next: (card) => {
-                console.log(card);
-                const ticketsForPayment = mapTicketsToCreateDtos(this.tickets, false);
-                console.log(ticketsForPayment);
+    if (
+        !allowedKeys.includes(event.key) &&
+        !/^\d$/.test(event.key)
+    ) {
+        event.preventDefault();
+    }
+  }
 
-                if (this.purchasingReservedTickets) {
-                    this.ticketService.buyReservedTicket(this.orderId).subscribe({
-                        next: (response) => {
-                            this.uuids = response.uuids;
-                            this.toastr.success(
-                                'Reserved tickets purchased successfully'
-                            );
-                            setTimeout(() => {
-                                this.activeTab = "paymentSuccess";
-                                this.isBuying = false;
-                            }, 1000);
-                        },
-                        error: (err) => {
-                            if (err.error?.message) {
-                                this.notification.error(err.error.message, "Payment failed");
-                            } else {
-                                this.notification.error("Reservation failed. Please try again.", "Error");
-                            }
-                            this.isBuying = false;
-                        }
-                    });
-                } else {
-                    const purchaseTicketsDto: PurchaseTicketDto = {
-                        createTicketDtos: ticketsForPayment,
-                        paymentCardForPaymentDto: card,
-                        saveCard: false,
-                        street: this.user.street,
-                        city: this.user.city,
-                        firstname: this.user.firstName,
-                        lastname: this.user.lastName,
-                        houseNr: this.user.houseNr,
-                        zipCode: this.user.zipCode,
-                        country: this.user.country
-                    };
-                    this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
-                        next: (response) => {
-                            this.uuids = response.uuids;
-                            setTimeout(() => {
-                                this.activeTab = "paymentSuccess";
-                                this.isBuying = false;
-                            }, 1000);
-                        },
-                        error: (err) => {
-                            if (err.error?.message) {
-                                this.notification.error(err.error.message, "Payment failed");
-                            } else {
-                                this.notification.error("Payment failed. Please try again.", "Error");
-                            }
-                            this.isBuying = false;
-                        }
-                    });
-                }
-            },
-            error: (err) => {
-                console.error("Failed to retrieve payment card:", err);
-                this.toastr.error('Failed to retrieve payment card');
-                this.isBuying = false;
-            }
-        });
+  /**
+   * Prevents pasting non-numeric values into an input field.
+   *
+   * @param {ClipboardEvent} event - The paste event triggered by the user.
+   */
+  onPaste(event: ClipboardEvent) {
+    const pastedText = event.clipboardData?.getData('text') ?? '';
+    if (!/^\d+$/.test(pastedText)) {
+        event.preventDefault();
+    }
+  }
+
+  /**
+   * Used to buy tickets.
+   * Ensures a card is selected and sets isBuying flag to true.
+   * Gets the needed details of the card and checks if reserved tickets are being bought.
+   * Send information about tickets being bought to ticketService and displays resulting errors or success.
+   */
+  buyTickets(): void {
+    console.log(this.user)
+    if (!this.selectedCardId) {
+      this.toastr.error('Please choose a card first');
+      return;
     }
 
-
-    /**
-     * Load crads of a user
-     */
-    loadCards(): void {
-        this.paymentCardService.getPaymentCardsOfUser().subscribe({
-            next: cards => {
-                this.paymentCards = cards;
-                if (cards.length > 0) {
-                    this.activeTab = "hasCards";
-                    this.selectCard(this.paymentCards[0]);
-                }
-            },
-            error: err => {
-                console.error("Failed to load cards", err);
-                this.toastr.error("Failed to load saved cards");
-                this.paymentCards = [];
-            }
-        });
+    if (!this.isUserDataComplete()) {
+      this.toastr.error('Please fill out the billing adress');
+      return;
     }
 
+    this.isBuying = true;
 
-    onReserve() {
-        console.log("clicked")
-        const ticketsForReservation = mapTicketsToCreateDtos(this.tickets, true)
-        console.log(ticketsForReservation)
-        const reserveTicketDto: ReserveTicketDto = {
-            createTicketDtos: ticketsForReservation,
-        }
-        this.ticketService.reserveTickets(reserveTicketDto).subscribe({
+    this.paymentCardService.getCard(this.selectedCardId).subscribe({
+      next: (card) => {
+        console.log(card);
+        const ticketsForPayment = mapTicketsToCreateDtos(this.tickets, false);
+        console.log(ticketsForPayment);
+
+        if (this.purchasingReservedTickets) {
+          this.ticketService.buyReservedTicket(this.orderId).subscribe({
             next: (response) => {
-                this.uuids = response.uuids;
-                this.activeTab = "reservationSuccess"
-            }, error: (err) => {
-                if (err.error?.message) {
-                    this.notification.error(err.error.message, "Reservation failed");
-                } else {
-                    this.notification.error("Reservation failed. Please try again.", "Error");
-                }
-            }
-        });
-    }
-
-    /**
-     * Selects a card
-     *
-     * @param card the card that is sleceted
-     */
-    selectCard(card: SavedPaymentCardForDisplay): void {
-        this.selectedCardId = this.isSelected(card) ? null : card.id;
-    }
-
-    isSelected(card: SavedPaymentCardForDisplay): boolean {
-        return this.selectedCardId === card.id;
-    }
-
-    /**
-     * Deletes a card
-     *
-     * @param card the cart that will be deleted
-     */
-    deleteCard(card: SavedPaymentCardForDisplay) {
-        this.paymentCardService.deleteCard(card.id).subscribe({
-            next: () => {
-                this.toastr.success('Card deleted successfully');
-                this.loadCards();
-                this.updatePrice();
+              this.uuids = response.uuids;
+              this.toastr.success(
+                'Reserved tickets purchased successfully'
+              );
+              setTimeout(() => {
+                this.activeTab = "paymentSuccess";
+                this.isBuying = false;
+              }, 1000);
             },
-            error: err => {
-                console.error('Failed to delete card', err);
-                this.toastr.error('Failed to delete card');
+            error: (err) => {
+              if (err.error?.message) {
+                this.notification.error(err.error.message, "Payment failed");
+              } else {
+                this.notification.error("Reservation failed. Please try again.", "Error");
+              }
+              this.isBuying = false;
             }
-        });
+          });
+        } else {
+          const purchaseTicketsDto: PurchaseTicketDto = {
+            createTicketDtos: ticketsForPayment,
+            paymentCardForPaymentDto: card,
+            saveCard: false,
+            street: this.user.street,
+            city: this.user.city,
+            firstname: this.user.firstName,
+            lastname: this.user.lastName,
+            houseNr: this.user.houseNr,
+            zipCode: this.user.zipCode,
+            country: this.user.country
+          };
+          this.ticketService.buyTickets(purchaseTicketsDto).subscribe({
+            next: (response) => {
+              this.uuids = response.uuids;
+              setTimeout(() => {
+                this.activeTab = "paymentSuccess";
+                this.isBuying = false;
+              }, 1000);
+            },
+            error: (err) => {
+              if (err.error?.message) {
+                this.notification.error(err.error.message, "Payment failed");
+              } else {
+                this.notification.error("Payment failed. Please try again.", "Error");
+              }
+              this.isBuying = false;
+            }
+          });
+        }
+      },
+      error: (err) => {
+        console.error("Failed to retrieve payment card:", err);
+        this.toastr.error('Failed to retrieve payment card');
+        this.isBuying = false;
+      }
+    });
+  }
+
+  /**
+   * Loads the cards of the user already saved in the system.
+   */
+  loadCards(): void {
+    this.paymentCardService.getPaymentCardsOfUser().subscribe({
+        next: cards => {
+            this.paymentCards = cards;
+            if (cards.length > 0) {
+                this.activeTab = "hasCards";
+                this.selectCard(this.paymentCards[0]);
+            }
+        },
+        error: err => {
+            this.toastr.error(err);
+            this.paymentCards = [];
+        }
+    });
+  }
+
+  /**
+   * Method used to reserve tickets instead of buying them, NOT for buying reserved tickets.
+   */
+  onReserve() {
+    const ticketsForReservation = mapTicketsToCreateDtos(this.tickets, true)
+    const reserveTicketDto: ReserveTicketDto = {
+        createTicketDtos: ticketsForReservation,
     }
+    this.ticketService.reserveTickets(reserveTicketDto).subscribe({
+        next: (response) => {
+            this.uuids = response.uuids;
+            this.activeTab = "reservationSuccess"
+        }, error: (err) => {
+            if (err.error?.message) {
+                this.toastr.error(err.error.message, "Reservation failed");
+            } else {
+                this.toastr.error("Reservation failed. Please try again.", "Error");
+            }
+        }
+    });
+  }
+
+  /**
+   * Selects a card of the already saved cards of the user to use for the transaction.
+   *
+   * @param card the card the user selected from those he already saved in the system.
+   */
+  selectCard(card: SavedPaymentCardForDisplay): void {
+    this.selectedCardId = this.isSelected(card) ? null : card.id;
+  }
+
+  /**
+   * Checks if a card is the one selected for this transaction and should therefore have the indicator for this in the html file.
+   *
+   * @param card the card being checked against the selectedCardId
+   */
+  isSelected(card: SavedPaymentCardForDisplay): boolean {
+    return this.selectedCardId === card.id;
+  }
+
+  /**
+   * Validates if the user really wishes to delete the a card.
+   *
+   * @param card the card being removed.
+   */
+  async confirmDelete(card: SavedPaymentCardForDisplay) {
+    this.isModalOpen = true;
+    const confirmed = await this.modalService.confirm({
+      message: `Are you sure you want to delete the credit card ending with ${card.lastFourDigits}? This action cannot be undone.`,
+      title: 'Please Confirm',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      confirmColor: 'bg-red-600 hover:bg-red-700'
+    });
+
+    if (confirmed) {
+      this.deleteCard(card)
+    }
+    this.isModalOpen = false;
+  }
+
+  /**
+   * Deletes a card already saved in the system.
+   * Called trough method confirmDelete to ensure the user is sure about deleting the card.
+   *
+   * @param card the cart that will be deleted.
+   */
+  deleteCard(card: SavedPaymentCardForDisplay) {
+    this.paymentCardService.deleteCard(card.id).subscribe({
+        next: () => {
+            this.toastr.success('Card deleted successfully');
+            this.loadCards();
+            this.updatePrice();
+        },
+        error: err => {
+            console.error('Failed to delete card', err);
+            this.toastr.error('Failed to delete card');
+        }
+    });
+  }
+
+  /**
+   * Changes tab to adding a new card.
+   * Sets flag isInAddCreditCard to true.
+   */
+  addCard() {
+    this.activeTab = "addNewCard";
+    this.isInAddCreditCard = true;
+  }
+
+  /**
+   * Stops the process of adding new cards to the system.
+   * Resets the tab to the cards already present.
+   * Sets flag isInAddCreditCard to false.
+   */
+  cancelCardForm() {
+    this.activeTab = 'hasCards';
+    this.name = '';
+    this.cardNumber = '';
+    this.expiryInput = '';
+    this.isInAddCreditCard = false;
+  }
+
+  /**
+   * Removes a ticket from the order before paying or reserving the tickets.
+   * A modal is used to ensure the user did this on purpose.
+   * The seats removed are set to free in the backend so other users can now buy them.
+   *
+   * @param ticket the ticket being removed.
+   */
+  async deleteTicket(ticket: ticketDto) {
+    const confirmed = await this.modalService.confirm({
+        message:
+            'Do you really want to delete this ticket? There will be no more chance to reverse your decision',
+        title: 'Please Confirm',
+        confirmText: 'Delete',
+        cancelText: 'Cancel',
+        confirmColor: 'bg-blue-600 hover:bg-blue-700'
+    });
+
+    if (!confirmed) {
+        this.toastr.info('Ticket deletion cancelled');
+        return;
+    }
+
+    if (confirmed) {
+        if (this.purchasingReservedTickets) {
+            this.ticketService.removeTicketsFromOrderBasedOnTicketIds([ticket.id], this.orderId).subscribe({
+                next: () => {
+                    this.tickets = this.tickets.filter(t => t.id !== ticket.id);
+                },
+                error: err => {
+                  this.toastr.error(err);
+                }
+            });
+        } else {
+            this.tickets = this.tickets.filter(t =>
+                t.performanceId !== ticket.performanceId ||
+                t.seatRowNumber !== ticket.seatRowNumber ||
+                t.seatColNumber !== ticket.seatColNumber
+            );
+            this.updatePrice();
+            if (this.tickets.length <= 0) {
+                this.router.navigate(['/'])
+            }
+        }
+    }
+  }
+
+  /**
+   * Used to start the 20-minute timer for the checkout process.
+   * After 20 minutes to page is closed automatically.
+   */
+  startSelectionTimer(): void {
+    this.clearSelectionTimer();
+
+    this.countdownSeconds = this.SELECTION_TIMEOUT_MS / 1000;
+
+    this.intervalId = setInterval(() => {
+        this.countdownSeconds--;
+        if (this.countdownSeconds <= 0) {
+            this.clearSelectionTimer();
+            this.openTimeoutModal();
+        }
+    }, 1000);
+  }
+
+  /**
+   * Sets the flag timeoutModalOpen to true and displays the modal after 20 minutes.
+   */
+  openTimeoutModal(): void {
+    this.timeoutModalOpen = true;
+  }
+
+  /**
+   * Sets the flag timeoutModalOpen to false.
+   */
+  closeTimeoutModal(): void {
+    this.timeoutModalOpen = false;
+  }
+
+  /**
+   * Closes the timeoutModal and redirects back to the events page.
+   * Triggered by pressing the button from the timeoutModal.
+   */
+  onTimeoutModalClose(): void {
+    this.closeTimeoutModal();
+    this.router.navigate(['/events']);
+  }
+
+  /**
+   * Used to get the remaining minutes of the countdown for displaying them to the user.
+   */
+  get countdownMinutes(): string {
+    const minutes = Math.floor(this.countdownSeconds / 60);
+    return minutes.toString().padStart(2, '0');
+  }
+
+  /**
+   * Used to get the remaining seconds of the countdown for displaying them to the user.
+   */
+  get countdownDisplaySeconds(): string {
+    const seconds = this.countdownSeconds % 60;
+    return seconds.toString().padStart(2, '0');
+  }
+
+  /**
+   * Method to reset the selection timer.
+   */
+  clearSelectionTimer(): void {
+    if (this.selectionTimer) {
+      clearTimeout(this.selectionTimer);
+      this.selectionTimer = null;
+    }
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+      this.intervalId = null;
+    }
+  }
+
+  /**
+   * Method used to add the "-" to the card number being displayed.
+   *
+   * @param raw the card number saved as a string.
+   */
+  formatCardNumber(raw: string): string {
+    const digitsOnly = raw.replace(/\D/g, '');
+
+    return digitsOnly.replace(/(.{4})/g, '$1-').replace(/-$/, '');
+  }
+
+  /**
+   * Handles user input for the card number field.
+   * Removes all non-digit characters from the input.
+   *
+   * @param {string} value - The raw input value entered by the user.
+   */
+  onCardNumberInput(value: string): void {
+    this.cardNumber = value.replace(/\D/g, '');
+  }
+
+
+  /**
+   * Calculates the price of the whole order for displaying.
+   */
+  updatePrice() {
+    this.price = 0;
+    this.tickets.forEach(ticket => {
+      this.price += ticket.price;
+    });
+  }
+
+  /**
+   * Method to return to previous page using location.
+   */
+  goBack(): void {
+    this.location.back();
+  }
 
     /**
-     * Changes tab to form to add card
+     * Method that loads in this users data
      */
-    addCard() {
-        this.activeTab = "addNewCard";
-        this.isInAddCreditCard = true;
-    }
-
-    cancelCardForm() {
-        this.activeTab = 'hasCards';
-        this.name = '';
-        this.cardNumber = '';
-        this.expiryInput = '';
-        this.isInAddCreditCard = false;
-    }
-
-    async deleteTicket(ticket: ticketDto) {
-        const confirmed = await this.modalService.confirm({
-            message:
-                'Do you really want to delete this ticket? There will be no more chance to reverse your decision',
-            title: 'Please Confirm',
-            confirmText: 'Delete',
-            cancelText: 'Cancel',
-            confirmColor: 'bg-blue-600 hover:bg-blue-700'
-        });
-
-        if (!confirmed) {
-            this.toastr.info('Ticket deletion cancelled');
-            return;
-        }
-
-        if (confirmed) {
-            if (this.purchasingReservedTickets) {
-                this.ticketService.removeTicketsFromOrderBasedOnTicketIds([ticket.id], this.orderId).subscribe({
-                    next: () => {
-                        this.tickets = this.tickets.filter(t => t.id !== ticket.id);
-                    },
-                    error: err => {
-                        console.error('Failed to remove reserved ticket', err);
-                    }
-                });
-            } else {
-                this.tickets = this.tickets.filter(t =>
-                    t.performanceId !== ticket.performanceId ||
-                    t.seatRowNumber !== ticket.seatRowNumber ||
-                    t.seatColNumber !== ticket.seatColNumber
-                );
-                this.updatePrice();
-                if (this.tickets.length <= 0) {
-                    this.router.navigate(['/'])
-                }
-            }
-        }
-    }
-
-    private startSelectionTimer(): void {
-        this.clearSelectionTimer();
-
-        this.countdownSeconds = this.SELECTION_TIMEOUT_MS / 1000;
-
-        this.intervalId = setInterval(() => {
-            this.countdownSeconds--;
-            if (this.countdownSeconds <= 0) {
-                this.clearSelectionTimer();
-                this.openTimeoutModal();
-            }
-        }, 1000);
-
-    }
-
-    timeoutModalOpen = false;
-
-    openTimeoutModal(): void {
-        this.timeoutModalOpen = true;
-    }
-
-    closeTimeoutModal(): void {
-        this.timeoutModalOpen = false;
-    }
-
-    onTimeoutModalClose(): void {
-        this.closeTimeoutModal();
-        this.router.navigate(['/events']);
-    }
-
-    backToPerformance(): void {
-        this.closeTimeoutModal();
-    }
-
-    get countdownMinutes(): string {
-        const minutes = Math.floor(this.countdownSeconds / 60);
-        return minutes.toString().padStart(2, '0');
-    }
-
-    get countdownDisplaySeconds(): string {
-        const seconds = this.countdownSeconds % 60;
-        return seconds.toString().padStart(2, '0');
-    }
-
-
-    private clearSelectionTimer(): void {
-        if (this.selectionTimer) {
-            clearTimeout(this.selectionTimer);
-            this.selectionTimer = null;
-        }
-        if (this.intervalId) {
-            clearInterval(this.intervalId);
-            this.intervalId = null;
-        }
-    }
-
-
-    cardNumber: string = '';
-
-    formatCardNumber(raw: string): string {
-        const digitsOnly = raw.replace(/\D/g, '');
-        // Füge alle 4 Ziffern ein '-'
-        return digitsOnly.replace(/(.{4})/g, '$1-').replace(/-$/, '');
-    }
-
-    onCardNumberInput(value: string): void {
-        this.cardNumber = value.replace(/\D/g, '');
-        console.log(this.cardNumber);
-        console.log(this.isCardNumberValid());
-    }
-
-    private updatePrice() {
-        this.price = 0;
-        this.tickets.forEach(ticket => {
-            this.price += ticket.price;
-        });
-    }
-
-    goBack(): void {
-        this.location.back();
-    }
-
-
-    private loadUser() {
+  private loadUser() {
         this.authService.getUserProfile().subscribe({
             next: (data: userDataDto) => {
                 console.log('Received user data:', data);
@@ -683,14 +776,6 @@ export class Checkout implements OnInit {
         });
     }
 
-
-
-    getCountries(): void {
-        this.http.get('https://restcountries.com/v3.1/all').subscribe((data: any) => {
-            this.countries = data.map((country: any) => country.name.common);
-        });
-    }
-
     searchCountry(event: any): void {
         const query = event.target.value.toLowerCase();
         this.filteredCountries = this.countries.filter(country =>
@@ -698,7 +783,17 @@ export class Checkout implements OnInit {
         );
         this.isDropdownVisible = this.filteredCountries.length > 0;
     }
-
+/**
+     * Method that searches for a specific country
+     *
+     * @param event th event that triggers the search
+     *
+ */
+    /**
+     * Sets a country name as this users country
+     *
+     * @param country the country to be set
+     */
     selectCountry(country: string): void {
         this.user.country = country;
         this.filteredCountries = [];
@@ -706,10 +801,16 @@ export class Checkout implements OnInit {
         this.isCountryValid = true;
     }
 
+    /**
+     * Validates existance of the slected country
+     */
     validateCountry(): void {
         this.isCountryValid = this.countries.includes(this.user.country);
     }
 
+    /**
+     * helper function for selection
+     */
     onCountryBlur() {
         setTimeout(() => {
             this.isDropdownVisible = false;
@@ -717,6 +818,10 @@ export class Checkout implements OnInit {
         }, 150);
     }
 
+    /**
+     * Method that checks if user data is complete
+     *
+     */
     isUserDataComplete(): boolean {
         const requiredFields = [
             this.user.firstName,
@@ -735,4 +840,240 @@ export class Checkout implements OnInit {
         );
     }
 
+    /**
+     * Loads all merch articles in the local storage in the cart
+     */
+    loadMerch() {
+        const raw = sessionStorage.getItem('merch');
+        console.log(raw)
+        this.merchArticles = raw ? JSON.parse(raw) : [];
+        this.calculateMerchPrice();
+        this.checkLoyaltyPointAvailable()
+    }
+
+    /**
+     * Calculates the price of the merch cart
+     */
+    calculateMerchPrice() {
+        this.merchArticles.forEach((article: MinimalMerchInfoWithPictureDto) => {
+            this.price += article.price
+        })
+    }
+
+    /**
+     * deletes a merch prdouct out of the cart
+     *
+     * @param article the product to be deleted
+     */
+    async deleteMerchProduct(article: MinimalMerchInfoWithPictureDto) {
+        const confirmed = await this.modalService.confirm({
+            message:
+                'Do you really want to delete this article? There will be no more chance to reverse your decision',
+            title: 'Please Confirm',
+            confirmText: 'Delete',
+            cancelText: 'Cancel',
+            confirmColor: 'bg-blue-600 hover:bg-blue-700'
+        });
+
+        if (!confirmed) {
+            this.toastr.info('Article deletion cancelled');
+            return;
+        }
+
+        const originalLength = this.merchArticles.length;
+        this.merchArticles = this.merchArticles.filter(t => {
+            return t.merchId !== article.merchId;
+        });
+
+        sessionStorage.setItem('merch', JSON.stringify(this.merchArticles));
+
+        this.price = 0;
+        this.calculateMerchPrice();
+        this.checkLoyaltyPointAvailable()
+
+        if (this.merchArticles.length <= 0) {
+            sessionStorage.removeItem('merch');
+            this.router.navigate(['/']);
+        }
+
+        this.toastr.success('Article removed from cart');
+    }
+
+    /**
+     * Method used to buy merch products
+     */
+    onBuyMerchArticles() {
+        console.log(this.user)
+        if (!this.selectedCardId) {
+            this.toastr.error('Please choose a card first');
+            return;
+        }
+
+        if (!this.isUserDataComplete()) {
+            this.toastr.error('Please fill out the billing adress');
+            return;
+        }
+
+        this.isBuying = true;
+
+        this.paymentCardService.getCard(this.selectedCardId).subscribe({
+            next: (card) => {
+                console.log(card);
+                const merchIdForPayment = this.merchArticles.map(merch => merch.merchId);
+                console.log(merchIdForPayment);
+                const purchaseMerchandiseDto: PurchaseMerchandiseDto = {
+                    idList: merchIdForPayment,
+                    paymentCardForPaymentDto: card,
+                    saveCard: false,
+                    street: this.user.street,
+                    city: this.user.city,
+                    firstname: this.user.firstName,
+                    lastname: this.user.lastName,
+                    houseNr: this.user.houseNr,
+                    zipCode: this.user.zipCode,
+                    country: this.user.country
+                };
+                this.merchProductService.buyWithPaymentCard(purchaseMerchandiseDto).subscribe({
+                    next: (response) => {
+                        setTimeout(() => {
+                            sessionStorage.removeItem('merch');
+                            this.activeTab = "paymentSuccessMerch";
+                            this.isBuying = false;
+                        }, 1000);
+                    },
+                    error: (err) => {
+                        if (err.error?.message) {
+                            this.notification.error(err.error.message, "Payment failed");
+                        } else {
+                            this.notification.error("Payment failed. Please try again.", "Error");
+                        }
+                        this.isBuying = false;
+                    }
+                });
+            },
+            error: (err) => {
+                console.error("Failed to retrieve payment card:", err);
+                this.toastr.error('Failed to retrieve payment card');
+                this.isBuying = false;
+            }
+        });
+    }
+
+    /**
+     * Method used to buy merch products with loyalty points
+     */
+    onBuyMerchArticlesWithLoyaltyPoints() {
+        const merchIdForPayment = this.merchArticles.map(merch => merch.merchId);
+        console.log(merchIdForPayment);
+        const PurchaseMerchandiseWithLoyaltyPointsDto: PurchaseMerchandiseWithLoyaltyPointsDto = {
+            idList: merchIdForPayment,
+            street: this.user.street,
+            city: this.user.city,
+            firstname: this.user.firstName,
+            lastname: this.user.lastName,
+            houseNr: this.user.houseNr,
+            zipCode: this.user.zipCode,
+            country: this.user.country
+        };
+        this.merchProductService.buyWithLoyaltyPoints(PurchaseMerchandiseWithLoyaltyPointsDto).subscribe({
+            next: (response) => {
+                setTimeout(() => {
+                    sessionStorage.removeItem('merch');
+                    this.activeTab = "paymentSuccessMerch";
+                    this.isBuying = false;
+                }, 1000);
+            },
+            error: (err) => {
+                if (err.error?.message) {
+                    this.notification.error(err.error.message, "Payment failed");
+                } else {
+                    this.notification.error("Payment failed. Please try again.", "Error");
+                }
+                this.isBuying = false;
+            }
+        })
+    }
+
+    /**
+     * Method that buys all possible merch products with loyalty points and the rest with card
+     */
+    onBuyMerchArticlesMixed() {
+        console.log(this.user)
+        if (!this.selectedCardId) {
+            this.toastr.error('Please choose a card first');
+            return;
+        }
+
+        if (!this.isUserDataComplete()) {
+            this.toastr.error('Please fill out the billing adress');
+            return;
+        }
+
+        this.isBuying = true;
+
+        this.paymentCardService.getCard(this.selectedCardId).subscribe({
+            next: (card) => {
+                const merchForLoyaltyPoints = this.merchArticles.filter(merch => merch.isReward);
+                const merchForPayment = this.merchArticles.filter(merch => !merch.isReward);
+                const merchIdForPayment = merchForPayment.map(merch => merch.merchId);
+                const merchIdForLoyaltyPoints = merchForLoyaltyPoints.map(merch => merch.merchId);
+                console.log(merchIdForPayment);
+                const purchaseMerchandiseMixedDto: PurchaseMerchandiseMixedDto = {
+                    idListCard: merchIdForPayment,
+                    paymentCardForPaymentDto: card,
+                    saveCard: false,
+                    street: this.user.street,
+                    idListPoints: merchIdForLoyaltyPoints,
+                    city: this.user.city,
+                    firstname: this.user.firstName,
+                    lastname: this.user.lastName,
+                    houseNr: this.user.houseNr,
+                    zipCode: this.user.zipCode,
+                    country: this.user.country
+                };
+                this.merchProductService.buyWithLoyaltyPointsAndPaymentCard(purchaseMerchandiseMixedDto).subscribe({
+                    next: (response) => {
+                        setTimeout(() => {
+                            sessionStorage.removeItem('merch');
+                            this.activeTab = "paymentSuccessMerch";
+                            this.isBuying = false;
+                        }, 1000);
+                    },
+                    error: (err) => {
+                        if (err.error?.message) {
+                            this.notification.error(err.error.message, "Payment failed");
+                        } else {
+                            this.notification.error("Payment failed. Please try again.", "Error");
+                        }
+                        this.isBuying = false;
+                    }
+                });
+            },
+            error: (err) => {
+                if (err.error?.message) {
+                    this.notification.error(err.error.message, "Failed to retrieve payment card:");
+                } else {
+                    this.notification.error("Failed to retrieve payment card:.", "Error");
+                }
+                this.isBuying = false;
+            }
+        });
+    }
+
+    /**
+     * Method that checks which kind of merch articles are in the cart
+     */
+    checkLoyaltyPointAvailable() {
+        const boolList = this.merchArticles.map(merch => merch.isReward);
+        console.log(boolList)
+        if (boolList.includes(false)){
+            this.merchProductMode = "hasRewards"
+            if (!boolList.includes(true)){
+                this.merchProductMode = "noRewards"
+            }
+        } else {
+            this.merchProductMode = "onlyRewards"
+        }
+        console.log(this.merchProductMode);
+    }
 }

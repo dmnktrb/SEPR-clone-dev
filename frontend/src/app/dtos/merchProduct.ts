@@ -1,3 +1,5 @@
+import {PaymentCardForPaymentDto} from "./paymentCard";
+
 export class MerchInfoDto {
   merchId!: number;
   price!: number;
@@ -33,6 +35,67 @@ export class SimpleMerchProductDto {
   reward: boolean;
   itemsLeft: number;
 }
+
+export interface PurchaseMerchandiseMixedDto {
+    idListCard: number[];
+    paymentCardForPaymentDto: PaymentCardForPaymentDto;
+    saveCard: boolean;
+    idListPoints: number[];
+    street: string;
+    city: string;
+    country: string;
+    firstname: string;
+    lastname: string;
+    houseNr: string;
+    zipCode: number;
+}
+
+export class MerchProductDetailDto {
+  merchId!: number;
+  price!: number;
+  itemsLeft: number;
+  isReward!: boolean;
+  name!: string;
+  description!: string;
+  artistName?: string;
+  imageIds: number[];
+  category: string;
+  isSigned: boolean;
+}
+
+export class MinimalMerchInfoWithPictureDto {
+    merchId!: number;
+    price!: number;
+    name!: string;
+    artistName?: string;
+    imageUrl: string;
+    isReward!: boolean;
+}
+
+export interface PurchaseMerchandiseDto {
+    idList: number[];
+    paymentCardForPaymentDto: PaymentCardForPaymentDto;
+    saveCard: boolean;
+    street: string;
+    city: string;
+    country: string;
+    firstname: string;
+    lastname: string;
+    houseNr: string;
+    zipCode: number;
+}
+
+export interface PurchaseMerchandiseWithLoyaltyPointsDto {
+    idList: number[];
+    street: string;
+    city: string;
+    country: string;
+    firstname: string;
+    lastname: string;
+    houseNr: string;
+    zipCode: number;
+}
+
 
 export function mapToMerchInfoDtoWithPicture(
   dto: MerchInfoDto,

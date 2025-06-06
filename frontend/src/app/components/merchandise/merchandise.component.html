@@ -50,6 +50,7 @@
                 <!-- Artikel - Using ngFor to loop through merchList -->
                 <div
                         *ngFor="let item of merchList"
+                        [routerLink]="['/merchandise', item.merchId]"
                         class="group bg-layer-2 border border-gray-800 rounded-xl p-4 hover:border-gray-700 transition-colors"
                 >
                     <div class="bg-gray-800 rounded-lg overflow-hidden mb-4">

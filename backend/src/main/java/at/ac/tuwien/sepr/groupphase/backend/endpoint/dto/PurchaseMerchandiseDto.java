@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
+
 /**
  * DTO used to purchase merchandise.
  */
