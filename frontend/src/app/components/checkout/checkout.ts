@@ -191,7 +191,6 @@ export class Checkout implements OnInit {
     private toastr: ToastrService,
     private http: HttpClient,
     private merchProductService: MerchProductService,
-    private http: HttpClient,
     private globals: Globals
   ) {
   }
@@ -209,7 +208,6 @@ export class Checkout implements OnInit {
             this.loadMerch();
             this.loadCards();
             this.loadUser();
-            this.getCountries();
             this.isMerch = true;
             return;
         }
