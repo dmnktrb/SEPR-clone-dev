@@ -26,7 +26,7 @@ public interface NewsPageRepository extends JpaRepository<NewsPage, Long> {
      * @param readIds list of IDs representing already read news pages
      * @return list of unread NewsPage entries with images and events loaded
      */
-    @Query("SELECT DISTINCT np FROM NewsPage np LEFT JOIN FETCH np.images LEFT JOIN FETCH np.events WHERE np.id NOT IN :readIds ORDER BY np.publishedAt DESC")
+    @Query("SELECT DISTINCT np FROM NewsPage np LEFT JOIN FETCH np.images LEFT JOIN FETCH np.events WHERE np.id NOT IN :readIds AND np.isDraft IS FALSE ORDER BY np.publishedAt DESC")
     List<NewsPage> findUnreadWithImagesAndEvents(@Param("readIds") List<Long> readIds);
 
     /**
