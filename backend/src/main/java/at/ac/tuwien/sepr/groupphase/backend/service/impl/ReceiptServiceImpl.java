@@ -1,8 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceMerchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceProjection;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
-import at.ac.tuwien.sepr.groupphase.backend.entity.*;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Receipt;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReceiptService;
 import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
