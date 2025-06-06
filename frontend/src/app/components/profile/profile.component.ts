@@ -7,6 +7,7 @@ import { AuthRequest } from '../../dtos/auth-request';
 import { HttpClient } from '@angular/common/http';
 import { userDataDto, UserUpdateDto } from '../../dtos/applicationUser';
 import { RouterLink } from '@angular/router';
+import { Globals } from 'src/app/global/globals';
 
 
 @Component({
@@ -52,7 +53,7 @@ export class ProfileComponent implements OnInit {
   /**
    * List of countries for registration.
    */
-  countries: string[] = [];
+  countries: string[] = this.globals.validCountries;
 
   /**
    * Filtered list of countries based on user input.
@@ -103,7 +104,8 @@ export class ProfileComponent implements OnInit {
   constructor(
     private service: AuthService,
     private router: Router,
-    private http: HttpClient
+    private http: HttpClient,
+    private globals: Globals
   ) {}
 
 
@@ -112,18 +114,8 @@ export class ProfileComponent implements OnInit {
    * Initializes the component by loading countries, setting up scroll listener and loading user data
    */
   ngOnInit() {
-    this.getCountries();
     this.onScroll();
     this.loadData();
-  }
-
-  /**
-   * Loads the list of all countries from external API and stores them
-   */
-  getCountries(): void {
-    this.http.get('https://restcountries.com/v3.1/all').subscribe((data: any) => {
-      this.countries = data.map((country: any) => country.name.common);
-    });
   }
 
   /**
