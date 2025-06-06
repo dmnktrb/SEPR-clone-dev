@@ -231,23 +231,6 @@ export class EventService {
   }
 
   /**
-   *  Gets all countries from the REST Countries API
-   * @returns An observable containing an array of all countries
-   */
-  getAllCountries(): Observable<string[]> {
-    return this.httpClient
-      .get<any[]>("https://restcountries.com/v3.1/all")
-      .pipe(
-        map((countries) =>
-          countries
-            .map((c) => c.name?.common)
-            .filter((name) => !!name)
-            .sort()
-        )
-      );
-  }
-
-  /**
    *  Gets the top 10 sold events by month
    * @returns An observable containing an array of all events of each category
    */

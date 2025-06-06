@@ -21,6 +21,7 @@ import {
 } from "../../dtos/merchProduct";
 import {MerchProductService} from "../../services/merchproduct.service";
 import {AuthService} from "../../services/auth.service";
+import { Globals } from "src/app/global/globals";
 
 @Component({
     selector: 'app-checkout',
@@ -74,7 +75,7 @@ export class Checkout implements OnInit {
 
     isDropdownVisible = false;
     isCountryValid = true;
-    countries: String[] = [];
+    countries: String[] = this.globals.validCountries;
     filteredCountries = [...this.countries];
 
   /**
@@ -190,6 +191,8 @@ export class Checkout implements OnInit {
     private toastr: ToastrService,
     private http: HttpClient,
     private merchProductService: MerchProductService,
+    private http: HttpClient,
+    private globals: Globals
   ) {
   }
 
@@ -231,8 +234,6 @@ export class Checkout implements OnInit {
     this.loadCards()
 
     this.loadUser()
-
-    this.getCountries();
 
     this.route.queryParams.subscribe({
       next: params => {
@@ -777,21 +778,6 @@ export class Checkout implements OnInit {
         });
     }
 
-
-    /**
-     * method that gets the names of all countries
-     */
-    getCountries(): void {
-        this.http.get('https://restcountries.com/v3.1/all').subscribe((data: any) => {
-            this.countries = data.map((country: any) => country.name.common);
-        });
-    }
-
-    /**
-     * Method that searches for a specific country
-     *
-     * @param event th event that triggers the search
-     */
     searchCountry(event: any): void {
         const query = event.target.value.toLowerCase();
         this.filteredCountries = this.countries.filter(country =>
@@ -799,7 +785,12 @@ export class Checkout implements OnInit {
         );
         this.isDropdownVisible = this.filteredCountries.length > 0;
     }
-
+/**
+     * Method that searches for a specific country
+     *
+     * @param event th event that triggers the search
+     *
+ */
     /**
      * Sets a country name as this users country
      *
