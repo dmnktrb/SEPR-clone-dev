@@ -1,20 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseMixedDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
-
-import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
+import at.ac.tuwien.sepr.groupphase.backend.entity.*;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
+
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImageRepository;
@@ -22,6 +14,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.MerchProductRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
+import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,6 +31,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,7 +43,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.MerchProductService;
 import jakarta.persistence.EntityManager;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -115,6 +108,7 @@ class MerchEndpointIntegrationTest {
         image.setData("TestImageData".getBytes());  // Dummy-Daten als Bild
 
 
+
         merchProductWithImage = new MerchProduct();
         merchProductWithImage.setName("Test Product");
         merchProductWithImage.setDescription("Test Description");
@@ -122,6 +116,8 @@ class MerchEndpointIntegrationTest {
         merchProductWithImage.setReward(true);
         merchProductWithImage.setImages(List.of(image));
         merchProductWithImage.setItemsLeft(100);
+
+
 
         merchProductRepository.save(merchProductWithImage);
         setupChrissi();
@@ -137,9 +133,27 @@ class MerchEndpointIntegrationTest {
             .withLoyaltyPoints(100000)
             .build();
 
+        applicationUser = applicationUserRepository.save(applicationUser);
+        entityManager.flush();
 
 
-        applicationUserRepository.save(applicationUser);
+        Order testOrder1 = orderRepository.save(
+            Order.OrderBuilder.anOrder()
+                .withPrice(150.0f)
+                .withUser(applicationUser)
+                .withFirstName(applicationUser.getFirstName())
+                .withLastName(applicationUser.getLastName())
+                .withStreet(applicationUser.getStreet())
+                .withCity(applicationUser.getCity())
+                .withHouseNr(applicationUser.getHouseNr())
+                .withZipCode(applicationUser.getZipCode())
+                .withCountry(applicationUser.getCountry())
+                .withOrderDate(LocalDateTime.now())
+                .withOrderType(OrderType.MERCH)
+                .build()
+        );
+
+        merchProductWithImage.setOrders(List.of(testOrder1));
 
     }
 
@@ -161,6 +175,7 @@ class MerchEndpointIntegrationTest {
         testMerchProduct.setImages(List.of());
 
         merchProductRepository.save(testMerchProduct);
+
     }
 
     @Test
@@ -680,6 +695,7 @@ class MerchEndpointIntegrationTest {
             .withLoyaltyPoints(1500) // 1500 loyalty points = 150 EUR equivalent (15000L)
             .build();
         applicationUserRepository.save(userWithManyPoints);
+        entityManager.flush();
 
         userWithFewPoints = ApplicationUser.Builder.anApplicationUser()
             .withEmail("poor-user@email.com")
@@ -691,6 +707,7 @@ class MerchEndpointIntegrationTest {
             .withLoyaltyPoints(50) // 50 loyalty points = 5 EUR equivalent (500L)
             .build();
         applicationUserRepository.save(userWithFewPoints);
+        entityManager.flush();
     }
 
     // ============ MERCH FILTER TESTS ============
@@ -1113,14 +1130,47 @@ class MerchEndpointIntegrationTest {
         assertEquals(6, products.size()); // All our test products
     }
 
+    @Test
+    @WithMockUser(value = "user@email.com")
+    @Transactional
+    void getMyMerchandiseByInput_validSearch_returnsMatchingMerch() throws Exception {
+        SearchMyTicketsDto dto = new SearchMyTicketsDto("user@email.com", "Test Product" , "ALL");
+
+        mockMvc.perform(post("/api/v1/merch/search")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andDo(print())
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].merchProducts[0].price").value(1000L))
+            .andExpect(jsonPath("$[0].merchProducts[0].name").value("Test Product"))
+            .andExpect(jsonPath("$[0].totalPrice").value(150f));
+
+    }
+
     private void deleteAllData() {
-        applicationUserRepository.deleteAll();
+        // Clear the persistence context first
+        entityManager.clear();
+
+        // First find and clear all relationships
+        List<MerchProduct> allMerch = merchProductRepository.findAll();
+        allMerch.forEach(merch -> {
+            merch.setOrders(new ArrayList<>());
+            merchProductRepository.save(merch);
+        });
+        entityManager.flush();
+
+        // Now delete in proper order
+        orderRepository.deleteAll();
         merchProductRepository.deleteAll();
+        applicationUserRepository.deleteAll();
         imageRepository.deleteAll();
         artistRepository.deleteAll();
 
-        applicationUserRepository.flush();
+        // Flush changes
+        orderRepository.flush();
         merchProductRepository.flush();
+        applicationUserRepository.flush();
         imageRepository.flush();
         artistRepository.flush();
     }

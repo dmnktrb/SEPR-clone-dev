@@ -1,14 +1,34 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
 
 
+<div class="header">
+    <div class="checkbox">
+        <button class="button-filter changeWidth" [class.selected]="!flagSearchMerchandise"
+            (click)="toggleButtonMerchandise()">
+            <span class="material-symbols-outlined icon-left">confirmation_number</span>
+            <span class="font">Tickets</span>
+        </button>
+        <button class="button-filter changeWidth" [class.selected]="flagSearchMerchandise"
+            (click)="toggleButtonMerchandise()">
+            <span class="material-symbols-outlined icon-left">shopping_bag</span>
+            <span class="font merch1">Merchandise</span>
+            <span class="font merch2">Merch</span>
+        </button>
+    </div>
+</div>
+
+
+
 <div class="backButtonSearchbar">
+
+    <!--
     <div class="button">
         <span class="material-symbols-outlined small-icon">
             arrow_back
         </span>
         <button (click)="goBack()">Back</button>
-
     </div>
+-->
 
 
     <div class="searchButtonContainer">
@@ -19,8 +39,9 @@
 
                 <span class="material-symbols-outlined small-icon">Search</span>
 
-                <input type=" text" id="searchTickets" class="input-primary" (input)="onInputChange()"
-                    placeholder="Search for Your Tickets" [(ngModel)]="searchMyTicketsDto.input" />
+                <input type="text" id="searchTickets" class="input-primary" (input)="onInputChange()"
+                    [placeholder]="!flagSearchMerchandise ? 'Search for Your Tickets' : 'Search for Your Merchandise Product'"
+                    [(ngModel)]="searchMyTicketsDto.input" />
             </div>
 
 
@@ -34,15 +55,25 @@
         </div>
 
         <div class="category-filter">
-            <button *ngFor="let button of buttonsFilterCategoryPerformance; let i = index"
-                [class.selected]="selectedIndexFilterCategory === i" (click)="toggleButton(i)" class="button-filter">
-                {{ button.name }}
-            </button>
+            <div *ngIf="!flagSearchMerchandise" class="buttons-container">
+                <button *ngFor="let button of buttonsFilterCategoryPerformance; let i = index"
+                    [class.selected]="selectedIndexFilterCategory === i && !flagSearchMerchandise"
+                    (click)="toggleButton(i)" class="button-filter">
+                    {{ button.name }}
+                </button>
+            </div>
+
         </div>
     </div>
 
 </div>
 
-<div class="center1">
-    <app-ticket-container class="center" [myTicketsContainer]=" myTicketsContainer" (reloadTicketsRequested)="fetchTickets()"></app-ticket-container>
+<div *ngIf="!flagSearchMerchandise" class="center1">
+    <app-ticket-container class="center" [myTicketsContainer]="myTicketsContainer"
+        (reloadTicketsRequested)="fetchTickets()"></app-ticket-container>
+</div>
+
+
+<div *ngIf="flagSearchMerchandise" class="center1">
+    <app-merch-container class="center" [myMerchandiseContainer]="myMerchandiseContainer"></app-merch-container>
 </div>

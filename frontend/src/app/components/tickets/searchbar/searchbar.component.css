@@ -17,10 +17,11 @@
 }
 
 .backButtonSearchbar {
-  margin-top: 3rem;
+  margin-top: 0.8rem;
 }
 
 .input-primary {
+  width: 80%;
   border-radius: 0.3rem;
   font-size: 0.9rem;
   height: 2.5rem;
@@ -46,11 +47,98 @@
 }
 
 .searchWithFirstIcon {
+  width: 80%;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   gap: 0.3rem;
   padding-left: 0.4rem;
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 3.9rem;
+  height: 28px;
+  background: #ccc;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 0.3s;
+  padding: 0;
+  outline: none;
+}
+
+.container {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-right: 1rem;
+  width: fit-content;
+}
+
+.changeWidth {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.icon-left {
+  vertical-align: middle;
+  margin-right: 0.5em;
+  font-size: 1.2em;
+}
+
+.checkbox {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin: 0.2rem;
+  padding: 0.3rem;
+  background-color: #37335c3b;
+  width: 62.5%;
+  border-radius: 0.5rem;
+  gap: 1rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  font-size: 2.5rem;
+  font-weight: 500;
+  width: 100%;
+}
+
+.toggle-switch .slider {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.3s;
+}
+.toggle-switch.active {
+  background: #5249d0;
+}
+.toggle-switch.active .slider {
+  transform: translateX(32px);
+}
+.toggle-label {
+  margin-left: 36px;
+  font-weight: bold;
+  color: #5249d0;
+  font-size: 1rem;
+  pointer-events: none;
 }
 
 .backButtonSearchbar {
@@ -74,7 +162,15 @@
   font-weight: 200;
 }
 
+.font {
+  font-size: 1.1rem;
+}
+
 .button-filter {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
   padding: 0.5rem 0;
   border-radius: 0.375rem;
   color: white;
@@ -105,12 +201,23 @@
   width: 62%;
 }
 
+.buttons-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+
+  gap: 1rem;
+}
+
 .category-filter {
   display: flex;
   flex-direction: row;
-  justify-content: flex-start;
+  justify-content: space-between;
   align-items: center;
   gap: 1rem;
+
+  width: 100%;
 }
 
 .center {
@@ -128,10 +235,22 @@
   align-items: center;
 }
 
+.merch2 {
+  display: none;
+}
+
 @media screen and (max-width: 858px) {
   .category-filter {
     gap: 0.4rem;
     flex-wrap: wrap;
+  }
+
+  .merch1 {
+    display: none;
+  }
+
+  .merch2 {
+    display: flex;
   }
 }
 

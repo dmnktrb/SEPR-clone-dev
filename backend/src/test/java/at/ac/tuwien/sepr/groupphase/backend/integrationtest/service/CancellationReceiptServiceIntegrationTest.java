@@ -80,15 +80,20 @@ public class CancellationReceiptServiceIntegrationTest {
     private CancellationReceipt cancellationReceiptOld3;
     private CancellationReceipt cancellationReceiptOld4;
 
+    private ApplicationUser applicationUser;
+
 
 
     @BeforeEach
     public void beforeEach() {
-        ApplicationUser applicationUser = applicationUserRepository.save(
+            this.applicationUser= applicationUserRepository.save(
             ApplicationUser.Builder.anApplicationUser()
                 .withFirstName("Lorem")
                 .withLastName("Ipsum")
                 .withEmail("user@example.com")
+                .withStreet("Gartengasse")
+                .withHouseNr("1")
+                .withCity("Vienna")
                 .withPassword("123")
                 .build()
         );
@@ -248,6 +253,7 @@ public class CancellationReceiptServiceIntegrationTest {
                 .withFirstName(applicationUser.getFirstName())
                 .withLastName(applicationUser.getLastName())
                 .withStreet(applicationUser.getStreet())
+                .withHouseNr(applicationUser.getHouseNr())
                 .withCity(applicationUser.getCity())
                 .withZipCode(applicationUser.getZipCode())
                 .withCountry(applicationUser.getCountry())
@@ -472,6 +478,23 @@ public class CancellationReceiptServiceIntegrationTest {
             () -> assertThat(receiptRepository.findById(receiptOld.getId())).isPresent(),
             () -> assertThat(cancellationReceiptRepository.findById(cancellationReceiptOld.getId())).isPresent()
         );
+    }
+
+
+    @Test
+    @Transactional
+    void testUserDelete_ReceiptShouldRemainInDatabase() {
+        applicationUserRepository.delete(applicationUser);
+
+        assertAll(
+            () ->  assertThat(this.receiptRepository.findInvoiceByOrderId(receiptNow.getOrder().getId())).isNotNull(),
+            () -> assertThat(this.cancellationReceiptRepository.findInvoiceCancellationIdByReceiptId(receiptNow.getId())).isNotNull(),
+            () -> assertThat(this.receiptRepository.findInvoiceByOrderId(receiptNow.getOrder().getId()).getCustomerEmail()).isEqualTo("user@example.com"),
+            () -> assertThat(this.receiptRepository.findInvoiceByOrderId(receiptNow.getOrder().getId()).getCustomerStreet()).isEqualTo("Gartengasse"),
+            () -> assertThat(this.receiptRepository.findInvoiceByOrderId(receiptNow.getOrder().getId()).getCustomerHouseNumber()).isEqualTo("1"),
+            () -> assertThat(this.receiptRepository.findInvoiceByOrderId(receiptNow.getOrder().getId()).getCustomerCity()).isEqualTo("Vienna")
+        );
+
     }
 
 }

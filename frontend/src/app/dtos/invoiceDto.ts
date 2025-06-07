@@ -1,4 +1,6 @@
 import { ticketDto } from "./ticketDto";
+import { SimpleMerchProductDto } from "./merchProduct";
+import { MerchInfoDto } from "./merchProduct";
 
 /**
  * Class containing all information about a generated Invoice.
@@ -9,7 +11,6 @@ export class InvoiceDto {
   customerId: number;
   customerName: string;
   customerEmail: string;
-
   customerCountry: string;
   customerStreet: string;
   customerHouseNumber: string;
@@ -24,9 +25,22 @@ export class InvoiceDto {
   paymentStatusEnum: string;
 }
 
-/**
- * Class containing all information about a generated Cancellationinvoice.
- */
+export class InvoiceMerchDto {
+  invoiceId: number;
+  orderId: number;
+  customerId: number;
+  customerName: string;
+  customerEmail: string;
+  customerCountry: string;
+  customerStreet: string;
+  customerHouseNumber: string;
+  customerCity: string;
+  invoiceDate: Date;
+  orderDate: Date;
+  totalPrice: number;
+  order: MerchInfoDto[];
+}
+
 export class InvoiceCancellationDto {
   invoiceCancellationId: number;
   invoiceId: number;

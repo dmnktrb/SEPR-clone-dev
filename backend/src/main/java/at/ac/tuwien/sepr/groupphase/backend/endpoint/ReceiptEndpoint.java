@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceCancellationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.CancellationReceiptService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReceiptService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,6 +43,19 @@ public class ReceiptEndpoint {
     })
     public ResponseEntity<InvoiceDto> fetchCreateInvoiceByOrderId(@PathVariable("orderId") Long orderId) {
         InvoiceDto invoiceDto = this.receiptService.fetchCreateInvoiceByOrderId(orderId);
+        return ResponseEntity.ok(invoiceDto);
+    }
+
+    @Secured("ROLE_USER")
+    @PostMapping("/invoice/merch/{orderId}")
+    @Operation(summary = "Generate or fetch invoice for given order")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Invoice successfully retrieved"),
+        @ApiResponse(responseCode = "403", description = "User not authorized"),
+        @ApiResponse(responseCode = "404", description = "Order not found")
+    })
+    public ResponseEntity<InvoiceMerchDto> fetchCreateInvoiceMerchByOrderId(@PathVariable("orderId") Long orderId) {
+        InvoiceMerchDto invoiceDto = this.receiptService.fetchCreateInvoiceMerchByOrderId(orderId);
         return ResponseEntity.ok(invoiceDto);
     }
 
