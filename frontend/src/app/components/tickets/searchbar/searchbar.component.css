@@ -235,10 +235,22 @@
   align-items: center;
 }
 
+.merch2 {
+  display: none;
+}
+
 @media screen and (max-width: 858px) {
   .category-filter {
     gap: 0.4rem;
     flex-wrap: wrap;
+  }
+
+  .merch1 {
+    display: none;
+  }
+
+  .merch2 {
+    display: flex;
   }
 }
 

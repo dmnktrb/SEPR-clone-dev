@@ -380,10 +380,6 @@ public class MerchProductServiceImpl implements MerchProductService {
         List<Long> orderIds = orders.stream()
             .map(Order::getId)
             .collect(Collectors.toList());
-
-        System.out.println("Halloooooooo");
-        System.out.println(orderIds);
-
         if (orderIds != null && !orderIds.isEmpty()) {
             LOGGER.info("Found merch order IDs: " + orderIds);
 
@@ -391,23 +387,17 @@ public class MerchProductServiceImpl implements MerchProductService {
                 // Lade alle zugehörigen Produkte
                 List<MerchProduct> merchProducts = this.merchProductReposity.findMerchProductsByOrderId(orderId);
 
-                System.out.println("hallo2");
-                System.out.println(merchProducts);
                 LOGGER.info("Products for order " + orderId + ": " + merchProducts);
 
                 if (merchProducts != null && !merchProducts.isEmpty()) {
-                    System.out.println("hallo3");
                     List<SimpleMerchProductDto> merchDtos = merchProductMapper.merchProductsToSimpleDtos(merchProducts);
                     Long totalPrice = this.merchProductReposity.findTotalPriceByOrderId(orderId);
 
                     LocalDateTime orderDate = this.merchProductReposity.getDateOfOrder(orderId);
-                    System.out.println("hallo4");
                     listOfMyMerchandiseDtos.add(new MyMerchandiseDto(orderId, merchDtos, totalPrice, orderDate));
-                    System.out.println("hallo5");
                 }
             }
         }
-        System.out.println("hallo6");
         return listOfMyMerchandiseDtos;
 
     }

@@ -12,7 +12,6 @@ import "svg2pdf.js";
   providedIn: "root",
 })
 export class PdfGeneratorService {
-
   /**
    * Generates a PDF ticket containing a QR-Code for validation.
    * @param text the URL encoded in the QR-Code
@@ -447,6 +446,7 @@ export class PdfGeneratorService {
       };
     };
 
+    // Header
     doc.setFontSize(18);
     doc.setTextColor(44, 62, 80);
     doc.setFont("helvetica", "bold");
@@ -457,8 +457,9 @@ export class PdfGeneratorService {
     const year = new Date(InvoiceDto?.invoiceDate).getFullYear();
     doc.text(`Invoice Number: #INV-${year}–${InvoiceDto?.invoiceId}`, 14, 30);
 
-    let receiptDate = new Date(InvoiceDto?.invoiceDate);
-    let formattedDate = `${receiptDate.toLocaleDateString(
+    // Invoice date
+    const receiptDate = new Date(InvoiceDto?.invoiceDate);
+    const formattedDate = `${receiptDate.toLocaleDateString(
       "de-DE"
     )}, ${receiptDate.toLocaleTimeString("de-DE", {
       hour: "2-digit",
@@ -468,8 +469,10 @@ export class PdfGeneratorService {
     doc.text(`Customer Number: TL-Customer-${InvoiceDto?.customerId}`, 14, 42);
     doc.text(`Contact Person: Friedrich Gauss`, 14, 48);
     doc.text(`Contact E-Mail: friedrichgauss8888@gmail.com`, 14, 54);
+
     doc.line(14, 62, 200, 62);
 
+    // Address sections
     doc.setFont("helvetica", "bold");
     doc.text("Billed To", 14, 70);
     doc.text("From", 110, 70);
@@ -495,6 +498,7 @@ export class PdfGeneratorService {
 
     doc.line(14, 100, 200, 100);
 
+    // Table with ordered items
     autoTable(doc, {
       startY: 110,
       head: [["Product", "Description", "Unit Price", "USt.", "Amount"]],
@@ -512,50 +516,68 @@ export class PdfGeneratorService {
       },
     });
 
+    // Order details section
     const finalY = doc.lastAutoTable?.finalY || 140;
     doc.line(14, finalY + 9, 200, finalY + 9);
 
-    doc.text(`Order Details TL-Order: ${InvoiceDto?.orderId}`, 14, finalY + 18);
-    receiptDate = new Date(InvoiceDto?.orderDate);
-    formattedDate = `${receiptDate.toLocaleDateString(
+    const orderDate = new Date(InvoiceDto?.orderDate);
+    const formattedOrderDate = `${orderDate.toLocaleDateString(
       "de-DE"
-    )}, ${receiptDate.toLocaleTimeString("de-DE", {
+    )}, ${orderDate.toLocaleTimeString("de-DE", {
       hour: "2-digit",
       minute: "2-digit",
     })}`;
-    doc.text(`Order Date: ${formattedDate}`, 14, finalY + 24);
 
+    doc.text(`Order Details TL-Order: ${InvoiceDto?.orderId}`, 14, finalY + 18);
+    doc.text(`Order Date: ${formattedOrderDate}`, 14, finalY + 24);
+
+    // Tax calculation
     const totalTax = InvoiceDto.order.reduce(
       (sum, item) => sum + (item.price * 0.2) / 100,
       0
     );
+
+    const taxByPrice: { [price: number]: number } = {};
+    InvoiceDto.order.forEach((ticket) => {
+      const price = ticket.price;
+      if (!taxByPrice[price]) {
+        taxByPrice[price] = price * 0.2;
+      }
+    });
+
     const subtotal = InvoiceDto.totalPrice / 100 - totalTax;
 
+    // Totals section
     doc.setFont("helvetica", "bold");
     doc.text("Subtotal:", 163, finalY + 18, { align: "right" });
     doc.text(`€ ${subtotal.toFixed(2)}`, 185, finalY + 18, { align: "right" });
 
     doc.setFont("helvetica", "normal");
-    doc.text(`USt. 20%:`, 163, finalY + 24, { align: "right" });
-    doc.text(`€ ${totalTax.toFixed(2)}`, 185, finalY + 24, { align: "right" });
+    let taxY = finalY + 24;
+    Object.entries(taxByPrice).forEach(([price, tax]) => {
+      doc.text(`USt. 20% (${(Number(price) / 100).toFixed(2)} €):`, 163, taxY, {
+        align: "right",
+      });
+      doc.text(`€ ${(tax / 100).toFixed(2)}`, 185, taxY, { align: "right" });
+      taxY += 6;
+    });
 
     doc.setFont("helvetica", "bold");
-    doc.text("Total:", 163, finalY + 36, { align: "right" });
-    doc.text(
-      `€ ${(InvoiceDto?.totalPrice / 100).toFixed(2)}`,
-      185,
-      finalY + 36,
-      { align: "right" }
-    );
+    doc.text("Total:", 163, taxY, { align: "right" });
+    doc.text(`€ ${(InvoiceDto?.totalPrice / 100).toFixed(2)}`, 185, taxY, {
+      align: "right",
+    });
 
+    // Footer note
     doc.setFontSize(9);
     doc.setFont("helvetica", "italic");
     doc.text(
       "Please note that merchandise can only be returned within 14 days in original packaging. Thank you for your purchase.",
       26,
-      finalY + 50
+      taxY + 12
     );
 
+    // Save PDF
     doc.save("ticketline_invoice_merch.pdf");
   }
 }

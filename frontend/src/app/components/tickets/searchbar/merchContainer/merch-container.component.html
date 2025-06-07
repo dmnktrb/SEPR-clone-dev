@@ -4,7 +4,7 @@
             <div class="event-header">
 
                 <h1 class="event-title">
-                    Order-Date: {{ merchOrder.orderDate | date:'dd MMM HH:mm' }}
+                    Order-Date: {{ merchOrder?.orderDate | date:'dd MMM HH:mm' }}
                 </h1>
             </div>
 
@@ -14,31 +14,20 @@
                         <div class="ticket-icon">
                             <span class="material-symbols-outlined">inventory_2</span>
                         </div>
-                        <div class="seat-category">{{ product.name }}</div>
+                        <div class="seat-category">{{ product?.name }}</div>
                     </div>
 
-                    <div class="price">€ {{ product.price / 100 }}</div>
+                    <div class="price">€ {{ product?.price / 100 }}</div>
                 </div>
             </div>
 
             <div class="card-footer">
                 <div class="total-section">
                     <span class="total-label">Total</span>
-                    <span class="total-price">€ {{ merchOrder.totalPrice / 100 }}</span>
+                    <span class="total-price">€ {{ merchOrder?.totalPrice / 100 }}</span>
                 </div>
 
-                <div class="status-ind">
-                    <div class="status-indicator">
-                        <span class="status-text">
-                            {{ merchOrder.paymentStatusEnum }}
-                        </span>
-                        <div class="status-dot" [ngClass]="{
-                'paid': merchOrder.paymentStatusEnum === 'PAYED',
-                'cancelled': merchOrder.paymentStatusEnum === 'CANCELLED',
-                'reserved': merchOrder.paymentStatusEnum === 'RESERVED'
-              }"></div>
-                    </div>
-                </div>
+
 
                 <div class="dropdown">
                     <button class="dropdown-button">
