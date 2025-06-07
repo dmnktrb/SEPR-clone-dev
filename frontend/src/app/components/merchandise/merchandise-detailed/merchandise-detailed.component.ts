@@ -17,7 +17,7 @@ import {
   ElementRef,
   ViewChild,
 } from "@angular/core";
-import {MerchProductDetailDto} from "../../../dtos/merchProduct";
+import {MerchProductDetailDto, MinimalMerchInfoWithPictureDto} from "../../../dtos/merchProduct";
 import {MerchProductService} from "../../../services/merchproduct.service";
 import {ToastrService} from "ngx-toastr";
 import {errorFormatterService} from "../../../services/errorFormatterService";
@@ -33,6 +33,7 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
   @ViewChild("zoomContainer") zoomContainerRef: ElementRef;
   @ViewChild("zoomImage") zoomImageRef: ElementRef;
 
+  showModal: boolean = false;
   merchandiseId: number;
   merchProduct: MerchProductDetailDto = {
     merchId: 0,
@@ -46,13 +47,14 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
     isSigned: false
   };
 
+  addedMerchItem: MinimalMerchInfoWithPictureDto | undefined = undefined;
+
   sizes: string[] = ['XS', 'S', 'M', 'L'];
   selectedSize: string = 'M';
   isSubmitting = false;
   imageUrls = [];
   selectedImage = null;
   private autoSlideInterval: any;
-
 
   selectSize(size: string): void {
     this.selectedSize = size;
@@ -274,6 +276,26 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
     sessionStorage.setItem('merch', JSON.stringify(currentMerch));
 
     console.log(toAdd)
+
+    this.addedMerchItem = toAdd;
+
+    this.showModal = true;
+
+    this.isSubmitting = false;
+  }
+
+  closeModal() {
+    this.showModal = false;
+  }
+
+  continueShopping() {
+    this.closeModal();
+    this.router.navigate(['/merchandise']);
+  }
+
+  goToCart() {
+    this.closeModal();
+    this.router.navigate(['/checkout']);
   }
 
 }
