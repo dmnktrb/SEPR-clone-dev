@@ -169,6 +169,49 @@
     <div *ngIf="isSubmitting">Sending Request...</div>
   </button>
 </div>
+
+
+<div *ngIf="showModal" class="fixed inset-0 z-50 flex items-center justify-center  backdrop-blur-sm">
+    <div class="bg-[var(--color-layer-2)] rounded-lg p-6  max-w-xl w-full mx-4"> <!-- Changed max-w-sm to max-w-md for wider modal -->
+        <!-- Success Message -->
+        <div class="mb-4 p-2 bg-green-100 rounded-lg">
+            <p class="text-green-500 font-semibold text-center">Successfully added to cart!</p>
+        </div>
+
+        <!-- Added Item -->
+        <div *ngIf="addedMerchItem" class="bg-[var(--color-layer-3)] px-4 py-3 rounded-lg text-white flex items-center mb-4">
+            <img
+                    [src]="addedMerchItem.imageUrl"
+                    alt="{{ addedMerchItem.name }}"
+                    class="w-16 h-16 object-cover rounded mr-3"
+            >
+            <div>
+                <p class="text-sm text-yellow-300 font-semibold">
+                    {{ addedMerchItem.name }} {{ (addedMerchItem.price/100) | number:'1.2-2' }}€
+                </p>
+                <p *ngIf="addedMerchItem.artistName" class="text-sm">
+                    Artist: {{ addedMerchItem.artistName }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex justify-between gap-4">
+            <button
+                    (click)="continueShopping()"
+                    class="flex-1 px-4 py-2 border border-gray-400 text-gray-400 hover:bg-gray-300 transition text-center"
+            >
+            Continue Shopping
+            </button>
+            <button
+                    (click)="goToCart()"
+                    class="flex-1 px-4 py-2 bg-button text-white rounded-md hover:bg-indigo-700 transition text-center"
+            >
+            Go to Cart
+            </button>
+        </div>
+    </div>
+</div>
 <link
   href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
   rel="stylesheet"
