@@ -10,11 +10,23 @@ import { filter } from "rxjs/operators";
   styleUrls: ["./app.component.scss"],
   standalone: false,
 })
+/**
+ * Root component of the application.
+ * Handles global modal behavior and layout switching based on route.
+ */
 export class AppComponent implements OnInit {
+
+  /** Determines which layout variant to use: default or middle */
   layoutType: "default" | "middle" = "default";
+
+  /** Title of the application */
   title = "SE PR Group Phase";
 
+
+  /** Flag to control visibility of the confirmation modal */
   modalVisible = false;
+
+  /** Configuration data for the modal dialog */
   modalData = {
     title: "",
     message: "",
@@ -23,8 +35,20 @@ export class AppComponent implements OnInit {
     confirmColor: "",
   };
 
-  constructor(private modalService: ModalService, private router: Router) {}
+  /**
+   * Constructor injecting services for modal handling and routing
+   * @param modalService Service to trigger and respond to modals
+   * @param router Angular router for URL-based layout switching
+   */
+  constructor(
+    private modalService: ModalService,
+    private router: Router
+  ) {}
 
+
+  /**
+   * Initializes Flowbite and subscribes to modal requests and route changes.
+   */
   ngOnInit(): void {
     initFlowbite();
 
@@ -48,8 +72,8 @@ export class AppComponent implements OnInit {
         if (
           url.startsWith("/login") ||
           url.startsWith("/register") ||
-          url.startsWith("/newspage/create") ||
-          url.startsWith("/checkout")
+          url.startsWith("/newspage/create") //||
+          //url.startsWith("/checkout")
         ) {
           this.layoutType = "middle";
         } else {
@@ -58,6 +82,12 @@ export class AppComponent implements OnInit {
       });
   }
 
+  /**
+   * Handles the result of the modal (confirm or cancel).
+   * Resumes scroll and emits response to the ModalService.
+   *
+   * @param result The user's decision from the modal (true = confirmed, false = canceled)
+   */
   handleModalResult(result: boolean) {
     this.modalVisible = false;
     this.modalService.resolve(result);

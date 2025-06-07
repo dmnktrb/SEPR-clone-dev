@@ -21,23 +21,12 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 
-import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
-import at.ac.tuwien.sepr.groupphase.backend.entity.PaymentCard;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentCardRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.QrCodeRepository;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.SeatMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.TicketMapper;
@@ -216,6 +205,13 @@ public class TicketServiceImpl implements TicketService {
             .withOrderType(OrderType.TICKET)
             .withPrice(orderPrice)
             .withUser(user)
+            .withCity(purchaseTicketDto.city())
+            .withCountry(purchaseTicketDto.country())
+            .withFirstName(purchaseTicketDto.firstname())
+            .withLastName(purchaseTicketDto.lastname())
+            .withHouseNr(purchaseTicketDto.houseNr())
+            .withStreet(purchaseTicketDto.street())
+            .withZipCode(purchaseTicketDto.zipCode())
             .build();
 
         orderRepository.save(o);
@@ -302,6 +298,13 @@ public class TicketServiceImpl implements TicketService {
             .withOrderType(OrderType.TICKET)
             .withPrice(orderPrice)
             .withUser(user)
+            .withCity(user.getCity())
+            .withCountry(user.getCountry())
+            .withFirstName(user.getFirstName())
+            .withLastName(user.getLastName())
+            .withHouseNr(user.getHouseNr())
+            .withStreet(user.getStreet())
+            .withZipCode(user.getZipCode())
             .build();
 
         o = orderRepository.saveAndFlush(o);

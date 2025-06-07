@@ -5,9 +5,9 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { AuthRequest } from '../../dtos/auth-request';
 import { HttpClient } from '@angular/common/http';
-import { UserUpdateDto } from 'src/app/dtos/userUpdateDto';
-import { userDataDto } from '../../dtos/userDataDto';
+import { userDataDto, UserUpdateDto } from '../../dtos/applicationUser';
 import { RouterLink } from '@angular/router';
+import { Globals } from 'src/app/global/globals';
 
 
 @Component({
@@ -18,6 +18,10 @@ import { RouterLink } from '@angular/router';
   imports: [FormsModule, CommonModule]
 })
 export class ProfileComponent implements OnInit {
+
+  /**
+   * Information about the user logged in.
+   */
   user = {
     firstName: '',
     lastName: '',
@@ -31,44 +35,93 @@ export class ProfileComponent implements OnInit {
     country: ''
   };
 
-
-
-
+  /**
+   * Flag to indicate if the password is currently being displayed.
+   */
   showPassword: boolean = false;
+
+  /**
+   * Flag to indicate if the confirmPassword is currently being displayed.
+   */
   showConfirmPassword: boolean = false;
+
+  /**
+   * Flag to indicate if password is currently in focus.
+   */
   isPasswordFocused: boolean = false;
-  countries: string[] = [];
+
+  /**
+   * List of countries for registration.
+   */
+  countries: string[] = this.globals.validCountries;
+
+  /**
+   * Filtered list of countries based on user input.
+   */
   filteredCountries: string[] = [];
+
+  /**
+   * Flag to indicate if the dropdown menu is visible.
+   */
   isDropdownVisible: boolean = false;
+
+  /**
+   * Flag to indicate if the input is a valid country.
+   */
   isCountryValid: boolean = true;
 
-
+  /**
+   * String to navigate to the correct page based on user input.
+   */
   activeSection: string = 'myProfile';
 
+  /**
+   * Flag to indicate if the user is currently submitting changes.
+   */
   isSubmitting = false;
+
+  /**
+   * Flag to indicate if the submit process was a success.
+   */
   submitSuccess: boolean | null = null;
+
+  /**
+   * Counter to reset the success message after a timeout.
+   */
   messageTimeout?: any;
 
+  /**
+   * List of possible sections the user can visit.
+   */
   sectionIds = ['myProfile', 'myRewards', 'myTickets', 'changePassword', 'deleteAccount'];
 
-  constructor(private service: AuthService, private router: Router, private http: HttpClient) { }
+  /**
+   * Constructor for the component.
+   * @param service AuthService for authentication.
+   * @param router Router for navigation.
+   * @param http HttpClient for API calls.
+   */
+  constructor(
+    private service: AuthService,
+    private router: Router,
+    private http: HttpClient,
+    private globals: Globals
+  ) {}
 
 
-
+  /**
+   * Lifecycle hook, runs upon initialisation.
+   * Initializes the component by loading countries, setting up scroll listener and loading user data
+   */
   ngOnInit() {
-    this.getCountries();
     this.onScroll();
     this.loadData();
   }
 
-
-  getCountries(): void {
-    this.http.get('https://restcountries.com/v3.1/all').subscribe((data: any) => {
-      this.countries = data.map((country: any) => country.name.common);
-    });
-  }
-
-
+  /**
+   * Filters the list of countries based on user input
+   * @param event input event containing search string
+   */
   searchCountry(event: any): void {
     const query = event.target.value.toLowerCase();
     this.filteredCountries = this.countries.filter(country =>
@@ -77,6 +130,10 @@ export class ProfileComponent implements OnInit {
     this.isDropdownVisible = this.filteredCountries.length > 0;
   }
 
+  /**
+   * Selects a country from the dropdown and updates the user profile
+   * @param country selected country name
+   */
   selectCountry(country: string): void {
     this.user.country = country;
     this.filteredCountries = [];
@@ -84,11 +141,16 @@ export class ProfileComponent implements OnInit {
     this.isCountryValid = true;
   }
 
+  /**
+   * Validates the country input by checking if it's in the list of countries
+   */
   validateCountry(): void {
     this.isCountryValid = this.countries.includes(this.user.country);
   }
 
-
+  /**
+   * Loads user profile data from the backend and populates the user model
+   */
   private loadData(): void {
     this.service.getUserProfile().subscribe({
       next: (data: userDataDto) => {
@@ -101,7 +163,6 @@ export class ProfileComponent implements OnInit {
         this.user.houseNr = data.houseNr ?? '';
         this.user.country = data.country ?? '';
         this.user.zipCode = data.zipCode ?? null;
-
       },
       error: (error) => {
         console.error('Error loading user data', error);
@@ -110,13 +171,17 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-
+  /**
+   * Navigates to the tickets page
+   */
   goToTickets() {
     this.router.navigate(['/tickets']);
   }
 
-
-
+  /**
+   * Submits the profile form and updates user data if valid
+   * @param form form object representing the user input
+   */
   public onSubmit(form: NgForm): void {
     console.log('Form valid?', form.valid, this.user);
     this.submitSuccess = null;
@@ -125,30 +190,29 @@ export class ProfileComponent implements OnInit {
       this.isSubmitting = true;
 
       const userUpdateDto: UserUpdateDto = {
-      firstName: this.user.firstName,
-      lastName: this.user.lastName,
-      street: this.user.street || undefined,
-      city: this.user.city || undefined,
-      houseNr: this.user.houseNr || undefined,
-      country: this.user.country || undefined,
-      zipCode: this.user.zipCode ?? undefined
-    };
+        firstName: this.user.firstName,
+        lastName: this.user.lastName,
+        street: this.user.street || undefined,
+        city: this.user.city || undefined,
+        houseNr: this.user.houseNr || undefined,
+        country: this.user.country || undefined,
+        zipCode: this.user.zipCode ?? undefined
+      };
 
       this.service.updateUserProfile(userUpdateDto).subscribe({
         next: () => {
           setTimeout(() => {
-          this.isSubmitting = false;
-          this.showResult(true);
-          console.log(`User ${this.service.getUserEmail()} updated successfully`);
-        }, 1500);
+            this.isSubmitting = false;
+            this.showResult(true);
+            console.log(`User ${this.service.getUserEmail()} updated successfully`);
+          }, 1500);
         },
         error: err => {
           setTimeout(() => {
-
-          this.isSubmitting = false;
-          this.showResult(false);
-          console.error('Error updating user:', err);
-        }, 1500);
+            this.isSubmitting = false;
+            this.showResult(false);
+            console.error('Error updating user:', err);
+          }, 1500);
         }
       });
     } else {
@@ -157,6 +221,10 @@ export class ProfileComponent implements OnInit {
     }
   }
 
+  /**
+   * Displays the result message after submit and resets it after a timeout
+   * @param success true if submission was successful
+   */
   private showResult(success: boolean) {
     this.submitSuccess = success;
 
@@ -169,19 +237,30 @@ export class ProfileComponent implements OnInit {
     }, 3000);
   }
 
+  /**
+   * Checks if password has minimum length of 8 characters
+   */
   get hasMinLength(): boolean {
     return this.user.password?.length >= 8;
   }
 
+  /**
+   * Checks if password contains at least one uppercase letter
+   */
   get hasUppercase(): boolean {
     return /[A-Z]/.test(this.user.password || '');
   }
 
+  /**
+   * Checks if password contains at least one number
+   */
   get hasNumber(): boolean {
     return /\d/.test(this.user.password || '');
   }
 
-  // NEU: Scroll-Listener
+  /**
+   * Scroll event listener that updates the active section based on scroll position
+   */
   @HostListener('window:scroll', [])
   onScroll(): void {
     let currentSection = this.activeSection;
@@ -202,4 +281,5 @@ export class ProfileComponent implements OnInit {
       this.activeSection = currentSection;
     }
   }
+
 }

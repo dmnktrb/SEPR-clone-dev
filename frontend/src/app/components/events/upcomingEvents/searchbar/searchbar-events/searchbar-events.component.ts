@@ -1,8 +1,7 @@
 import { Component } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { searchEventDto } from "src/app/dtos/searchEventDto";
-import { Router } from "@angular/router";
+import { searchEventDto } from "src/app/dtos/events";
 import { EventService } from "src/app/services/event.service";
 
 @Component({
@@ -12,7 +11,10 @@ import { EventService } from "src/app/services/event.service";
   styleUrl: "./searchbar-events.component.css",
 })
 export class SearchbarEventsComponent {
-  // The search input data object, initialized with default values
+
+  /**
+   * The search input data object, initialized with default values
+   */
   searchEventDto: searchEventDto = {
     title: "",
     duration: null,
@@ -20,17 +22,27 @@ export class SearchbarEventsComponent {
     content: "",
   };
 
-  // Tracks whether the "type" input field is currently focused
+  /**
+   * Tracks whether the "type" input field is currently focused
+   */
   inputFocused: boolean = false;
 
-  // All possible type suggestions (e.g. for auto-completion)
+  /**
+   * All possible type suggestions
+   */
   suggestions: string[] = ["Theater", "Opera", "Concert", "Festival"];
 
-  // Filtered list of suggestions based on user input
+  /**
+   * Filtered list of suggestions based on user input
+   */
   filteredSuggestions: string[] = [];
 
-  constructor(private router: Router, private service: EventService) {
-    // Initialize the filtered suggestions with all available suggestions
+  /**
+   * Constructor for the component.
+   *
+   * @param service EventService for event related queries.
+   */
+  constructor(private service: EventService) {
     this.filteredSuggestions = [...this.suggestions];
   }
 
@@ -41,18 +53,6 @@ export class SearchbarEventsComponent {
    * @returns Observable of events retrieved from the EventService.
    */
   searchEvents() {
-    /*this.router.navigate([], {
-      queryParams: {
-        searchEvents: true,
-        searchFilter: "events",
-        title: this.searchEventDto.title,
-        duration: this.searchEventDto.duration,
-        type: this.searchEventDto.type,
-        content: this.searchEventDto.content,
-      },
-      queryParamsHandling: "merge", // Retain other query parameters if needed
-    });*/
-
     return this.service.getEventsByEvent(this.searchEventDto);
   }
 
@@ -145,6 +145,9 @@ export class SearchbarEventsComponent {
     );
   }
 
+  /**
+   * Resets the search values for a new search.
+   */
   reset() {
     this.searchEventDto = {
       title: "",
@@ -154,6 +157,11 @@ export class SearchbarEventsComponent {
     };
   }
 
+  /**
+   * Fixes the event data to a specific event.
+   *
+   * @param searchEventDto the event being fixed.
+   */
   setEventData(searchEventDto: searchEventDto) {
     this.searchEventDto = searchEventDto;
   }

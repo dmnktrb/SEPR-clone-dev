@@ -149,8 +149,11 @@ export class NewsPageService {
    * Deletes a news page by its ID.
    * @param id the ID of the news page
    */
-  deleteNewsPage(id: number): Observable<void> {
-    return this.httpClient.delete<void>(`${this.newsPageBaseUri}/${id}`);
+  deleteNewsPage(id: number): Observable<string> {
+    return this.httpClient.delete(
+      `${this.newsPageBaseUri}/${id}`,
+      { responseType: 'text' }
+    );
   }
 
   /**
@@ -185,4 +188,57 @@ export class NewsPageService {
     return this.httpClient.get<Events[]>(`${this.newsPageBaseUri}/events/${id}`);
   }
 
+  /** Gets the id of a Newspaper */
+  getId(id: number): Observable<number> {
+    return this.httpClient.get<number>(`${this.newsPageBaseUri}/${id}/id`);
+  }
+
+  /** Gets the headline */
+  getHeadline(id: number): Observable<string> {
+    return this.httpClient.get<string>(`${this.newsPageBaseUri}/${id}/headline`);
+  }
+
+  /** Sets the headline */
+  setHeadline(id: number, headline: string): Observable<void> {
+    return this.httpClient.put<void>(`${this.newsPageBaseUri}/${id}/headline`, headline);
+  }
+
+  /** Gets the text */
+  getText(id: number): Observable<string> {
+    return this.httpClient.get<string>(`${this.newsPageBaseUri}/${id}/text`);
+  }
+
+  /** Sets the text */
+  setText(id: number, text: string): Observable<void> {
+    return this.httpClient.put<void>(`${this.newsPageBaseUri}/${id}/text`, text);
+  }
+
+  /** Gets the posting date */
+  getPostingDate(id: number): Observable<Date> {
+    return this.httpClient.get<Date>(`${this.newsPageBaseUri}/${id}/postingDate`);
+  }
+
+  /** Sets the posting date */
+  setPostingDate(id: number, date: Date): Observable<void> {
+    return this.httpClient.put<void>(`${this.newsPageBaseUri}/${id}/postingDate`, date);
+  }
+
+  /** Sets the list of linked events */
+  setLinkedEvents(id: number, events: Event[]): Observable<void> {
+    return this.httpClient.put<void>(`${this.newsPageBaseUri}/${id}/linkedEvents`, events);
+  }
+
+  /** Gets the image blob */
+  getImage(id: number): Observable<Blob> {
+    return this.httpClient.get(`${this.newsPageBaseUri}/${id}/image`, { responseType: 'blob' });
+  }
+
+  /** Sets the image blob */
+  setImage(id: number, image: Blob): Observable<void> {
+    return this.httpClient.put<void>(
+      `${this.newsPageBaseUri}/${id}/image`,
+      image,
+      { headers: { 'Content-Type': 'application/octet-stream' } }
+    );
+  }
 }

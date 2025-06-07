@@ -67,7 +67,14 @@ export class ReceiptService {
   fetchCreateInvoiceByOrderId(orderId: number): Observable<any> {
     return this.httpClient.post<any>(
       `${this.receiptBaseUri}/invoice/${orderId}`,
-      {} // leerer Body
+      {}
+    );
+  }
+
+  fetchCreateInvoiceMerchByOrderId(orderId: number): Observable<any> {
+    return this.httpClient.post<any>(
+      `${this.receiptBaseUri}/invoice/merch/${orderId}`,
+      {}
     );
   }
 

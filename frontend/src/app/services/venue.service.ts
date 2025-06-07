@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
-import { SearchVenueDto } from '../dtos/searchVenueDto';
+import { SearchVenueDto } from '../dtos/venueDto';
 
 
 @Injectable({

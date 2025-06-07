@@ -5,9 +5,8 @@ import { HttpClient } from "@angular/common/http";
 import { tap } from "rxjs/operators";
 import { jwtDecode } from "jwt-decode";
 import { Globals } from "../global/globals";
-import { RegisterUserDto } from "../dtos/RegisterUserDto";
-import { UserUpdateDto } from "../dtos/userUpdateDto";
-import { userDataDto } from "../dtos/userDataDto";
+import { RegisterUserDto } from "../dtos/applicationUser";
+import { userDataDto, UserUpdateDto } from "../dtos/applicationUser";
 
 @Injectable({
   providedIn: "root",
@@ -83,10 +82,18 @@ export class AuthService {
     return this.getUserRole() == "ADMIN";
   }
 
+  /**
+   * Sets a token based on the input given.
+   * @param authResponse the string used to set the token.
+   */
   private setToken(authResponse: string) {
     localStorage.setItem("authToken", authResponse);
   }
 
+  /**
+   * Returns the expiration date of a specific token.
+   * @param token the token being tested
+   */
   private getTokenExpirationDate(token: string): Date {
     const decoded: any = jwtDecode(token);
     if (decoded.exp === undefined) {

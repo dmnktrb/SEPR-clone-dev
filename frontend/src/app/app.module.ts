@@ -6,14 +6,12 @@ import {
   withInterceptorsFromDi,
 } from "@angular/common/http";
 import { CommonModule } from "@angular/common";
-
 import { AppRoutingModule } from "./app-routing.module";
 import { AppComponent } from "./app.component";
 import { HeaderComponent } from "./components/header/header.component";
 import { FooterComponent } from "./components/footer/footer.component";
 import { HomeComponent } from "./components/home/home.component";
 import { LoginComponent } from "./components/login/login.component";
-import { NewspageComponent } from "./components/newspage/newspage.component";
 import { NgbModule } from "@ng-bootstrap/ng-bootstrap";
 import { httpInterceptorProviders } from "./interceptors";
 
@@ -22,6 +20,10 @@ import { ConfirmationModalComponent } from "./components/confirmation-modal/conf
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { ToastrModule } from "ngx-toastr";
 
+/**
+ * Root module for the Angular application.
+ * Declares components, imports necessary modules, and configures providers.
+ */
 @NgModule({
   declarations: [
     AppComponent,
@@ -29,7 +31,6 @@ import { ToastrModule } from "ngx-toastr";
     FooterComponent,
     HomeComponent,
     LoginComponent,
-    NewspageComponent,
   ],
 
   bootstrap: [AppComponent],

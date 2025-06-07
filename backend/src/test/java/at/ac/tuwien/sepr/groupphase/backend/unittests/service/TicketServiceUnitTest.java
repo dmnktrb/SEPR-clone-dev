@@ -61,7 +61,7 @@ public class TicketServiceUnitTest {
     @Mock private TicketValidator           ticketValidator;
     @Mock private OrderService              orderService;
     @Mock private TicketMapper              ticketMapper;
-    @Mock private SeatMapper seatMapper;
+    @Mock private SeatMapper                seatMapper;
     @Mock private PaymentCardRepository     paymentCardRepository;
     @Mock private  OrderRepository            orderRepository;
 
@@ -152,7 +152,7 @@ public class TicketServiceUnitTest {
             "Holder", 4111_1111_1111_1111L, 123L, LocalDate.now().plusYears(2)
         );
         PurchaseTicketDto purchaseDto = new PurchaseTicketDto(
-            List.of(dto), cardDto, false
+            List.of(dto), cardDto, false, "test street", "test city", "Austria", "test firstname", "test lastname", "12", 12345
         );
 
         when(ticketValidator.validateTicketPurchaseDtoForPurchase(purchaseDto))
@@ -192,7 +192,14 @@ public class TicketServiceUnitTest {
         PurchaseTicketDto p = new PurchaseTicketDto(
             List.of(new CreateTicketDto(42L,true,1,1,false)),
             new PaymentCardForPaymentDto("X",1L,1L,LocalDate.now().plusDays(1)),
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         assertThrows(UsernameNotFoundException.class,
@@ -205,7 +212,14 @@ public class TicketServiceUnitTest {
         PurchaseTicketDto p = new PurchaseTicketDto(
             List.of(new CreateTicketDto(42L,true,1,1,false)),
             new PaymentCardForPaymentDto("X",1L,1L,LocalDate.now().minusYears(1)),
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         doThrow(new ValidationException("bad", List.of("invalid")))
@@ -222,7 +236,14 @@ public class TicketServiceUnitTest {
         PurchaseTicketDto p = new PurchaseTicketDto(
             List.of(dto),
             new PaymentCardForPaymentDto("X",1L,1L,LocalDate.now().plusDays(1)),
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         when(performanceRepository.findById(42L)).thenReturn(Optional.of(testPerf));
@@ -240,7 +261,14 @@ public class TicketServiceUnitTest {
         PurchaseTicketDto p = new PurchaseTicketDto(
             List.of(dto),
             new PaymentCardForPaymentDto("X",1L,1L,LocalDate.now().plusDays(1)),
-            false
+            false,
+            "test street",
+            "test city",
+            "Austria",
+            "test firstname",
+            "test lastname",
+            "12",
+            12345
         );
 
         when(performanceRepository.findById(42L)).thenReturn(Optional.of(testPerf));

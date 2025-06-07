@@ -4,7 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { Globals } from '../global/globals';
 import { ApplicationUser, ReadNewsByUser } from "../dtos/applicationUser";
 import { NewsPage } from "../dtos/newsPage";
-import { RegisterUserDto } from '../dtos/RegisterUserDto';
+import { RegisterUserDto } from '../dtos/applicationUser';
 import { AuthRequest } from '../dtos/auth-request';
 import { jwtDecode } from 'jwt-decode';
 
@@ -84,15 +84,27 @@ export class ApplicationuserService {
     return this.httpClient.delete<void>(`${this.userBaseUri}/${id}`);
   }
 
-
+  /**
+   * Returns a user based on the email of the user.
+   * @param email the email of the user.
+   */
   getUserByEmail(email: string): Observable<ApplicationUser> {
     return this.httpClient.get<ApplicationUser>(`${this.userBaseUri}/${email}`);
   }
 
+  /**
+   * Returns the NewsPages a specific user has already read based on the email of the user.
+   * @param email the email of the user.
+   */
   getReadNewsByEmail(email: string): Observable<ReadNewsByUser> {
     return this.httpClient.get<ReadNewsByUser>(`${this.userBaseUri}/readNews/${email}`);
   }
 
+  /**
+   * Marks a specific NewsPage as read by a user based on the email of the user.
+   * @param newsPageId the id of the NewsPage being marked as read.
+   * @param email the email of the user who read the mail.
+   */
   markNewsAsRead(newsPageId: number, email: string): Observable<void> {
     return this.httpClient.put<void>(`${this.userBaseUri}/readNews/${email}/${newsPageId}`, {});
   }

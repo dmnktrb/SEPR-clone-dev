@@ -185,7 +185,7 @@
                         <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
                         <jvmFlags>
                             <jvmFlag>-Dspring.profiles.active=qa,generateData</jvmFlag>
-                            <jvmFlag>-Xmx128m</jvmFlag>
+                            <jvmFlag>-Xmx450m</jvmFlag>
                         </jvmFlags>
                     </container>
                 </configuration>

@@ -4,7 +4,7 @@ import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
 import { map } from "rxjs/operators";
-import { EventInfoDto } from "../dtos/eventDto";
+import { EventInfoDto } from "../dtos/events";
 
 @Injectable({
   providedIn: "root",
@@ -21,8 +21,8 @@ export class EventService {
   /**
    * Gets full event by id
    */
-  getEventById(id: number): Observable<Event> {
-    return this.httpClient.get<Event>(`${this.eventBaseUri}/${id}`);
+  getEventById(id: number): Observable<Events> {
+    return this.httpClient.get<Events>(`${this.eventBaseUri}/${id}`);
   }
 
   /**
@@ -231,23 +231,6 @@ export class EventService {
   }
 
   /**
-   *  Gets all countries from the REST Countries API
-   * @returns An observable containing an array of all countries
-   */
-  getAllCountries(): Observable<string[]> {
-    return this.httpClient
-      .get<any[]>("https://restcountries.com/v3.1/all")
-      .pipe(
-        map((countries) =>
-          countries
-            .map((c) => c.name?.common)
-            .filter((name) => !!name)
-            .sort()
-        )
-      );
-  }
-
-  /**
    *  Gets the top 10 sold events by month
    * @returns An observable containing an array of all events of each category
    */
@@ -273,19 +256,13 @@ export class EventService {
    * @returns An observable containing the created event data
    */
   createEvent(eventData: any, imageFile?: File): Observable<any> {
-    // Create a FormData object to handle file upload and JSON data together
     const formData = new FormData();
 
-    // Map the component's event data to the expected backend format
     const formattedEventData = {
       name: eventData.title,
-      category: eventData.category.toUpperCase(), // Convert to uppercase for enum format
+      category: eventData.category.toUpperCase(),
       description: eventData.details,
-      // Determine overall event dates based on earliest and latest performance dates
-      //startDate: this.getEarliestDate(eventData.performances),
-      //endDate: this.getLatestDate(eventData.performances),
       performances: eventData.performances.map((perf: any) => {
-        // Find ticket prices by type
         const economicalTicket = perf.tickets.find(
           (t: any) => t.name === "Economy Seat"
         );
@@ -296,28 +273,21 @@ export class EventService {
         const standingTicket = perf.tickets.find(
           (t: any) => t.name === "Standing Area"
         );
-
-        // Extract venue ID from the venue object or field
-        // Assuming perf.venue might be a string or an object with an id
-        //const venueId = typeof perf.venue === 'object' ? perf.venue.id : parseInt(perf.venue, 10);
-
         return {
-          startDate: perf.startDateTime, // Assuming this is already in ISO format
+          startDate: perf.startDateTime,
           endDate: perf.endDateTime,
           venueId: perf.venueId,
           artistIds: perf.artistIds,
           floorplan: perf.hallPlan,
-          economicalPrice: economicalTicket ? economicalTicket.price * 100 : 0, // Convert to cents
+          economicalPrice: economicalTicket ? economicalTicket.price * 100 : 0,
           standardPrice: standardTicket ? standardTicket.price * 100 : 0,
           vipPrice: vipTicket ? vipTicket.price * 100 : 0,
           standingPrice: standingTicket ? standingTicket.price * 100 : 0,
         };
       }),
-      // Add artist later here
-      //artists: eventData.artists ? eventData.artists.map((artist: any) => artist.id) : []
+
     };
 
-    // Convert to JSON string and append to FormData
     formData.append(
       "eventData",
       new Blob([JSON.stringify(formattedEventData)], {
@@ -325,109 +295,14 @@ export class EventService {
       })
     );
 
-    // If image file exists, append it to formData
     if (imageFile) {
       formData.append("image", imageFile, imageFile.name);
     }
 
-    // Make the POST request with the FormData
     return this.httpClient.post<any>(this.eventBaseUri, formData);
   }
 
   getEventByPerformanceId(id: number): Observable<any> {
     return this.httpClient.get<any>(`${this.eventBaseUri}/upcoming/${id}`);
   }
-
-  /**
-   * Creates a new event with optional image upload
-   * @param eventData The event data from the component
-   * @param imageFile Optional image file for the event
-   * @returns An observable containing the created event data
-   */
-  /*createEvent(eventData: any, imageFile?: File): Observable<any> {
-  // Create a FormData object to handle file upload and JSON data together
-  const formData = new FormData();
-
-  // Map the component's event data to the expected backend format
-  const formattedEventData = {
-    name: eventData.title,
-    category: eventData.category.toUpperCase(), // Convert to uppercase for enum format
-    description: eventData.details,
-    // Determine overall event dates based on earliest and latest performance dates
-    //startDate: this.getEarliestDate(eventData.performances),
-    //endDate: this.getLatestDate(eventData.performances),
-    performances: eventData.performances.map((perf: any) => {
-      // Find ticket prices by type
-      const economicalTicket = perf.tickets.find((t: any) => t.name === 'Economy Seat');
-      const standardTicket = perf.tickets.find((t: any) => t.name === 'Standard Seat');
-      const vipTicket = perf.tickets.find((t: any) => t.name === 'VIP Seat');
-      const standingTicket = perf.tickets.find((t: any) => t.name === 'Standing Area');
-
-      // Extract venue ID from the venue object or field
-      // Assuming perf.venue might be a string or an object with an id
-      //const venueId = typeof perf.venue === 'object' ? perf.venue.id : parseInt(perf.venue, 10);
-
-      return {
-        startDate: perf.startDateTime, // Assuming this is already in ISO format
-        endDate: perf.endDateTime,
-        venueId: perf.venueId,
-        artistIds: perf.artistIds,
-        floorplan: perf.hallPlan,
-        economicalPrice: economicalTicket ? economicalTicket.price * 100 : 0, // Convert to cents
-        standardPrice: standardTicket ? standardTicket.price * 100 : 0,
-        vipPrice: vipTicket ? vipTicket.price * 100 : 0,
-        standingPrice: standingTicket ? standingTicket.price * 100 : 0
-      };
-    }),
-    // Add artist later here
-    //artists: eventData.artists ? eventData.artists.map((artist: any) => artist.id) : []
-  };*/
-
-  // Convert to JSON string and append to FormData
-  /*formData.append('eventData', new Blob([JSON.stringify(formattedEventData)], {
-    type: 'application/json'
-  }));
-
-  // If image file exists, append it to formData
-  if (imageFile) {
-    formData.append('image', imageFile, imageFile.name);
-  }
-
-  // Make the POST request with the FormData
-  return this.httpClient.post<any>(this.eventBaseUri, formData);
-}*/
-
-  /**
-   * Helper function to get the earliest date from performances
-   */
-  /*
-private getEarliestDate(performances: any[]): string {
-  if (!performances || performances.length === 0) {
-    return new Date().toISOString().split('T')[0];
-  }
-
-  const dates = performances.map(p => new Date(p.startDateTime));
-  const earliestDate = new Date(Math.min(...dates.map(d => d.getTime())));
-
-  // Format as YYYY-MM-DD
-  return earliestDate.toISOString().split('T')[0];
-}
-  */
-
-  /**
-   * Helper function to get the latest date from performances
-   */
-  /*
-private getLatestDate(performances: any[]): string {
-  if (!performances || performances.length === 0) {
-    return new Date().toISOString().split('T')[0];
-  }
-
-  const dates = performances.map(p => new Date(p.endDateTime));
-  const latestDate = new Date(Math.max(...dates.map(d => d.getTime())));
-
-  // Format as YYYY-MM-DD
-  return latestDate.toISOString().split('T')[0];
-}
-  */
 }

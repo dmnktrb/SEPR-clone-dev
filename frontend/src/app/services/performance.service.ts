@@ -4,7 +4,7 @@ import { Observable, tap } from "rxjs";
 import { Globals } from "../global/globals";
 import { PerformanceDto } from "../dtos/performanceDto";
 import {SeatInfoDto} from "../dtos/SeatDto";
-import { PerformanceSeatingSelectionInfoDto } from "../dtos/performanceSeatingSelectionInfoDto";
+import { PerformanceSeatingSelectionInfoDto } from "../dtos/SeatDto";
 
 
 @Injectable({
@@ -15,6 +15,10 @@ export class PerformanceService {
 
   constructor(private httpClient: HttpClient, private globals: Globals) {}
 
+  /**
+   * Returns the performances assosiated with a speciifc venue.
+   * @param id the id of the venue selected.
+   */
   getPerformancesByVenue(id: number): Observable<PerformanceDto[]> {
     const params = {
       venueId: id,
@@ -43,6 +47,12 @@ export class PerformanceService {
     );
   }
 
+  /**
+   * Retrieves the list of performances for a given event.
+   *
+   * @param id The ID of the event.
+   * @returns Observable emitting an array of PerformanceDto for the event.
+   */
   getPerformancesOfEvent(id: number): Observable<PerformanceDto[]> {
     const params = {
       eventId: id,
@@ -55,6 +65,13 @@ export class PerformanceService {
     );
   }
 
+  /**
+   * Retrieves detailed seating information for a specific performance.
+   * This includes seat availability, categories, and layout.
+   *
+   * @param performanceId The ID of the performance.
+   * @returns Observable emitting an array of SeatInfoDto for the seating layout.
+   */
   getPerformanceSeatingInformation(
     performanceId: number
   ): Observable<SeatInfoDto[]> {
@@ -63,9 +80,18 @@ export class PerformanceService {
     );
   }
 
-  getPerformanceSeatingSelectionInformation(performanceId: number): Observable<PerformanceSeatingSelectionInfoDto> {
+  /**
+   * Retrieves seat selection metadata for a specific performance.
+   * This typically includes pricing and seat type categorization.
+   *
+   * @param performanceId The ID of the performance.
+   * @returns Observable emitting PerformanceSeatingSelectionInfoDto with seat details.
+   */
+  getPerformanceSeatingSelectionInformation(
+    performanceId: number
+  ): Observable<PerformanceSeatingSelectionInfoDto> {
     return this.httpClient.get<PerformanceSeatingSelectionInfoDto>(
-      `${this.performanceBaseUri}/${performanceId}/seatinfo`,
+      `${this.performanceBaseUri}/${performanceId}/seatinfo`
     );
   }
 }

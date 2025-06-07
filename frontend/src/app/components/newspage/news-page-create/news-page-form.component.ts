@@ -1,13 +1,13 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import {FormsModule, NgForm, UntypedFormBuilder} from "@angular/forms";
-import { NgClass, NgForOf, NgIf } from "@angular/common";
+import { Component, OnInit } from '@angular/core';
+import {FormsModule, NgForm} from "@angular/forms";
+import { NgForOf, NgIf } from "@angular/common";
 import { NewsPageService } from "../../../services/news-page.service";
 import { EventService } from "../../../services/event.service";
-import { NgbModal, NgbPaginationConfig } from "@ng-bootstrap/ng-bootstrap";
 import { AuthService } from "../../../services/auth.service";
 import { NewsPage } from "../../../dtos/newsPage";
 import { Events } from "../../../dtos/events";
 import { Router, RouterLink } from "@angular/router";
+import {ToastrService} from "ngx-toastr";
 
 @Component({
   selector: 'app-news-page-form',
@@ -16,29 +16,69 @@ import { Router, RouterLink } from "@angular/router";
     FormsModule,
     NgForOf,
     NgIf,
-    NgClass,
     RouterLink
   ]
 })
+/**
+ * Component used to create new NewsPages.
+ */
 export class NewsPageFormComponent implements OnInit {
 
+  /**
+   * Flag used for error handling.
+   */
   error = false;
-  errorMessage = '';
+
+  /**
+   * The NewsPage being created.
+   */
   currentNewsPage: NewsPage;
+
+  /**
+   * Flag to indicate if NewsPage is being submitted for publishing.
+   */
   submitted = false;
+
+  /**
+   * List of all events needed to link new Events to the NewsPage.
+   */
   allEvents: Events[] = [];
+
+  /**
+   * The search term to add new events to the NewsPage.
+   */
   searchTerm: string = '';
+
+  /**
+   * Filtered subgroup of allevents matched to the searchTerm.
+   */
   filteredEvents: Events[] = [];
+
+  /**
+   * All Events selected to be linked to this NewsPage.
+   */
   selectedEvents: Events[] = [];
 
-
+  /**
+   * Constructor for the component.
+   * @param newsPageService NewsPageService for NewsPage related queries.
+   * @param router Router for navigation.
+   * @param eventService EventService for Event related queries.
+   * @param authService AuthService for authentication.
+   * @param toastr ToastrService for success, info and error display.
+   */
   constructor(
     private newsPageService: NewsPageService,
     private router: Router,
     private eventService: EventService,
     private authService: AuthService,
+    private toastr: ToastrService
   ) {}
 
+  /**
+   * Lifecycle hook, runs upon initialization.
+   * Initialises the NewsPage being created and fetches events from backend.
+   */
   ngOnInit(): void {
     this.currentNewsPage = new NewsPage();
     this.submitted = false;
@@ -46,20 +86,14 @@ export class NewsPageFormComponent implements OnInit {
   }
 
   /**
-   * Clears any existing error message state.
-   */
-  vanishError() {
-    this.error = false;
-  }
-
-  /**
-   * Validates the newspage has the correct form
+   * Validates the NewsPage has the correct form
    *
-   * @param form the form of the newspage
+   * @param form the form of the NewsPage
    */
   onSubmit(form: NgForm): void {
     this.submitted = true;
     if (form.invalid) {
+      this.toastr.error("Invalid Form");
       return;
     }
     this.addNewsPage(form);
@@ -105,10 +139,11 @@ export class NewsPageFormComponent implements OnInit {
   private createNewsPage(NewsPage: NewsPage): void {
     this.newsPageService.createNewsPage(NewsPage).subscribe({
       next: () => {
+        this.toastr.success("Created Newspage successfully")
         this.router.navigate(['/newspage']).then(r => console.log(r));
       },
       error: error => {
-        this.defaultServiceErrorHandling(error);
+        this.handleError(error);
       }
     });
   }
@@ -177,33 +212,6 @@ export class NewsPageFormComponent implements OnInit {
     });
   }
 
-  /**
-   * Handles any HTTP or server error by setting error state and message.
-   *
-   * @param error the error response to process
-   */
-  private defaultServiceErrorHandling(error: any): void {
-    console.error('Backend error:', error);
-    this.error = true;
-
-    if (error.error && typeof error.error === 'object') {
-      const errorMsg = error.error.message || 'An error occurred';
-      const validationErrors = error.error.errors;
-
-      if (Array.isArray(validationErrors) && validationErrors.length > 0) {
-        this.errorMessage = `${errorMsg}: ${validationErrors.join(', ')}`;
-      } else {
-        this.errorMessage = errorMsg;
-      }
-
-    } else if (typeof error.error === 'string') {
-      this.errorMessage = error.error;
-
-    } else {
-      this.errorMessage = 'An unexpected error occurred.';
-    }
-  }
-
 
   /**
    * Retrieves all upcoming events to be used in the selection dropdown.
@@ -223,6 +231,7 @@ export class NewsPageFormComponent implements OnInit {
         });
       },
       error: (error) => {
+        this.handleError("Failed to load events")
         console.error('Failed to load events', error);
       }
     });
@@ -261,5 +270,23 @@ export class NewsPageFormComponent implements OnInit {
   removeEvent(event: Events): void {
     this.selectedEvents = this.selectedEvents.filter(e => e.id !== event.id);
     this.currentNewsPage.eventIds = this.currentNewsPage.eventIds?.filter(id => id !== event.id);
+  }
+
+  /**
+   * Universal error handler using Toastr
+   */
+  private handleError(error: any): void {
+    console.error("Backend error:", error);
+    let msg = "An unexpected error occurred.";
+    if (error.error && typeof error.error === "object") {
+      const base = error.error.message || msg;
+      const validation = error.error.errors;
+      msg = Array.isArray(validation) && validation.length
+        ? `${base}: ${validation.join(", ")}`
+        : base;
+    } else if (typeof error.error === "string") {
+      msg = error.error;
+    }
+    this.toastr.error(msg, "Error");
   }
 }

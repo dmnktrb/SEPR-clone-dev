@@ -1,23 +1,22 @@
-import { Component } from "@angular/core";
+import {AfterViewInit, Component, OnDestroy} from "@angular/core";
 import { SearchbarArtistComponent } from "./searchbar-artist/searchbar-artist.component";
 import { SearchbarDateTimeComponent } from "./searchbar-date-time/searchbar-date-time.component";
 import { SearchbarLocationComponent } from "./searchbar-location/searchbar-location.component";
 import { SearchbarEventsComponent } from "./searchbar-events/searchbar-events.component";
 import { NgFor, NgClass, NgIf } from "@angular/common";
 import { PerformanceDto } from "src/app/dtos/performanceDto";
-import { SearchArtistDto } from "src/app/dtos/searchArtistDto";
+import { SearchArtistDto } from "src/app/dtos/artist";
 import { Router } from "@angular/router";
 import { ViewChild } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { OnInit } from "@angular/core";
-import { SearchVenueDto } from "src/app/dtos/searchVenueDto";
+import { SearchVenueDto } from "src/app/dtos/venueDto";
 import { RouterLink } from "@angular/router";
-import { EventDto, EventInfoDto } from "src/app/dtos/eventDto";
+import { EventInfoDto } from "src/app/dtos/events";
 import { EventService } from "src/app/services/event.service";
 import { CommonModule } from "@angular/common";
 import { artistSearchService } from "../../../../services/artistsSearch.service";
 import { PerformanceService } from "../../../../services/performance.service";
-import { Output, EventEmitter } from "@angular/core";
 import { ChangeDetectorRef } from "@angular/core";
 import { Subscription } from "rxjs";
 
@@ -38,11 +37,20 @@ import { Subscription } from "rxjs";
   templateUrl: "./searchbar.component.html",
   styleUrls: ["./searchbar.component.css"],
 })
-export class SearchbarComponent implements OnInit {
-  //Constructor that injects necessary services.
+export class SearchbarComponent implements OnInit, OnDestroy, AfterViewInit {
+
+  /**
+   * Constructor that injects necessary services.
+   *
+   * @param router Router for navigation
+   * @param artistsService artistSearchService for artist related queries.
+   * @param performanceService PerformanceService for performance related queries.
+   * @param eve EventService for event related queries.
+   * @param route ActivatedRoute for route parameters.
+   * @param cdr ChangeDetectorRef to detect changes.
+   */
   constructor(
     private router: Router,
-    private service: EventService,
     private artistsService: artistSearchService,
     private performanceService: PerformanceService,
     private eve: EventService,
@@ -50,62 +58,93 @@ export class SearchbarComponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
-  //Reference to the SearchbarArtistComponent.
+  /**
+   * Reference to the SearchbarArtistComponent.
+   */
   @ViewChild("searchArtistRef")
   searchbarArtistComponent?: SearchbarArtistComponent;
 
-  //Reference to the searchbarEventComponent.
+  /**
+   * Reference to the searchbarEventComponent.
+   */
   @ViewChild("searchEventRef")
   searchbarEventComponent?: SearchbarEventsComponent;
 
-  //Reference to the searchbarDateTimeComponent.
+  /**
+   * Reference to the searchbarDateTimeComponent.
+   */
   @ViewChild("searchDateTimeRef")
   searchbarDateTimeComponent?: SearchbarDateTimeComponent;
 
-  //Reference to the searchbarLocationComponent.
+  /**
+   * Reference to the searchbarLocationComponent.
+   */
   @ViewChild("searchLocationRef")
   searchbarLocationComponent?: SearchbarLocationComponent;
 
-  //Flag to determine whether to show performances/events.
+  /**
+   * Flag to determine whether to show performances/events.
+   */
   showPerformances = false;
   showEvents = false;
 
-  //list of filter buttons for various search categories
+  /**
+   * List of filter buttons for various search categories
+   */
   buttonsFilter = [
     { name: "Events", clicked: true },
     { name: "Artist", clicked: false },
     { name: "Date/Time", clicked: false },
     { name: "Venue", clicked: false },
   ];
-  //The index of the currently selected filter button.
+
+  /**
+   * The index of the currently selected filter button.
+   */
   currentIndex = 0;
 
-  // Flag to track if it's the initial click on the filter button.
+  /**
+   * Flag to track if it's the initial click on the filter button.
+   */
   initialClick = false;
 
-  //The search term used for filtering search results.
+  /**
+   * The search term used for filtering search results.
+   */
   searchTerm: string = "Explore Events";
 
-  //List of performances to be displayed based on search filters.
+  /**
+   * List of performances to be displayed based on search filters.
+   */
   performances: PerformanceDto[] | null = [];
 
-  // List of events to be displayed based on search filters.
+  /**
+   * List of events to be displayed based on search filters.
+   */
   events: EventInfoDto[] | null = [];
 
   currentChoosenEvent: EventInfoDto | null = null;
   choosenPerformance: PerformanceDto | null = null;
   showOverview: boolean = false;
 
-  //List of artists for search results.
+  /**
+   * List of artists for search results.
+   */
   artists: SearchArtistDto[] | null = [];
 
-  //List of artist attributes for filtering.
+  /**
+   * List of artist attributes for filtering.
+   */
   artistsAttributes: string[] = ["Firstname", "Lastname", "Artistname"];
 
-  // List of venues for search results.
+  /**
+   * List of venues for search results.
+   */
   venues: SearchVenueDto[] | null = [];
 
-  //List of venue attributes for filtering.
+  /**
+   * List of venue attributes for filtering.
+   */
   venuesAttributes: string[] = [
     "Venuename",
     "Street",
@@ -116,6 +155,11 @@ export class SearchbarComponent implements OnInit {
 
   private queryParamsSub?: Subscription;
 
+  /**
+   * Lifecycle hook called once after the component’s data-bound properties are initialized.
+   * Subscribes to the router’s query parameters to check if an id parameter is present.
+   * If id is found, sets various view flags and triggers loading of performances for that event.
+   */
   ngOnInit() {
     this.queryParamsSub = this.route.queryParams.subscribe((params) => {
       const eventIdParam = params["id"];
@@ -133,6 +177,10 @@ export class SearchbarComponent implements OnInit {
     });
   }
 
+  /**
+   * Lifecycle hook called after Angular has fully initialized the component’s view.
+   * Checks snapshot of query parameters for an event flag. If found, sets up the searchbar with provided title/type and performs a general search.
+   */
   ngAfterViewInit() {
     const params = this.route.snapshot.queryParams;
     const searchForEvent = params["event"];
@@ -155,6 +203,9 @@ export class SearchbarComponent implements OnInit {
     }
   }
 
+  /**
+   * Lifecycle hook, runs upon destruction.
+   */
   ngOnDestroy() {
     this.queryParamsSub?.unsubscribe();
   }
@@ -205,7 +256,6 @@ export class SearchbarComponent implements OnInit {
         this.searchbarEventComponent.searchEvents().subscribe({
           next: (events) => {
             this.events = events;
-            console.log("Events", events);
           },
           error: (err) => {
             console.error("Events search failed", err);
@@ -249,8 +299,6 @@ export class SearchbarComponent implements OnInit {
                 .subscribe({
                   next: (event) => {
                     this.currentChoosenEvent = event;
-                    console.log("Event", event);
-                    console.log("choosenEvent", event);
                   },
                   error: (err) => {
                     console.error("Event search by performance failed", err);
@@ -314,16 +362,12 @@ export class SearchbarComponent implements OnInit {
       next: (performances) => {
         this.performances = performances;
         if (performances.length > 0) {
-          console.log("Performances", performances);
-          console.log("choosenPerformance", performances[0]);
           this.choosenPerformance = performances[0];
 
           console.log(performances[0].id);
           this.eve.getEventByPerformanceId(performances[0].id).subscribe({
             next: (event) => {
               this.currentChoosenEvent = event;
-              console.log("Event", event);
-              console.log("choosenEvent", event);
             },
             error: (err) => {
               console.error("Event search by performance failed", err);
@@ -337,7 +381,12 @@ export class SearchbarComponent implements OnInit {
     });
   }
 
-  //This method is called when the user clicks on an event to show its performances.
+  /**
+   * This method is called when the user clicks on an event to show its performances.
+   *
+   * @param id the id of the event being selected.
+   * @param event information about the event.
+   */
   showPerformancesOfEvent(id: number, event?: EventInfoDto) {
     this.showEvents = false;
     this.showPerformances = true;
@@ -348,12 +397,9 @@ export class SearchbarComponent implements OnInit {
     this.currentChoosenEvent = event;
 
     if (!event) {
-      //fetch
-      console.log("fetching somehting");
       this.eve.getEventInfoDtoById(id).subscribe({
         next: (event) => {
           this.currentChoosenEvent = event;
-          console.log("Event", event);
         },
         error: (err) => {
           console.error("Event search by performance failed", err);
@@ -363,9 +409,7 @@ export class SearchbarComponent implements OnInit {
 
     this.performanceService.getPerformancesOfEvent(id).subscribe({
       next: (performances) => {
-        console.log("ich ifnde etwas");
         this.performances = performances;
-        console.log("Performances", performances);
         if (performances.length > 0) {
           this.choosenPerformance = performances[0];
         }
@@ -376,9 +420,13 @@ export class SearchbarComponent implements OnInit {
     });
   }
 
+  /**
+   * Used to choose a performance based on its id.
+   *
+   * @param performance information about the performance.
+   * @param id the id of the performance chosen.
+   */
   choosePerformance(performance: PerformanceDto, id: number) {
-    console.log("iddddddd" + id);
-    console.log("choosenPerformance222", performance.id);
     this.choosenPerformance = performance;
 
     if (this.currentIndex === 2) {
@@ -386,7 +434,6 @@ export class SearchbarComponent implements OnInit {
         next: (event) => {
           this.currentChoosenEvent = event;
           this.cdr.detectChanges();
-          //this.scrollToFilterStart();
         },
         error: (err) => {
           console.error("Event search by performance failed", err);
@@ -397,8 +444,6 @@ export class SearchbarComponent implements OnInit {
         next: (event) => {
           this.currentChoosenEvent = event;
           this.cdr.detectChanges();
-          //this.scrollToFilterStart();
-          console.log("scrollllingggggg");
         },
         error: (err) => {
           console.error("Event search by performance failed", err);
@@ -407,12 +452,21 @@ export class SearchbarComponent implements OnInit {
     }
   }
 
+  /**
+   * Method used to scroll to the top of the page.
+   */
   scrollToFilterStart(): void {
     setTimeout(() => {
       window.scrollTo(0, window.innerHeight);
     }, 50);
   }
 
+  /**
+   * Method to get the duration of an event based on start and end date.
+   *
+   * @param startDate start date of the performance.
+   * @param endDate end date of the performance.
+   */
   getDuration(startDate: any, endDate: any): string {
     if (!startDate || !endDate) return "No Information";
 
@@ -420,7 +474,7 @@ export class SearchbarComponent implements OnInit {
     const end = new Date(endDate);
 
     if (isNaN(start.getTime()) || isNaN(end.getTime()))
-      return "Ungültige Daten";
+      return "Invalid data";
 
     const durationMs = end.getTime() - start.getTime();
     const durationMinutes = Math.floor(durationMs / (1000 * 60));
@@ -430,6 +484,9 @@ export class SearchbarComponent implements OnInit {
     return `${hours}h ${minutes}min`;
   }
 
+  /**
+   * Used to switch between filters for searching.
+   */
   switchToFilter() {
     this.showOverview = false;
     this.showPerformances = false;

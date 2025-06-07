@@ -1,3 +1,6 @@
+/**
+ * Class containing all information about a NewsPage
+ */
 export class NewsPage {
   id: number;
   title: string;

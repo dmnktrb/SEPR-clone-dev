@@ -160,6 +160,13 @@ public class TicketDataGenerator {
                         .withPrice(0f) // Will be updated when order is finalized
                         .withOrderType(OrderType.TICKET)
                         .withOrderDate(LocalDateTime.now().minusDays(random.nextInt(30)))
+                        .withFirstName(user.getFirstName())
+                        .withLastName(user.getLastName())
+                        .withCity(user.getCity())
+                        .withStreet(user.getStreet())
+                        .withHouseNr(user.getHouseNr())
+                        .withZipCode(user.getZipCode())
+                        .withCountry(user.getCountry())
                         .build();
 
                     currentOrder = orderRepository.save(currentOrder);

@@ -45,8 +45,6 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     );
 
 
-
-
     @Query("""
         SELECT DISTINCT t.order.id
         FROM Ticket t
@@ -105,6 +103,8 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     String findEventNameByTicketId(@Param("ticketId") Long ticketId);
 
     List<Ticket> findByPerformanceIdAndPaymentStatusIn(Long performanceId, List<PaymentStatus> statuses);
+
+    List<Ticket> findByPerformanceIdAndPaymentStatusAndUserNotNull(Long performanceId, PaymentStatus status);
 
 
     @Query("""

@@ -72,7 +72,7 @@
 </div>
 
 <nav
-  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess' && activeTab !== 'loading'"
+  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess' && activeTab !== 'paymentSuccessMerch' && activeTab !== 'loading' && !isMerch"
   class="inline-flex rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-gray-400 ml-5"
   aria-label="Breadcrumb"
 >
@@ -160,18 +160,19 @@
 </nav>
 
 <div
-  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess'"
+  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess' && activeTab !== 'paymentSuccessMerch'"
   class="flex items-center justify-center"
 >
   <div
-    class="flex gap-6 md:h-[70vh] md:w-3/4 flex-col md:flex-row p-4 rounded-xl text-white"
+    class="flex gap-6 md:w-3/4 flex-col md:flex-row p-4 rounded-xl text-white"
   >
+
     <!-- PaymentCardList -->
     <div
       *ngIf="activeTab === 'hasCards'"
       style="max-width: 850px; margin: 1rem auto; color: white"
     >
-      <h2 class="text-xl font-semibold mb-4">Select card for payment:</h2>
+        <h2 class="text-xl font-semibold mb-4">Select card for payment:</h2>
 
       <div
         class="relative overflow-x-auto sm:overflow-x-visible sm:rounded-lg"
@@ -428,86 +429,189 @@
           </tr>
         </tbody>
       </table>
-
-      <!--<div class="max-w-[850px] mx-auto my-4">
-        <div class="flex gap-4 justify-center">
-          <button
-            type="button"
-            (click)="addCard()"
-            class="flex items-center gap-2 bg-[var(--color-color-form)] text-white px-4 py-2 rounded-lg font-semibold flex-1 max-w-xs justify-center"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
+        <div class="mt-8">
+            <h2 class="text-lg font-semibold mb-4 text-white">Billing Address</h2>
+            <form
+                #form="ngForm"
+                class="md:w-full mx-auto p-8 bg-layer-2 rounded-2xl shadow-lg"
+                novalidate
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M3 10h18M7 6h10a2 2 0 012 2v8a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2z"
-              />
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M12 14v-4m0 0H8m4 0h4"
-              />
-            </svg>
-            Add card
-          </button>
+                <div class="grid gap-6 mb-6 md:grid-cols-2">
+                    <div>
+                        <label for="first_name" class="block mb-2 text-sm font-medium text-white"
+                        >First name *</label
+                        >
+                        <input
+                                type="text"
+                                id="first_name"
+                                name="firstName"
+                                [(ngModel)]="user.firstName"
+                                pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+                                #firstNameRef="ngModel"
+                                required
+                                [ngClass]="{
+            'border-red-700 text-red-500': firstNameRef.invalid && firstNameRef.touched,
+            'border-gray-300 text-black': firstNameRef.valid || !firstNameRef.touched
+          }"
+                                class="border-2 bg-white text-sm text-gray-900  rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                                placeholder="John"
+                        />
+                        <div *ngIf="firstNameRef.invalid && firstNameRef.touched" class="text-red-500 text-sm mt-1">
+                            Only letters and spaces allowed
+                        </div>
+                    </div>
 
-          <button
-            type="button"
-            (click)="addCard()"
-            class="flex items-center gap-2 bg-[var(--color-color-form)] text-white px-4 py-2 rounded-lg font-semibold flex-1 max-w-xs justify-center"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <rect x="2" y="5" width="20" height="14" rx="2" ry="2" />
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M2 10h20"
-              />
-            </svg>
-            Pay with different card
-          </button>
+                    <div>
+                        <label for="last_name" class="block mb-2 text-sm font-medium text-white"
+                        >Last name *</label
+                        >
+                        <input
+                                type="text"
+                                id="last_name"
+                                name="lastName"
+                                [(ngModel)]="user.lastName"
+                                pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+                                #lastNameRef="ngModel"
+                                required
+                                [ngClass]="{
+            'border-red-700 text-red-500': lastNameRef.invalid && lastNameRef.touched,
+            'border-gray-300 text-black': lastNameRef.valid || !lastNameRef.touched
+          }"
+                                class="border-2 bg-white text-sm  text-gray-900 rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                                placeholder="Doe"
+                        />
+                        <div *ngIf="lastNameRef.invalid && lastNameRef.touched" class="text-red-500 text-sm mt-1">
+                            Only letters and spaces allowed
+                        </div>
+                    </div>
+                </div>
 
-          <button
-            type="button"
-            (click)="submitSelectedCard()"
-            class="flex items-center gap-2 bg-[var(--color-color-form)] text-white px-4 py-2 rounded-lg font-semibold flex-1 max-w-xs justify-center"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M9 12l2 2 4-4"
-              />
-            </svg>
-            Use selected card
-          </button>
+                <div class="mb-6">
+                    <label for="street" class="block mb-2 text-sm font-medium text-white">Street *</label>
+                    <input
+                            type="text"
+                            id="street"
+                            name="street"
+                            pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+                            [(ngModel)]="user.street"
+                            #streetRef="ngModel"
+                            required
+                            [ngClass]="{
+            'border-red-700 text-red-500': streetRef.invalid && streetRef.touched,
+            'border-gray-300 text-black': streetRef.valid || !streetRef.touched
+          }"
+                            class="bg-white border-2 text-gray-900  border-gray-300 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                            placeholder="Musterstreet"
+                    />
+                    <div *ngIf="streetRef.invalid && streetRef.touched" class="text-red-500 text-sm mt-1">
+                        Only letters and spaces allowed
+                    </div>
+                </div>
+
+                <div class="grid gap-6 mb-6 md:grid-cols-2">
+                    <div>
+                        <label for="city" class="block mb-2 text-sm font-medium text-white">City *</label>
+                        <input
+                                type="text"
+                                id="city"
+                                name="city"
+                                pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+                                [(ngModel)]="user.city"
+                                #cityRef="ngModel"
+                                [ngClass]="{
+            'border-red-700 text-red-500': cityRef.invalid && cityRef.touched,
+            'border-gray-300 text-black': cityRef.valid || !cityRef.touched
+          }"
+                                class="bg-white border border-gray-300 text-gray-900  text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                                placeholder="Vienna" />
+                        <div *ngIf="cityRef.invalid && cityRef.touched" class="text-red-500 text-sm mt-1">
+                            Only letters and spaces allowed
+                        </div>
+                    </div>
+
+
+                    <div>
+                        <label for="houseNr" class="block mb-2 text-sm font-medium text-white">House Nr *</label>
+                        <input
+                                type="text"
+                                id="houseNr"
+                                name="houseNr"
+                                pattern="^[0-9]+(/?[a-zA-Z]*)?$"                                [(ngModel)]="user.houseNr"
+                                #houseNrRef="ngModel"
+                                [ngClass]="{
+            'border-red-700 text-red-500': houseNrRef.invalid && houseNrRef.touched,
+            'border-gray-300 text-black': houseNrRef.valid || !houseNrRef.touched
+          }"
+                                class="bg-white border border-gray-300 text-gray-900  text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                                placeholder="14"
+                        />
+                        <div *ngIf="houseNrRef.invalid && houseNrRef.touched" class="text-red-500 text-sm mt-1">
+                            Only numbers, / and letters allowed
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="grid gap-6 mb-6 md:grid-cols-2">
+                    <div>
+                        <label for="zipCode" class="block mb-2 text-sm font-medium text-white">Zip Code *</label>
+                        <input
+                                type="number"
+                                id="zipCode"
+                                name="zipCode"
+                                [(ngModel)]="user.zipCode"
+                                #zipCodeRef="ngModel"
+                                [ngClass]="{
+      'border-red-700 text-red-500': zipCodeRef.invalid && zipCodeRef.touched,
+      'border-gray-300 text-gray-900': zipCodeRef.valid || !zipCodeRef.touched
+    }"
+                                class="bg-white border border-gray-300 text-gray-900  text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                                placeholder="3340"
+                        />
+                        <div *ngIf="zipCodeRef.invalid && zipCodeRef.touched" class="text-red-500 text-sm mt-1">
+                            Please enter a valid zip code
+                        </div>
+                    </div>
+
+
+                    <div class="relative">
+                        <label for="country" class="block mb-2 text-sm font-medium text-white">Country *</label>
+                        <input
+                                type="text"
+                                id="country"
+                                name="country"
+                                [(ngModel)]="user.country"
+                                (input)="searchCountry($event)"
+                                (focus)="isDropdownVisible = true"
+                                (blur)="validateCountry()"
+                                [ngClass]="{ 'border-red-500': !isCountryValid }"
+                                class="bg-white border text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+                                placeholder="Select country"
+                                autocomplete="new-country"
+                        />
+
+                        <ul
+                                *ngIf="isDropdownVisible"
+                                class="absolute z-10 bg-white text-gray-900 px-0 rounded-lg shadow-md max-h-48 overflow-y-auto w-full mt-1"
+                        >
+                            <li
+                                    *ngFor="let country of filteredCountries"
+                                    (mousedown)="selectCountry(country)"
+                                    class="p-2 hover:bg-gray-200 cursor-pointer !text-black"
+                            >
+                                {{ country }}
+                            </li>
+                        </ul>
+
+                        <div *ngIf="!isCountryValid" class="text-red-500 text-sm absolute mt-1 left-0">
+                            Invalid country name
+                        </div>
+                    </div>
+                </div>
+            </form>
         </div>
-      </div>
-
-  -->
     </div>
+
     <!-- Form. Warnung! Farben noch nicht angepasst -->
     <form
       *ngIf="activeTab === 'buyWithCard' || activeTab === 'addNewCard'"
@@ -742,9 +846,99 @@
         </div>
       </div>
     </div>
+      <!-- Right Sidebar -->
+      <div *ngIf="isMerch"
+           class="md:w-2/5 bg-[#1b2042] p-6 rounded-xl shadow h-full flex flex-col"
+      >
+          <!-- Header -->
+          <div>
 
+              <h2 class="text-lg font-semibold text-white mb-2" *ngIf="isMerch">Cart Summary</h2>
+              <div class="text-gray-400 text-sm mb-4" *ngIf="isMerch">Your Cart:</div>
+          </div>
+
+          <!-- Scrollbarer Sitzbereich -->
+          <div
+                  *ngIf="isMerch"
+                  class="flex-grow overflow-y-auto border border-gray-600 rounded-lg p-4 mb-4 text-gray-300 text-sm md:h-[40vh]"
+          >
+              Your selected Items:
+              <ul class="space-y-2 mt-2 p-0">
+                  <li
+                          *ngFor="let merch of merchArticles"
+                          class="bg-indigo-700 px-4 py-2 rounded-lg text-white flex flex-row justify-between items-center"
+                  >
+
+                      <img
+                              [src]="merch.imageUrl"
+                              alt="{{ merch.name }}"
+                              class="w-16 h-16 object-cover rounded"
+                      />
+
+                      <!-- Linke Seite: Kategorie + Preis & Sitzinfo -->
+                      <div class="flex flex-col items-start justify-center">
+                          <!-- Kategorie + Preis -->
+                          <span class="text-sm text-yellow-300 font-semibold">
+                {{ merch.name }} {{ (merch.price/100) | number:'1.2-2' }}€
+              </span>
+
+                          <!-- Sitzinfo -->
+                          <span *ngIf="merch.artistName"
+                          >Artist: {{ merch.artistName }},</span
+                          >
+                      </div>
+
+                      <!-- Rechte Seite: Delete-Button -->
+                      <button
+                              (click)="deleteMerchProduct(merch)"                              class="bg-red-500 hover:bg-red-700 text-white font-semibold py-0 px-1 rounded"
+                      >
+                          <span class="material-icons-outlined">delete</span>
+                      </button>
+                  </li>
+              </ul>
+          </div>
+
+          <!-- Footer (immer sichtbar) -->
+          <div *ngIf="isMerch" class="hidden md:block mt-4">
+              <div
+                      class="flex justify-between items-center text-white font-semibold text-base mb-4"
+              >
+                  <span>Total</span>
+                  <span>€ {{price/100 | number:'1.2-2'}}</span>
+              </div>
+              <button
+                      class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 cursor-pointer disabled:bg-gray-500 disabled:cursor-not-allowed"
+                      [disabled]="isInAddCreditCard"
+                      (click)="buyTickets()"
+              >
+          <span *ngIf="!isBuying" class="material-symbols-outlined">
+            {{ isInAddCreditCard ? 'lock' : 'payments' }}
+          </span>
+                  <div *ngIf="!isBuying">Buy Articles</div>
+                  <div *ngIf="isBuying" class="spinner"></div>
+                  <div *ngIf="isBuying">Sending Request...</div>
+              </button>
+
+              <button
+                      class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2 cursor-pointer disabled:cursor-not-allowed"
+                      [disabled]="isInAddCreditCard"
+                      *ngIf="this.merchProductMode === 'onlyRewards'"
+                      (click)="onBuyMerchArticlesWithLoyaltyPoints()"
+              >
+                  Buy Articles with Loyalty Points
+              </button>
+              <button
+                      class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2 cursor-pointer disabled:cursor-not-allowed"
+                      [disabled]="isInAddCreditCard"
+                      *ngIf="this.merchProductMode === 'hasRewards'"
+                      (click)="onBuyMerchArticlesMixed()"
+              >
+                  Buy Rewards with Loyalty Points and other articles with card
+              </button>
+          </div>
+      </div>
     <!-- Right Sidebar -->
-    <div
+    <div *ngIf="!isMerch"
       class="md:w-1/4 bg-[#1b2042] p-6 rounded-xl shadow h-full flex flex-col"
     >
       <!-- Header -->
@@ -756,16 +950,17 @@
           {{ countdownMinutes }}:{{ countdownDisplaySeconds }}
         </div>
 
-        <h2 class="text-lg font-semibold text-white mb-2">Ticket Summary</h2>
-        <div class="text-gray-400 text-sm mb-4">Selected Seats</div>
+        <h2 class="text-lg font-semibold text-white mb-2" *ngIf="!isMerch">Ticket Summary</h2>
+        <div class="text-gray-400 text-sm mb-4" *ngIf="!isMerch">Selected Seats</div>
       </div>
 
       <!-- Scrollbarer Sitzbereich -->
       <div
-        class="flex-grow overflow-y-auto border border-gray-600 rounded-lg p-4 mb-4 text-gray-300 text-sm"
+        *ngIf="!isMerch"
+        class="flex-grow overflow-y-auto border border-gray-600 rounded-lg p-4 mb-4 text-gray-300 text-sm md:h-[40vh]"
       >
         Your selected Tickets:
-        <ul class="space-y-2 mt-2 p-0">
+        <ul class="space-y-2 mt-2 p-0]">
           <li
             *ngFor="let ticket of tickets"
             class="bg-indigo-700 px-4 py-2 rounded-lg text-white flex flex-row justify-between items-center"
@@ -796,7 +991,7 @@
       </div>
 
       <!-- Footer (immer sichtbar) -->
-      <div class="hidden md:block mt-4">
+      <div *ngIf="!isMerch" class="hidden md:block mt-4">
         <div
           class="flex justify-between items-center text-white font-semibold text-base mb-4"
         >
@@ -826,6 +1021,41 @@
       </div>
     </div>
   </div>
+</div>
+<div
+        *ngIf="activeTab === 'paymentSuccessMerch'"
+        class="pt-16 pb-16 px-4 max-w-3xl mx-auto justify-center text-center align-items-center relative top-0 rounded-md shadow"
+        style="background-color: var(--color-layer-2)"
+>
+    <h2 class="text-4xl font-extrabold dark:text-green-500">
+        Payment successful!
+    </h2>
+
+    <p class="my-4 text-lg text-gray-500">
+        You can see an overview of your order in the "My Orders" section of your
+        profile.
+    </p>
+    <button
+            class="my-6 max-w-100 w-full mx-auto flex items-center justify-center gap-2 px-4 py-3 text-white bg-blue-500 hover:bg-blue-600 rounded-md transition"
+            (click)="router.navigate(['/'])"
+    >
+        <!-- Heroicon: Home -->
+        <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="w-5 h-5"
+        >
+            <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3 12l9-9 9 9M4.5 10.5v9a.75.75 0 00.75.75H9.75a.75.75 0 00.75-.75V15a.75.75 0 01.75-.75h1.5a.75.75 0 01.75.75v4.5a.75.75 0 00.75.75h4.5a.75.75 0 00.75-.75v-9"
+            />
+        </svg>
+        Back to the homepage
+    </button>
 </div>
 <div
   *ngIf="activeTab === 'paymentSuccess'"
@@ -924,6 +1154,8 @@
     </table>
   </div>
 
+
+
   <!-- Button -->
   <button
     class="my-6 max-w-100 w-full mx-auto flex items-center justify-center gap-2 px-4 py-3 text-white bg-blue-500 hover:bg-blue-600 rounded-md transition"
@@ -951,7 +1183,7 @@
 <!-- Bottom Section mobile -->
 <div
   class="md:hidden sticky bottom-0 z-50 bg-black p-4 rounded-t-xl shadow flex flex-col"
-  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess'"
+  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess' && activeTab !== 'paymentSuccessMerch'"
 >
   <div
     class="flex justify-start items-center text-white font-semibold text-base gap-2"

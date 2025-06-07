@@ -43,6 +43,13 @@ public class    OrderServiceUnitTest {
         existingOrder.setUser(user);
         existingOrder.setPrice(500L);
         existingOrder.setOrderDate(LocalDateTime.now());
+        existingOrder.setFirstName(user.getFirstName());
+        existingOrder.setLastName(user.getLastName());
+        existingOrder.setCountry(user.getCountry());
+        existingOrder.setStreet(user.getStreet());
+        existingOrder.setCity(user.getCity());
+        existingOrder.setHouseNr(user.getHouseNr());
+        existingOrder.setZipCode(user.getZipCode());
         existingOrder.setOrderType(OrderType.TICKET);
     }
 
@@ -56,8 +63,7 @@ public class    OrderServiceUnitTest {
         when(ticketRepository.getPaymentStatusesByOrderId(100L)).thenReturn(statuses);
         doNothing().when(ticketRepository).changeToCancelledBasedOnOrderId(100L);
         when(orderRepository.findAllBasedOnId(100L)).thenReturn(List.of(existingOrder));
-        when(receiptRepository.findByOrderId(100L)).thenReturn(null);
-        when(orderRepository.findById(100L)).thenReturn(Optional.of(existingOrder));
+        when(receiptRepository.findByOrderId(100L)).thenReturn(Collections.emptyList());
 
         service.changeWholeOrderToCancelled(100L);
 
@@ -113,6 +119,13 @@ public class    OrderServiceUnitTest {
         old.setUser(user);
         old.setPrice(400L);
         old.setOrderDate(LocalDateTime.now().minusDays(1));
+        old.setFirstName(user.getFirstName());
+        old.setLastName(user.getLastName());
+        old.setCountry(user.getCountry());
+        old.setStreet(user.getStreet());
+        old.setCity(user.getCity());
+        old.setHouseNr(user.getHouseNr());
+        old.setZipCode(user.getZipCode());
         old.setOrderType(OrderType.TICKET);
 
         when(orderRepository.getOrderById(300L)).thenReturn(old);
@@ -150,6 +163,13 @@ public class    OrderServiceUnitTest {
         old.setUser(user);
         old.setPrice(200L);
         old.setOrderDate(LocalDateTime.now().minusDays(1));
+        old.setFirstName(user.getFirstName());
+        old.setLastName(user.getLastName());
+        old.setCountry(user.getCountry());
+        old.setStreet(user.getStreet());
+        old.setCity(user.getCity());
+        old.setHouseNr(user.getHouseNr());
+        old.setZipCode(user.getZipCode());
         old.setOrderType(OrderType.TICKET);
 
         when(orderRepository.getOrderById(400L)).thenReturn(old);

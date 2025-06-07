@@ -4,7 +4,7 @@ import { MatDatepickerModule } from "@angular/material/datepicker";
 import { MatInputModule } from "@angular/material/input";
 import { MatNativeDateModule } from "@angular/material/core";
 import { MatFormFieldModule } from "@angular/material/form-field";
-import { ChartComponente } from "./chart/chart.component";
+import { ChartComponent } from "./chart/chart.component";
 import { ImageComponent } from "./image/image.component";
 import { last } from "lodash";
 import { Location } from "@angular/common";
@@ -25,7 +25,7 @@ import {AuthService} from "../../../services/auth.service";
     MatInputModule,
     MatNativeDateModule,
     MatFormFieldModule,
-    ChartComponente,
+    ChartComponent,
     ImageComponent,
     MatProgressSpinnerModule,
     RouterModule
@@ -34,8 +34,15 @@ import {AuthService} from "../../../services/auth.service";
   styleUrls: ["./eventPopularOverview.component.css"],
 })
 export class EventPopularOverviewComponent implements OnInit {
-  // Constructor injects services: Location for navigation,
-  // EventService for API calls, and ChangeDetectorRef for manual change detection
+
+  /**
+   * Constructor of the component.
+   * @param location Location used for navigation.
+   * @param service EventService used for event related queries.
+   * @param cdr ChangeDetectorRef to detect changes.
+   * @param router Router used for navigation.
+   * @param authService AuthService used for authentification.
+   */
   constructor(
     private location: Location,
     private service: EventService,
@@ -44,7 +51,9 @@ export class EventPopularOverviewComponent implements OnInit {
     private authService: AuthService
   ) {}
 
-  // Category filter buttons (e.g., All, Concert, Theater, etc.)
+  /**
+   * Filter buttons to filter events by categories.
+   */
   buttonsFilterCategoryPerformance = [
     { name: "All", clicked: true },
     { name: "Concert", clicked: false },
@@ -53,32 +62,48 @@ export class EventPopularOverviewComponent implements OnInit {
     { name: "Festival", clicked: false },
   ];
 
-  // Presentation style filter buttons (Chart or Image view)
+  /**
+   * Flags for button, decide if chart or image is shown in the html page.
+   */
   buttonsFilterPresentation = [
     { name: "Chart", clicked: true },
     { name: "Image", clicked: false },
   ];
 
-  // Flag to show/hide loading spinner
+  /**
+   * Flag used to show loading animation.
+   */
   isLoading: boolean = false;
 
-  // Currently selected month (e.g., "January")
+  /**
+   * Currently chosen month to look at events.
+   */
   choosenMonth: any = "";
 
-  // Index of selected category and presentation type
+  /**
+   * Indexes for the chosen peroformance and presentation
+   */
   selectedIndexFilterCategoryPerformance = 0;
   selectedIndexFilterPresentation = 0;
 
-  // Data for the chart/image (from API)
+  /**
+   * Data for the chart/image, data is found via API
+   */
   currentData: any = null;
 
-  // Stores the last known valid month
+  /**
+   * Stores the last known vaild moth
+   */
   lastMonth: any = "";
 
-  // Input validation state
+  /**
+   * Flag used for input validation
+   */
   validInput: boolean = true;
 
-  // Valid month names
+  /**
+   * List of valid month names, used for validation
+   */
   validMonths = [
     "January",
     "February",
@@ -94,32 +119,47 @@ export class EventPopularOverviewComponent implements OnInit {
     "December",
   ];
 
+  /**
+   * Uses Router to navigate back to the homepage.
+   */
   goToHomepage() {
     this.router.navigate(["/"]);
   }
 
-  // Lifecycle method runs once after component is initialized
+  /**
+   * Runs upon initialisation, sets the current month as the chosen month and fetched initial data.
+   */
   ngOnInit() {
-    this.setMonth(); // Set the current month
-    this.choosenMonth = this.lastMonth; // Save it as chosen month
-    this.fetchData(this.lastMonth); // Fetch initial data
+    this.setMonth();
+    this.choosenMonth = this.lastMonth;
+    this.fetchData(this.lastMonth);
   }
 
+  /**
+   * Sets the flag for loading animation to false.
+   */
   setLoadingFalse() {
-    this.isLoading = false; // Method to set loading state to false
+    this.isLoading = false;
   }
 
-  // Sets the current month based on the system date
+  /**
+   * Sets the current month as the last valid month.
+   */
   setMonth() {
     this.lastMonth = this.validMonths[new Date().getMonth()];
   }
 
-  // Triggered when the user selects a new month from input
+  /**
+   * Sets a new month as the current month based on user input.
+   * Fetches the data for the newly selected month.
+   *
+   * @param event the input event of the user selecting a new month.
+   */
   onMonthChange(event: any) {
     let selectedMonth = event.target.value;
     if (this.validateInput(selectedMonth)) {
       this.choosenMonth = selectedMonth;
-      this.fetchData(selectedMonth); // Refetch data for new month
+      this.fetchData(selectedMonth);
     }
   }
 
@@ -134,7 +174,12 @@ export class EventPopularOverviewComponent implements OnInit {
   }
 
 
-  // Validates whether the selected month is one of the predefined valid months
+  /**
+   * Validates the input of a new month.
+   * Checks it against the fixed list of predefined months.
+   *
+   * @param selectedMonth the month input from the user.
+   */
   validateInput(selectedMonth: any): boolean {
     this.validInput = true;
 
@@ -149,7 +194,11 @@ export class EventPopularOverviewComponent implements OnInit {
     return this.validInput;
   }
 
-  // Converts a month name string (e.g. "March") to its corresponding number (e.g. 3)
+  /**
+   * Converts a string of a selected month into the corresponding number.
+   *
+   * @param selectedMonth the month selected.
+   */
   getMonthInNumbers(selectedMonth: string): number {
     let month = 0;
 
@@ -198,7 +247,11 @@ export class EventPopularOverviewComponent implements OnInit {
     return month;
   }
 
-  // Fetches event data for the selected month and category
+  /**
+   * Fetches the data for the selected month from the backend.
+   *
+   * @param selectedMonth the month selected by the user.
+   */
   fetchData(selectedMonth: any) {
     this.isLoading = true;
 
@@ -213,8 +266,6 @@ export class EventPopularOverviewComponent implements OnInit {
         (data) => {
           this.currentData = data;
           this.isLoading = false;
-
-          // Detect and apply changes manually (necessary if async updates)
           this.cdr.detectChanges();
         },
         (error) => {
@@ -223,7 +274,11 @@ export class EventPopularOverviewComponent implements OnInit {
       );
   }
 
-  // Switches visualization type (e.g. from chart to image view)
+  /**
+   * Switches between showing the chart and the image in the html page.
+   *
+   * @param number the index of the event selected.
+   */
   switchVisualization(number: number) {
     this.selectedIndexFilterPresentation = number;
     this.buttonsFilterPresentation.forEach((button, i) => {
@@ -231,7 +286,11 @@ export class EventPopularOverviewComponent implements OnInit {
     });
   }
 
-  // Switches event category (e.g. from Concert to Theater) and fetches data
+  /**
+   * Logic for button switching between categories.
+   *
+   * @param index the index of the category selected.
+   */
   toggleButton(index: number) {
     this.selectedIndexFilterCategoryPerformance = index;
     this.buttonsFilterCategoryPerformance.forEach((button, i) => {
@@ -240,7 +299,9 @@ export class EventPopularOverviewComponent implements OnInit {
     this.fetchData(this.choosenMonth);
   }
 
-  // Navigates back to the previous page in browser history
+  /**
+   * Navigates back to the previous page using location.
+   */
   goBack(): void {
     this.location.back();
   }

@@ -1,0 +1,218 @@
+<!-- Product Detail -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+    <!-- Product Image -->
+    <div class="space-y-4">
+      <!-- Zoom / Hauptbild -->
+      <div
+        #zoomContainer
+        class="relative overflow-hidden aspect-square w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-[32rem] rounded-lg bg-gray-800 mx-auto flex items-center justify-center"
+      >
+        <ng-container *ngIf="selectedImage; else placeholder">
+          <img
+            #zoomImage
+            id="zoom-image"
+            [src]="selectedImage"
+            alt="Selected Product"
+            class="absolute inset-0 w-full h-full object-cover transition-transform duration-200 ease-out"
+          />
+        </ng-container>
+
+
+        <ng-template #placeholder>
+          <svg
+            width="320"
+            height="320"
+            viewBox="0 0 120 120"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-300 h-300"
+          >
+            <rect width="120" height="120"/>
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M33.2503 38.4816C33.2603 37.0472 34.4199 35.8864 35.8543 35.875H83.1463C84.5848 35.875 85.7503 37.0431 85.7503 38.4816V80.5184C85.7403 81.9528 84.5807 83.1136 83.1463 83.125H35.8543C34.4158 83.1236 33.2503 81.957 33.2503 80.5184V38.4816ZM80.5006 41.1251H38.5006V77.8751L62.8921 53.4783C63.9172 52.4536 65.5788 52.4536 66.6039 53.4783L80.5006 67.4013V41.1251ZM43.75 51.6249C43.75 54.5244 46.1005 56.8749 49 56.8749C51.8995 56.8749 54.25 54.5244 54.25 51.6249C54.25 48.7254 51.8995 46.3749 49 46.3749C46.1005 46.3749 43.75 48.7254 43.75 51.6249Z"
+              fill="#687787"
+            />
+          </svg>
+        </ng-template>
+      </div>
+
+      <!-- Thumbnails -->
+      <div class="max-w-[32rem] mx-auto overflow-x-auto custom-scrollbar">
+        <div class="flex space-x-2">
+          <div
+            *ngFor="let img of imageUrls; let i = index"
+            (click)="selectImage(img)"
+            [class.opacity-100]="selectedImage === img"
+            [class.opacity-30]="selectedImage !== img"
+            class="flex-shrink-0 aspect-square w-30 bg-gray-800 rounded-lg overflow-hidden cursor-pointer transition-opacity hover:opacity-100"
+          >
+            <img
+              [src]="img"
+              alt="Thumbnail {{ i + 1 }}"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Info -->
+    <section id="editPurchase" class="space-y-6">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span
+            class="bg-gray-800 text-gray-300 border border-gray-700 rounded-full px-3 py-1 text-xs font-semibold select-none"
+          >
+            CONCERT
+          </span>
+          <span
+            *ngIf="merchProduct?.itemsLeft === 0"
+            class="bg-red-900 text-red-100 border border-red-800 rounded-full px-3 py-1 text-xs font-semibold select-none"
+          >
+            Out of Stock
+          </span>
+          <span
+            *ngIf="merchProduct?.itemsLeft <= 5"
+            class="bg-red-900 text-red-100 border border-red-800 rounded-full px-3 py-1 text-xs font-semibold select-none"
+          >
+            {{merchProduct?.itemsLeft}} left
+          </span>
+          <span
+            *ngIf="merchProduct?.itemsLeft <= 10"
+            class="bg-red-900 text-gray-800 border bg-yellow-400 rounded-full px-3 py-1 text-xs font-semibold select-none"
+          >
+            Selling Fast
+          </span>
+        </div>
+
+        <h1 class="text-3xl font-light mb-2">{{merchProduct?.name}}</h1>
+        <p *ngIf="merchProduct?.artistName !== ''" class="text-lg text-gray-400 mb-4">by {{merchProduct?.artistName}}</p>
+
+        <p class="text-xl font-semibold">
+          € {{merchProduct?.price}}</p>
+        <p class="text-gray-400 leading-relaxed">
+          {{merchProduct?.description}}
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-semibold mb-2">Size</h2>
+        <div class="flex gap-2">
+          <button
+            *ngFor="let size of sizes"
+            (click)="selectSize(size)"
+            [class]="
+              'border  rounded px-3 py-1 text-xs font-semibold transition ' +
+              (selectedSize === size
+                ? 'border-button bg-button text-white'
+                : 'border-gray-700 text-gray-400 hover:bg-button-hover')
+            "
+          >
+            {{ size }}
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-medium text-gray-100 mb-3">Quantity</h3>
+        <select
+          [(ngModel)]="selectedQuantity"
+          class="w-20 h-10 px-3 py-2 border border-gray-700 bg-gray-900 text-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-gray-600"
+        >
+          <option *ngFor="let num of quantities" [value]="num">
+            {{ num }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Add to Cart Button -->
+      <button
+        class="hidden md:block w-full bg-button text-black rounded text-white py-3 font-semibold hover:bg-button-hover transition"
+        (click)="onAddToCart()"
+      >
+        Add to Cart
+      </button>
+    </section>
+  </div>
+</main>
+<!-- Bottom Section mobile -->
+<div
+  class="md:hidden fixed bottom-0 z-50 bg-gray-800 w-full p-4 rounded-t-xl shadow flex flex-col"
+>
+  <div class="flex justify-between items-center text-white font-semibold text-base gap-2">
+  <div class="flex items-center gap-1">
+    Size: {{ selectedSize }} Quantity: {{ selectedQuantity }}
+    <button
+      (click)="scrollToEditPurchase()"
+      class="material-symbols-outlined cursor-pointer"
+      style="font-size: 20px"
+    >
+      edit
+    </button>
+  </div>
+  <div>
+    <span>Total</span> <span> €200</span>
+  </div>
+</div>
+
+
+  <!-- Main Buttons -->
+  <button
+    class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400"
+    (click)="onAddToCart()"
+  >
+    <div *ngIf="!isSubmitting">Add to cart</div>
+    <div *ngIf="isSubmitting" class="spinner"></div>
+    <div *ngIf="isSubmitting">Sending Request...</div>
+  </button>
+</div>
+
+
+<div *ngIf="showModal" class="fixed inset-0 z-50 flex items-center justify-center  backdrop-blur-sm">
+    <div class="bg-[var(--color-layer-2)] rounded-lg p-6  max-w-xl w-full mx-4"> <!-- Changed max-w-sm to max-w-md for wider modal -->
+        <!-- Success Message -->
+        <div class="mb-4 p-2 bg-green-100 rounded-lg">
+            <p class="text-green-500 font-semibold text-center">Successfully added to cart!</p>
+        </div>
+
+        <!-- Added Item -->
+        <div *ngIf="addedMerchItem" class="bg-[var(--color-layer-3)] px-4 py-3 rounded-lg text-white flex items-center mb-4">
+            <img
+                    [src]="addedMerchItem.imageUrl"
+                    alt="{{ addedMerchItem.name }}"
+                    class="w-16 h-16 object-cover rounded mr-3"
+            >
+            <div>
+                <p class="text-sm text-yellow-300 font-semibold">
+                    {{ addedMerchItem.name }} {{ (addedMerchItem.price/100) | number:'1.2-2' }}€
+                </p>
+                <p *ngIf="addedMerchItem.artistName" class="text-sm">
+                    Artist: {{ addedMerchItem.artistName }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex justify-between gap-4">
+            <button
+                    (click)="continueShopping()"
+                    class="flex-1 px-4 py-2 border border-gray-400 text-gray-400 hover:bg-gray-300 transition text-center"
+            >
+            Continue Shopping
+            </button>
+            <button
+                    (click)="goToCart()"
+                    class="flex-1 px-4 py-2 bg-button text-white rounded-md hover:bg-indigo-700 transition text-center"
+            >
+            Go to Cart
+            </button>
+        </div>
+    </div>
+</div>
+<link
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+  rel="stylesheet"
+/>

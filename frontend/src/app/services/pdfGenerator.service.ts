@@ -1,8 +1,8 @@
 import { Injectable } from "@angular/core";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { InvoiceDto } from "../dtos/invoiceDto";
-import { InvoiceCancellationDto } from "../dtos/invoiceCancellationDto";
+import { InvoiceDto, InvoiceMerchDto } from "../dtos/invoiceDto";
+import { InvoiceCancellationDto } from "../dtos/invoiceDto";
 import QRCode from "qrcode";
 import { detailedTicketDto } from "../dtos/ticketDto";
 import { formatDate } from "@angular/common";
@@ -12,6 +12,11 @@ import "svg2pdf.js";
   providedIn: "root",
 })
 export class PdfGeneratorService {
+  /**
+   * Generates a PDF ticket containing a QR-Code for validation.
+   * @param text the URL encoded in the QR-Code
+   * @param ticketInfo inforamtion about the ticket being created.
+   */
   async generateQrPdfFromText(text: string, ticketInfo: detailedTicketDto) {
     const qrDataUrl = await QRCode.toDataURL(text);
     const pdf = new jsPDF();
@@ -432,5 +437,147 @@ export class PdfGeneratorService {
     );
 
     doc.save("ticketline_cancellation_invoice.pdf");
+  }
+
+  generateInvoiceMerchPDF(InvoiceDto: InvoiceMerchDto) {
+    const doc = new jsPDF() as jsPDF & {
+      lastAutoTable?: {
+        finalY?: number;
+      };
+    };
+
+    // Header
+    doc.setFontSize(18);
+    doc.setTextColor(44, 62, 80);
+    doc.setFont("helvetica", "bold");
+    doc.text("Ticketline Invoice (Merch)", 14, 20);
+
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "normal");
+    const year = new Date(InvoiceDto?.invoiceDate).getFullYear();
+    doc.text(`Invoice Number: #INV-${year}–${InvoiceDto?.invoiceId}`, 14, 30);
+
+    // Invoice date
+    const receiptDate = new Date(InvoiceDto?.invoiceDate);
+    const formattedDate = `${receiptDate.toLocaleDateString(
+      "de-DE"
+    )}, ${receiptDate.toLocaleTimeString("de-DE", {
+      hour: "2-digit",
+      minute: "2-digit",
+    })}`;
+    doc.text(`Invoice Date: ${formattedDate}`, 14, 36);
+    doc.text(`Customer Number: TL-Customer-${InvoiceDto?.customerId}`, 14, 42);
+    doc.text(`Contact Person: Friedrich Gauss`, 14, 48);
+    doc.text(`Contact E-Mail: friedrichgauss8888@gmail.com`, 14, 54);
+
+    doc.line(14, 62, 200, 62);
+
+    // Address sections
+    doc.setFont("helvetica", "bold");
+    doc.text("Billed To", 14, 70);
+    doc.text("From", 110, 70);
+
+    doc.setFont("helvetica", "normal");
+    doc.text(`${InvoiceDto?.customerName}`, 14, 76);
+    doc.text(`${InvoiceDto?.customerEmail}`, 14, 82);
+    doc.text(
+      `${InvoiceDto?.customerStreet} ${InvoiceDto?.customerHouseNumber}`,
+      14,
+      88
+    );
+    doc.text(
+      `${InvoiceDto?.customerCountry}, ${InvoiceDto?.customerCity}`,
+      14,
+      94
+    );
+
+    doc.text("Ticketline GmbH", 110, 76);
+    doc.text("USt-IdNr AUT123455789", 110, 82);
+    doc.text("Favoritenstraße 13", 110, 88);
+    doc.text("Austria, Vienna", 110, 94);
+
+    doc.line(14, 100, 200, 100);
+
+    // Table with ordered items
+    autoTable(doc, {
+      startY: 110,
+      head: [["Product", "Description", "Unit Price", "USt.", "Amount"]],
+      body: InvoiceDto.order.map((item) => [
+        item.name,
+        item.description,
+        `€ ${(item.price / 100).toFixed(2)}`,
+        "20%",
+        `€ ${(item.price / 100).toFixed(2)}`,
+      ]),
+      styles: { halign: "left" },
+      headStyles: {
+        fillColor: [200, 200, 200],
+        textColor: 20,
+      },
+    });
+
+    // Order details section
+    const finalY = doc.lastAutoTable?.finalY || 140;
+    doc.line(14, finalY + 9, 200, finalY + 9);
+
+    const orderDate = new Date(InvoiceDto?.orderDate);
+    const formattedOrderDate = `${orderDate.toLocaleDateString(
+      "de-DE"
+    )}, ${orderDate.toLocaleTimeString("de-DE", {
+      hour: "2-digit",
+      minute: "2-digit",
+    })}`;
+
+    doc.text(`Order Details TL-Order: ${InvoiceDto?.orderId}`, 14, finalY + 18);
+    doc.text(`Order Date: ${formattedOrderDate}`, 14, finalY + 24);
+
+    // Tax calculation
+    const totalTax = InvoiceDto.order.reduce(
+      (sum, item) => sum + (item.price * 0.2) / 100,
+      0
+    );
+
+    const taxByPrice: { [price: number]: number } = {};
+    InvoiceDto.order.forEach((ticket) => {
+      const price = ticket.price;
+      if (!taxByPrice[price]) {
+        taxByPrice[price] = price * 0.2;
+      }
+    });
+
+    const subtotal = InvoiceDto.totalPrice / 100 - totalTax;
+
+    // Totals section
+    doc.setFont("helvetica", "bold");
+    doc.text("Subtotal:", 163, finalY + 18, { align: "right" });
+    doc.text(`€ ${subtotal.toFixed(2)}`, 185, finalY + 18, { align: "right" });
+
+    doc.setFont("helvetica", "normal");
+    let taxY = finalY + 24;
+    Object.entries(taxByPrice).forEach(([price, tax]) => {
+      doc.text(`USt. 20% (${(Number(price) / 100).toFixed(2)} €):`, 163, taxY, {
+        align: "right",
+      });
+      doc.text(`€ ${(tax / 100).toFixed(2)}`, 185, taxY, { align: "right" });
+      taxY += 6;
+    });
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Total:", 163, taxY, { align: "right" });
+    doc.text(`€ ${(InvoiceDto?.totalPrice / 100).toFixed(2)}`, 185, taxY, {
+      align: "right",
+    });
+
+    // Footer note
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "italic");
+    doc.text(
+      "Please note that merchandise can only be returned within 14 days in original packaging. Thank you for your purchase.",
+      26,
+      taxY + 12
+    );
+
+    // Save PDF
+    doc.save("ticketline_invoice_merch.pdf");
   }
 }

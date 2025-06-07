@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceProjection;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Receipt;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -40,10 +41,10 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
                 u.id AS customerId,
                 CONCAT(u.firstName, ' ', u.lastName) AS customerName,
                 u.email AS customerEmail,
-                u.country AS customerCountry,
-                u.street AS customerStreet,
-                u.houseNr AS customerHouseNumber,
-                u.city AS customerCity,
+                o.country AS customerCountry,
+                o.street AS customerStreet,
+                o.houseNr AS customerHouseNumber,
+                o.city AS customerCity,
                 e.name AS eventName,
                 v.name AS venueEvent,
                 MIN(p.startDate) AS performanceDate,
@@ -95,8 +96,13 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
     @Query("DELETE FROM Receipt r WHERE r.id IN :receiptIds")
     int deleteReceiptsByIds(@Param("receiptIds") List<Long> receiptIds);
 
-    @Query("SELECT r FROM Receipt r WHERE r.order.id = :orderId")
-    Receipt findByOrderId(@Param("orderId") Long orderId);
+    @Query("SELECT r FROM Receipt r WHERE r.order.id = :orderId ORDER BY r.invoiceDate ASC")
+    List<Receipt> findByOrderId(@Param("orderId") Long orderId);
+
+    @Query("SELECT mp FROM MerchProduct mp JOIN mp.orders o WHERE o.id = :orderId")
+    List<MerchProduct> findMerchProductsByOrderId(@Param("orderId") Long orderId);
+
+
 
 
 }
