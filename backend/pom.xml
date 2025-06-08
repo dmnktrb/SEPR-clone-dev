@@ -185,9 +185,7 @@
                         <jvmFlags>
                             <jvmFlag>-Dspring.profiles.active=qa,generateData</jvmFlag>
                             <jvmFlag>-Xms32m</jvmFlag>
-                            <jvmFlag>-Xmx128m</jvmFlag>
-                            <jvmFlag>-XX:MaxMetaspaceSize=90m</jvmFlag>
-                            <jvmFlag>-XX:ReservedCodeCacheSize=16m</jvmFlag>
+                            <jvmFlag>-Xmx140m</jvmFlag>
                         </jvmFlags>
                     </container>
                 </configuration>
