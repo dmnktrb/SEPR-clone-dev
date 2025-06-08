@@ -180,12 +180,11 @@
                     <container>
                         <ports>
                             <port>8080</port>
-                            <port>8081</port>
                         </ports>
                         <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
                         <jvmFlags>
-                            <jvmFlag>-Dspring.profiles.active=qa,generateData</jvmFlag>
-                            <jvmFlag>-Xmx450m</jvmFlag>
+                            <jvmFlag>-Dspring.profiles.active=qa</jvmFlag>
+                            <jvmFlag>-Xmx500m</jvmFlag>
                         </jvmFlags>
                     </container>
                 </configuration>
