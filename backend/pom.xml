@@ -185,6 +185,10 @@
                         <jvmFlags>
                             <jvmFlag>-Dspring.profiles.active=qa</jvmFlag>
                             <jvmFlag>-Xmx350m</jvmFlag>
+                            <jvmFlag>-XX:MaxMetaspaceSize=100m</jvmFlag>
+                            <jvmFlag>-XX:+UseSerialGC</jvmFlag>
+                            <jvmFlag>-XX:+HeapDumpOnOutOfMemoryError</jvmFlag>
+                            <jvmFlag>-XX:NativeMemoryTracking=summary</jvmFlag>
                         </jvmFlags>
                     </container>
                 </configuration>
