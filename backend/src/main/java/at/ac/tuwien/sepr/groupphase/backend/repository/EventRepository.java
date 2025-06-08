@@ -85,21 +85,23 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     Event findByName(String technoNight);
 
     @Query("""
-            SELECT DISTINCT e FROM Event e
+            SELECT e FROM Event e
+            LEFT JOIN e.performances p
             WHERE
-                (:name IS NULL OR :name = '' OR LOWER(e.name) LIKE LOWER(CONCAT('%', :name, '%')))
-                AND (:description IS NULL OR :description = '' OR LOWER(e.description) LIKE LOWER(CONCAT('%', :description, '%')))
+                (:name IS NULL OR :name = '' OR e.name LIKE CONCAT('%', :name, '%'))
+                AND (:description IS NULL OR :description = '' OR e.description LIKE CONCAT('%', :description, '%'))
+                AND (:category IS NULL OR e.category = :category)
                 AND (
-                    (:minTime IS NULL AND :maxTime IS NULL) OR EXISTS (
-                        SELECT 1 FROM Performance p
-                        WHERE p.event = e
-                        AND (
-                            (:minTime IS NULL OR p.duration >= :minTime)
-                            AND (:maxTime IS NULL OR p.duration <= :maxTime)
-                        )
+                    (:minTime IS NULL AND :maxTime IS NULL) OR
+                    (
+                        (:minTime IS NULL OR p.duration >= :minTime) AND
+                        (:maxTime IS NULL OR p.duration <= :maxTime)
                     )
                 )
-                AND (:category IS NULL OR e.category = :category)
+                GROUP BY e.id
+                HAVING
+                    (:minTime IS NULL AND :maxTime IS NULL) OR
+                    COUNT(p.id) > 0
         """)
     List<Event> findByAttributes(
         @Param("minTime") Integer minTime,
@@ -107,7 +109,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         @Param("name") String name,
         @Param("description") String description,
         @Param("category") Category category
-    );
+        );
 
     Event getEventByName(String name);
 

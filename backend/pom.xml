@@ -183,9 +183,11 @@
                         </ports>
                         <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
                         <jvmFlags>
-                            <jvmFlag>-Dspring.profiles.active=qa</jvmFlag>
-                            <jvmFlag>-Xmx300m</jvmFlag>
-                            <jvmFlag>-Xms128m</jvmFlag>
+                            <jvmFlag>-Dspring.profiles.active=qa,generateData</jvmFlag>
+                            <jvmFlag>-Xms32m</jvmFlag>
+                            <jvmFlag>-Xmx128m</jvmFlag>
+                            <jvmFlag>-XX:MaxMetaspaceSize=90m</jvmFlag>
+                            <jvmFlag>-XX:ReservedCodeCacheSize=16m</jvmFlag>
                         </jvmFlags>
                     </container>
                 </configuration>
