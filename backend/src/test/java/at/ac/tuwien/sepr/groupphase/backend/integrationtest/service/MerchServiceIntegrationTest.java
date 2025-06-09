@@ -434,7 +434,7 @@ public class MerchServiceIntegrationTest {
 
     @Test
     @WithMockUser(value = "test@email.com")
-    public void buyMerchProductWithLoyaltyPointsAndPaymentCard_withValidDto_createsNewOrder() throws ValidationException {
+    public void buyMerchProductWithLoyaltyPointsAndPaymentCard_withValidDto_createsNewOrder() throws ValidationException, MessagingException {
 
         PaymentCardForPaymentDto validCard = new PaymentCardForPaymentDto(
             "John Doe",

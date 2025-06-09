@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleMerchProductDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyMerchandiseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
@@ -65,7 +67,9 @@ public class MerchProductServiceImpl implements MerchProductService {
                                    TicketValidator ticketValidator,
                                    ApplicationUserRepository applicationUserRepository,
                                    MerchProductMapper merchProductMapper,
-                                   MerchProductValidator merchProductValidator, OrderRepository orderRepository) {
+                                   MerchProductValidator merchProductValidator,
+                                   OrderRepository orderRepository,
+                                   EmailServiceImpl emailService) {
         this.ticketRepository = ticketRepository;
         this.ticketValidator = ticketValidator;
         this.merchProductReposity = merchProductRepository;
@@ -194,7 +198,7 @@ public class MerchProductServiceImpl implements MerchProductService {
 
     @Override
     @Transactional
-    public void buyMerchProductWithLoyaltyPoints(PurchaseMerchandiseWithLoyaltyPointsDto purchaseMerchandiseWithLoyaltyPointsDto) throws ValidationException {
+    public void buyMerchProductWithLoyaltyPoints(PurchaseMerchandiseWithLoyaltyPointsDto purchaseMerchandiseWithLoyaltyPointsDto) throws ValidationException, MessagingException {
         if (merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(purchaseMerchandiseWithLoyaltyPointsDto)) {
             List<MerchProduct> merchList = merchProductReposity.findAllById(purchaseMerchandiseWithLoyaltyPointsDto.idList());
 
@@ -273,7 +277,7 @@ public class MerchProductServiceImpl implements MerchProductService {
 
     @Override
     @Transactional
-    public void buyMerchProductsWithLoyaltyPointsAndPaymentCard(PurchaseMerchandiseMixedDto purchaseMerchandiseMixedDto) throws ValidationException {
+    public void buyMerchProductsWithLoyaltyPointsAndPaymentCard(PurchaseMerchandiseMixedDto purchaseMerchandiseMixedDto) throws ValidationException, MessagingException {
         this.merchProductValidator.validatePurchaseMerchandiseMixedDto(purchaseMerchandiseMixedDto);
         List<MerchProduct> cardList = merchProductReposity.findAllById(purchaseMerchandiseMixedDto.idListCard());
         List<MerchProduct> pointList = merchProductReposity.findAllById(purchaseMerchandiseMixedDto.idListPoints());
@@ -356,7 +360,7 @@ public class MerchProductServiceImpl implements MerchProductService {
             merch.addToOrders(o);
 
             merch.setItemsLeft(merch.getItemsLeft() - 1);
-            this.emailService.sendPurchaseEmailForMerchandiseAsHtml(email, "Merch Purchase Confirmed", user.getFirstName() + " " + user.getLastName(), merchList);
+            this.emailService.sendPurchaseEmailForMerchandiseAsHtml(email, "Merch Purchase Confirmed", user.getFirstName() + " " + user.getLastName(), totalList);
         }
     }
 

@@ -1,15 +1,19 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyMerchandiseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseMixedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceInfoDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForPerformanceDto;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimplePerformanceDto;
@@ -137,7 +141,7 @@ public class MerchProductEndpoint {
     @Operation(
         summary = "Buy a MechProduct with a PaymentCard",
         description = "Create a merchProduct Order and validate payment information"
-        )
+    )
     @ApiResponses(value = {
         @ApiResponse(
             responseCode = "200",
@@ -204,7 +208,6 @@ public class MerchProductEndpoint {
         }
     }
 
-
     @PermitAll
     @GetMapping(value = "/{id}/image")
     @Operation(
@@ -240,7 +243,7 @@ public class MerchProductEndpoint {
     @Operation(
         summary = "Buy all possible merch articles with loyalty points and the rest with a paymentCard",
         description = "Create a merchProduct Order and validate amount of points and payment card"
-         )
+    )
     @ApiResponses(value = {
         @ApiResponse(
             responseCode = "200",
@@ -263,7 +266,7 @@ public class MerchProductEndpoint {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.NOT_FOUND;
             throw new ResponseStatusException(status, e.getMessage(), e);
-        } catch (ValidationException e) {
+        } catch (ValidationException | MessagingException e) {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.BAD_REQUEST;
             throw new ResponseStatusException(status, e.getMessage(), e);

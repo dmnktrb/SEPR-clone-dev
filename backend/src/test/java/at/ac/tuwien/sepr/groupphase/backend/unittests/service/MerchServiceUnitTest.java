@@ -25,7 +25,6 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.MerchProductValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
 import jakarta.mail.MessagingException;
-import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -1040,7 +1039,7 @@ class MerchServiceUnitTest {
     }
 
     @Test
-    void buyMerchProductsWithLoyaltyPointsAndPaymentCard_shouldSucceed_whenInputIsValid() throws ValidationException {
+    void buyMerchProductsWithLoyaltyPointsAndPaymentCard_shouldSucceed_whenInputIsValid() throws ValidationException, MessagingException {
         MerchProduct cardProduct = new MerchProduct();
         cardProduct.setId(10L);
         cardProduct.setPrice(500L);
