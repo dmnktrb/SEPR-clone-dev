@@ -1,13 +1,16 @@
 import { Injectable } from "@angular/core";
 import {
+  HttpErrorResponse,
   HttpEvent,
   HttpHandler,
   HttpInterceptor,
   HttpRequest,
 } from "@angular/common/http";
 import { AuthService } from "../services/auth.service";
-import { Observable } from "rxjs";
+import { catchError, Observable, throwError } from "rxjs";
 import { Globals } from "../global/globals";
+import { Router } from "@angular/router";
+import { ToastrService } from "ngx-toastr";
 
 /**
  * AuthInterceptor intercepts outgoing HTTP requests to add the Authorization header.
@@ -32,7 +35,7 @@ export class AuthInterceptor implements HttpInterceptor {
    * @param authService AuthService for retrieving the JWT token.
    * @param globals Globals service providing the backend URI.
    */
-  constructor(private authService: AuthService, private globals: Globals) {
+  constructor(private authService: AuthService, private globals: Globals, private router: Router, private notification: ToastrService) {
     this.exactUrls = [
       `${this.globals.backendUri}/authentication`,
       `${this.globals.backendUri}/register`,
@@ -86,7 +89,16 @@ export class AuthInterceptor implements HttpInterceptor {
         "Bearer " + this.authService.getToken()
       ),
     });
-    return next.handle(authReq);
+
+    return next.handle(authReq).pipe(
+      catchError((error: HttpErrorResponse) => {
+        if (error.status === 403 && error.error === "Account is banned.") {
+          this.authService.logoutUser();
+          this.router.navigate(['/login']);
+        }
+        return throwError(() => error);
+      })
+    );
   }
 
   /**
