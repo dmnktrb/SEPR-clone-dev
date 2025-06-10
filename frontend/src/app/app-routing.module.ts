@@ -20,6 +20,7 @@ import { QrCodeDisplayComponent } from "./components/qr-code-display/qr-code-dis
 import { SeatSelectionComponent } from "./components/seatselection/seatselection.component";
 import { MerchandiseComponent } from "./components/merchandise/merchandise.component";
 import { MerchandiseDetailedComponent } from "./components/merchandise/merchandise-detailed/merchandise-detailed.component";
+import { UserManagementComponent } from "./components/user-management/user-management.component";
 
 /**
  * Application routes defining navigation paths and their corresponding components.
@@ -77,6 +78,11 @@ const routes: Routes = [
     path: "qrCode/ofTicket/:hash/:qrUuid/:ticketUuid",
     component: QrCodeDisplayComponent,
   },
+  {
+    path:"usermanagement",
+    canActivate: mapToCanActivate([AdminGuard]),
+    component: UserManagementComponent,
+  }
 ];
 
 @NgModule({

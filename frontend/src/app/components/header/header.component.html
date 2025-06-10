@@ -39,10 +39,10 @@
               Tickets
             </button>
           </li>
-          <li *ngIf="!isAdmin()">
-            <button type="button" routerLink="/rewards"
+          <li *ngIf="isAdmin()">
+            <button type="button" routerLink="/usermanagement"
               class="w-full block text-center text-white py-2 hover:bg-button hover:rounded-lg">
-              Rewards
+              Usermanagement
             </button>
           </li>
         </ul>
