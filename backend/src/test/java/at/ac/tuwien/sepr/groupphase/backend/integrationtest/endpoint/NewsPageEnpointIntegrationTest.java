@@ -50,6 +50,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
+@Transactional
 public class NewsPageEnpointIntegrationTest implements TestData {
 
     @Autowired
@@ -98,6 +99,7 @@ public class NewsPageEnpointIntegrationTest implements TestData {
             .build();
 
         applicationUserRepository.save(admin);
+        applicationUserRepository.flush();
 
         newsPage1 = NewsPage.NewsPageBuilder.aNewsPage()
             .withTitle(TEST_NEWS_TITLE)
@@ -152,6 +154,7 @@ public class NewsPageEnpointIntegrationTest implements TestData {
         image2.setNewsPage(newsPage2);
     }
 
+
     @Test
     @Transactional
     public void givenNothing_whenFindAll_thenEmptyList() throws Exception {
@@ -170,6 +173,7 @@ public class NewsPageEnpointIntegrationTest implements TestData {
 
         assertEquals(0, simpleNewsPageDtos.size());
     }
+
 
     @Test
     @Transactional
