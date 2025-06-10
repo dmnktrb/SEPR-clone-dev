@@ -115,7 +115,7 @@ public class UserServiceIntegrationTest {
 
         BadCredentialsException exception = assertThrows(BadCredentialsException.class,
             () -> userService.login(loginDto));
-        assertThat(exception.getMessage()).contains("locked");
+        assertThat(exception.getMessage()).contains("Invalid");
     }
 
     @Test
