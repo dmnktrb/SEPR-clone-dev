@@ -28,6 +28,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.annotation.security.PermitAll;
+import jakarta.mail.MessagingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -140,7 +141,7 @@ public class MerchProductEndpoint {
     @Operation(
         summary = "Buy a MechProduct with a PaymentCard",
         description = "Create a merchProduct Order and validate payment information"
-        )
+    )
     @ApiResponses(value = {
         @ApiResponse(
             responseCode = "200",
@@ -163,7 +164,7 @@ public class MerchProductEndpoint {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.NOT_FOUND;
             throw new ResponseStatusException(status, e.getMessage(), e);
-        } catch (ValidationException e) {
+        } catch (ValidationException | MessagingException e) {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.BAD_REQUEST;
             throw new ResponseStatusException(status, e.getMessage(), e);
@@ -202,6 +203,8 @@ public class MerchProductEndpoint {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.BAD_REQUEST;
             throw new ResponseStatusException(status, e.getMessage(), e);
+        } catch (MessagingException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -240,7 +243,7 @@ public class MerchProductEndpoint {
     @Operation(
         summary = "Buy all possible merch articles with loyalty points and the rest with a paymentCard",
         description = "Create a merchProduct Order and validate amount of points and payment card"
-         )
+    )
     @ApiResponses(value = {
         @ApiResponse(
             responseCode = "200",
@@ -263,7 +266,7 @@ public class MerchProductEndpoint {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.NOT_FOUND;
             throw new ResponseStatusException(status, e.getMessage(), e);
-        } catch (ValidationException e) {
+        } catch (ValidationException | MessagingException e) {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.BAD_REQUEST;
             throw new ResponseStatusException(status, e.getMessage(), e);

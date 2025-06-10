@@ -1,42 +1,35 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.annotation.security.PermitAll;
+import jakarta.mail.MessagingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -49,6 +42,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 
@@ -102,6 +96,8 @@ public class TicketEndpoint {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.BAD_REQUEST;
             throw new ResponseStatusException(status, e.getMessage(), e);
+        } catch (MessagingException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -121,7 +117,7 @@ public class TicketEndpoint {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.BAD_REQUEST;
             throw new ResponseStatusException(status, e.getMessage(), e);
-        } catch (NotFoundException e) {
+        } catch (NotFoundException | MessagingException e) {
             LOGGER.warn(e.getMessage());
             HttpStatus status = HttpStatus.NOT_FOUND;
             throw new ResponseStatusException(status, e.getMessage(), e);
@@ -142,7 +138,7 @@ public class TicketEndpoint {
         @ApiResponse(responseCode = "400", description = "Validation failed"),
         @ApiResponse(responseCode = "404", description = "Order not found")
     })
-    public PurchaseTicketResponseDto purchaseReservedTicket(@PathVariable(name = "orderId") Long orderId) throws ValidationException {
+    public PurchaseTicketResponseDto purchaseReservedTicket(@PathVariable(name = "orderId") Long orderId, @RequestBody PaymentCardForPaymentDto paymentCardForPaymentDto) throws ValidationException, MessagingException {
         return this.ticketService.purchaseReservedTickets(orderId);
     }
 
@@ -177,7 +173,7 @@ public class TicketEndpoint {
     })
     public void removeTicketsFromOrderBasedOnIds(
         @PathVariable("orderId") Long orderId,
-        @RequestBody List<Long> ticketIds) throws ValidationException {
+        @RequestBody List<Long> ticketIds) throws ValidationException, MessagingException {
         LOGGER.info("PUT /api/v1/tickets/{} for order/{}", ticketIds, orderId);
         this.ticketService.removeTicketsFromOrderBasedOnIds(ticketIds, orderId);
 
@@ -204,7 +200,22 @@ public class TicketEndpoint {
         return this.ticketService.getTicketByUuid(uuid);
     }
 
+    @PermitAll
+    @GetMapping(path = "/orderId/FromTicketId/{ticketId}")
+    public Long getOrderIdByTicketId(@PathVariable("ticketId") Long ticketId) {
+        LOGGER.info("Getting OrderId based on ticketId {}", ticketId);
+        return this.ticketService.getOrderIdByTicketId(ticketId);
+    }
 
+    @PermitAll
+    @PostMapping(path = "/purchase/email")
+    public void sendPurchaseEmail(
+        @RequestParam("ticketIds") String ticketIdsJson,
+        @RequestParam("files") MultipartFile[] files) throws JsonProcessingException, MessagingException {
+        ObjectMapper objectMapper = new ObjectMapper();
+        Long[] ticketIds = objectMapper.readValue(ticketIdsJson, Long[].class);
+        this.ticketService.sendPurchaseEmail(ticketIds, files);
+    }
 
 
 

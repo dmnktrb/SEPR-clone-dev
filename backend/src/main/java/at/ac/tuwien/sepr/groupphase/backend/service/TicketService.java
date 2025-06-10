@@ -15,6 +15,8 @@ import java.util.stream.Stream;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import jakarta.mail.MessagingException;
+import org.springframework.web.multipart.MultipartFile;
 
 
 import java.util.List;
@@ -33,11 +35,11 @@ public interface TicketService {
      */
     List<MyTicketDto> getTicketsOfUserByNameAndCategory(SearchMyTicketsDto searchForEventsDto) throws ValidationException;
 
-    PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException;
+    PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException, MessagingException;
 
     void deleteTicketsBasedOrderId(Long orderId);
 
-    public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) throws ValidationException;
+    public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) throws ValidationException, MessagingException;
 
     List<TicketDto> getAllTicketsBasedOnOrderId(Long orderId);
 
@@ -55,7 +57,7 @@ public interface TicketService {
      * @param ticketIds the ids of the tickets being cancelled.
      * @param orderId the id of the order to which the tickets belong.
      */
-    void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException;
+    void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException, MessagingException;
 
     /**
      * Purchases all tickets form a reserved order.
@@ -63,7 +65,7 @@ public interface TicketService {
      * @param orderId the id of the order.
      * @return information about the purchased tickets, in particular the uuid.
      */
-    PurchaseTicketResponseDto purchaseReservedTickets(Long orderId) throws ValidationException;
+    PurchaseTicketResponseDto purchaseReservedTickets(Long orderId) throws ValidationException, MessagingException;
 
 
     List<String> generateQrCodesForTickets(Long orderId, List<Long> ticketIds);
@@ -71,4 +73,20 @@ public interface TicketService {
     String validateTicket(String hash, String ticketUuid, String qrCodeUuid);
 
     DetailedTicketDto getTicketByUuid(String ticketUuid);
+
+    /**
+     * Returns the orderId of a given ticket based on the ticketId.
+     *
+     * @param ticketId the id of the ticket.
+     * @return the id of ther order as a long.
+     */
+    Long getOrderIdByTicketId(Long ticketId);
+
+    /**
+     * Sends a mail for purchase confirmation with the Qr-Codes attached.
+     *
+     * @param tickedIds the ids of the tickets purchased.
+     * @param qr the pdfs containing the generated Qr-Codes
+     */
+    void sendPurchaseEmail(Long[] tickedIds, MultipartFile[] qr) throws MessagingException;
 }

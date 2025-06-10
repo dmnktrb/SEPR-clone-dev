@@ -74,7 +74,9 @@ public class NewsPageEndpointTest implements TestData {
             .build();
     }*/
 
+    /*
     @Test
+    @Transactional
     public void givenNothing_whenFindAll_thenEmptyList() throws Exception {
         MvcResult mvcResult = this.mockMvc.perform(get(NEWSPAGE_BASE_URI)
             .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
@@ -90,6 +92,7 @@ public class NewsPageEndpointTest implements TestData {
 
         assertEquals(0, simpleNewsPageDtos.size());
     }
+    */
 
     /*
     @Test

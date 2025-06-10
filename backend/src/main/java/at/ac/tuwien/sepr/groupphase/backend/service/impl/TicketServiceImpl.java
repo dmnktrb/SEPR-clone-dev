@@ -32,11 +32,13 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.SeatMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.TicketMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
 
+import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import jakarta.mail.MessagingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +46,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.lang.invoke.MethodHandles;
 
@@ -54,9 +57,11 @@ import java.util.List;
 import java.util.UUID;
 import java.util.ArrayList;
 import java.util.Optional;
-import java.util.Base64;
 import java.util.Objects;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static java.util.UUID.fromString;
@@ -79,6 +84,7 @@ public class TicketServiceImpl implements TicketService {
     private final SeatMapper seatMapper;
     private final OrderRepository orderRepository;
     private final QrCodeRepository qrCodeRepository;
+    private final EmailService emailService;
 
 
     @Autowired
@@ -93,7 +99,7 @@ public class TicketServiceImpl implements TicketService {
                              SeatMapper seatMapper,
                              ReceiptRepository receiptRepository,
                              QrCodeRepository qrCodeRepository,
-                             OrderRepository orderRepository) {
+                             OrderRepository orderRepository, EmailService emailService) {
         this.ticketRepository = ticketRepository;
         this.ticketValidator = ticketValidator;
         this.applicationUserRepository = applicationUserRepository;
@@ -106,11 +112,12 @@ public class TicketServiceImpl implements TicketService {
         this.receiptRepository = receiptRepository;
         this.orderRepository = orderRepository;
         this.qrCodeRepository = qrCodeRepository;
+        this.emailService = emailService;
     }
 
     @Override
     @Transactional
-    public PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException, NotFoundException {
+    public PurchaseTicketResponseDto createPaidTicket(PurchaseTicketDto purchaseTicketDto) throws ValidationException, NotFoundException, MessagingException {
         LOGGER.info("Processing buying tickets...");
         ticketValidator.validateTicketPurchaseDtoForPurchase(purchaseTicketDto);
 
@@ -228,7 +235,7 @@ public class TicketServiceImpl implements TicketService {
 
     @Override
     @Transactional
-    public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) throws ValidationException, NotFoundException {
+    public PurchaseTicketResponseDto createReservedTicket(ReserveTicketDto reserveTicketDto) throws ValidationException, NotFoundException, MessagingException {
         ticketValidator.validateReserveTicketDtoForReservation(reserveTicketDto);
 
         List<CreateTicketDto> ticketDtoList = reserveTicketDto.createTicketDtos();
@@ -321,6 +328,8 @@ public class TicketServiceImpl implements TicketService {
 
         LOGGER.info(String.valueOf(orderRepository.count()));
 
+
+        this.emailService.sendReservationMailAsHtml(email, "Ticket Reservation Confirmed", user.getFirstName() + " " + user.getLastName(), ticketList);
         return ticketMapper.uuidsToPurchaseTicketResponseDto(uuids);
     }
 
@@ -332,7 +341,7 @@ public class TicketServiceImpl implements TicketService {
 
     @Override
     @Transactional
-    public void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException {
+    public void removeTicketsFromOrderBasedOnIds(List<Long> ticketIds, Long orderId) throws ValidationException, MessagingException {
         LOGGER.info("Removing tickets based order id {}", orderId);
         AtomicLong changeInPrice = new AtomicLong(0);
         this.orderService.validateOrder(orderId);
@@ -370,7 +379,6 @@ public class TicketServiceImpl implements TicketService {
         }
     }
 
-
     @Override
     public List<TicketDto> getAllTicketsBasedOnOrderId(Long orderId) {
         List<Ticket> ticketsOfOrder = this.ticketRepository.getAllTicketsMatchingOrderId(orderId);
@@ -386,7 +394,7 @@ public class TicketServiceImpl implements TicketService {
 
     @Override
     @Transactional
-    public PurchaseTicketResponseDto purchaseReservedTickets(Long orderId) throws ValidationException {
+    public PurchaseTicketResponseDto purchaseReservedTickets(Long orderId) throws ValidationException, MessagingException {
         LOGGER.info("Getting Tickets based on order id {}", orderId);
         this.ticketValidator.validateReservedTicketsForPurchase(orderId);
         List<Ticket> matchingTickets = this.ticketRepository.getAllTicketsMatchingOrderId(orderId);
@@ -456,6 +464,24 @@ public class TicketServiceImpl implements TicketService {
             ticket.getPrice(),
             nameOfEvent,
             ticket.getPerformance().getStartDate());
+    }
+
+    @Override
+    public Long getOrderIdByTicketId(Long ticketId) {
+        LOGGER.info("Getting orderId for ticket {}", ticketId);
+        Order order =  this.ticketRepository.getOrderByTicketId(ticketId);
+        return order.getId();
+    }
+
+    @Override
+    public void sendPurchaseEmail(Long[] tickedIds, MultipartFile[] qr) throws MessagingException {
+        LOGGER.info("Sending purchase confirmation Mail for tickets {}", Arrays.toString(tickedIds));
+        List<Ticket> tickets = Arrays.stream(tickedIds)
+            .map(ticketRepository::getTicketById)
+            .collect(Collectors.toList());
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        ApplicationUser user = applicationUserRepository.findUserByEmail(email);
+        this.emailService.sendPurchaseEmailWithAttachedQrCodes(email, "Ticket Purchase Confirmed", user.getFirstName() + " " +  user.getLastName(), tickets, qr);
     }
 
     /**
@@ -536,5 +562,7 @@ public class TicketServiceImpl implements TicketService {
             throw new RuntimeException("Could not generate QR code hash", e);
         }
     }
+
+
 
 }

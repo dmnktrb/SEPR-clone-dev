@@ -909,7 +909,7 @@
               <button
                       class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 cursor-pointer disabled:bg-gray-500 disabled:cursor-not-allowed"
                       [disabled]="isInAddCreditCard"
-                      (click)="buyTickets()"
+                      (click)="onBuyMerchArticles()"
               >
           <span *ngIf="!isBuying" class="material-symbols-outlined">
             {{ isInAddCreditCard ? 'lock' : 'payments' }}
@@ -1063,7 +1063,7 @@
   style="background-color: var(--color-layer-2)"
 >
   <h2 class="text-4xl font-extrabold dark:text-green-500">
-    Payment successful!
+    Payment successful! Check your email for confirmation!
   </h2>
 
   <p class="my-4 text-lg text-gray-500">

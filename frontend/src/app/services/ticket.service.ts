@@ -2,13 +2,10 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
-import { ReserveTicketDto } from "../dtos/ticketDto";
-import {
-  detailedTicketDto,
-  PurchaseTicketDto,
-  PurchaseTicketResponseDto,
-  ticketDto,
-} from "../dtos/ticketDto";
+import {ReserveTicketDto} from "../dtos/ticketDto";
+import {detailedTicketDto, PurchaseTicketDto, PurchaseTicketResponseDto, ticketDto} from "../dtos/ticketDto";
+import jsPDF from "jspdf";
+import {PaymentCardForPaymentDto} from "../dtos/paymentCard";
 
 /**
  * Service for handling all ticket-related operations including purchasing,
@@ -111,13 +108,12 @@ export class TicketService {
   }
 
   /**
-   * Purchases tickets that were previously reserved.
-   * @param orderId The ID of the reserved order to finalize purchase for
+   * Sends a request to purchase reserved tickets with payment.
+   * @param paymentCardForPaymentDto information about the paymentcard used
+   * @param orderId the Id of the order being bought
    */
-  buyReservedTicket(orderId: number): Observable<PurchaseTicketResponseDto> {
-    return this.httpClient.put<PurchaseTicketResponseDto>(
-      `${this.ticketBaseUri}/buy/reserved/${orderId}`, null
-    );
+  buyReservedTicket(paymentCardForPaymentDto: PaymentCardForPaymentDto, orderId: number): Observable<PurchaseTicketResponseDto> {
+    return this.httpClient.put<PurchaseTicketResponseDto>(`${this.ticketBaseUri}/buy/reserved/${orderId}`, paymentCardForPaymentDto);
   }
 
   /**
@@ -138,5 +134,27 @@ export class TicketService {
       `${this.ticketBaseUri}/cancelTicketsBasedOnId/${orderId}`,
       ticketIds
     );
+  }
+
+  /**
+   * Gets the orderId associated with a ticket based on the id of the ticket.
+   */
+  getOrderIdFromTicketId(ticketId: number): Observable<number>{
+    return this.httpClient.get<number>(`${this.ticketBaseUri}/orderId/FromTicketId/${ticketId}`);
+  }
+
+  /**
+   * Sends a mail confirming the purchase of tickets by the user
+   */
+  sendPurchaseEmail(ticketIds: number[], pdfArray: jsPDF[]): void {
+    const formData = new FormData();
+    formData.append('ticketIds', JSON.stringify(ticketIds));
+    pdfArray.forEach((pdf, index) => {
+      const blob = pdf.output('blob');
+      formData.append('files', blob, `ticket-${index}.pdf`);
+    });
+    this.httpClient.post(`${this.ticketBaseUri}/purchase/email`, formData).subscribe({
+        error: (err) => console.error("Email request failed:", err)
+      });
   }
 }

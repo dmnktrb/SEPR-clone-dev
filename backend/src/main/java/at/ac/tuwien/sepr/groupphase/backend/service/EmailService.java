@@ -1,9 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import jakarta.mail.MessagingException;
-import jakarta.mail.internet.AddressException;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
+import java.util.List;
 
 public interface EmailService {
 
@@ -14,7 +17,7 @@ public interface EmailService {
      * @param subject the subject of the mail
      * @param body the text of the mail in plain string
      */
-    public void sendEmail(String to, String subject, String body);
+    void sendEmail(String to, String subject, String body);
 
     /**
      * Sends an html formatted email to the user when he was blocked on the login.
@@ -33,6 +36,37 @@ public interface EmailService {
      * @param name the name of the recipient
      * @param subject the subject of the mail
      */
-    public void sendRegistrationEmailAsHtml(String to, String subject, String name) throws MessagingException;
+    void sendRegistrationEmailAsHtml(String to, String subject, String name) throws MessagingException;
+
+    /**
+     * Send a html formatted email to the user after reserving tickets.
+     *
+     * @param to the email address of the recipient
+     * @param name the name of the recipient
+     * @param subject the subject of the mail
+     * @param tickets the tickets purchased
+     */
+    void sendReservationMailAsHtml(String to, String subject, String name, List<Ticket> tickets) throws MessagingException;
+
+    /**
+     * Send a html formatted email to the user after purchasing tickets with the Qr-Codes for the tickets attached.
+     *
+     * @param to the email address of the recipient
+     * @param name the name of the recipient
+     * @param subject the subject of the mail
+     * @param tickets the tickets purchased
+     */
+    void sendPurchaseEmailWithAttachedQrCodes(String to, String subject, String name, List<Ticket> tickets, MultipartFile [] qr) throws MessagingException;
+
+    /**
+     * Sends a confirmation email after merchandise purchase.
+     *
+     * @param to The recipient email address
+     * @param subject The email subject
+     * @param name The customer's name
+     * @param merch all articles bought
+     * @throws MessagingException if email sending fails
+     */
+    void sendPurchaseEmailForMerchandiseAsHtml(String to, String subject, String name, List<MerchProduct> merch) throws MessagingException;
 
 }

@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
+import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -222,7 +223,7 @@ public class TicketServiceIntegrationTest {
 
     @Test
     void removeTickets_reservation_deletesTicketsAndAdjustsOrder()
-        throws ValidationException {
+        throws ValidationException, MessagingException {
 
         Order o = orderRepo.save(Order.OrderBuilder.anOrder()
             .withUser(user)
@@ -297,7 +298,7 @@ public class TicketServiceIntegrationTest {
 
     @Test
     @Transactional
-    public void createPaidTicket_withValidPurchaseTicketDto_createsCorrectTickets() throws ValidationException {
+    public void createPaidTicket_withValidPurchaseTicketDto_createsCorrectTickets() throws ValidationException, MessagingException {
         Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert1")).getFirst();
 
         CreateTicketDto createTicketDto = new CreateTicketDto(
@@ -462,7 +463,7 @@ public class TicketServiceIntegrationTest {
 
     @Test
     @Transactional
-    public void createReservedTicket_withValidReserveTicketDto_createsReservedTicket() throws ValidationException {
+    public void createReservedTicket_withValidReserveTicketDto_createsReservedTicket() throws ValidationException, MessagingException {
         Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert1")).getFirst();
 
         CreateTicketDto createTicketDto = new CreateTicketDto(
@@ -521,7 +522,7 @@ public class TicketServiceIntegrationTest {
 
     @Test
     @Transactional
-    public void createPaidTicket_forAlreadyReservedSeat_throwsValidationException() throws ValidationException {
+    public void createPaidTicket_forAlreadyReservedSeat_throwsValidationException() throws ValidationException, MessagingException {
         Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert1")).getFirst();
 
         CreateTicketDto createTicketDto1 = new CreateTicketDto(
@@ -581,7 +582,7 @@ public class TicketServiceIntegrationTest {
 
     @Test
     @Transactional
-    public void createReservedTicket_forAlreadyReservedSeat_throwsValidationException() throws ValidationException {
+    public void createReservedTicket_forAlreadyReservedSeat_throwsValidationException() throws ValidationException, MessagingException {
         Performance p = performanceRepo.findByEvent(eventRepo.getEventByName("Rock Concert1")).getFirst();
 
         CreateTicketDto createTicketDto1 = new CreateTicketDto(
