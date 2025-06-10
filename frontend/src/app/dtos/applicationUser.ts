@@ -51,7 +51,7 @@ export class UserUpdateDto {
 }
 
 /**
- * Class used for redistering users.
+ * Class used for registering users.
  */
 export class RegisterUserDto {
   firstName: string;
@@ -66,5 +66,15 @@ export class RegisterUserDto {
   country: string;
 }
 
+/**
+ * Class used for user management.
+ */
+export class User {
+  id: number;
+  username: string;
+  email: string;
+  role: "admin" | "customer";
+  status: "active" | "locked";
+};
 
 
