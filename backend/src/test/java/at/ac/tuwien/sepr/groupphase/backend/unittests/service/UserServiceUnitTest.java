@@ -131,7 +131,7 @@ public class UserServiceUnitTest {
             userService.login(loginDto);
         });
 
-        assertEquals("Your account is locked. Please contact support.", exception.getMessage());
+        assertEquals("Invalid email or password.", exception.getMessage());
     }
 
     @Test

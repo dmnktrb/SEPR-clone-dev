@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.NewsPageMapper;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
@@ -84,9 +85,19 @@ public class NewsPageEnpointIntegrationTest implements TestData {
     @BeforeEach
     public void beforeEach() {
         applicationUserRepository.deleteAll();
+        applicationUserRepository.flush();
         newsPageRepository.deleteAll();
         eventRepository.deleteAll();
         imageRepository.deleteAll();
+
+        ApplicationUser admin = ApplicationUser.Builder.anApplicationUser()
+            .withFirstName("Lorem")
+            .withLastName("Ipsum")
+            .withEmail(ADMIN_USER)
+            .withPassword("123")
+            .build();
+
+        applicationUserRepository.save(admin);
 
         newsPage1 = NewsPage.NewsPageBuilder.aNewsPage()
             .withTitle(TEST_NEWS_TITLE)

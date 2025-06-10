@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.security;
 
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -29,9 +31,11 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final SecurityProperties securityProperties;
+    private final ApplicationUserRepository userRepository;
 
-    public JwtAuthorizationFilter(SecurityProperties securityProperties) {
+    public JwtAuthorizationFilter(SecurityProperties securityProperties, ApplicationUserRepository userRepository) {
         this.securityProperties = securityProperties;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -40,6 +44,25 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         try {
             UsernamePasswordAuthenticationToken authToken = getAuthToken(request);
             if (authToken != null) {
+                String email = (String) authToken.getPrincipal();
+                LOGGER.info("Got email {}", email);
+                LOGGER.info("Principal type: {}, value: {}",
+                    authToken.getPrincipal().getClass().getName(),
+                    authToken.getPrincipal());
+
+                ApplicationUser user = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+                LOGGER.info("Found user {} he is {}", user.getEmail(), user.isBanned());
+                if (user.isBanned()) {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.setHeader("Access-Control-Allow-Origin", "http://localhost:4200");
+                    response.setHeader("Access-Control-Allow-Credentials", "true");
+                    response.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+                    response.setContentType("text/plain");
+                    response.getWriter().write("Account is banned.");
+                    return;
+                }
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         } catch (IllegalArgumentException | JwtException e) {

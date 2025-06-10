@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 import at.ac.tuwien.sepr.groupphase.backend.BackendApplication;
 import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
@@ -93,6 +94,14 @@ public class SecurityTest implements TestData {
     public void beforeEach() {
         applicationUserRepository.deleteAll();
         newsPageRepository.deleteAll();
+        applicationUserRepository.flush();
+        ApplicationUser admin = ApplicationUser.Builder.anApplicationUser()
+            .withEmail(ADMIN_USER)
+            .withFirstName("Admin")
+            .withLastName("Name")
+            .withPassword("Pw")
+            .build();
+        applicationUserRepository.save(admin);
         newsPage = NewsPage.NewsPageBuilder.aNewsPage()
             .withTitle(TEST_NEWS_TITLE)
             .withSummary(TEST_NEWS_SUMMARY)

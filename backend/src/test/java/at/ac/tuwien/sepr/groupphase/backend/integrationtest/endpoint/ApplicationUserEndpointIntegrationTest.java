@@ -61,6 +61,15 @@ public class ApplicationUserEndpointIntegrationTest {
     @BeforeEach
     public void setup() {
         userRepository.deleteAll();
+        userRepository.flush();
+
+        ApplicationUser admin = ApplicationUser.Builder.anApplicationUser()
+            .withFirstName("Lorem")
+            .withLastName("Ipsum")
+            .withEmail(ADMIN_USER)
+            .withPassword("123")
+            .build();
+
         ApplicationUser applicationUser = ApplicationUser.Builder.anApplicationUser()
             .withFirstName("Lorem")
             .withLastName("Ipsum")
@@ -68,6 +77,7 @@ public class ApplicationUserEndpointIntegrationTest {
             .withPassword("123")
             .build();
 
+        userRepository.save(admin);
         userRepository.save(applicationUser);
     }
 
