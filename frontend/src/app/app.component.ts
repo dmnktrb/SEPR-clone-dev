@@ -72,8 +72,9 @@ export class AppComponent implements OnInit {
         if (
           url.startsWith("/login") ||
           url.startsWith("/register") ||
-          url.startsWith("/newspage/create") //||
-          //url.startsWith("/checkout")
+          url.startsWith("/newspage/create") ||
+          url.startsWith("/forgot-password") ||
+          url.startsWith("/reset-password")
         ) {
           this.layoutType = "middle";
         } else {

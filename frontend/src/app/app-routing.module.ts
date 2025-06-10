@@ -20,6 +20,8 @@ import { QrCodeDisplayComponent } from "./components/qr-code-display/qr-code-dis
 import { SeatSelectionComponent } from "./components/seatselection/seatselection.component";
 import { MerchandiseComponent } from "./components/merchandise/merchandise.component";
 import { MerchandiseDetailedComponent } from "./components/merchandise/merchandise-detailed/merchandise-detailed.component";
+import { ForgotPassword } from "./components/forgot-password/forgot-password.component";
+import { ResetPassword } from "./components/reset-password/reset-password.component";
 
 /**
  * Application routes defining navigation paths and their corresponding components.
@@ -28,6 +30,8 @@ import { MerchandiseDetailedComponent } from "./components/merchandise/merchandi
 const routes: Routes = [
   { path: "", component: HomeComponent },
   { path: "login", component: LoginComponent },
+  { path: "forgot-password", component: ForgotPassword },
+  { path: "reset-password", component: ResetPassword },
   { path: "register", component: RegisterComponent },
   { path: "newspage/create", component: NewsPageFormComponent },
   { path: "newspages/:id", component: DetailedNewsComponent },
