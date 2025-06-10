@@ -80,7 +80,7 @@ const routes: Routes = [
   },
   {
     path:"usermanagement",
-    canActivate: mapToCanActivate([AuthGuard]),
+    canActivate: mapToCanActivate([AdminGuard]),
     component: UserManagementComponent,
   }
 ];
