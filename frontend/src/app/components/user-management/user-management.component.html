@@ -1,0 +1,322 @@
+<!-- Dialog -->
+<div
+  id="dialog"
+  *ngIf="isAddUserOpen"
+  class="fixed inset-0 flex items-center justify-center backdrop-blur z-100"
+>
+  <div class="bg-layer-2 rounded-lg shadow-lg p-6 w-full max-w-md">
+    <h2 class="text-xl font-semibold mb-2">Create New User</h2>
+    <p class="text-sm text-gray-600 mb-4">
+      Create a new user account. The user will receive an email with
+      instructions to set up their password.
+    </p>
+    <form
+      #form="ngForm"
+      (ngSubmit)="onSubmit(form)"
+      class="placeholder-opacity-50 space-y-4"
+    >
+      <div>
+        <label
+          for="first_name"
+          class="block mb-2 text-sm font-medium text-white"
+          >First name *</label
+        >
+        <input
+          type="text"
+          id="first_name"
+          name="firstName"
+          [(ngModel)]="user.firstName"
+          pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+          #firstNameRef="ngModel"
+          [ngClass]="{
+            'border-red-700': firstNameRef.invalid && firstNameRef.touched,
+            'text-red-500': firstNameRef.invalid && firstNameRef.touched,
+            'border-gray-300': !firstNameRef.invalid || !firstNameRef.touched,
+            'text-black': !firstNameRef.invalid && firstNameRef.touched
+          }"
+          required
+          class="border-2 bg-white text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+          placeholder="John"
+        />
+        <div
+          *ngIf="firstNameRef.invalid && firstNameRef.value.trim() !== ''"
+          class="text-red-500 text-sm mt-1 absolute"
+        >
+          only letters and spaces allowed
+        </div>
+      </div>
+      <div>
+        <label for="last_name" class="block mb-2 text-sm font-medium text-white"
+          >Last name *</label
+        >
+        <input
+          type="text"
+          id="last_name"
+          name="lastName"
+          [(ngModel)]="user.lastName"
+          pattern="^[A-Za-zÀ-ÿ\s\-']+$"
+          #lastNameRef="ngModel"
+          [ngClass]="{
+            'border-red-700': lastNameRef.invalid && lastNameRef.touched,
+            'text-red-500': lastNameRef.invalid && lastNameRef.touched,
+            'border-gray-300': !lastNameRef.invalid || !lastNameRef.touched,
+            'text-black': !lastNameRef.invalid && lastNameRef.touched
+          }"
+          required
+          class="border-2 bg-white text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+          placeholder="Doe"
+        />
+        <div
+          *ngIf="lastNameRef.invalid && lastNameRef.value.trim() !== ''"
+          class="text-red-500 text-sm mt-1 absolute"
+        >
+          only letters and spaces allowed
+        </div>
+      </div>
+      <div class="mb-6">
+        <label for="email" class="block mb-2 text-sm font-medium text-white"
+          >Email address *</label
+        >
+        <input
+          type="email"
+          id="email"
+          name="email"
+          [(ngModel)]="user.email"
+          required
+          pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+          #email="ngModel"
+          (blur)="email.control.markAsTouched()"
+          [ngClass]="{
+            'border-red-700': email.invalid && email.touched,
+            'text-red-500': email.invalid && email.touched,
+            'border-gray-300': !email.invalid || !email.touched,
+            'text-black': !email.invalid && email.touched
+          }"
+          class="bg-white border-2 border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
+          placeholder="john.doe@company.com"
+        />
+
+        <div
+          *ngIf="email.invalid && email.touched && email.value.trim() !== ''"
+          class="text-red-500 absolute text-sm mt-2"
+        >
+          Please enter a valid email address.
+        </div>
+      </div>
+      <!--<div>
+        <label for="role" class="block text-sm font-medium">Role</label>
+        <select
+          id="role"
+          name="role"
+          class="w-full mt-1 px-3 py-2 border rounded text-black"
+        >
+          <option value="customer">Customer</option>
+          <option value="admin">Administrator</option>
+        </select>
+      </div>-->
+      <div class="flex justify-end gap-2 pt-2">
+        <button
+          type="button"
+          id="cancelBtn"
+          (click)="changeAddUser()"
+          class="px-4 py-2 border rounded cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          id="submitBtn"
+          [disabled]="!form.valid"
+          class="px-4 py-2 bg-blue-600 text-white rounded cursor-pointer disabled:cursor-not-allowed"
+        >
+          Create User
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="flex flex-col mx-5 md:px-20">
+  <div class="mt-0 mb-2 w-full">
+    <div class="flex flex-col gap-4 p-4 rounded-xl shadow-md">
+      <div
+        class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6"
+      >
+        <!-- Title -->
+
+        <div class="flex flex-row justify-between items-center w-full">
+          <h1 class="text-xl md:text-3xl font-bold text-white w-max">
+            User Management
+          </h1>
+
+          <!-- Create User Button -->
+          <button
+            (click)="changeAddUser()"
+            class="inline-flex w-max items-center px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl font-medium shadow-lg hover:shadow-xl hover:from-emerald-600 hover:to-teal-700 transition-all duration-300 group"
+          >
+            <span
+              class="material-symbols-outlined mr-2 group-hover:scale-110 transition-transform"
+              >person_add</span
+            >
+            <span class="hidden md:block">Create New User</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-4 flex-1">
+        <div class="relative flex-1">
+          <span
+            class="absolute left-3 top-6/10 transform -translate-y-1/2 text-gray-400"
+          >
+            <span class="material-symbols-outlined">search</span>
+          </span>
+          <input
+            type="text"
+            placeholder="Search users..."
+            class="pl-10 h-12 w-full border border-gray-700 bg-gray-900 text-white placeholder-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-button"
+          />
+        </div>
+
+        <div class="relative hidden md:block">
+          <select
+            class="appearance-none w-35 h-12 pl-4 pr-10 border border-gray-700 bg-gray-900 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-button"
+          >
+            <option value="all">All Roles</option>
+            <option value="Admin">Admin</option>
+            <option value="Customer">Customer</option>
+          </select>
+        </div>
+
+        <div class="relative hidden md:block">
+          <select
+            class="appearance-none w-35 h-12 pl-4 pr-10 border border-gray-700 bg-gray-900 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-button"
+          >
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="locked">Locked</option>
+          </select>
+        </div>
+        <div class="flex flex-row justify-between block sm:hidden">
+          <div class="relative">
+            <select
+              class="appearance-none w-35 h-12 pl-4 pr-10 border border-gray-700 bg-gray-900 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-button"
+            >
+              <option value="all">All Roles</option>
+              <option value="Admin">Admin</option>
+              <option value="Customer">Customer</option>
+            </select>
+          </div>
+          <div class="relative">
+            <select
+              class="appearance-none w-35 h-12 pl-4 pr-10 border border-gray-700 bg-gray-900 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-button"
+            >
+              <option value="all">All Status</option>
+              <option value="active">Active</option>
+              <option value="locked">Locked</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-6 space-y-4">
+      <table class="w-full divide-gray-200 border border-gray-700 text-white">
+        <thead class="bg-layer-2 text-left">
+          <tr>
+            <th class="px-3 py-2">Username</th>
+            <th class="px-3 py-2">Email</th>
+            <th class="px-3 py-2">Role</th>
+            <th class="px-3 py-2">Status</th>
+            <th class="px-3 py-2">Action</th>
+          </tr>
+        </thead>
+        <tbody class="bg-layer-3">
+          <tr
+            *ngFor="let u of paginatedUsers; let i = index"
+            class="hover:bg-layer-1 relative"
+          >
+            <td class="px-3 py-2">{{ u.username }}</td>
+            <td class="px-3 py-2">{{ u.email }}</td>
+            <td class="px-3 py-2">{{ u.role }}</td>
+            <td class="px-3 py-2">{{ u.status }}</td>
+            <td class="px-3 py-2">
+              <button
+                type="button"
+                (click)="toggleActionMenu(i)"
+                class="p-2 rounded hover:bg-gray-800"
+              >
+                <span class="material-symbols-outlined">more_horiz</span>
+              </button>
+
+              <div
+                *ngIf="openActionIndex === i"
+                class="absolute mt-2 w-48 bg-gray-800 border border-gray-700 rounded-xl shadow-lg z-10"
+              >
+                <button
+                  class="w-full text-left px-4 py-2 hover:bg-gray-700 rounded-t-xl flex items-center"
+                >
+                  <span class="material-symbols-outlined pr-2">lock</span>
+                  lock user
+                </button>
+                <button
+                  class="w-full text-left px-4 py-2 hover:bg-gray-700 rounded-b-xl flex items-center"
+                >
+                  <span class="material-symbols-outlined pr-2">key</span>
+                  reset password
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="flex items-center justify-between mt-4">
+        <!-- Pagination Controls -->
+        <div class="w-1/8"></div>
+        <div class="flex items-center gap-4 text-sm">
+          <button
+            (click)="prevPage()"
+            [disabled]="currentPage === 1"
+            class="flex items-center text-white hover:text-white disabled:opacity-30 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-sm mr-1"
+              >chevron_left</span
+            >
+            Previous
+          </button>
+          <button
+            (click)="nextPage()"
+            [disabled]="currentPage === totalPages"
+            class="flex items-center text-white hover:text-white disabled:opacity-30 cursor-pointer"
+          >
+            Next
+            <span class="material-symbols-outlined text-sm ml-1"
+              >chevron_right</span
+            >
+          </button>
+        </div>
+
+        <!-- Page Size Dropdown -->
+        <div class="relative">
+          <select
+            [(ngModel)]="pageSize"
+            (change)="changePageSize($event.target.value)"
+            class="bg-layer-2 text-sm text-white border border-gray-600 rounded px-3 py-1.5 appearance-none pr-8 cursor-pointer"
+          >
+            <option *ngFor="let size of pageSizeOptions" [value]="size">
+              Show {{ size }} items
+            </option>
+          </select>
+          <span
+            class="absolute right-2 top-1.5 pointer-events-none text-gray-400 material-symbols-outlined text-base"
+          >
+            expand_more
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<link
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+  rel="stylesheet"
+/>

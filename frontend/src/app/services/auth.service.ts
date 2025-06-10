@@ -116,6 +116,15 @@ export class AuthService {
   }
 
   /**
+   * Register user to the system
+   * @param user the user to register
+   */
+  addUserwhileAdmin(user: RegisterUserDto): Observable<string> {
+    return this.httpClient
+      .post(this.regBaseUri, user, { responseType: "text" });
+  }
+
+  /**
    * Update a user profile to the system.
    *
    * @param email the email of the user
