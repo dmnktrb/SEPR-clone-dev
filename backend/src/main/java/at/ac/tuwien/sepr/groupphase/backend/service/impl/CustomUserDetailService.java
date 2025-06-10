@@ -104,7 +104,7 @@ public class CustomUserDetailService implements ApplicationUserService {
 
         // At this point, email + password are correct — now check account status
         if (!userDetails.isAccountNonLocked()) {
-            throw new BadCredentialsException("Your account is locked. Please contact support.");
+            throw new BadCredentialsException(GENERIC_LOGIN_ERROR);
         }
 
         if (!userDetails.isAccountNonExpired() || !userDetails.isCredentialsNonExpired()) {
