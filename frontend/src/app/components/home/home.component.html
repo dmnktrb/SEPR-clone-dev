@@ -132,11 +132,15 @@
       class="flex flex-col md:flex-row justify-center items-center px-6 py-16 flex-grow w-full"
     >
       <!-- Text Content -->
-      <div class="md:w-1/2 space-y-6 ">
-        <h1 class="text-5xl md:text-6xl font-bold leading-tight animate-on-scroll fade-in-left">
+      <div class="md:w-1/2 space-y-6">
+        <h1
+          class="text-5xl md:text-6xl font-bold leading-tight animate-on-scroll fade-in-left"
+        >
           Your Gateway to<br />Unforgettable Experiences
         </h1>
-        <p class="text-lg md:text-xl text-gray-300 animate-on-scroll fade-in-left delay-200">
+        <p
+          class="text-lg md:text-xl text-gray-300 animate-on-scroll fade-in-left delay-200"
+        >
           Discover and book tickets for the best concerts, shows, sports events,
           and more.
         </p>
@@ -150,7 +154,7 @@
           </button>
           <button
             *ngIf="!authService.isLoggedIn()"
-            class="bg-button hover:bg-button-hover text-white px-4 py-2 rounded flex items-center gap-2 text-lg"
+            class="bg-button hover:bg-button-hover text-white px-4 py-2 rounded flex items-center gap-2 text-lg animate-on-scroll fade-in-left delay-500"
             routerLink="/login"
           >
             <span class="material-symbols-outlined"> login </span>
@@ -333,7 +337,7 @@
             <div class="flex-grow"></div>
 
             <button
-              class="bg-button hover:bg-button-hover  px-4 py-2 rounded text-white mt-4"
+              class="bg-button hover:bg-button-hover px-4 py-2 rounded text-white mt-4"
               (click)="goToNews(news.id)"
             >
               Read More
@@ -426,89 +430,36 @@
           </h5>
         </div>
         <div class="grid md:grid-cols-4 gap-6 max-w-6xl mx-auto">
-          <div class="bg-[#1A1A3C] rounded animate-on-scroll slide-in-up">
-            <img
-              src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-9.jpg"
-              class="w-full rounded-t mb-2"
-            />
-            <div class="p-2">
-              <div class="flex flex-col text-left">
-                <h5>Limited Edition Poster</h5>
-                <p class="opacity-50">Summer Rock Festival</p>
-              </div>
-
-              <div class="flex w-full justify-between items-center">
-                <p class="text-base font-semibold">€18.99</p>
-                <button class="bg-button hover:bg-button-hover px-4 py-2 rounded cursor-pointer">
-                  Add to Cart
-                </button>
-              </div>
-            </div>
-          </div>
           <div
-            class="bg-[#1A1A3C] rounded animate-on-scroll slide-in-up delay-100"
+            class="bg-[#1A1A3C] rounded animate-on-scroll slide-in-up"
+            *ngFor="let merch of randomMerchList; let i = index"
+            [ngClass]="'delay-' + i * 100"
           >
             <img
-              src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-9.jpg"
-              class="w-full rounded-t mb-2"
+              [src]="merch.imageUrl"
+              class="w-full h-48 object-cover rounded-t mb-2"
             />
             <div class="p-2">
               <div class="flex flex-col text-left">
-                <h5>Limited Edition Poster</h5>
-                <p class="opacity-50">Summer Rock Festival</p>
+                <h5 class="mb-2">{{ merch.name }}</h5>
+                <p class="opacity-50">{{ merch.event }}</p>
               </div>
 
               <div class="flex w-full justify-between items-center">
-                <p class="text-base font-semibold">€18.99</p>
-                <button class="bg-button hover:bg-button-hover px-4 py-2 rounded cursor-pointer">
-                  Add to Cart
-                </button>
-              </div>
-            </div>
-          </div>
-          <div
-            class="bg-[#1A1A3C] rounded animate-on-scroll slide-in-up delay-200"
-          >
-            <img
-              src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-9.jpg"
-              class="w-full rounded-t mb-2"
-            />
-            <div class="p-2">
-              <div class="flex flex-col text-left">
-                <h5>Limited Edition Poster</h5>
-                <p class="opacity-50">Summer Rock Festival</p>
-              </div>
-
-              <div class="flex w-full justify-between items-center">
-                <p class="text-base font-semibold">€18.99</p>
-                <button class="bg-button hover:bg-button-hover  px-4 py-2 rounded cursor-pointer">
-                  Add to Cart
-                </button>
-              </div>
-            </div>
-          </div>
-          <div
-            class="bg-[#1A1A3C] rounded animate-on-scroll slide-in-up delay-300"
-          >
-            <img
-              src="https://flowbite.s3.amazonaws.com/docs/gallery/masonry/image-9.jpg"
-              class="w-full rounded-t mb-2"
-            />
-            <div class="p-2">
-              <div class="flex flex-col text-left">
-                <h5>Limited Edition Poster</h5>
-                <p class="opacity-50">Summer Rock Festival</p>
-              </div>
-
-              <div class="flex w-full justify-between items-center">
-                <p class="text-base font-semibold">€18.99</p>
-                <button class="bg-button hover:bg-button-hover  px-4 py-2 rounded cursor-pointer">
-                  Add to Cart
+                <p class="text-base font-semibold">
+                  €{{ merch.price / 100 | number : "1.2-2" }}
+                </p>
+                <button
+                  class="bg-button hover:bg-button-hover px-4 py-2 rounded cursor-pointer"
+                  [routerLink]="['/merchandise', merch.merchId]"
+                >
+                  More Details
                 </button>
               </div>
             </div>
           </div>
         </div>
+
         <button
           class="flex items-center gap-1 border-2 border-button hover:bg-button-hover rounded px-2 py-1 hover:text-white transition"
           routerLink="/merchandise"
@@ -592,77 +543,82 @@
       rel="stylesheet"
     />
     <script>
-        class ScrollAnimationManager {
-            constructor() {
-                this.observerOptions = {
-                    threshold: 0.15,
-                    rootMargin: "0px 0px -50px 0px"
-                };
-                
-                this.observer = null;
-                this.isInitialized = false;
-                
-                this.handleIntersection = this.handleIntersection.bind(this);
-                this.init = this.init.bind(this);
-            }
-            
-            handleIntersection(entries) {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const element = entry.target;
-                        element.classList.add('visible');
-                        
-                        // Stop observing this element after it becomes visible
-                        this.observer.unobserve(element);
-                    }
-                });
-            }
-            
-            init() {
-                if (this.isInitialized) return;
-                
-                // Create intersection observer
-                this.observer = new IntersectionObserver(
-                    this.handleIntersection,
-                    this.observerOptions
-                );
-                
-                // Observe all elements with animate-on-scroll class
-                const animatedElements = document.querySelectorAll('.animate-on-scroll');
-                animatedElements.forEach(el => {
-                    this.observer.observe(el);
-                });
-                
-                this.isInitialized = true;
-                console.log('ScrollAnimationManager initialized with', animatedElements.length, 'elements');
-            }
-            
-            destroy() {
-                if (this.observer) {
-                    this.observer.disconnect();
-                }
-                this.isInitialized = false;
-            }
+      class ScrollAnimationManager {
+        constructor() {
+          this.observerOptions = {
+            threshold: 0.15,
+            rootMargin: "0px 0px -50px 0px",
+          };
+
+          this.observer = null;
+          this.isInitialized = false;
+
+          this.handleIntersection = this.handleIntersection.bind(this);
+          this.init = this.init.bind(this);
         }
-        
-        // Initialize the animation manager
-        const animationManager = new ScrollAnimationManager();
-        
-        // Initialize when DOM is loaded
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => {
-                animationManager.init();
-            });
-        } else {
-            animationManager.init();
-        }
-        
-        // Backup initialization
-        window.addEventListener('load', () => {
-            if (!animationManager.isInitialized) {
-                animationManager.init();
+
+        handleIntersection(entries) {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const element = entry.target;
+              element.classList.add("visible");
+
+              // Stop observing this element after it becomes visible
+              this.observer.unobserve(element);
             }
+          });
+        }
+
+        init() {
+          if (this.isInitialized) return;
+
+          // Create intersection observer
+          this.observer = new IntersectionObserver(
+            this.handleIntersection,
+            this.observerOptions
+          );
+
+          // Observe all elements with animate-on-scroll class
+          const animatedElements =
+            document.querySelectorAll(".animate-on-scroll");
+          animatedElements.forEach((el) => {
+            this.observer.observe(el);
+          });
+
+          this.isInitialized = true;
+          console.log(
+            "ScrollAnimationManager initialized with",
+            animatedElements.length,
+            "elements"
+          );
+        }
+
+        destroy() {
+          if (this.observer) {
+            this.observer.disconnect();
+          }
+          this.isInitialized = false;
+        }
+      }
+
+      // Initialize the animation manager
+      const animationManager = new ScrollAnimationManager();
+
+      // Initialize when DOM is loaded
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+          animationManager.init();
         });
+      } else {
+        animationManager.init();
+      }
+
+      // Backup initialization
+      window.addEventListener("load", () => {
+        if (!animationManager.isInitialized) {
+          animationManager.init();
+        }
+      });
     </script>
   </div>
 </div>

@@ -45,8 +45,6 @@ export class MerchandiseComponent implements OnInit {
 
   ngOnInit() {
     this.loadData()
-
-
   }
 
   /**
