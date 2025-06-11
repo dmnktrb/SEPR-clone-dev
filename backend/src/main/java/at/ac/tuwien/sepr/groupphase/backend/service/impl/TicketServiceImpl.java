@@ -157,6 +157,10 @@ public class TicketServiceImpl implements TicketService {
             }
             Performance performance = performanceOptional.get();
 
+            if (performance.getStartDate().isBefore(LocalDateTime.now().minusMinutes(30))) {
+                throw new ValidationException("Validation failed", List.of("Performance already took place"));
+            }
+
             Seat seat = seatRepository.findByPerformanceIdAndCoordinates(
                 performance.getId(), ticketDto.seatRow(), ticketDto.seatColumn()
             );
@@ -250,6 +254,10 @@ public class TicketServiceImpl implements TicketService {
             Optional<Performance> performanceOptional = performanceRepository.findById(ticketDto.performanceId());
 
             Performance performance = performanceOptional.orElse(null);
+
+            if (performance.getStartDate().isBefore(LocalDateTime.now())) {
+                throw new ValidationException("Validation failed", List.of("Performance already took place"));
+            }
 
             Seat seat = seatRepository.findByPerformanceIdAndCoordinates(
                 performance.getId(), ticketDto.seatRow(), ticketDto.seatColumn()
