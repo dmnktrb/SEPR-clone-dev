@@ -19,6 +19,15 @@ import java.util.UUID;
 @Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
+    @Modifying
+    @Query("UPDATE Ticket t SET t.paymentStatus = :newStatus "
+        + "WHERE t.performance.startDate BETWEEN :start AND :end "
+        + "AND t.paymentStatus IN :oldStatuses")
+    int bulkUpdateStatusForPerformancesBetween(
+        @Param("start") LocalDateTime start,
+        @Param("end") LocalDateTime end,
+        @Param("newStatus") PaymentStatus newStatus,
+        @Param("oldStatuses") List<PaymentStatus> oldStatuses);
 
     @Query("""
         SELECT DISTINCT t.order.id FROM Ticket t
