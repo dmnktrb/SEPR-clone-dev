@@ -14,6 +14,9 @@ import { EventService } from 'src/app/services/event.service';
 import { EventDto, EventInfoDto } from 'src/app/dtos/events';
 import { NewsPageService } from 'src/app/services/news-page.service';
 import { NewsPage } from 'src/app/dtos/newsPage';
+import { MerchProductService } from 'src/app/services/merchproduct.service';
+import { mapToMerchInfoDtoWithPicture, MerchInfoDto, MerchInfoDtoWithPicture } from "../../dtos/merchProduct";
+import { ToastrService } from "ngx-toastr";
 
 @Component({
   selector: 'app-home',
@@ -35,7 +38,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     public authService: AuthService,
     public service: EventService,
     private router: Router,
-    private newsservice: NewsPageService
+    private newsservice: NewsPageService,
+    private toastr: ToastrService,
+    private merchService: MerchProductService,
   ) { }
 
   /**
@@ -89,12 +94,23 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   searchText: string = '';
 
   /**
+   * Dto for getting merch with no pictures
+   */
+  merchListNoPicture: MerchInfoDto[] = [];
+
+  /**
+   * Dto for getting merch info with pictures
+   */
+  merchList: MerchInfoDtoWithPicture[] = [];
+
+  /**
    * Lifecycle hook, runs upon initialisation.
    * Fetches data for display puropses.
    */
   ngOnInit() {
     this.fetchData();
     this.fetchRandomNewsPages();
+    this.loadData()
   }
 
   /**
@@ -291,6 +307,61 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     return eventIdsCopy.slice(0, 3);
   }
 
+  /**
+     * loads all merch products out of the backend to display them
+     */
+  public loadData() {
+    this.merchService.getAll().subscribe({
+      next: (merchList) => {
+        this.merchListNoPicture = merchList;
+        this.loadImages();
+        console.log(merchList);
+
+      },
+      error: (err) => {
+        this.toastr.error(err.message);
+      }
+    });
+  }
+
+  randomMerchList = [];
+
+  getRandomMerchItems(count: number): void {
+    const shuffled = [...this.merchList].sort(() => 0.5 - Math.random());
+    this.randomMerchList = shuffled.slice(0, count);
+  }
+
+
+  loadImages() {
+    this.merchList = [];
+    if (this.merchListNoPicture) {
+      let loaded = 0;
+      const total = this.merchListNoPicture.length;
+
+      this.merchListNoPicture.forEach(merch => {
+        this.merchService.getImageBlob(merch.merchId).subscribe({
+          next: (merchImage) => {
+            const imageUrl = merchImage && merchImage.size > 0
+              ? URL.createObjectURL(merchImage)
+              : 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg';
+
+            this.merchList.push(mapToMerchInfoDtoWithPicture(merch, imageUrl));
+            loaded++;
+            if (loaded === total) {
+              this.getRandomMerchItems(4); // Nur 4 zufällige Items anzeigen
+            }
+          },
+          error: () => {
+            this.merchList.push(mapToMerchInfoDtoWithPicture(merch, 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'));
+            loaded++;
+            if (loaded === total) {
+              this.getRandomMerchItems(4);
+            }
+          }
+        });
+      });
+    }
+  }
 
 
 }
