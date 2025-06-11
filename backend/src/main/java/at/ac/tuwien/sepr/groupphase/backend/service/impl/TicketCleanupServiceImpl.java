@@ -6,39 +6,45 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketCleanupService;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 public class TicketCleanupServiceImpl implements TicketCleanupService {
 
-    private final PerformanceRepository performanceRepository;
     private final TicketRepository ticketRepository;
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    public TicketCleanupServiceImpl(PerformanceRepository performanceRepository, TicketRepository ticketRepository) {
-        this.performanceRepository = performanceRepository;
+    public TicketCleanupServiceImpl(TicketRepository ticketRepository) {
         this.ticketRepository = ticketRepository;
     }
 
-    @Scheduled(fixedRate = 300000) // every 5 minutes
+    @Scheduled(fixedRate = 300000) // every 3 minutes
+    @Transactional
+    @Override
     public void cancelReservedTicketsBeforePerformance() {
+        LOGGER.trace("Run Scheduled job to cleanup reserved tickets");
+        LOGGER.info("Run Scheduled job to cleanup reserved tickets");
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime targetTime = now.plusMinutes(30);
+        LocalDateTime windowStart = now.plusMinutes(30).minusMinutes(2); // 28-32 min window
+        LocalDateTime windowEnd = now.plusMinutes(30).plusMinutes(2);
 
-        // Find performances starting in the next minute (tolerance window)
-        List<Performance> performances = performanceRepository
-            .findByStartDateBetween(targetTime.minusMinutes(1), targetTime.plusMinutes(1));
+        int updatedCount = ticketRepository.bulkUpdateStatusForPerformancesBetween(
+            windowStart,
+            windowEnd,
+            PaymentStatus.CANCELLED,
+            List.of(PaymentStatus.RESERVED)
+        );
 
-        for (Performance performance : performances) {
-            List<Ticket> reservedTickets = ticketRepository.findByPerformanceIdAndPaymentStatusIn(performance.getId(), List.of(PaymentStatus.RESERVED));
-            for (Ticket ticket : reservedTickets) {
-                ticket.setPaymentStatus(PaymentStatus.CANCELLED);
-            }
-            ticketRepository.saveAll(reservedTickets);
+        if (updatedCount > 0) {
+            LOGGER.info("Bulk updated {} reserved tickets to CANCELLED", updatedCount);
         }
     }
-
 }
