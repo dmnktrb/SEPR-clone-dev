@@ -45,6 +45,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -96,10 +97,28 @@ public class MerchProductEndpoint {
 
     @PermitAll
     @GetMapping(path = "/search")
-    public Stream<MerchInfoDto> searchMerchProducts(@RequestBody SearchForMerchDto dto) throws ValidationException {
+    public Stream<MerchInfoDto> searchMerchProducts(
+        @RequestParam(name = "artistName", defaultValue = "", required = false) String artistName,
+        @RequestParam(name = "maxPrice", defaultValue = "-1", required = false) Long maxPrice,
+        @RequestParam(name = "category", defaultValue = "", required = false) String category,
+        @RequestParam(name = "isReward", defaultValue = "false") boolean isReward
+    ) throws ValidationException {
 
         String userEmail = getCurrentUserEmailIfAvailable(); //email if user, null if not
-        LOGGER.info("Searching merch with filters: filters={}", dto);
+        LOGGER.info("Searching merch with filters: artistName={}, maxPrice={}, category={}, isReward={}", artistName, maxPrice, category, isReward);
+
+        if (artistName == "") {
+            artistName = null;
+        }
+
+        if (maxPrice == -1L) {
+            maxPrice = null;
+        }
+
+        if (category == "") {
+            category = null;
+        }
+        SearchForMerchDto dto = new SearchForMerchDto(artistName, maxPrice, category, isReward);
 
         try {
             return merchProductService.getMerchProductsByFilters(dto, userEmail);

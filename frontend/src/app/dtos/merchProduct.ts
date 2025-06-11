@@ -96,6 +96,13 @@ export interface PurchaseMerchandiseWithLoyaltyPointsDto {
     zipCode: number;
 }
 
+export interface SearchForMerchDto {
+  artistName: string;
+  maxPrice: number;
+  category: string;
+  isReward: boolean;
+}
+
 
 export function mapToMerchInfoDtoWithPicture(
   dto: MerchInfoDto,

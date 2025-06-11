@@ -99,12 +99,14 @@ public class MerchProductServiceImpl implements MerchProductService {
         }
 
         List<MerchProduct> merchProducts = merchProductReposity.findMerchProductByFilter(
-            dto.artistName(),
+            null,
             dto.maxPrice(),
             category,
             Long.valueOf(userPoints) * 10,
             dto.isReward()
         );
+
+        LOGGER.info("Got {}", merchProducts);
 
         return merchProducts.stream()
             .map(merchProductMapper::entityToInfoDto);

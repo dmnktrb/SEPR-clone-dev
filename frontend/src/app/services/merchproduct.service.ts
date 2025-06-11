@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
-import { MerchInfoDto } from "../dtos/merchProduct";
+import { MerchInfoDto, SearchForMerchDto } from "../dtos/merchProduct";
 import {
   MerchProductDetailDto,
   PurchaseMerchandiseDto,
@@ -145,4 +145,21 @@ export class MerchProductService {
       dto
     );
   }
+
+  getMerchBySearch(dto: SearchForMerchDto) {
+    const params: any = {};
+  
+    if (dto.artistName) params.artistName = dto.artistName;
+    if (dto.maxPrice !== null && dto.maxPrice !== undefined) params.maxPrice = dto.maxPrice.toString();
+    if (dto.category) params.category = dto.category;
+    // boolean isReward is required in backend, so pass it always
+    params.isReward = dto.isReward.toString();
+  
+    return this.httpClient.get<any[]>(
+      `${this.merchProductBaseUri}/search`,
+      { params }
+    );
+  }
+
+
 }

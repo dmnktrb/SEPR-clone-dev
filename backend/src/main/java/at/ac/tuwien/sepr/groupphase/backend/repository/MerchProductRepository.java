@@ -16,7 +16,7 @@ import java.util.List;
 public interface MerchProductRepository extends JpaRepository<MerchProduct, Long> {
 
     @Query("SELECT m from MerchProduct m WHERE "
-        + "(:artistName IS NULL OR LOWER(m.artist.artistName) LIKE LOWER(CONCAT('%', :artistName, '%'))) "
+        + "(:artistName IS NULL OR (m.artist IS NOT NULL AND LOWER(m.artist.artistName) LIKE LOWER(CONCAT('%', :artistName, '%')))) "
         + "AND (:maxPrice IS NULL OR m.price <= :maxPrice) "
         + "AND (:category IS NULL OR m.category = :category) "
         + "AND (:onlyAffordableRewards = false OR (m.reward = true AND  m.price <= :userPoints)) " //10pts = 100Cent => 1pt = 10ct
