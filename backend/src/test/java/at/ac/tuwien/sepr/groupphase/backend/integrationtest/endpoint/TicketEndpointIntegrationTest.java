@@ -116,8 +116,8 @@ class TicketEndpointIntegrationTest {
                     .withCategory(Category.CONCERT)
                     .withDescription("Look")
                     .withImage(null)
-                    .withStartDate(LocalDate.now())
-                    .withEndDate(LocalDate.now())
+                    .withStartDate(LocalDate.now().plusMonths(1))
+                    .withEndDate(LocalDate.now().plusMonths(1).plusDays(2))
                     .build()
             );
         }
@@ -143,8 +143,8 @@ class TicketEndpointIntegrationTest {
         for (int i = 0; i < 5; i++) {
             perfs[i] = performanceRepository.save(
                 Performance.PerformanceBuilder.aPerformance()
-                    .withStartDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
-                    .withEndDate(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
+                    .withStartDate(LocalDateTime.now().plusMonths(1).truncatedTo(ChronoUnit.MILLIS))
+                    .withEndDate(LocalDateTime.now().plusMonths(1).plusDays(1).truncatedTo(ChronoUnit.MILLIS))
                     .withEvent(events[i])
                     .withVenue(venue)
                     .withFloorplan(floorplan)
