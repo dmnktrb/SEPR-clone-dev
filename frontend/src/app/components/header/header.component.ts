@@ -21,6 +21,7 @@ export class HeaderComponent implements OnInit, AfterViewInit {
   private drawer?: DrawerInterface;
   private name: string;
   person: boolean = false;
+  private closeTimeout: ReturnType<typeof setTimeout> | null = null;
 
   /**
    * Constructor for the components.
@@ -28,12 +29,12 @@ export class HeaderComponent implements OnInit, AfterViewInit {
    * @param authService AuthService for authentication.
    * @param router Router for navigation.
    */
-  constructor(public authService: AuthService, public router: Router) {}
+  constructor(public authService: AuthService, public router: Router) { }
 
   /**
    * Angular lifecycle hook that is invoked once after component initialization.
    */
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   /**
    * Retrieves the currently authenticated user’s email from the AuthService.
@@ -130,14 +131,34 @@ export class HeaderComponent implements OnInit, AfterViewInit {
    */
   changePerson(): void {
     this.person = !this.person;
+    this.scheduleClose();
   }
 
-    /**
-     * Opens the side drawer by invoking the Flowbite Drawer instance’s show method.
-     */
+  /**
+   * Planning to close the modal of the person after specific time.
+   */
+  scheduleClose(): void {
+    this.closeTimeout = setTimeout(() => {
+      this.person = false;
+    }, 1500);
+  }
+
+  /**
+   * Cancels the scheduled close when hovering over modal.
+   */
+  cancelClose(): void {
+  if (this.closeTimeout) {
+    clearTimeout(this.closeTimeout);
+    this.closeTimeout = null;
+  }
+}
+
+  /**
+   * Opens the side drawer by invoking the Flowbite Drawer instance’s show method.
+   */
   openDrawer() {
     //this.drawer?.show();
-    sessionStorage.setItem("isMerch","true")
+    sessionStorage.setItem("isMerch", "true")
     this.router.navigate(["/checkout"]);
   }
 
