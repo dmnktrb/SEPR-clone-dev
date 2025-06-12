@@ -145,28 +145,19 @@ public class CustomUserDetailService implements ApplicationUserService {
         if (user == null) {
             throw new NotFoundException("User with email " + email + " not found");
         }
-
         if (userUpdateDto.firstName() != null) {
             user.setFirstName(userUpdateDto.firstName());
         }
         if (userUpdateDto.lastName() != null) {
             user.setLastName(userUpdateDto.lastName());
         }
-        if (userUpdateDto.city() != null) {
-            user.setCity(userUpdateDto.city());
-        }
-        if (userUpdateDto.street() != null) {
-            user.setStreet(userUpdateDto.street());
-        }
-        if (userUpdateDto.houseNr() != null) {
-            user.setHouseNr(userUpdateDto.houseNr());
-        }
-        if (userUpdateDto.zipCode() != null) {
-            user.setZipCode(userUpdateDto.zipCode());
-        }
-        if (userUpdateDto.country() != null) {
-            user.setCountry(userUpdateDto.country());
-        }
+
+        user.setCity(userUpdateDto.city());
+        user.setStreet(userUpdateDto.street());
+        user.setHouseNr(userUpdateDto.houseNr());
+        user.setZipCode(userUpdateDto.zipCode());
+        user.setCountry(userUpdateDto.country());
+
         userRepository.save(user);
     }
 

@@ -123,13 +123,20 @@ export class ProfileComponent implements OnInit {
    * @param event input event containing search string
    */
   searchCountry(event: any): void {
-    const query = event.target.value.toLowerCase();
-    this.filteredCountries = this.countries.filter(country =>
-      country.toLowerCase().includes(query)
-    );
-    this.isDropdownVisible = this.filteredCountries.length > 0;
+  const query = event.target.value.toLowerCase().trim();
+
+  if (!query) {
+    this.filteredCountries = [];
+    this.isDropdownVisible = false;
+    return;
   }
 
+  this.filteredCountries = this.countries.filter(country =>
+    country.toLowerCase().includes(query)
+  );
+
+  this.isDropdownVisible = this.filteredCountries.length > 0;
+}
   /**
    * Selects a country from the dropdown and updates the user profile
    * @param country selected country name

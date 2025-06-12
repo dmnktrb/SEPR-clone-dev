@@ -200,11 +200,12 @@
               type="text"
               id="country"
               name="country"
+              #country="ngModel"
               [(ngModel)]="user.country"
               (input)="searchCountry($event)"
               (focus)="isDropdownVisible = true"
               (blur)="validateCountry()"
-              [ngClass]="{ 'border-red-500': !isCountryValid }"
+              [ngClass]="{ 'border-red-500': !isCountryValid && country.value.trim() !== '' }"
               class="bg-white border text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
               placeholder="Select country"
               autocomplete="new-country"
@@ -224,7 +225,7 @@
             </ul>
 
             <div
-              *ngIf="!isCountryValid"
+              *ngIf="!isCountryValid && country.value.trim() !== ''"
               class="text-red-500 text-sm absolute mt-1 left-0"
             >
               Invalid country name
