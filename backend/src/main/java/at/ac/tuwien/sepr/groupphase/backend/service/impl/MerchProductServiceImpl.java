@@ -100,7 +100,7 @@ public class MerchProductServiceImpl implements MerchProductService {
 
         List<MerchProduct> merchProducts = merchProductReposity.findMerchProductByFilter(
             dto.productName(),
-            null,
+            dto.artistName(),
             dto.maxPrice(),
             category,
             Long.valueOf(userPoints) * 10,
