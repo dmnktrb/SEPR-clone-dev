@@ -717,7 +717,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_noFilters_returnsAllProducts() throws Exception {
         setupFilterTestData();
 
-        SearchForMerchDto searchDto = new SearchForMerchDto(null, null, null, false);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,null, null, null, false);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -738,7 +738,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_filterByArtistName_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
-        SearchForMerchDto searchDto = new SearchForMerchDto("Rock", null, null, false);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,"Rock", null, null, false);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -762,7 +762,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_filterByArtistNameCaseInsensitive_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
-        SearchForMerchDto searchDto = new SearchForMerchDto("jazz", null, null, false);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,"jazz", null, null, false);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -786,7 +786,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_filterByMaxPrice_returnsAffordableProducts() throws Exception {
         setupFilterTestData();
 
-        SearchForMerchDto searchDto = new SearchForMerchDto(null, 2500L, null, false);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,null, 2500L, null, false);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -807,7 +807,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_filterByCategory_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
-        SearchForMerchDto searchDto = new SearchForMerchDto(null, null, "CLOTHING", false);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,null, null, "CLOTHING", false);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -830,7 +830,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_onlyAffordableRewards_withEnoughPoints_returnsAffordableRewards() throws Exception {
         setupFilterTestData();
 
-        SearchForMerchDto searchDto = new SearchForMerchDto(null, null, null, true);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,null, null, null, true);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -945,7 +945,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_onlyAffordableRewards_withNotEnoughPoints_ReturnsNoRewards() throws Exception {
         setupFilterTestData();
 
-        SearchForMerchDto searchDto = new SearchForMerchDto(null, null, null, true);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,null, null, null, true);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -970,7 +970,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_onlyAffordableRewards_anonymousUser_returnsNothing() throws Exception {
         setupFilterTestData();
 
-        SearchForMerchDto searchDto = new SearchForMerchDto(null, null, null, true);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,null, null, null, true);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -994,7 +994,7 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         // Filter for Jazz artist, max price 2000L, CD category, not rewards only
-        SearchForMerchDto searchDto = new SearchForMerchDto("Jazz", 2000L, "CD", false);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,"Jazz", 2000L, "CD", false);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -1022,7 +1022,7 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         // Very restrictive filters that should match no products
-        SearchForMerchDto searchDto = new SearchForMerchDto("NonExistentArtist", 100L, "CLOTHING", false);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,"NonExistentArtist", 100L, "CLOTHING", false);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -1043,7 +1043,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_rewardsOnlyWithCategoryFilter_returnsCorrectRewards() throws Exception {
         setupFilterTestData();
 
-        SearchForMerchDto searchDto = new SearchForMerchDto(null, null, "POSTER", true);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,null, null, "POSTER", true);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -1069,7 +1069,7 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         // Search for partial artist name
-        SearchForMerchDto searchDto = new SearchForMerchDto("Band", null, null, false);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,"Band", null, null, false);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -1093,7 +1093,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_zeroMaxPrice_returnsEmptyResult() throws Exception {
         setupFilterTestData();
 
-        SearchForMerchDto searchDto = new SearchForMerchDto(null, 0L, null, false);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,null, 0L, null, false);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -1114,7 +1114,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_highMaxPrice_returnsAllProducts() throws Exception {
         setupFilterTestData();
 
-        SearchForMerchDto searchDto = new SearchForMerchDto(null, 999999L, null, false);
+        SearchForMerchDto searchDto = new SearchForMerchDto(null,null, 999999L, null, false);
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
                 .contentType(MediaType.APPLICATION_JSON)

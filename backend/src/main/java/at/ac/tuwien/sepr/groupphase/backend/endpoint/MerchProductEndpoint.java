@@ -98,6 +98,7 @@ public class MerchProductEndpoint {
     @PermitAll
     @GetMapping(path = "/search")
     public Stream<MerchInfoDto> searchMerchProducts(
+        @RequestParam(name = "productName", defaultValue = "", required = false) String productName,
         @RequestParam(name = "artistName", defaultValue = "", required = false) String artistName,
         @RequestParam(name = "maxPrice", defaultValue = "-1", required = false) Long maxPrice,
         @RequestParam(name = "category", defaultValue = "", required = false) String category,
@@ -111,6 +112,10 @@ public class MerchProductEndpoint {
             artistName = null;
         }
 
+        if (productName == "") {
+            productName = null;
+        }
+
         if (maxPrice == -1L) {
             maxPrice = null;
         }
@@ -118,7 +123,7 @@ public class MerchProductEndpoint {
         if (category == "") {
             category = null;
         }
-        SearchForMerchDto dto = new SearchForMerchDto(artistName, maxPrice, category, isReward);
+        SearchForMerchDto dto = new SearchForMerchDto(productName, artistName, maxPrice, category, isReward);
 
         try {
             return merchProductService.getMerchProductsByFilters(dto, userEmail);

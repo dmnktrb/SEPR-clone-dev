@@ -108,7 +108,7 @@ public class MerchRepositoryPersistenceUnitTest {
     public void findMerchProductByFilter_whenNoFilters_shouldReturnAllProducts() {
 
         List<MerchProduct> result = merchProductRepository.findMerchProductByFilter(
-            null, null, null, null, false
+            null, null, null, null, null, false
         );
 
 
@@ -124,7 +124,7 @@ public class MerchRepositoryPersistenceUnitTest {
     public void findMerchProductByFilter_whenFilterByArtistId_shouldReturnOnlyProductsFromThatArtistAndHigher() {
 
         List<MerchProduct> result = merchProductRepository.findMerchProductByFilter(
-            artist1.getArtistName(), null, null, null, false
+            null, artist1.getArtistName(), null, null, null, false
         );
 
 
@@ -138,7 +138,7 @@ public class MerchRepositoryPersistenceUnitTest {
     public void findMerchProductByFilter_whenFilterByMaxPrice_shouldReturnOnlyProductsUnderOrEqualToPrice() {
 
         List<MerchProduct> result = merchProductRepository.findMerchProductByFilter(
-            null, 2000L, null, null, false
+            null, null, 2000L, null, null, false
         );
 
 
@@ -154,7 +154,7 @@ public class MerchRepositoryPersistenceUnitTest {
     public void findMerchProductByFilter_whenFilterByCategory_shouldReturnOnlyProductsInThatCategory() {
 
         List<MerchProduct> result = merchProductRepository.findMerchProductByFilter(
-            null, null, MerchCategory.ACCESSOIRE, null, false
+            null, null, null, MerchCategory.ACCESSOIRE, null, false
         );
 
 
@@ -169,7 +169,7 @@ public class MerchRepositoryPersistenceUnitTest {
         Long userPoints = 300L;
 
         List<MerchProduct> result = merchProductRepository.findMerchProductByFilter(
-            null, null, null,  userPoints, true
+            null, null, null, null,  userPoints, true
         );
 
 
@@ -184,7 +184,7 @@ public class MerchRepositoryPersistenceUnitTest {
         int userPoints = 10;
 
         List<MerchProduct> result = merchProductRepository.findMerchProductByFilter(
-            null, null, null, Long.valueOf(userPoints), false
+            null, null, null, null, Long.valueOf(userPoints), false
         );
 
 
@@ -195,7 +195,7 @@ public class MerchRepositoryPersistenceUnitTest {
     public void findMerchProductByFilter_whenCombiningMultipleFilters_shouldApplyAllFilters() {
 
         List<MerchProduct> result = merchProductRepository.findMerchProductByFilter(
-            artist1.getArtistName(), 3000L, MerchCategory.ACCESSOIRE, null, false
+            null, artist1.getArtistName(), 3000L, MerchCategory.ACCESSOIRE, null, false
         );
 
 
@@ -207,7 +207,7 @@ public class MerchRepositoryPersistenceUnitTest {
     public void findMerchProductByFilter_whenCombiningAllFilters_shouldApplyAllFilters() {
 
         List<MerchProduct> result = merchProductRepository.findMerchProductByFilter(
-            artist1.getArtistName(), 1000L, MerchCategory.ACCESSOIRE, 5000L, true //user has 50 Euros worth of points (5000P = 500L = 50Euro
+            null, artist1.getArtistName(), 1000L, MerchCategory.ACCESSOIRE, 5000L, true //user has 50 Euros worth of points (5000P = 500L = 50Euro
         );
 
         assertEquals(1, result.size(), result.toString());
@@ -218,7 +218,7 @@ public class MerchRepositoryPersistenceUnitTest {
     public void findMerchProductByFilter_whenNoProductsMatchCriteria_shouldReturnEmptyList() {
 
         List<MerchProduct> result = merchProductRepository.findMerchProductByFilter(
-            artist1.getArtistName(), 100L, MerchCategory.VINYL, null, false
+            null, artist1.getArtistName(), 100L, MerchCategory.VINYL, null, false
         );
 
         assertEquals(0, result.size());
@@ -228,7 +228,7 @@ public class MerchRepositoryPersistenceUnitTest {
     public void findMerchProductByFilter_whenFilterByCategoryClothing_shouldReturnOnlyClothingItems() {
 
         List<MerchProduct> result = merchProductRepository.findMerchProductByFilter(
-            null, null, MerchCategory.CLOTHING, null, false
+            null, null, null, MerchCategory.CLOTHING, null, false
         );
 
         assertEquals(1, result.size());
@@ -239,7 +239,7 @@ public class MerchRepositoryPersistenceUnitTest {
     public void findMerchProductByFilter_whenFilterByCategoryMusic_shouldReturnOnlyMusicItems() {
 
         List<MerchProduct> result = merchProductRepository.findMerchProductByFilter(
-            null, null, MerchCategory.VINYL, null, false
+            null,null, null, MerchCategory.VINYL, null, false
         );
         assertEquals(1, result.size());
         assertTrue(result.stream().anyMatch(p -> p.getName().equals("Vinyl Record")));
@@ -249,7 +249,7 @@ public class MerchRepositoryPersistenceUnitTest {
     public void findMerchProductByFilter_whenFilterByCategoryPoster_shouldReturnOnlyPosterItems() {
 
         List<MerchProduct> result = merchProductRepository.findMerchProductByFilter(
-            null, null, MerchCategory.POSTER, null, false
+            null,null, null, MerchCategory.POSTER, null, false
         );
 
         assertEquals(1, result.size());
