@@ -31,7 +31,7 @@ export class MerchandiseComponent implements OnInit {
   searchDto = {
     productName: null,
     artistName: null,
-    category: null,
+    category: "",
     isReward: false,
     maxPrice: null  // this is the selected price filter key
   };

@@ -712,14 +712,12 @@ class MerchEndpointIntegrationTest {
 
     // ============ MERCH FILTER TESTS ============
 
-    // ============ MERCH FILTER TESTS ============
-
     @Test
     @WithMockUser(username = "user@email.com")
     void searchMerchProducts_noFilters_returnsAllProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
+        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
                 .param("productName", "")
                 .param("artistName", "")
                 .param("maxPrice", "-1")
@@ -732,8 +730,7 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        // Should return all products (original + test data)
-        assertEquals(products.size(), 6); // At least our test products plus original ones
+        assertEquals(6, products.size()); // All test products
     }
 
     @Test
@@ -741,7 +738,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_filterByArtistName_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
+        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
                 .param("artistName", "Rock")
                 .param("maxPrice", "-1")
                 .param("category", "")
@@ -753,7 +750,6 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        // Should only return products from "Rock Band" artist
         assertAll(
             () -> assertEquals(3, products.size()),
             () -> assertTrue(products.stream().allMatch(p -> "Rock Band".equals(p.artistName())))
@@ -765,7 +761,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_filterByArtistNameCaseInsensitive_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
+        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
                 .param("artistName", "jazz")
                 .param("maxPrice", "-1")
                 .param("category", "")
@@ -777,7 +773,6 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        // Should return products from "Jazz Master" artist (case insensitive)
         assertAll(
             () -> assertEquals(3, products.size()),
             () -> assertTrue(products.stream().allMatch(p -> "Jazz Master".equals(p.artistName())))
@@ -789,7 +784,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_filterByMaxPrice_returnsAffordableProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
+        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
                 .param("maxPrice", "2500")
                 .param("artistName", "")
                 .param("category", "")
@@ -801,7 +796,6 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        // Should only return products with price <= 2500L
         assertTrue(products.stream().allMatch(p -> p.price() <= 2500L));
     }
 
@@ -810,7 +804,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_filterByCategory_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
+        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
                 .param("category", "CLOTHING")
                 .param("artistName", "")
                 .param("maxPrice", "-1")
@@ -822,10 +816,11 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        // Should return clothing items (including original test product)
-        assertTrue(products.size() >= 2); // At least expensiveTShirt and expensiveRewardItem
-        assertTrue(products.stream().anyMatch(p -> "Expensive T-Shirt".equals(p.name())));
-        assertTrue(products.stream().anyMatch(p -> "Premium Reward Item".equals(p.name())));
+        assertAll(
+            () -> assertEquals(2, products.size()),
+            () -> assertTrue(products.stream().anyMatch(p -> "Expensive T-Shirt".equals(p.name()))),
+            () -> assertTrue(products.stream().anyMatch(p -> "Premium Reward Item".equals(p.name())))
+        );
     }
 
     @Test
@@ -833,7 +828,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_onlyAffordableRewards_withNotEnoughPoints_ReturnsNoRewards() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
+        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
                 .param("isReward", "true")
                 .param("artistName", "")
                 .param("maxPrice", "-1")
@@ -845,17 +840,11 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        // Should only return reward items that user can afford with their limited points
-        // User has 5000 points = 500L in money equivalent
-        assertAll(
-            () -> assertTrue(products.stream().allMatch(MerchInfoDto::isReward)),
-            () -> assertTrue(products.stream().allMatch(p -> p.price() <= 500L)),
-            () -> assertEquals(0, products.size()) // No reward items are that cheap in our test data
-        );
+        assertTrue(products.isEmpty());
     }
 
     @Test
-    void searchMerchProducts_onlyAffordableRewards_anonymousUser_returnsNothing() throws Exception {
+    void searchMerchProducts_onlyRewards_anonymousUser_returnsNothing() throws Exception {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
@@ -870,9 +859,30 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        // Anonymous users should see all reward items (no point limit applied)
+        assertTrue(products.isEmpty());
+    }
+
+    @Test
+    @WithMockUser(username = "rich-user@email.com")
+    void searchMerchProducts_onlyAffordableRewards_withEnoughPoints_ReturnsRewards() throws Exception {
+        setupFilterTestData();
+
+        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
+                .param("isReward", "true")
+                .param("artistName", "")
+                .param("maxPrice", "-1")
+                .param("category", ""))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String jsonResponse = mvcResult.getResponse().getContentAsString();
+        MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
+        List<MerchInfoDto> products = Arrays.asList(productsArray);
+
         assertAll(
-            () -> assertTrue(products.isEmpty())  // 0 because anonymous user doesnt have any loyalty points
+            () -> assertEquals(2, products.size()),
+            () -> assertTrue(products.stream().allMatch(MerchInfoDto::isReward)),
+            () -> assertTrue(products.stream().allMatch(p -> p.price() <= userWithManyPoints.getLoyaltyPoints() * 10L))
         );
     }
 
@@ -881,8 +891,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_combinedFilters_returnsCorrectProducts() throws Exception {
         setupFilterTestData();
 
-        // Filter for Jazz artist, max price 2000L, CD category, not rewards only
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
+        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
                 .param("artistName", "Jazz")
                 .param("maxPrice", "2000")
                 .param("category", "CD")
@@ -894,7 +903,6 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        // Should only return the "Regular Album" (Jazz artist, price 2000L, CD category)
         assertAll(
             () -> assertEquals(1, products.size()),
             () -> assertEquals("Regular Album", products.get(0).name()),
@@ -909,8 +917,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_restrictiveFilters_returnsEmptyResult() throws Exception {
         setupFilterTestData();
 
-        // Very restrictive filters that should match no products
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
+        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
                 .param("artistName", "NonExistentArtist")
                 .param("maxPrice", "100")
                 .param("category", "CLOTHING")
@@ -922,18 +929,15 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        // Should return empty list
         assertEquals(0, products.size());
     }
-    
 
     @Test
     @WithMockUser(username = "user@email.com")
     void searchMerchProducts_partialArtistNameMatch_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
-        // Search for partial artist name
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
+        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
                 .param("artistName", "Band")
                 .param("maxPrice", "-1")
                 .param("category", "")
@@ -945,7 +949,6 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        // Should return products from "Rock Band" artist
         assertAll(
             () -> assertEquals(3, products.size()),
             () -> assertTrue(products.stream().allMatch(p -> "Rock Band".equals(p.artistName())))
@@ -957,7 +960,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_zeroMaxPrice_returnsEmptyResult() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
+        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
                 .param("maxPrice", "0")
                 .param("artistName", "")
                 .param("category", "")
@@ -969,7 +972,6 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        // Should return empty list since no products are free
         assertEquals(0, products.size());
     }
 
@@ -978,7 +980,7 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_highMaxPrice_returnsAllProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
+        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
                 .param("maxPrice", "999999")
                 .param("artistName", "")
                 .param("category", "")
@@ -990,15 +992,12 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        // Should return all products since max price is very high
-        assertEquals(6, products.size()); // All our test products
+        assertEquals(6, products.size());
     }
 
     private void deleteAllData() {
-        // Clear the persistence context first
         entityManager.clear();
 
-        // First find and clear all relationships
         List<MerchProduct> allMerch = merchProductRepository.findAll();
         allMerch.forEach(merch -> {
             merch.setOrders(new ArrayList<>());
@@ -1006,14 +1005,12 @@ class MerchEndpointIntegrationTest {
         });
         entityManager.flush();
 
-        // Now delete in proper order
         orderRepository.deleteAll();
         merchProductRepository.deleteAll();
         applicationUserRepository.deleteAll();
         imageRepository.deleteAll();
         artistRepository.deleteAll();
 
-        // Flush changes
         orderRepository.flush();
         merchProductRepository.flush();
         applicationUserRepository.flush();

@@ -52,6 +52,7 @@
       <select
         [(ngModel)]="searchDto.category"
         (change)="onInputChange()"
+        placeholder="Select category"
         class="appearance-none w-40 h-12 pl-4 pr-10 border border-gray-700 bg-gray-900 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-button"
       >
         <option value="">All categories</option>
@@ -70,9 +71,9 @@
         type="checkbox"
         [(ngModel)]="searchDto.isReward"
         (change)="onInputChange()"
-        class="h-5 w-5 text-button border-gray-700 bg-gray-900 rounded focus:ring-button"
+        class="h-5 w-5 text-button border-white-700 bg-gray-900 rounded focus:ring-button"
       />
-      <label class="text-white">Reward only</label>
+      <label class="text-white">Affordable Rewards </label>
     </div>
   </div>
 
