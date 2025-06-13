@@ -36,10 +36,6 @@ public class MerchProductValidator {
             throw new ValidationException("Invalid merch search", validationErrors);
         }
 
-        if (dto.maxPrice() != null) {
-            validationErrors.add("Max price must not be negative");
-        }
-
         if (dto.category() != null) {
             try {
                 MerchCategory.valueOf(dto.category().toUpperCase());

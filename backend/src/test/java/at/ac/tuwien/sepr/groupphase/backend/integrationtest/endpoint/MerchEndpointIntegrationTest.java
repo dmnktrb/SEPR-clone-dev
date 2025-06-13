@@ -725,7 +725,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "-1")
                 .param("category", "")
                 .param("isReward", "false")
-                .contentType(MediaType.APPLICATION_JSON))  // Added content type
+                )  // Added content type
             .andExpect(status().isOk())
             .andReturn();
 
@@ -748,7 +748,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "-1")
                 .param("category", "")
                 .param("isReward", "false")
-                .contentType(MediaType.APPLICATION_JSON))
+               )
             .andExpect(status().isOk())
             .andReturn();
 
@@ -773,7 +773,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "-1")
                 .param("category", "")
                 .param("isReward", "false")
-                .contentType(MediaType.APPLICATION_JSON))
+               )
             .andExpect(status().isOk())
             .andReturn();
 
@@ -798,7 +798,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "2500")
                 .param("category", "")
                 .param("isReward", "false")
-                .contentType(MediaType.APPLICATION_JSON))
+                )
             .andExpect(status().isOk())
             .andReturn();
 
@@ -820,7 +820,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "-1")
                 .param("category", "CLOTHING")
                 .param("isReward", "false")
-                .contentType(MediaType.APPLICATION_JSON))
+                )
             .andExpect(status().isOk())
             .andReturn();
 
@@ -846,7 +846,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "-1")
                 .param("category", "")
                 .param("isReward", "true")
-                .contentType(MediaType.APPLICATION_JSON))
+                )
             .andExpect(status().isOk())
             .andReturn();
 
@@ -867,7 +867,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "-1")
                 .param("category", "")
                 .param("isReward", "true")
-                .contentType(MediaType.APPLICATION_JSON))
+                )
             .andExpect(status().isOk())
             .andReturn();
 
@@ -889,7 +889,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "-1")
                 .param("category", "")
                 .param("isReward", "true")
-                .contentType(MediaType.APPLICATION_JSON))
+                )
             .andExpect(status().isOk())
             .andReturn();
 
@@ -915,7 +915,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "2000")
                 .param("category", "CD")
                 .param("isReward", "false")
-                .contentType(MediaType.APPLICATION_JSON))
+                )
             .andExpect(status().isOk())
             .andReturn();
 
@@ -943,7 +943,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "100")
                 .param("category", "CLOTHING")
                 .param("isReward", "false")
-                .contentType(MediaType.APPLICATION_JSON))
+               )
             .andExpect(status().isOk())
             .andReturn();
 
@@ -965,7 +965,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "-1")
                 .param("category", "")
                 .param("isReward", "false")
-                .contentType(MediaType.APPLICATION_JSON))
+               )
             .andExpect(status().isOk())
             .andReturn();
 
@@ -990,7 +990,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "0")
                 .param("category", "")
                 .param("isReward", "false")
-                .contentType(MediaType.APPLICATION_JSON))
+                )
             .andExpect(status().isOk())
             .andReturn();
 
@@ -1012,7 +1012,7 @@ class MerchEndpointIntegrationTest {
                 .param("maxPrice", "999999")
                 .param("category", "")
                 .param("isReward", "false")
-                .contentType(MediaType.APPLICATION_JSON))
+                )
             .andExpect(status().isOk())
             .andReturn();
 
