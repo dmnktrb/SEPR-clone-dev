@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit } from "@angular/core";
+import { Component, OnInit, AfterViewInit, HostListener, ViewChild, ElementRef } from "@angular/core";
 import { AuthService } from "../../services/auth.service";
 import { Router } from "@angular/router";
 
@@ -43,6 +43,11 @@ export class HeaderComponent implements OnInit, AfterViewInit {
   getUserName(): string {
     return this.authService.getUserEmail();
   }
+
+  /**
+   * Boolean for dropdown for mobile
+   */
+  isMenuOpen = false;
 
   /**
    * Angular lifecycle hook called after the component’s view has been fully initialized.
@@ -147,11 +152,11 @@ export class HeaderComponent implements OnInit, AfterViewInit {
    * Cancels the scheduled close when hovering over modal.
    */
   cancelClose(): void {
-  if (this.closeTimeout) {
-    clearTimeout(this.closeTimeout);
-    this.closeTimeout = null;
+    if (this.closeTimeout) {
+      clearTimeout(this.closeTimeout);
+      this.closeTimeout = null;
+    }
   }
-}
 
   /**
    * Opens the side drawer by invoking the Flowbite Drawer instance’s show method.
@@ -192,4 +197,20 @@ export class HeaderComponent implements OnInit, AfterViewInit {
   isLoginPage(): boolean {
     return this.router.url === "/login";
   }
+
+  
+  /**
+   * Toggles Menu for dropdown
+   */
+  toggleMenu() {
+    this.isMenuOpen = !this.isMenuOpen;
+  }
+
+  /**
+   * Closes Menu for dropdown
+   */
+  closeMenu() {
+    this.isMenuOpen = false;
+  }
+  
 }

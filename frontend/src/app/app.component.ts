@@ -20,7 +20,7 @@ export class AppComponent implements OnInit {
   layoutType: "default" | "middle" = "default";
 
   /** Title of the application */
-  title = "SE PR Group Phase";
+  title = "Ticketline";
 
 
   /** Flag to control visibility of the confirmation modal */
