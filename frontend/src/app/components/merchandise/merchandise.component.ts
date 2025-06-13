@@ -58,6 +58,10 @@ export class MerchandiseComponent implements OnInit {
     this.searchSubject.next();
   }
 
+  isUserLoggedIn() {
+    return this.authService.isLoggedIn();
+  }
+
   private performSearch() {
     this.merchList = [];
 
@@ -69,9 +73,8 @@ export class MerchandiseComponent implements OnInit {
       isReward: this.searchDto.isReward,
       maxPrice: this.searchDto.maxPrice ? this.searchDto.maxPrice * 100 : null
     };
-    const userEmail = this.authService.getUserEmail();
 
-    this.merchService.getMerchBySearch(dtoToSend, userEmail).subscribe({
+    this.merchService.getMerchBySearch(dtoToSend).subscribe({
       next: (merchList) => {
         merchList.forEach(merch => {
           this.merchService.getImageBlob(merch.merchId).subscribe({

@@ -829,30 +829,6 @@ class MerchEndpointIntegrationTest {
     }
 
     @Test
-    @WithMockUser(username = "rich-user@email.com")
-    void searchMerchProducts_onlyAffordableRewards_withEnoughPoints_returnsAffordableRewards() throws Exception {
-        setupFilterTestData();
-
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
-                .param("isReward", "true")
-                .param("artistName", "")
-                .param("maxPrice", "-1")
-                .param("category", ""))
-            .andExpect(status().isOk())
-            .andReturn();
-
-        String jsonResponse = mvcResult.getResponse().getContentAsString();
-        MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
-        List<MerchInfoDto> products = Arrays.asList(productsArray);
-
-        assertAll(
-            () -> assertTrue(products.stream().allMatch(MerchInfoDto::isReward)),
-            () -> assertTrue(products.stream().allMatch(p -> p.price() <= 15000L)), //1500 Points -> 15000L Cents
-            () -> assertTrue(products.size() >= 2) // those where reward=true
-        );
-    }
-
-    @Test
     @WithMockUser(username = "poor-user@email.com")
     void searchMerchProducts_onlyAffordableRewards_withNotEnoughPoints_ReturnsNoRewards() throws Exception {
         setupFilterTestData();
@@ -949,31 +925,7 @@ class MerchEndpointIntegrationTest {
         // Should return empty list
         assertEquals(0, products.size());
     }
-
-    @Test
-    @WithMockUser(username = "rich-user@email.com")
-    void searchMerchProducts_rewardsOnlyWithCategoryFilter_returnsCorrectRewards() throws Exception {
-        setupFilterTestData();
-
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
-                .param("category", "POSTER")
-                .param("isReward", "true")
-                .param("artistName", "")
-                .param("maxPrice", "-1"))
-            .andExpect(status().isOk())
-            .andReturn();
-
-        String jsonResponse = mvcResult.getResponse().getContentAsString();
-        MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
-        List<MerchInfoDto> products = Arrays.asList(productsArray);
-
-        // Should only return reward items in POSTER category that user can afford
-        assertAll(
-            () -> assertTrue(products.stream().allMatch(MerchInfoDto::isReward)),
-            () -> assertEquals(1, products.size()),
-            () -> assertEquals("Affordable Reward Item", products.get(0).name())
-        );
-    }
+    
 
     @Test
     @WithMockUser(username = "user@email.com")

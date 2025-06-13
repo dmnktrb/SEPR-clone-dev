@@ -9,6 +9,7 @@ import {
   PurchaseMerchandiseMixedDto,
   PurchaseMerchandiseWithLoyaltyPointsDto,
 } from "../dtos/merchProduct";
+import { AuthService } from "./auth.service";
 
 @Injectable({
   providedIn: "root",
@@ -16,7 +17,7 @@ import {
 export class MerchProductService {
   private merchProductBaseUri: string = this.globals.backendUri + "/merch";
 
-  constructor(private httpClient: HttpClient, private globals: Globals) {}
+  constructor(private httpClient: HttpClient, private globals: Globals, private authService: AuthService) {}
 
   /** Gets full MerchProduct object */
   /**
@@ -146,19 +147,19 @@ export class MerchProductService {
     );
   }
 
-  getMerchBySearch(dto: SearchForMerchDto, userEmail: string) {
+  getMerchBySearch(dto: SearchForMerchDto) {
+    const urlForSearch = `${this.merchProductBaseUri}${this.authService.isLoggedIn() ? "/searchForUsers" : "/search"}`;
     const params: any = {};
   
     if (dto.productName) params.productName = dto.productName;
     if (dto.artistName) params.artistName = dto.artistName;
     if (dto.maxPrice !== null && dto.maxPrice !== undefined) params.maxPrice = dto.maxPrice.toString();
     if (dto.category) params.category = dto.category;
-    if (userEmail) params.userEmail = userEmail
     // boolean isReward is required in backend, so pass it always
     params.isReward = dto.isReward.toString();
   
     return this.httpClient.get<any[]>(
-      `${this.merchProductBaseUri}/search`,
+      urlForSearch,
       { params }
     );
   }

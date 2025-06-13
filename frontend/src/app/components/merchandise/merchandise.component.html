@@ -52,7 +52,6 @@
       <select
         [(ngModel)]="searchDto.category"
         (change)="onInputChange()"
-        placeholder="Select category"
         class="appearance-none w-40 h-12 pl-4 pr-10 border border-gray-700 bg-gray-900 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-button"
       >
         <option value="">All categories</option>
@@ -66,7 +65,7 @@
     </div>
 
     <!-- isReward Toggle -->
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2" *ngIf="isUserLoggedIn()">
       <input
         type="checkbox"
         [(ngModel)]="searchDto.isReward"
