@@ -36,12 +36,16 @@ public class MerchProductValidator {
             throw new ValidationException("Invalid merch search", validationErrors);
         }
 
-        if (dto.category() != null) {
+        if (dto.category() != null && !dto.category().isEmpty()) {
             try {
                 MerchCategory.valueOf(dto.category().toUpperCase());
             } catch (IllegalArgumentException e) {
                 validationErrors.add("Invalid category: " + dto.category());
             }
+        }
+
+        if(dto.maxPrice() != null && dto.maxPrice() < 0) {
+            validationErrors.add("Negative price not allowed: " + dto.category());
         }
 
         // `isReward` is @NotNull, so validation framework will catch nulls before this,
