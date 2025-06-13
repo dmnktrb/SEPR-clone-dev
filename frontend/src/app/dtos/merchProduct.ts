@@ -97,6 +97,7 @@ export interface PurchaseMerchandiseWithLoyaltyPointsDto {
 }
 
 export interface SearchForMerchDto {
+  productName: string,
   artistName: string;
   maxPrice: number;
   category: string;

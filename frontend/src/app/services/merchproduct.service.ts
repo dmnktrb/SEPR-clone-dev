@@ -146,12 +146,14 @@ export class MerchProductService {
     );
   }
 
-  getMerchBySearch(dto: SearchForMerchDto) {
+  getMerchBySearch(dto: SearchForMerchDto, userEmail: string) {
     const params: any = {};
   
+    if (dto.productName) params.productName = dto.productName;
     if (dto.artistName) params.artistName = dto.artistName;
     if (dto.maxPrice !== null && dto.maxPrice !== undefined) params.maxPrice = dto.maxPrice.toString();
     if (dto.category) params.category = dto.category;
+    if (userEmail) params.userEmail = userEmail
     // boolean isReward is required in backend, so pass it always
     params.isReward = dto.isReward.toString();
   

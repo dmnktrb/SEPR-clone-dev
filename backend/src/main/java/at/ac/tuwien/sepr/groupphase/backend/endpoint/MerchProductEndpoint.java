@@ -102,10 +102,9 @@ public class MerchProductEndpoint {
         @RequestParam(name = "artistName", defaultValue = "", required = false) String artistName,
         @RequestParam(name = "maxPrice", defaultValue = "-1", required = false) Long maxPrice,
         @RequestParam(name = "category", defaultValue = "", required = false) String category,
-        @RequestParam(name = "isReward", defaultValue = "false") boolean isReward
+        @RequestParam(name = "isReward", defaultValue = "false") boolean isReward,
+        @RequestParam(name = "userEmail", defaultValue = "") String userEmail
     ) throws ValidationException {
-
-        String userEmail = getCurrentUserEmailIfAvailable(); //email if user, null if not
         LOGGER.info("Searching merch with filters: artistName={}, maxPrice={}, category={}, isReward={}", artistName, maxPrice, category, isReward);
 
         if (artistName == "") {
@@ -123,6 +122,10 @@ public class MerchProductEndpoint {
         if (category == "") {
             category = null;
         }
+
+        if (userEmail == "UNDEFINED") {
+            userEmail = null;
+        }
         SearchForMerchDto dto = new SearchForMerchDto(productName, artistName, maxPrice, category, isReward);
 
         try {
@@ -135,10 +138,20 @@ public class MerchProductEndpoint {
     private String getCurrentUserEmailIfAvailable() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
+        if (authentication != null) {
+            LOGGER.info("Authentication class: {}", authentication.getClass().getName());
+            LOGGER.info("Authentication name: {}", authentication.getName());
+            LOGGER.info("Is authenticated: {}", authentication.isAuthenticated());
+            LOGGER.info("Is anonymous: {}", authentication instanceof AnonymousAuthenticationToken);
+            LOGGER.info("Principal class: {}", authentication.getPrincipal().getClass().getName());
+            LOGGER.info("Principal: {}", authentication.getPrincipal().toString());
+        } else {
+            LOGGER.info("Authentication is null");
+        }
+
         if (authentication != null
             && authentication.isAuthenticated()
             && !(authentication instanceof AnonymousAuthenticationToken)) {
-
             return authentication.getName(); // usually the email or username
         }
 

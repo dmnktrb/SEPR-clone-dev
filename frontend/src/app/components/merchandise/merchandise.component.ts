@@ -20,9 +20,16 @@ import { ModalService } from "../../services/modal.service";
 })
 export class MerchandiseComponent implements OnInit {
   merchList: MerchInfoDtoWithPicture[] = [];
-  categories = ['T-Shirts', 'Posters', 'Accessories']; // update with your actual categories
+  categories = [
+    'ACCESSOIRE',
+    'POSTER',
+    'CD',
+    'VINYL',
+    'CLOTHING'
+  ];
 
   searchDto = {
+    productName: null,
     artistName: null,
     category: null,
     isReward: false,
@@ -56,13 +63,15 @@ export class MerchandiseComponent implements OnInit {
 
     // Build DTO to send to backend including minPrice and maxPrice
     const dtoToSend = {
+      productName: this.searchDto.productName,
       artistName: this.searchDto.artistName,
       category: this.searchDto.category,
       isReward: this.searchDto.isReward,
       maxPrice: this.searchDto.maxPrice ? this.searchDto.maxPrice * 100 : null
     };
+    const userEmail = this.authService.getUserEmail();
 
-    this.merchService.getMerchBySearch(dtoToSend).subscribe({
+    this.merchService.getMerchBySearch(dtoToSend, userEmail).subscribe({
       next: (merchList) => {
         merchList.forEach(merch => {
           this.merchService.getImageBlob(merch.merchId).subscribe({
