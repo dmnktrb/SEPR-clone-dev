@@ -290,11 +290,13 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
 
   continueShopping() {
     this.closeModal();
+    sessionStorage.setItem("isMerch","true")
     this.router.navigate(['/merchandise']);
   }
 
   goToCart() {
     this.closeModal();
+    sessionStorage.setItem("isMerch","true")
     this.router.navigate(['/checkout']);
   }
 
