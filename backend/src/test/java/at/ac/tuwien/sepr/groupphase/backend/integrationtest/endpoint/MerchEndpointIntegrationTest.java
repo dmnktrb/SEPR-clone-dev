@@ -715,7 +715,7 @@ class MerchEndpointIntegrationTest {
     // ============ MERCH FILTER TESTS ============
 
     @Test
-    @WithMockUser(username = "user@email.com")
+    @WithMockUser(username = "rich-user@email.com")
     void searchMerchProducts_noFilters_returnsAllProducts() throws Exception {
         setupFilterTestData();
 
@@ -735,10 +735,10 @@ class MerchEndpointIntegrationTest {
 
         assertEquals(6, products.size());
     }
-    
+
 
     @Test
-    @WithMockUser(username = "user@email.com")
+    @WithMockUser(username = "rich-user@email.com")
     void searchMerchProducts_filterByArtistName_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
@@ -763,7 +763,7 @@ class MerchEndpointIntegrationTest {
     }
 
     @Test
-    @WithMockUser(username = "user@email.com")
+    @WithMockUser(username = "rich-user@email.com")
     void searchMerchProducts_filterByArtistNameCaseInsensitive_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
@@ -788,7 +788,7 @@ class MerchEndpointIntegrationTest {
     }
 
     @Test
-    @WithMockUser(username = "user@email.com")
+    @WithMockUser(username = "rich-user@email.com")
     void searchMerchProducts_filterByMaxPrice_returnsAffordableProducts() throws Exception {
         setupFilterTestData();
 
@@ -810,7 +810,7 @@ class MerchEndpointIntegrationTest {
     }
 
     @Test
-    @WithMockUser(username = "user@email.com")
+    @WithMockUser(username = "rich-user@email.com")
     void searchMerchProducts_filterByCategory_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
@@ -933,7 +933,7 @@ class MerchEndpointIntegrationTest {
     }
 
     @Test
-    @WithMockUser(username = "user@email.com")
+    @WithMockUser(username = "rich-user@email.com")
     void searchMerchProducts_restrictiveFilters_returnsEmptyResult() throws Exception {
         setupFilterTestData();
 
@@ -955,7 +955,7 @@ class MerchEndpointIntegrationTest {
     }
 
     @Test
-    @WithMockUser(username = "user@email.com")
+    @WithMockUser(username = "rich-user@email.com")
     void searchMerchProducts_partialArtistNameMatch_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
@@ -980,7 +980,7 @@ class MerchEndpointIntegrationTest {
     }
 
     @Test
-    @WithMockUser(username = "user@email.com")
+    @WithMockUser(username = "rich-user@email.com")
     void searchMerchProducts_zeroMaxPrice_returnsEmptyResult() throws Exception {
         setupFilterTestData();
 
@@ -1002,7 +1002,7 @@ class MerchEndpointIntegrationTest {
     }
 
     @Test
-    @WithMockUser(username = "user@email.com")
+    @WithMockUser(username = "rich-user@email.com")
     void searchMerchProducts_highMaxPrice_returnsAllProducts() throws Exception {
         setupFilterTestData();
 
