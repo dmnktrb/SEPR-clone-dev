@@ -712,6 +712,8 @@ class MerchEndpointIntegrationTest {
 
     // ============ MERCH FILTER TESTS ============
 
+    // ============ MERCH FILTER TESTS ============
+
     @Test
     @WithMockUser(username = "user@email.com")
     void searchMerchProducts_noFilters_returnsAllProducts() throws Exception {
@@ -722,7 +724,8 @@ class MerchEndpointIntegrationTest {
                 .param("artistName", "")
                 .param("maxPrice", "-1")
                 .param("category", "")
-                .param("isReward", "false"))
+                .param("isReward", "false")
+                .contentType(MediaType.APPLICATION_JSON))  // Added content type
             .andExpect(status().isOk())
             .andReturn();
 
@@ -730,8 +733,9 @@ class MerchEndpointIntegrationTest {
         MerchInfoDto[] productsArray = objectMapper.readValue(jsonResponse, MerchInfoDto[].class);
         List<MerchInfoDto> products = Arrays.asList(productsArray);
 
-        assertEquals(6, products.size()); // All test products
+        assertEquals(6, products.size());
     }
+    
 
     @Test
     @WithMockUser(username = "user@email.com")
@@ -739,10 +743,12 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
+                .param("productName", "")  // Added missing required param
                 .param("artistName", "Rock")
                 .param("maxPrice", "-1")
                 .param("category", "")
-                .param("isReward", "false"))
+                .param("isReward", "false")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -762,10 +768,12 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
+                .param("productName", "")  // Added missing required param
                 .param("artistName", "jazz")
                 .param("maxPrice", "-1")
                 .param("category", "")
-                .param("isReward", "false"))
+                .param("isReward", "false")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -785,10 +793,12 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("maxPrice", "2500")
+                .param("productName", "")  // Added missing required param
                 .param("artistName", "")
+                .param("maxPrice", "2500")
                 .param("category", "")
-                .param("isReward", "false"))
+                .param("isReward", "false")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -805,10 +815,12 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("category", "CLOTHING")
+                .param("productName", "")  // Added missing required param
                 .param("artistName", "")
                 .param("maxPrice", "-1")
-                .param("isReward", "false"))
+                .param("category", "CLOTHING")
+                .param("isReward", "false")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -829,10 +841,12 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("isReward", "true")
+                .param("productName", "")  // Added missing required param
                 .param("artistName", "")
                 .param("maxPrice", "-1")
-                .param("category", ""))
+                .param("category", "")
+                .param("isReward", "true")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -848,10 +862,12 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
-                .param("isReward", "true")
+                .param("productName", "")  // Added missing required param
                 .param("artistName", "")
                 .param("maxPrice", "-1")
-                .param("category", ""))
+                .param("category", "")
+                .param("isReward", "true")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -868,10 +884,12 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("isReward", "true")
+                .param("productName", "")  // Added missing required param
                 .param("artistName", "")
                 .param("maxPrice", "-1")
-                .param("category", ""))
+                .param("category", "")
+                .param("isReward", "true")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -892,10 +910,12 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
+                .param("productName", "")  // Added missing required param
                 .param("artistName", "Jazz")
                 .param("maxPrice", "2000")
                 .param("category", "CD")
-                .param("isReward", "false"))
+                .param("isReward", "false")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -918,10 +938,12 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
+                .param("productName", "")  // Added missing required param
                 .param("artistName", "NonExistentArtist")
                 .param("maxPrice", "100")
                 .param("category", "CLOTHING")
-                .param("isReward", "false"))
+                .param("isReward", "false")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -938,10 +960,12 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
+                .param("productName", "")  // Added missing required param
                 .param("artistName", "Band")
                 .param("maxPrice", "-1")
                 .param("category", "")
-                .param("isReward", "false"))
+                .param("isReward", "false")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -961,10 +985,12 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("maxPrice", "0")
+                .param("productName", "")  // Added missing required param
                 .param("artistName", "")
+                .param("maxPrice", "0")
                 .param("category", "")
-                .param("isReward", "false"))
+                .param("isReward", "false")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -981,10 +1007,12 @@ class MerchEndpointIntegrationTest {
         setupFilterTestData();
 
         MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("maxPrice", "999999")
+                .param("productName", "")  // Added missing required param
                 .param("artistName", "")
+                .param("maxPrice", "999999")
                 .param("category", "")
-                .param("isReward", "false"))
+                .param("isReward", "false")
+                .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andReturn();
 
