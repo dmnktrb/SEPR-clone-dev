@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
@@ -23,6 +24,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.parameters.P;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,6 +33,7 @@ import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class CustomUserDetailService implements ApplicationUserService {
@@ -178,6 +182,31 @@ public class CustomUserDetailService implements ApplicationUserService {
         } else {
             throw new NotFoundException(String.format("Could not find newsPage with id %s", newsPageId));
         }
+    }
+
+    @Override
+    public void banUser(Long id) throws NotFoundException, BannFailedException {
+        LOGGER.trace("BanUser({})", id);
+        ApplicationUser user = userRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find user with id: " + id));
+
+        if (SecurityContextHolder.getContext().getAuthentication().getName().equals(user.getEmail())) {
+            throw new BannFailedException("Admin cannot ban himself");
+        }
+
+        if (userRepository.existsByAdminTrueAndBannedFalseAndIdNot(id)) {
+            user.setBanned(true);
+            userRepository.save(user);
+        } else {
+            throw new BannFailedException("Ban failed, there would be no more admins left");
+        }
+    }
+
+    @Override
+    public void unBanUser(Long id) throws NotFoundException {
+        LOGGER.trace("UnbanUser({})", id);
+        ApplicationUser user = userRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find user with id: " + id));
+
+        resetFailedAttempts(user);
     }
 
     private void resetFailedAttempts(ApplicationUser user) {

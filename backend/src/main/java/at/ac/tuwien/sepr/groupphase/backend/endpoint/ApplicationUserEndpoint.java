@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReadNewsByUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
+import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
@@ -132,6 +133,61 @@ public class ApplicationUserEndpoint {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
     }
+
+    @Secured("ROLE_ADMIN")
+    @PutMapping(value = "/banUser/{id}")
+    @Operation(
+        summary = "Bans a user",
+        description = "Updates a user profile to set the user as banned. Only accessible to admins."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "User successfully banned", content = @Content()),
+        @ApiResponse(responseCode = "404", description = "User not found", content = @Content()),
+        @ApiResponse(responseCode = "409", description = "Ban failed due to conflict", content = @Content()),
+        @ApiResponse(responseCode = "400", description = "Invalid input data", content = @Content())
+    })
+    public ResponseEntity<Void> banUser(@PathVariable("id") Long id) {
+        try {
+            applicationUserService.banUser(id);
+            LOGGER.info("User with ID {} successfully banned.", id);
+            return ResponseEntity.ok().build();
+        } catch (NotFoundException e) {
+            LOGGER.warn("Attempted to ban non-existent user with ID {}. Error: {}", id, e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (BannFailedException e) {
+            LOGGER.error("Ban failed for user with ID {}. Error: {}", id, e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        } catch (Exception e) {
+            LOGGER.error("Unexpected error while banning user with ID {}. Error: {}", id, e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+    }
+
+    @Secured("ROLE_ADMIN")
+    @PutMapping(value = "/unbanUser/{id}")
+    @Operation(
+        summary = "Unbans a user",
+        description = "Removes a ban from a user. Only accessible to admins."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "User successfully unbanned", content = @Content()),
+        @ApiResponse(responseCode = "404", description = "User not found", content = @Content()),
+        @ApiResponse(responseCode = "400", description = "Unexpected error", content = @Content())
+    })
+    public ResponseEntity<Void> unBanUser(@PathVariable("id") Long id) {
+        try {
+            applicationUserService.unBanUser(id);
+            LOGGER.info("User with ID {} successfully unbanned.", id);
+            return ResponseEntity.ok().build();
+        } catch (NotFoundException e) {
+            LOGGER.warn("Attempted to unban non-existent user with ID {}. Error: {}", id, e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            LOGGER.error("Unexpected error while unbanning user with ID {}. Error: {}", id, e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+    }
+
 
 
 }

@@ -28,6 +28,12 @@ import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.ADMIN_ROLES
 import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.ADMIN_USER;
 import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.APPLICATIONUSER_BASE_URI;
 import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.USER_ROLES;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -68,6 +74,7 @@ public class ApplicationUserEndpointIntegrationTest {
             .withLastName("Ipsum")
             .withEmail(ADMIN_USER)
             .withPassword("123")
+            .withAdmin(true)
             .build();
 
         ApplicationUser applicationUser = ApplicationUser.Builder.anApplicationUser()
@@ -102,10 +109,10 @@ public class ApplicationUserEndpointIntegrationTest {
 
         ApplicationUser updatedUser = userRepository.findUserByEmail(EXAMPLE_MAIL);
 
-        Assertions.assertAll(
-            () -> Assertions.assertNotNull(updatedUser.getReadNews()),
-            () -> Assertions.assertEquals(1, updatedUser.getReadNews().size()),
-            () -> Assertions.assertEquals(news.getId(), updatedUser.getReadNews().get(0).getId())
+        assertAll(
+            () -> assertNotNull(updatedUser.getReadNews()),
+            () -> assertEquals(1, updatedUser.getReadNews().size()),
+            () -> assertEquals(news.getId(), updatedUser.getReadNews().get(0).getId())
         );
     }
 
@@ -127,9 +134,9 @@ public class ApplicationUserEndpointIntegrationTest {
 
         MockHttpServletResponse response = mvcResult.getResponse();
 
-        Assertions.assertAll(
-            () -> Assertions.assertEquals(404, response.getStatus()),
-            () -> Assertions.assertTrue(response.getContentAsString().contains("Could not find the user with the email address wrongEmail@email.com"))
+        assertAll(
+            () -> assertEquals(404, response.getStatus()),
+            () -> assertTrue(response.getContentAsString().contains("Could not find the user with the email address wrongEmail@email.com"))
         );
     }
 
@@ -143,9 +150,9 @@ public class ApplicationUserEndpointIntegrationTest {
 
         MockHttpServletResponse response = mvcResult.getResponse();
 
-        Assertions.assertAll(
-            () -> Assertions.assertEquals(404, response.getStatus()),
-            () -> Assertions.assertTrue(response.getContentAsString().contains("Could not find newsPage with id -100"))
+        assertAll(
+            () -> assertEquals(404, response.getStatus()),
+            () -> assertTrue(response.getContentAsString().contains("Could not find newsPage with id -100"))
         );
     }
 
@@ -159,10 +166,10 @@ public class ApplicationUserEndpointIntegrationTest {
 
         var userData = objectMapper.readValue(responseContent, at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto.class);
 
-        Assertions.assertAll(
-            () -> Assertions.assertEquals("Lorem", userData.firstName()),
-            () -> Assertions.assertEquals("Ipsum", userData.lastName()),
-            () -> Assertions.assertEquals(EXAMPLE_MAIL, userData.email())
+        assertAll(
+            () -> assertEquals("Lorem", userData.firstName()),
+            () -> assertEquals("Ipsum", userData.lastName()),
+            () -> assertEquals(EXAMPLE_MAIL, userData.email())
         );
     }
 
@@ -188,16 +195,128 @@ public class ApplicationUserEndpointIntegrationTest {
 
         ApplicationUser updatedUser = userRepository.findUserByEmail(EXAMPLE_MAIL);
 
-        Assertions.assertAll(
-            () -> Assertions.assertEquals("Maximilian", updatedUser.getFirstName()),
-            () -> Assertions.assertEquals("Mustermann", updatedUser.getLastName()),
-            () -> Assertions.assertEquals("Vienna", updatedUser.getCity()),
-            () -> Assertions.assertEquals("Hauptstrasse", updatedUser.getStreet()),
-            () -> Assertions.assertEquals("15", updatedUser.getHouseNr()),
-            () -> Assertions.assertEquals(1010, updatedUser.getZipCode()),
-            () -> Assertions.assertEquals("Austria", updatedUser.getCountry())
+        assertAll(
+            () -> assertEquals("Maximilian", updatedUser.getFirstName()),
+            () -> assertEquals("Mustermann", updatedUser.getLastName()),
+            () -> assertEquals("Vienna", updatedUser.getCity()),
+            () -> assertEquals("Hauptstrasse", updatedUser.getStreet()),
+            () -> assertEquals("15", updatedUser.getHouseNr()),
+            () -> assertEquals(1010, updatedUser.getZipCode()),
+            () -> assertEquals("Austria", updatedUser.getCountry())
         );
     }
 
+    @Test
+    public void givenAdminUser_whenBanNonExistentUser_thenReturns404() throws Exception {
+        // Arrange
+        Long nonExistentId = 999L;
+
+        // Act & Assert
+        mockMvc.perform(put(APPLICATIONUSER_BASE_URI + "/banUser/{id}", nonExistentId)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void givenAdminUser_whenBanSelf_thenReturns409() throws Exception {
+        // Arrange
+        // Get admin user ID
+        ApplicationUser adminUser = userRepository.findUserByEmail(ADMIN_USER);
+
+        // Act & Assert
+        mockMvc.perform(put(APPLICATIONUSER_BASE_URI + "/banUser/{id}", adminUser.getId())
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
+            .andExpect(status().isConflict());
+    }
+
+    @Test
+    public void givenAdminUser_whenBanLastAdmin_thenReturns409() throws Exception {
+        // Arrange
+        // Create another admin user
+        ApplicationUser anotherAdmin = ApplicationUser.Builder.anApplicationUser()
+            .withFirstName("Another")
+            .withLastName("Admin")
+            .withEmail("admin2@example.com")
+            .withPassword("123")
+            .withAdmin(true)
+            .build();
+        userRepository.save(anotherAdmin);
+
+        // Ban all other admins first
+        ApplicationUser mainAdmin = userRepository.findUserByEmail(ADMIN_USER);
+        mainAdmin.setBanned(true);
+        userRepository.save(mainAdmin);
+
+        // Act & Assert - Trying to ban the last remaining admin
+        mockMvc.perform(put(APPLICATIONUSER_BASE_URI + "/banUser/{id}", anotherAdmin.getId())
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(anotherAdmin.getEmail(), ADMIN_ROLES)))
+            .andExpect(status().isConflict());
+    }
+
+    @Test
+    public void givenAdminUser_whenBanRegularUser_thenUserGetsBanned() throws Exception {
+        // Arrange
+        // Create a fresh regular user to ban
+        ApplicationUser userToBan = ApplicationUser.Builder.anApplicationUser()
+            .withFirstName("Regular")
+            .withLastName("User")
+            .withEmail("regular@example.com")
+            .withPassword("123")
+            .withAdmin(false)
+            .withBanned(false)
+            .build();
+        userRepository.save(userToBan);
+
+        // Get admin user (should be created in setup)
+        ApplicationUser admin = userRepository.findUserByEmail(ADMIN_USER);
+        assertNotNull(admin, "Admin user should exist");
+        assertNotEquals(admin.getId(), userToBan.getId(), "Should not be banning self");
+
+        // Act
+        mockMvc.perform(put(APPLICATIONUSER_BASE_URI + "/banUser/{id}", userToBan.getId())
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
+            .andExpect(status().isOk());
+
+        // Assert
+        ApplicationUser bannedUser = userRepository.findById(userToBan.getId()).orElseThrow();
+        assertTrue(bannedUser.isBanned(), "User should be banned");
+    }
+
+    @Test
+    public void givenAdminUser_whenUnbanNonExistentUser_thenReturns404() throws Exception {
+        // Arrange
+        Long nonExistentId = 999L;
+
+        // Act & Assert
+        mockMvc.perform(put(APPLICATIONUSER_BASE_URI + "/unbanUser/{id}", nonExistentId)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void givenRegularUser_whenTryToBanUser_thenReturns403() throws Exception {
+        // Arrange
+        ApplicationUser regularUser = ApplicationUser.Builder.anApplicationUser()
+            .withFirstName("Regular")
+            .withLastName("User")
+            .withEmail("regular@example.com")
+            .withPassword("123")
+            .withAdmin(false)
+            .build();
+        userRepository.save(regularUser);
+
+        ApplicationUser userToBan = ApplicationUser.Builder.anApplicationUser()
+            .withFirstName("Target")
+            .withLastName("User")
+            .withEmail("target@example.com")
+            .withPassword("123")
+            .build();
+        userRepository.save(userToBan);
+
+        // Act & Assert
+        mockMvc.perform(put(APPLICATIONUSER_BASE_URI + "/banUser/{id}", userToBan.getId())
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(regularUser.getEmail(), USER_ROLES)))
+            .andExpect(status().isForbidden());
+    }
 
 }

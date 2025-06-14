@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
@@ -23,6 +24,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -296,5 +300,137 @@ public class UserServiceUnitTest {
         });
 
         assertTrue(exception.getMessage().contains("Could not find the user with the email address"));
+    }
+
+    @Test
+    public void banUser_withValidId_bansUserSuccessfully() throws NotFoundException, BannFailedException {
+        // Arrange
+        Long userId = 1L;
+        ApplicationUser adminUser = new ApplicationUser.Builder()
+            .withId(2L)
+            .withEmail("admin@example.com")
+            .withAdmin(true)
+            .build();
+
+        testUser.setId(userId);
+        testUser.setAdmin(false);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(testUser));
+        when(userRepository.existsByAdminTrueAndBannedFalseAndIdNot(userId)).thenReturn(true);
+        when(userRepository.save(any(ApplicationUser.class))).thenReturn(testUser);
+
+        // Mock security context to return admin user email
+        SecurityContext securityContext = mock(SecurityContext.class);
+        Authentication authentication = mock(Authentication.class);
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn("admin@example.com");
+        SecurityContextHolder.setContext(securityContext);
+
+        // Act
+        userService.banUser(userId);
+
+        // Assert
+        verify(userRepository).save(argThat(user ->
+            user.isBanned() && user.getId().equals(userId)
+        ));
+    }
+
+    @Test
+    public void banUser_whenBanningSelf_throwsBannFailedException() {
+        // Arrange
+        Long userId = 1L;
+        testUser.setId(userId);
+        testUser.setAdmin(true);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(testUser));
+
+        // Mock security context to return same user email
+        SecurityContext securityContext = mock(SecurityContext.class);
+        Authentication authentication = mock(Authentication.class);
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn(testUser.getEmail());
+        SecurityContextHolder.setContext(securityContext);
+
+        // Act & Assert
+        BannFailedException exception = assertThrows(BannFailedException.class, () -> {
+            userService.banUser(userId);
+        });
+
+        assertEquals("Admin cannot ban himself", exception.getMessage());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    public void banUser_whenNoAdminsLeft_throwsBannFailedException() {
+        // Arrange
+        Long userId = 1L;
+        testUser.setId(userId);
+        testUser.setAdmin(true);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(testUser));
+        when(userRepository.existsByAdminTrueAndBannedFalseAndIdNot(userId)).thenReturn(false);
+
+        // Mock security context to return different admin email
+        SecurityContext securityContext = mock(SecurityContext.class);
+        Authentication authentication = mock(Authentication.class);
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.getName()).thenReturn("admin@example.com");
+        SecurityContextHolder.setContext(securityContext);
+
+        // Act & Assert
+        BannFailedException exception = assertThrows(BannFailedException.class, () -> {
+            userService.banUser(userId);
+        });
+
+        assertEquals("Ban failed, there would be no more admins left", exception.getMessage());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    public void banUser_withNonexistentId_throwsNotFoundException() {
+        // Arrange
+        Long userId = 999L;
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> {
+            userService.banUser(userId);
+        });
+
+        assertTrue(exception.getMessage().contains("Could not find user with id: " + userId));
+    }
+
+    @Test
+    public void unBanUser_withValidId_unbansUserAndResetsAttempts() throws NotFoundException {
+        // Arrange
+        Long userId = 1L;
+        testUser.setId(userId);
+        testUser.setBanned(true);
+        testUser.setFailedLoginAttempts(5);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(testUser));
+        when(userRepository.save(any(ApplicationUser.class))).thenReturn(testUser);
+
+        // Act
+        userService.unBanUser(userId);
+
+        // Assert
+        verify(userRepository).save(argThat(user ->
+            !user.isBanned() && user.getFailedLoginAttempts() == 0
+        ));
+    }
+
+    @Test
+    public void unBanUser_withNonexistentId_throwsNotFoundException() {
+        // Arrange
+        Long userId = 999L;
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> {
+            userService.unBanUser(userId);
+        });
+
+        assertTrue(exception.getMessage().contains("Could not find user with id: " + userId));
     }
 }
