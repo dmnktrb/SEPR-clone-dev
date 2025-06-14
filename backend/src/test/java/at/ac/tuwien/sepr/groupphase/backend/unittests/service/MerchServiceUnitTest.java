@@ -674,6 +674,7 @@ class MerchServiceUnitTest {
 
 
         SearchForMerchDto dto = new SearchForMerchDto(
+            null,
             "Test Artist 1",  // artistName
             800L,             // maxPrice
             "CLOTHING",      // category
@@ -685,6 +686,7 @@ class MerchServiceUnitTest {
 
 
         when(merchProductRepository.findMerchProductByFilter(
+            null,
             "Test Artist 1",
             800L,
             MerchCategory.CLOTHING,
@@ -736,6 +738,7 @@ class MerchServiceUnitTest {
         SearchForMerchDto dto = new SearchForMerchDto(
             null,
             null,
+            null,
             "CLOTHING",
             false
         );
@@ -746,6 +749,7 @@ class MerchServiceUnitTest {
 
 
         when(merchProductRepository.findMerchProductByFilter(
+            null,
             null,
             null,
             MerchCategory.CLOTHING,
@@ -787,6 +791,7 @@ class MerchServiceUnitTest {
             null,
             null,
             null,
+            null,
             true
         );
 
@@ -795,6 +800,7 @@ class MerchServiceUnitTest {
 
 
         when(merchProductRepository.findMerchProductByFilter(
+            null,
             null,
             null,
             null,
@@ -836,6 +842,7 @@ class MerchServiceUnitTest {
             null,
             null,
             null,
+            null,
             true
         );
 
@@ -851,6 +858,7 @@ class MerchServiceUnitTest {
 
 
         when(merchProductRepository.findMerchProductByFilter(
+            null,
             null,
             null,
             null,

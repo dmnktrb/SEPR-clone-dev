@@ -2,13 +2,14 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Globals } from "../global/globals";
-import { MerchInfoDto } from "../dtos/merchProduct";
+import { MerchInfoDto, SearchForMerchDto } from "../dtos/merchProduct";
 import {
   MerchProductDetailDto,
   PurchaseMerchandiseDto,
   PurchaseMerchandiseMixedDto,
   PurchaseMerchandiseWithLoyaltyPointsDto,
 } from "../dtos/merchProduct";
+import { AuthService } from "./auth.service";
 
 @Injectable({
   providedIn: "root",
@@ -16,7 +17,7 @@ import {
 export class MerchProductService {
   private merchProductBaseUri: string = this.globals.backendUri + "/merch";
 
-  constructor(private httpClient: HttpClient, private globals: Globals) {}
+  constructor(private httpClient: HttpClient, private globals: Globals, private authService: AuthService) {}
 
   /** Gets full MerchProduct object */
   /**
@@ -145,4 +146,23 @@ export class MerchProductService {
       dto
     );
   }
+
+  getMerchBySearch(dto: SearchForMerchDto) {
+    const urlForSearch = `${this.merchProductBaseUri}${this.authService.isLoggedIn() ? "/searchForUsers" : "/searchForNonUsers"}`;
+  
+    const requestBody: any = {
+      productName: dto.productName || null,
+      artistName: dto.artistName || null,
+      maxPrice: dto.maxPrice !== null && dto.maxPrice !== undefined ? dto.maxPrice : null,
+      category: dto.category || null,
+      isReward: dto.isReward !== undefined ? dto.isReward : false // default to false if not provided
+  };
+
+  return this.httpClient.post<MerchInfoDto[]>(
+      urlForSearch,
+      requestBody
+  );
+  }
+
+
 }

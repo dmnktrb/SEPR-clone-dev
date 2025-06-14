@@ -45,6 +45,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -94,31 +95,23 @@ public class MerchProductEndpoint {
         return ResponseEntity.ok(myMerchandiseDtos);
     }
 
-    @PermitAll
-    @GetMapping(path = "/search")
-    public Stream<MerchInfoDto> searchMerchProducts(@RequestBody SearchForMerchDto dto) throws ValidationException {
-
-        String userEmail = getCurrentUserEmailIfAvailable(); //email if user, null if not
+    @Secured("ROLE_USER")
+    @PostMapping(path = "/searchForUsers")
+    public Stream<MerchInfoDto> searchMerchProductsForUsers(@RequestBody SearchForMerchDto dto) throws ValidationException {
         LOGGER.info("Searching merch with filters: filters={}", dto);
 
-        try {
-            return merchProductService.getMerchProductsByFilters(dto, userEmail);
-        } catch (ValidationException e) {
-            throw new RuntimeException(e);
-        }
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        return merchProductService.getMerchProductsByFilters(dto, userEmail);
     }
 
-    private String getCurrentUserEmailIfAvailable() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication != null
-            && authentication.isAuthenticated()
-            && !(authentication instanceof AnonymousAuthenticationToken)) {
+    @PermitAll
+    @PostMapping(path = "/searchForNonUsers")
+    public Stream<MerchInfoDto> searchMerchProducts(@RequestBody SearchForMerchDto dto) throws ValidationException {
+        LOGGER.info("Searching merch with filters: filters={}", dto);
 
-            return authentication.getName(); // usually the email or username
-        }
-
-        return null; // no user or anonymous
+        String userEmail = null;
+        return merchProductService.getMerchProductsByFilters(dto, userEmail);
     }
 
     @PermitAll

@@ -85,6 +85,7 @@ public class MerchProductServiceImpl implements MerchProductService {
         LOGGER.info("getMerchProductsByFilters{}", dto);
         merchProductValidator.validateForFilter(dto);
 
+
         Integer userPoints = 0; // thus, if anonymus user, he has 0 points and any comparison with "only affordable with loyalty points" will return nothing
         if (userEmail != null) {
             var user = applicationUserRepository.findUserByEmail(userEmail);
@@ -99,12 +100,15 @@ public class MerchProductServiceImpl implements MerchProductService {
         }
 
         List<MerchProduct> merchProducts = merchProductReposity.findMerchProductByFilter(
+            dto.productName(),
             dto.artistName(),
             dto.maxPrice(),
             category,
             Long.valueOf(userPoints) * 10,
             dto.isReward()
         );
+
+        LOGGER.info("Got {}", merchProducts);
 
         return merchProducts.stream()
             .map(merchProductMapper::entityToInfoDto);
