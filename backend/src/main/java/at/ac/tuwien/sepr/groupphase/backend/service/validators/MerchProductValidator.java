@@ -44,7 +44,7 @@ public class MerchProductValidator {
             }
         }
 
-        if(dto.maxPrice() != null && dto.maxPrice() < 0) {
+        if (dto.maxPrice() != null && dto.maxPrice() < 0) {
             validationErrors.add("Negative price not allowed: " + dto.category());
         }
 

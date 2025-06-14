@@ -96,34 +96,11 @@ public class MerchProductEndpoint {
     }
 
     @Secured("ROLE_USER")
-    @GetMapping(path = "/searchForUsers")
-    public Stream<MerchInfoDto> searchMerchProductsForUsers(
-        @RequestParam(name = "productName", defaultValue = "", required = false) String productName,
-        @RequestParam(name = "artistName", defaultValue = "", required = false) String artistName,
-        @RequestParam(name = "maxPrice", defaultValue = "-1", required = false) Long maxPrice,
-        @RequestParam(name = "category", defaultValue = "", required = false) String category,
-        @RequestParam(name = "isReward", defaultValue = "false") boolean isReward
-    ) throws ValidationException {
-        LOGGER.info("Searching merch with filters: artistName={}, maxPrice={}, category={}, isReward={}", artistName, maxPrice, category, isReward);
-
-        if (artistName == "") {
-            artistName = null;
-        }
-
-        if (productName == "") {
-            productName = null;
-        }
-
-        if (maxPrice == -1L) {
-            maxPrice = null;
-        }
-
-        if (category == "") {
-            category = null;
-        }
+    @PostMapping(path = "/searchForUsers")
+    public Stream<MerchInfoDto> searchMerchProductsForUsers(@RequestBody SearchForMerchDto dto) throws ValidationException {
+        LOGGER.info("Searching merch with filters: filters={}", dto);
 
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        SearchForMerchDto dto = new SearchForMerchDto(productName, artistName, maxPrice, category, isReward);
 
         try {
             return merchProductService.getMerchProductsByFilters(dto, userEmail);
@@ -134,34 +111,11 @@ public class MerchProductEndpoint {
 
 
     @PermitAll
-    @GetMapping(path = "/search")
-    public Stream<MerchInfoDto> searchMerchProducts(
-        @RequestParam(name = "productName", defaultValue = "", required = false) String productName,
-        @RequestParam(name = "artistName", defaultValue = "", required = false) String artistName,
-        @RequestParam(name = "maxPrice", defaultValue = "-1", required = false) Long maxPrice,
-        @RequestParam(name = "category", defaultValue = "", required = false) String category,
-        @RequestParam(name = "isReward", defaultValue = "false") boolean isReward
-    ) throws ValidationException {
-        LOGGER.info("Searching merch with filters: artistName={}, maxPrice={}, category={}, isReward={}", artistName, maxPrice, category, isReward);
-
-        if (artistName == "") {
-            artistName = null;
-        }
-
-        if (productName == "") {
-            productName = null;
-        }
-
-        if (maxPrice == -1L) {
-            maxPrice = null;
-        }
-
-        if (category == "") {
-            category = null;
-        }
+    @PostMapping(path = "/searchForNonUsers")
+    public Stream<MerchInfoDto> searchMerchProducts(@RequestBody SearchForMerchDto dto) throws ValidationException {
+        LOGGER.info("Searching merch with filters: filters={}", dto);
 
         String userEmail = null;
-        SearchForMerchDto dto = new SearchForMerchDto(productName, artistName, maxPrice, category, isReward);
 
         try {
             return merchProductService.getMerchProductsByFilters(dto, userEmail);

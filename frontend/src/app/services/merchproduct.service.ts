@@ -148,20 +148,20 @@ export class MerchProductService {
   }
 
   getMerchBySearch(dto: SearchForMerchDto) {
-    const urlForSearch = `${this.merchProductBaseUri}${this.authService.isLoggedIn() ? "/searchForUsers" : "/search"}`;
-    const params: any = {};
+    const urlForSearch = `${this.merchProductBaseUri}${this.authService.isLoggedIn() ? "/searchForUsers" : "/searchForNonUsers"}`;
   
-    if (dto.productName) params.productName = dto.productName;
-    if (dto.artistName) params.artistName = dto.artistName;
-    if (dto.maxPrice !== null && dto.maxPrice !== undefined) params.maxPrice = dto.maxPrice.toString();
-    if (dto.category) params.category = dto.category;
-    // boolean isReward is required in backend, so pass it always
-    params.isReward = dto.isReward.toString();
-  
-    return this.httpClient.get<any[]>(
+    const requestBody: any = {
+      productName: dto.productName || null,
+      artistName: dto.artistName || null,
+      maxPrice: dto.maxPrice !== null && dto.maxPrice !== undefined ? dto.maxPrice : null,
+      category: dto.category || null,
+      isReward: dto.isReward !== undefined ? dto.isReward : false // default to false if not provided
+  };
+
+  return this.httpClient.post<MerchInfoDto[]>(
       urlForSearch,
-      { params }
-    );
+      requestBody
+  );
   }
 
 

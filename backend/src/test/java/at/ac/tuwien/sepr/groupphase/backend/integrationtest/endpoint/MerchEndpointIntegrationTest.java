@@ -716,16 +716,14 @@ class MerchEndpointIntegrationTest {
 
     @Test
     @WithMockUser(username = "rich-user@email.com")
-    void searchMerchProducts_noFilters_returnsAllProducts() throws Exception {
+    void searchMerchProductsForUsers_noFilters_returnsAllProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("productName", "")
-                .param("artistName", "")
-                .param("maxPrice", "-1")
-                .param("category", "")
-                .param("isReward", "false")
-                )  // Added content type
+        SearchForMerchDto dto = new SearchForMerchDto(null, null, null, null, false);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -736,19 +734,16 @@ class MerchEndpointIntegrationTest {
         assertEquals(6, products.size());
     }
 
-
     @Test
     @WithMockUser(username = "rich-user@email.com")
-    void searchMerchProducts_filterByArtistName_returnsMatchingProducts() throws Exception {
+    void searchMerchProductsForUsers_filterByArtistName_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("productName", "")  // Added missing required param
-                .param("artistName", "Rock")
-                .param("maxPrice", "-1")
-                .param("category", "")
-                .param("isReward", "false")
-               )
+        SearchForMerchDto dto = new SearchForMerchDto(null, "Rock", null, null, false);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -764,16 +759,14 @@ class MerchEndpointIntegrationTest {
 
     @Test
     @WithMockUser(username = "rich-user@email.com")
-    void searchMerchProducts_filterByArtistNameCaseInsensitive_returnsMatchingProducts() throws Exception {
+    void searchMerchProductsForUsers_filterByArtistNameCaseInsensitive_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("productName", "")  // Added missing required param
-                .param("artistName", "jazz")
-                .param("maxPrice", "-1")
-                .param("category", "")
-                .param("isReward", "false")
-               )
+        SearchForMerchDto dto = new SearchForMerchDto(null, "jazz", null, null, false);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -789,16 +782,14 @@ class MerchEndpointIntegrationTest {
 
     @Test
     @WithMockUser(username = "rich-user@email.com")
-    void searchMerchProducts_filterByMaxPrice_returnsAffordableProducts() throws Exception {
+    void searchMerchProductsForUsers_filterByMaxPrice_returnsAffordableProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("productName", "")  // Added missing required param
-                .param("artistName", "")
-                .param("maxPrice", "2500")
-                .param("category", "")
-                .param("isReward", "false")
-                )
+        SearchForMerchDto dto = new SearchForMerchDto(null, null, 2500L, null, false);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -811,16 +802,14 @@ class MerchEndpointIntegrationTest {
 
     @Test
     @WithMockUser(username = "rich-user@email.com")
-    void searchMerchProducts_filterByCategory_returnsMatchingProducts() throws Exception {
+    void searchMerchProductsForUsers_filterByCategory_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("productName", "")  // Added missing required param
-                .param("artistName", "")
-                .param("maxPrice", "-1")
-                .param("category", "CLOTHING")
-                .param("isReward", "false")
-                )
+        SearchForMerchDto dto = new SearchForMerchDto(null, null, null, "CLOTHING", false);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -837,16 +826,14 @@ class MerchEndpointIntegrationTest {
 
     @Test
     @WithMockUser(username = "poor-user@email.com")
-    void searchMerchProducts_onlyAffordableRewards_withNotEnoughPoints_ReturnsNoRewards() throws Exception {
+    void searchMerchProductsForUsers_onlyAffordableRewards_withNotEnoughPoints_ReturnsNoRewards() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("productName", "")  // Added missing required param
-                .param("artistName", "")
-                .param("maxPrice", "-1")
-                .param("category", "")
-                .param("isReward", "true")
-                )
+        SearchForMerchDto dto = new SearchForMerchDto(null, null, null, null, true);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -861,13 +848,11 @@ class MerchEndpointIntegrationTest {
     void searchMerchProducts_onlyRewards_anonymousUser_returnsNothing() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/search")
-                .param("productName", "")  // Added missing required param
-                .param("artistName", "")
-                .param("maxPrice", "-1")
-                .param("category", "")
-                .param("isReward", "true")
-                )
+        SearchForMerchDto dto = new SearchForMerchDto(null, null, null, null, true);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForNonUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -880,16 +865,14 @@ class MerchEndpointIntegrationTest {
 
     @Test
     @WithMockUser(username = "rich-user@email.com")
-    void searchMerchProducts_onlyAffordableRewards_withEnoughPoints_ReturnsRewards() throws Exception {
+    void searchMerchProductsForUsers_onlyAffordableRewards_withEnoughPoints_ReturnsRewards() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("productName", "")  // Added missing required param
-                .param("artistName", "")
-                .param("maxPrice", "-1")
-                .param("category", "")
-                .param("isReward", "true")
-                )
+        SearchForMerchDto dto = new SearchForMerchDto(null, null, null, null, true);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -906,16 +889,14 @@ class MerchEndpointIntegrationTest {
 
     @Test
     @WithMockUser(username = "user@email.com")
-    void searchMerchProducts_combinedFilters_returnsCorrectProducts() throws Exception {
+    void searchMerchProductsForUsers_combinedFilters_returnsCorrectProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("productName", "")  // Added missing required param
-                .param("artistName", "Jazz")
-                .param("maxPrice", "2000")
-                .param("category", "CD")
-                .param("isReward", "false")
-                )
+        SearchForMerchDto dto = new SearchForMerchDto(null, "Jazz", 2000L, "CD", false);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -934,16 +915,14 @@ class MerchEndpointIntegrationTest {
 
     @Test
     @WithMockUser(username = "rich-user@email.com")
-    void searchMerchProducts_restrictiveFilters_returnsEmptyResult() throws Exception {
+    void searchMerchProductsForUsers_restrictiveFilters_returnsEmptyResult() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("productName", "")  // Added missing required param
-                .param("artistName", "NonExistentArtist")
-                .param("maxPrice", "100")
-                .param("category", "CLOTHING")
-                .param("isReward", "false")
-               )
+        SearchForMerchDto dto = new SearchForMerchDto(null, "NonExistentArtist", 100L, "CLOTHING", false);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -956,16 +935,14 @@ class MerchEndpointIntegrationTest {
 
     @Test
     @WithMockUser(username = "rich-user@email.com")
-    void searchMerchProducts_partialArtistNameMatch_returnsMatchingProducts() throws Exception {
+    void searchMerchProductsForUsers_partialArtistNameMatch_returnsMatchingProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("productName", "")  // Added missing required param
-                .param("artistName", "Band")
-                .param("maxPrice", "-1")
-                .param("category", "")
-                .param("isReward", "false")
-               )
+        SearchForMerchDto dto = new SearchForMerchDto(null, "Band", null, null, false);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -981,16 +958,14 @@ class MerchEndpointIntegrationTest {
 
     @Test
     @WithMockUser(username = "rich-user@email.com")
-    void searchMerchProducts_zeroMaxPrice_returnsEmptyResult() throws Exception {
+    void searchMerchProductsForUsers_zeroMaxPrice_returnsEmptyResult() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("productName", "")  // Added missing required param
-                .param("artistName", "")
-                .param("maxPrice", "0")
-                .param("category", "")
-                .param("isReward", "false")
-                )
+        SearchForMerchDto dto = new SearchForMerchDto(null, null, 0L, null, false);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -1003,16 +978,14 @@ class MerchEndpointIntegrationTest {
 
     @Test
     @WithMockUser(username = "rich-user@email.com")
-    void searchMerchProducts_highMaxPrice_returnsAllProducts() throws Exception {
+    void searchMerchProductsForUsers_highMaxPrice_returnsAllProducts() throws Exception {
         setupFilterTestData();
 
-        MvcResult mvcResult = mockMvc.perform(get(MERCH_BASE_URI + "/searchForUsers")
-                .param("productName", "")  // Added missing required param
-                .param("artistName", "")
-                .param("maxPrice", "999999")
-                .param("category", "")
-                .param("isReward", "false")
-                )
+        SearchForMerchDto dto = new SearchForMerchDto(null, null, 999999L, null, false);
+
+        MvcResult mvcResult = mockMvc.perform(post(MERCH_BASE_URI + "/searchForUsers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
             .andExpect(status().isOk())
             .andReturn();
 
