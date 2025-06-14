@@ -15,4 +15,6 @@ public interface ApplicationUserRepository extends JpaRepository<ApplicationUser
 
     boolean existsByEmailIgnoreCase(String email);
 
+    boolean existsByAdminTrueAndBannedFalseAndIdNot(Long id);
+
 }

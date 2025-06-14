@@ -4,6 +4,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -72,4 +74,21 @@ public interface ApplicationUserService extends UserDetailsService {
      * @param email the email of the user who read the newsPage
      */
     void markNewsPageAsRead(long newsPageId, String email);
+
+    /**
+     * Banns a user.
+     *
+     * @param id the user that should be banned
+     * @throws NotFoundException if the user with id id does not exist
+     */
+    void banUser(Long id) throws NotFoundException;
+
+    /**
+     * Unbans a user.
+     *
+     * @param id the user that should be unbaned
+     * @throws NotFoundException if the user with id id does not exist
+     * @throws BannFailedException  if the user could not get baned
+     */
+    void unBanUser(Long id) throws NotFoundException, BannFailedException;
 }
