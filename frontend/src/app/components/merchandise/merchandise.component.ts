@@ -10,6 +10,7 @@ import { mapToMerchInfoDtoWithPicture, MerchInfoDtoWithPicture } from "../../dto
 import { AuthService } from "../../services/auth.service";
 import { ApplicationuserService } from "../../services/applicationuser.service";
 import { ModalService } from "../../services/modal.service";
+import { errorFormatterService } from "src/app/services/errorFormatterService";
 
 @Component({
   selector: "app-merchandise",
@@ -20,23 +21,18 @@ import { ModalService } from "../../services/modal.service";
 })
 export class MerchandiseComponent implements OnInit {
   merchList: MerchInfoDtoWithPicture[] = [];
-  categories = [
-    'ACCESSOIRE',
-    'POSTER',
-    'CD',
-    'VINYL',
-    'CLOTHING'
-  ];
+  categories = ['ACCESSOIRE', 'POSTER', 'CD', 'VINYL', 'CLOTHING'];
 
   searchDto = {
     productName: null,
     artistName: null,
     category: "",
     isReward: false,
-    maxPrice: null  // this is the selected price filter key
+    maxPrice: null,
   };
 
   private searchSubject = new Subject<void>();
+  private readonly placeholderUrl = '/assets/no-image.svg';
 
   constructor(
     private merchService: MerchProductService,
@@ -45,6 +41,7 @@ export class MerchandiseComponent implements OnInit {
     private router: Router,
     private toastr: ToastrService,
     private modalService: ModalService,
+    private errorFormatter: errorFormatterService
   ) {}
 
   ngOnInit() {
@@ -65,33 +62,39 @@ export class MerchandiseComponent implements OnInit {
   private performSearch() {
     this.merchList = [];
 
-    // Build DTO to send to backend including minPrice and maxPrice
     const dtoToSend = {
       productName: this.searchDto.productName,
       artistName: this.searchDto.artistName,
       category: this.searchDto.category,
       isReward: this.searchDto.isReward,
-      maxPrice: this.searchDto.maxPrice ? this.searchDto.maxPrice * 100 : null
+      maxPrice: this.searchDto.maxPrice ? this.searchDto.maxPrice * 100 : null,
     };
 
     this.merchService.getMerchBySearch(dtoToSend).subscribe({
       next: (merchList) => {
         merchList.forEach(merch => {
-          this.merchService.getImageBlob(merch.merchId).subscribe({
-            next: (merchImage) => {
-              const objectUrl = merchImage?.size
-                ? URL.createObjectURL(merchImage)
-                : 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg';
-              this.merchList.push(mapToMerchInfoDtoWithPicture(merch, objectUrl));
-            },
-            error: () => {
-              this.merchList.push(mapToMerchInfoDtoWithPicture(merch, 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'));
-            }
-          });
+          this.loadMerchImage(merch);
         });
       },
       error: (err) => {
-        this.toastr.error(err.message);
+        this.toastr.error(this.errorFormatter.format(err), "Error", {
+          enableHtml: true
+        });
+      }
+    });
+  }
+
+  private loadMerchImage(merch: any) {
+    this.merchService.getImageBlob(merch.merchId).subscribe({
+      next: (merchImage) => {
+        const objectUrl = merchImage?.size > 0
+          ? URL.createObjectURL(merchImage)
+          : this.placeholderUrl;
+
+        this.merchList.push(mapToMerchInfoDtoWithPicture(merch, objectUrl));
+      },
+      error: () => {
+        this.merchList.push(mapToMerchInfoDtoWithPicture(merch, this.placeholderUrl));
       }
     });
   }

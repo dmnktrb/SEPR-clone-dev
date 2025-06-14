@@ -45,7 +45,7 @@ public class MerchProductValidator {
         }
 
         if (dto.maxPrice() != null && dto.maxPrice() < 0) {
-            validationErrors.add("Negative price not allowed: " + dto.category());
+            validationErrors.add("Negative price not allowed");
         }
 
         // `isReward` is @NotNull, so validation framework will catch nulls before this,

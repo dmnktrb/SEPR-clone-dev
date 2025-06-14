@@ -25,9 +25,9 @@ describe("AppComponent", () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have as title 'sepr-group-phase'`, () => {
+  it(`should have as title 'ticketline'`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.debugElement.componentInstance;
-    expect(app.title).toEqual("SE PR Group Phase");
+    expect(app.title).toEqual("Ticketline");
   });
 });

@@ -181,7 +181,7 @@
         <!-- Added Item -->
         <div *ngIf="addedMerchItem" class="bg-[var(--color-layer-3)] px-4 py-3 rounded-lg text-white flex items-center mb-4">
             <img
-                    [src]="addedMerchItem.imageUrl"
+                    [src]="addedMerchItem.imageUrl || '/assets/no-image.svg'"
                     alt="{{ addedMerchItem.name }}"
                     class="w-16 h-16 object-cover rounded mr-3"
             >

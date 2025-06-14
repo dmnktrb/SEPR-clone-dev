@@ -101,12 +101,7 @@ public class MerchProductEndpoint {
         LOGGER.info("Searching merch with filters: filters={}", dto);
 
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-
-        try {
-            return merchProductService.getMerchProductsByFilters(dto, userEmail);
-        } catch (ValidationException e) {
-            throw new RuntimeException(e);
-        }
+        return merchProductService.getMerchProductsByFilters(dto, userEmail);
     }
 
 
@@ -116,12 +111,7 @@ public class MerchProductEndpoint {
         LOGGER.info("Searching merch with filters: filters={}", dto);
 
         String userEmail = null;
-
-        try {
-            return merchProductService.getMerchProductsByFilters(dto, userEmail);
-        } catch (ValidationException e) {
-            throw new RuntimeException(e);
-        }
+        return merchProductService.getMerchProductsByFilters(dto, userEmail);
     }
 
     @PermitAll
