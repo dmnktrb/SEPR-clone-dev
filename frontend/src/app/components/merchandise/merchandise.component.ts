@@ -75,12 +75,12 @@ export class MerchandiseComponent implements OnInit {
               const objectUrl = URL.createObjectURL(merchImage);
               this.merchList.push(mapToMerchInfoDtoWithPicture(merch, objectUrl));
             } else {
-              this.merchList.push(mapToMerchInfoDtoWithPicture(merch, 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'));
+              this.merchList.push(mapToMerchInfoDtoWithPicture(merch, '/assets/no-image.svg'));
             }
             console.log(this.merchList)
           },
           error: () => {
-            this.merchList.push(mapToMerchInfoDtoWithPicture(merch, 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg'));
+            this.merchList.push(mapToMerchInfoDtoWithPicture(merch, '/assets/no-image.svg'));
           }
         });
       });

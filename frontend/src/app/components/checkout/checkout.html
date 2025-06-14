@@ -870,7 +870,7 @@
                   >
 
                       <img
-                              [src]="merch.imageUrl"
+                              [src]="merch.imageUrl || '/assets/no-image.svg'"
                               alt="{{ merch.name }}"
                               class="w-16 h-16 object-cover rounded"
                       />
@@ -945,9 +945,10 @@
       <div>
         <div
           class="text-sm text-white flex justify-center items-center gap-2 bg-orange-500 hover:bg-orange-600 w-max p-2 mb-2 rounded-lg"
+          title="After that time you will get kicked out of the checkout process"
         >
-          <span class="material-symbols-outlined">timelapse</span>
-          {{ countdownMinutes }}:{{ countdownDisplaySeconds }}
+          <span class="material-symbols-outlined cursor-pointer" >timelapse</span>
+          Remaining: {{ countdownMinutes }}:{{ countdownDisplaySeconds }}
         </div>
 
         <h2 class="text-lg font-semibold text-white mb-2" *ngIf="!isMerch">Ticket Summary</h2>
