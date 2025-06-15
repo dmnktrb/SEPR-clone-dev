@@ -7,17 +7,21 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ResetPassword;
+import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ResetPasswordRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.CustomUserDetails;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
 import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.RegistrationValidator;
 import jakarta.mail.MessagingException;
+import org.apache.juli.logging.Log;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,8 +36,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.Objects;
+import java.util.UUID;
 
 @Service
 public class CustomUserDetailService implements ApplicationUserService {
@@ -46,6 +55,7 @@ public class CustomUserDetailService implements ApplicationUserService {
     private final JwtTokenizer jwtTokenizer;
     private final NewsPageRepository newsPageRepository;
     private final EmailService emailService;
+    private final ResetPasswordRepository resetPasswordRepository;
 
     @Autowired
     public CustomUserDetailService(
@@ -55,7 +65,7 @@ public class CustomUserDetailService implements ApplicationUserService {
         PasswordEncoder passwordEncoder,
         JwtTokenizer jwtTokenizer,
         NewsPageRepository newsPageRepository,
-        EmailService emailService) {
+        EmailService emailService, ResetPasswordRepository resetPasswordRepository) {
         this.userRepository = userRepository;
         this.userMapper = applicationUserMapper;
         this.registrationValidator = registrationValidator;
@@ -63,6 +73,7 @@ public class CustomUserDetailService implements ApplicationUserService {
         this.jwtTokenizer = jwtTokenizer;
         this.newsPageRepository = newsPageRepository;
         this.emailService = emailService;
+        this.resetPasswordRepository = resetPasswordRepository;
     }
 
     @Override
@@ -207,6 +218,43 @@ public class CustomUserDetailService implements ApplicationUserService {
         ApplicationUser user = userRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find user with id: " + id));
 
         resetFailedAttempts(user);
+    }
+
+    @Override
+    public void sendForgotEmail(String email, String location) throws MessagingException {
+        LOGGER.info("sendForgotEmail({}, {})", email, location);
+        if (this.resetPasswordRepository.containsResetPasswordForEmail(email) == null) {
+            ResetPassword resetPassword = new ResetPassword();
+            resetPassword.setUser(this.userRepository.getApplicationUserByEmail(email));
+            resetPassword.setUuid(UUID.randomUUID());
+            resetPassword.setValidUntil(Date.from(Instant.now().plus(1, ChronoUnit.HOURS)));
+            this.resetPasswordRepository.save(resetPassword);
+            this.emailService.sendForgotEmailAsHtml(resetPassword, location);
+        } else {
+            throw new MessagingException("Email was already sent, please check your inbox!");
+        }
+    }
+
+    @Override
+    public boolean resetPassword(String password, String uuid) {
+        LOGGER.info("ResetPassword with uuid, {})", uuid);
+        ResetPassword resetPassword = this.resetPasswordRepository.getResetPasswordByUuid(UUID.fromString(uuid));
+        if (resetPassword != null) {
+            if (resetPassword.getValidUntil().before(Date.from(Instant.now()))) {
+                LOGGER.warn("Reset token expired");
+                this.resetPasswordRepository.delete(resetPassword);
+                return false;
+            } else {
+                this.userRepository.changePasswordToNewPassword(passwordEncoder.encode(password), resetPassword.getUser().getId());
+                LOGGER.info("Reset password successful");
+                this.resetPasswordRepository.delete(resetPassword);
+                LOGGER.info("Deleted Password Reset Instance");
+                return true;
+            }
+
+        } else {
+            throw new NotFoundException(String.format("Could not find reset password with uuid %s", uuid));
+        }
     }
 
     private void resetFailedAttempts(ApplicationUser user) {

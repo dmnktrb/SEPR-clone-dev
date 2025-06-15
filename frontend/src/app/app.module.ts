@@ -19,6 +19,7 @@ import { ConfirmationModalComponent } from "./components/confirmation-modal/conf
 
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { ToastrModule } from "ngx-toastr";
+import {ForgotPassword} from "./components/forgot-password/forgot-password.component";
 
 /**
  * Root module for the Angular application.
@@ -31,6 +32,7 @@ import { ToastrModule } from "ngx-toastr";
     FooterComponent,
     HomeComponent,
     LoginComponent,
+    ForgotPassword
   ],
 
   bootstrap: [AppComponent],

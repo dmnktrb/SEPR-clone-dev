@@ -1,5 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ResetPassword;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
@@ -1007,6 +1011,74 @@ public class EmailServiceImpl implements EmailService {
             throw new MessagingException("Failed to send purchase confirmation email", e);
         }
     }
+
+    @Override
+    public void sendForgotEmailAsHtml(ResetPassword resetPassword, String location) throws MessagingException {
+        if (location.contains("://")) {
+            int hashSlash = location.indexOf("#/");
+            if (hashSlash != -1) {
+                location = location.substring(0, hashSlash);
+            } else {
+                int protoEnd = location.indexOf("://") + 3;
+                String host = location.substring(protoEnd).split("/")[0];
+                location = location.substring(0, protoEnd) + host;
+            }
+        }
+
+
+        String resetLink = String.format("%s/#/reset-password/%s", location, resetPassword.getUuid());
+
+        String htmlTemplate = """
+      <!DOCTYPE html>
+      <html lang="en">
+      <head><meta charset="UTF-8"/> <title>Password Reset</title>
+        <style>
+          body { margin:0; padding:0; background:#f4f4f4; font-family:Arial,sans-serif; color:#333; }
+          .container { max-width:600px; margin:20px auto; background:#fff; padding:20px; border-radius:6px; }
+          h1 { font-size:24px; margin-bottom:10px; }
+          p { font-size:16px; line-height:1.5; }
+          .button { display:inline-block; margin:20px 0; padding:12px 20px;
+                    background:#007bff; color:#fff; text-decoration:none; border-radius:4px; font-weight:bold; }
+          .footer { font-size:12px; color:#777; margin-top:30px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <h1>Password Reset Requested</h1>
+          <p>Hello <strong>%s %s</strong>,</p>
+          <p>You requested a password reset. Click the button below to reset your password. This link expires on <strong>%s</strong>.</p>
+          <p style="text-align:center;">
+            <a href="%s" class="button">Reset your password</a>
+          </p>
+          <p>If the button doesn’t work, copy and paste this URL into your browser:</p>
+          <p><a href="%s">%s</a></p>
+          <p class="footer">If you didn’t request this, ignore this email or contact support.</p>
+        </div>
+      </body>
+      </html>
+            """;
+
+        String html = String.format(
+            htmlTemplate,
+            resetPassword.getUser().getFirstName(),
+            resetPassword.getUser().getLastName(),
+            new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(resetPassword.getValidUntil()),
+            resetLink,
+            resetLink,
+            resetLink
+        );
+
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED, "UTF-8");
+        helper.setFrom("ticketline.officialcontact@gmail.com");
+        helper.setTo(resetPassword.getUser().getEmail());
+        helper.setSubject("Reset Forgotten Password");
+        helper.setText(html, true);
+
+        mailSender.send(message);
+    }
+
+
 
     /**
      * Helper method to escape HTML characters to prevent XSS.

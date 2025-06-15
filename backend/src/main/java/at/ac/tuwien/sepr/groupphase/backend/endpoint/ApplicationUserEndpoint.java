@@ -14,6 +14,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.annotation.security.PermitAll;
+import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,6 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.invoke.MethodHandles;
+import java.util.Map;
 
 @RestController
 @RequestMapping(value = "/api/v1/user")
@@ -188,6 +191,41 @@ public class ApplicationUserEndpoint {
         }
     }
 
+    @PermitAll
+    @Operation(
+        summary = "Sends a password reset email",
+        description = "Sends a password reset link to the given email address. Accessible to any user."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Reset email successfully sent", content = @Content()),
+        @ApiResponse(responseCode = "404", description = "No user found with the given email", content = @Content()),
+        @ApiResponse(responseCode = "400", description = "Unexpected error", content = @Content())
+    })
+    @PutMapping("/send/Forgot/{email}")
+    public ResponseEntity<Void> sendForgotEmail(
+        @PathVariable("email") String email,
+        @RequestBody Map<String, String> body) {
+        String location = body.get("location");
+        LOGGER.info("Sending Forgot Email to {} {}", email, location);
+        try {
+            this.applicationUserService.sendForgotEmail(email, location);
+            return ResponseEntity.ok().build();
+        } catch (MessagingException e) {
+            return ResponseEntity.status(404).build();
+        }
+    }
+
+    @PermitAll
+    @PutMapping(path = "/reset/{password}/{uuid}")
+    public boolean resetPassword(@PathVariable("password") String password, @PathVariable("uuid") String uuid) {
+        LOGGER.info("Attempting to reset password for user with uuid {}.", uuid);
+        try {
+            return this.applicationUserService.resetPassword(password, uuid);
+        } catch (NotFoundException e) {
+            LOGGER.info("Token for this reset does not exist anymore.");
+            return false;
+        }
+    }
 
 
 }

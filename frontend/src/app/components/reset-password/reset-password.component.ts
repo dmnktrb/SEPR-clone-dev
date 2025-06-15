@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {FormsModule, NgForm} from '@angular/forms';
-import {Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import { CommonModule } from '@angular/common';
 import {AuthService} from '../../services/auth.service';
 import {AuthRequest} from '../../dtos/auth-request';
@@ -8,6 +8,7 @@ import { HttpClient } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
 import { errorFormatterService } from 'src/app/services/errorFormatterService';
 import { Globals } from 'src/app/global/globals';
+import {ApplicationuserService} from "../../services/applicationuser.service";
 
 @Component({
   selector: "app-reset-password",
@@ -19,6 +20,10 @@ import { Globals } from 'src/app/global/globals';
 export class ResetPassword implements OnInit {
 
 
+  /**
+   * Uuid to identify the user in the backend
+   */
+  uuid: string;
 
   /**
    * Information about the user registering.
@@ -56,6 +61,8 @@ export class ResetPassword implements OnInit {
     private authService: AuthService,
     private router: Router,
     private notification: ToastrService,
+    private applicationUserService: ApplicationuserService,
+    private route: ActivatedRoute
   ) {
   }
 
@@ -67,10 +74,28 @@ export class ResetPassword implements OnInit {
     if (this.authService.isLoggedIn()) {
       this.router.navigate(["/"]);
     }
+    this.route.paramMap.subscribe(params => {
+      this.uuid = params.get('uuid') ?? '';
+    });
   }
 
   public onSubmit(form: NgForm): void {
-
+    if (this.user.password == this.user.confirmPassword) {
+      this.applicationUserService.resetPassword(this.user.password, this.uuid).subscribe({
+        next: (response) => {
+          if (response) {
+            this.notification.success("Password Reset successfully! Please login now!")
+            this.router.navigate(["/login"]);
+          } else {
+            this.notification.error("Your token expired! Please start the process again. Keep in mind, you have exactly one hour before the link becomes invalid!")
+          }
+        },
+        error: (error) => {
+          this.notification.error(error)
+        }
+        }
+      );
+    }
   }
 
   /**

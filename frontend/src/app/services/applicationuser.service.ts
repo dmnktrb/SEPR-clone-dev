@@ -7,6 +7,7 @@ import { NewsPage } from "../dtos/newsPage";
 import { RegisterUserDto } from '../dtos/applicationUser';
 import { AuthRequest } from '../dtos/auth-request';
 import { jwtDecode } from 'jwt-decode';
+import {elements} from "chart.js";
 
 @Injectable({
   providedIn: 'root'
@@ -108,5 +109,18 @@ export class ApplicationuserService {
   markNewsAsRead(newsPageId: number, email: string): Observable<void> {
     return this.httpClient.put<void>(`${this.userBaseUri}/readNews/${email}/${newsPageId}`, {});
   }
-}
 
+  /**
+   * Sends a mail to the email adress given to reset the password.
+   *
+   * @param email the address the mail is sent to.
+   */
+  sendForgotEmail(email: String, location: String): Observable<void> {
+    return this.httpClient
+      .put<void>(`${this.userBaseUri}/send/Forgot/${email}`, { location });
+  }
+
+  resetPassword(password: String, uuid: String): Observable<boolean>{
+    return this.httpClient.put<boolean>(`${this.userBaseUri}/reset/${password}/${uuid}`, {});
+  }
+}

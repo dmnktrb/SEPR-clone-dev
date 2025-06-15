@@ -32,7 +32,7 @@ const routes: Routes = [
   { path: "", component: HomeComponent },
   { path: "login", component: LoginComponent },
   { path: "forgot-password", component: ForgotPassword },
-  { path: "reset-password", component: ResetPassword },
+  { path: "reset-password/:uuid", component: ResetPassword },
   { path: "register", component: RegisterComponent },
   { path: "newspage/create", component: NewsPageFormComponent },
   { path: "newspages/:id", component: DetailedNewsComponent },
