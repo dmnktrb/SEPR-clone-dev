@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReadNewsByUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserManagmentDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
@@ -37,6 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.invoke.MethodHandles;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -225,6 +227,13 @@ public class ApplicationUserEndpoint {
             LOGGER.info("Token for this reset does not exist anymore.");
             return false;
         }
+    }
+
+    @Secured("ROLE_ADMIN")
+    @GetMapping(path = "/allUsers/WithoutCurrent/{email}")
+    public List<UserManagmentDataDto> getAllUsersWithoutCurrent(@PathVariable("email") String email) {
+        LOGGER.info("Attempting to get all users without current email. {}", email);
+        return this.applicationUserService.getAllWithoutCurrent(email);
     }
 
 

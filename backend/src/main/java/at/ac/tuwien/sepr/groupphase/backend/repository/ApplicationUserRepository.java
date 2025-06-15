@@ -9,6 +9,7 @@ import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 
@@ -29,4 +30,7 @@ public interface ApplicationUserRepository extends JpaRepository<ApplicationUser
     @Modifying
     @Query("UPDATE ApplicationUser u SET u.password = :password WHERE u.id = :id")
     void changePasswordToNewPassword(@Param("password") String password, @Param("id") Long id);
+
+    @Query("SELECT u FROM ApplicationUser u WHERE u.email != :email")
+    List<ApplicationUser> getAllUsersWithoutCurrentBasedOnCurrentEmail(@Param("email") String email);
 }

@@ -1,9 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserManagmentDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
@@ -256,6 +257,16 @@ public class CustomUserDetailService implements ApplicationUserService {
             throw new NotFoundException(String.format("Could not find reset password with uuid %s", uuid));
         }
     }
+
+    @Override
+    public List<UserManagmentDataDto> getAllWithoutCurrent(String email) {
+        LOGGER.info("Getting all Users without current user based on email {}", email);
+        return userRepository
+            .getAllUsersWithoutCurrentBasedOnCurrentEmail(email).stream()
+            .map(userMapper::applicationUserToUserManagmentDataDto)
+            .toList();
+    }
+
 
     private void resetFailedAttempts(ApplicationUser user) {
         user.setFailedLoginAttempts(0);
