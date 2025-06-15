@@ -27,6 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Base64;
@@ -1025,51 +1026,62 @@ public class EmailServiceImpl implements EmailService {
             }
         }
 
-
-        String resetLink = String.format("%s/#/reset-password/%s", location, resetPassword.getUuid());
+        String resetLink   = String.format("%s/#/reset-password/%s", location, resetPassword.getUuid());
+        String supportLink = String.format("%s/#/support", location);
 
         String htmlTemplate = """
-      <!DOCTYPE html>
-      <html lang="en">
-      <head><meta charset="UTF-8"/> <title>Password Reset</title>
-        <style>
-          body { margin:0; padding:0; background:#f4f4f4; font-family:Arial,sans-serif; color:#333; }
-          .container { max-width:600px; margin:20px auto; background:#fff; padding:20px; border-radius:6px; }
-          h1 { font-size:24px; margin-bottom:10px; }
-          p { font-size:16px; line-height:1.5; }
-          .button { display:inline-block; margin:20px 0; padding:12px 20px;
-                    background:#007bff; color:#fff; text-decoration:none; border-radius:4px; font-weight:bold; }
-          .footer { font-size:12px; color:#777; margin-top:30px; }
-        </style>
-      </head>
-      <body>
-        <div class="container">
-          <h1>Password Reset Requested</h1>
-          <p>Hello <strong>%s %s</strong>,</p>
-          <p>You requested a password reset. Click the button below to reset your password. This link expires on <strong>%s</strong>.</p>
-          <p style="text-align:center;">
-            <a href="%s" class="button">Reset your password</a>
-          </p>
-          <p>If the button doesn’t work, copy and paste this URL into your browser:</p>
-          <p><a href="%s">%s</a></p>
-          <p class="footer">If you didn’t request this, ignore this email or contact support.</p>
-        </div>
-      </body>
-      </html>
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8"/>
+          <title>Password Reset</title>
+          <style>
+            body { margin:0; padding:0; background:#f4f4f4; font-family:Arial,sans-serif; color:#333; }
+            .container { max-width:600px; margin:20px auto; background:#fff; padding:20px; border-radius:6px; }
+            h1 { font-size:24px; margin-bottom:10px; }
+            p { font-size:16px; line-height:1.5; }
+            .button { display:inline-block; margin:20px 0; padding:12px 20px;
+                      background:#007bff; color:#fff; text-decoration:none; border-radius:4px; font-weight:bold; }
+            .footer { font-size:12px; color:#777; margin-top:30px; }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <h1>Password Reset Requested</h1>
+            <p>Hello <strong>%s %s</strong>,</p>                                        <!-- 1,2: first + last name -->
+            <p>You requested a password reset. This link expires on <strong>%s</strong>.</p> <!-- 3: expiration -->
+            <p style="text-align:center;">
+              <a href="%s" class="button">Reset your password</a>                      <!-- 4: resetLink -->
+            </p>
+            <p>If the button doesn’t work, copy & paste this URL into your browser:</p>
+            <p><a href="%s">%s</a></p>                                                  <!-- 5,6: resetLink href + text -->
+            <p>If you didn’t request this, or need further assistance, contact support:</p>
+            <p style="text-align:center;">
+              <a href="%s" class="button">Contact Support</a>                         <!-- 7: supportLink -->
+            </p>
+          </div>
+        </body>
+        </html>
             """;
 
         String html = String.format(
             htmlTemplate,
             resetPassword.getUser().getFirstName(),
             resetPassword.getUser().getLastName(),
-            new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(resetPassword.getValidUntil()),
+            new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm")
+                .format(resetPassword.getValidUntil()),
             resetLink,
             resetLink,
-            resetLink
+            resetLink,
+            supportLink
         );
 
         MimeMessage message = mailSender.createMimeMessage();
-        MimeMessageHelper helper = new MimeMessageHelper(message, MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED, "UTF-8");
+        MimeMessageHelper helper = new MimeMessageHelper(
+            message,
+            MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED,
+            StandardCharsets.UTF_8.name()
+        );
         helper.setFrom("ticketline.officialcontact@gmail.com");
         helper.setTo(resetPassword.getUser().getEmail());
         helper.setSubject("Reset Forgotten Password");
@@ -1077,6 +1089,7 @@ public class EmailServiceImpl implements EmailService {
 
         mailSender.send(message);
     }
+
 
 
 

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Globals } from '../global/globals';
-import { ApplicationUser, ReadNewsByUser } from "../dtos/applicationUser";
+import {ApplicationUser, ReadNewsByUser, User} from "../dtos/applicationUser";
 import { NewsPage } from "../dtos/newsPage";
 import { RegisterUserDto } from '../dtos/applicationUser';
 import { AuthRequest } from '../dtos/auth-request';
@@ -120,7 +120,22 @@ export class ApplicationuserService {
       .put<void>(`${this.userBaseUri}/send/Forgot/${email}`, { location });
   }
 
+  /**
+   * Resets the password of a user.
+   *
+   * @param password the new password.
+   * @param uuid the token of the reset.
+   */
   resetPassword(password: String, uuid: String): Observable<boolean>{
     return this.httpClient.put<boolean>(`${this.userBaseUri}/reset/${password}/${uuid}`, {});
+  }
+
+  /**
+   * Returns a List of all current users without the user currently active.
+   *
+   * @param email the mail of the user currently active.
+   */
+  getAllUsersWithoutCurrentUser(email: String): Observable<User[]>{
+    return this.httpClient.get<User[]>(`${this.userBaseUri}/allUsers/WithoutCurrent/${email}`);
   }
 }
