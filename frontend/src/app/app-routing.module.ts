@@ -23,6 +23,7 @@ import { MerchandiseDetailedComponent } from "./components/merchandise/merchandi
 import { ForgotPassword } from "./components/forgot-password/forgot-password.component";
 import { ResetPassword } from "./components/reset-password/reset-password.component";
 import { UserManagementComponent } from "./components/user-management/user-management.component";
+import {SupportComponent} from "./components/support/support.component";
 
 /**
  * Application routes defining navigation paths and their corresponding components.
@@ -31,6 +32,7 @@ import { UserManagementComponent } from "./components/user-management/user-manag
 const routes: Routes = [
   { path: "", component: HomeComponent },
   { path: "login", component: LoginComponent },
+  { path: "support", component: SupportComponent },
   { path: "forgot-password", component: ForgotPassword },
   { path: "reset-password/:uuid", component: ResetPassword },
   { path: "register", component: RegisterComponent },
