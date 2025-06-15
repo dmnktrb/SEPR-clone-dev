@@ -1,5 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
+import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ResetPassword;
 import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
@@ -68,5 +71,14 @@ public interface EmailService {
      * @throws MessagingException if email sending fails
      */
     void sendPurchaseEmailForMerchandiseAsHtml(String to, String subject, String name, List<MerchProduct> merch) throws MessagingException;
+
+    /**
+     * Sends a mail with a link to reset the password.
+     *
+     * @param resetPassword information needed to reset the password.
+     * @param location the location where the user clicked on the button in the frontend.
+     * @throws MessagingException if email sending fails.
+     */
+    void sendForgotEmailAsHtml(ResetPassword resetPassword, String location) throws MessagingException;
 
 }

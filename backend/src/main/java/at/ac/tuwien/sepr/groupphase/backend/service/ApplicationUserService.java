@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import jakarta.mail.MessagingException;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -91,4 +92,21 @@ public interface ApplicationUserService extends UserDetailsService {
      * @throws BannFailedException  if the user could not get baned
      */
     void unBanUser(Long id) throws NotFoundException, BannFailedException;
+
+    /**
+     * Sends an email with a reset link to the user.
+     *
+     * @param email the address where the user want the mail to be sent to.
+     * @param location the url of the user asking to reset the password.
+     */
+    void sendForgotEmail(String email, String location) throws MessagingException;
+
+    /**
+     * Resets the password of the user to the given password.
+     *
+     * @param password the new password.
+     * @param uuid the uuid of the instance of password reset.
+     * @return true if uuid is valid, false otherwise.
+     */
+    boolean resetPassword(String password, String uuid);
 }

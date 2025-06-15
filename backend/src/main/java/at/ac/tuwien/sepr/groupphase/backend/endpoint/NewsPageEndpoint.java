@@ -139,7 +139,7 @@ public class NewsPageEndpoint {
             .body(image.getData());
     }
 
-    @Secured("ROLE_USER")
+    @PermitAll
     @GetMapping(path = "events/{id}")
     @Operation(
         summary = "Get events linked to a NewsPage",
