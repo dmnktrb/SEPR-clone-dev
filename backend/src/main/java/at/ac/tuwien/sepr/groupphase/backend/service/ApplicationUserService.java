@@ -120,4 +120,12 @@ public interface ApplicationUserService extends UserDetailsService {
      * @return a list of all other users.
      */
     List<UserManagmentDataDto> getAllWithoutCurrent(String email);
+
+    /**
+     * Gets the loyalty points of a user
+     *
+     * @param email the email of the user
+     * @return the loyalty points a user has
+     */
+    int getLoyaltyPoints(String email);
 }

@@ -132,9 +132,17 @@
       <button
         class="hidden md:block w-full bg-button text-black rounded text-white py-3 font-semibold hover:bg-button-hover transition"
         (click)="onAddToCart()"
+        *ngIf="isLoggedIn()"
       >
         Add to Cart
       </button>
+        <button
+                class="hidden md:block w-full bg-button text-black rounded text-white py-3 font-semibold hover:bg-button-hover transition"
+                (click)="router.navigate(['/login'])"
+                *ngIf="!isLoggedIn()"
+        >
+            Login to buy merch
+        </button>
     </section>
   </div>
 </main>
@@ -154,7 +162,7 @@
     </button>
   </div>
   <div>
-    <span>Total</span> <span> €200</span>
+    <span>Total</span> <span> € {{ (this.calculatePrice()/100).toFixed(2) }}</span>
   </div>
 </div>
 
@@ -163,11 +171,18 @@
   <button
     class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400"
     (click)="onAddToCart()"
+    *ngIf="isLoggedIn()"
   >
     <div *ngIf="!isSubmitting">Add to cart</div>
     <div *ngIf="isSubmitting" class="spinner"></div>
     <div *ngIf="isSubmitting">Sending Request...</div>
   </button>
+    <button
+            class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400"
+            (click)="router.navigate(['/login'])"
+            *ngIf="!isLoggedIn()"
+    > Login to buy merch
+    </button>
 </div>
 
 

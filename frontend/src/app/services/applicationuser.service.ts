@@ -48,8 +48,8 @@ export class ApplicationuserService {
    * Gets the loyalty points of a user
    * @param id of the user
    */
-  getLoyaltyPoints(id: number): Observable<number> {
-    return this.httpClient.get<number>(`${this.userBaseUri}/${id}/loyaltyPoints`);
+  getLoyaltyPoints(): Observable<number> {
+    return this.httpClient.get<number>(`${this.userBaseUri}/loyaltyPoints`);
   }
 
   /**
