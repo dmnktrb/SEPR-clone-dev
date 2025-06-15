@@ -395,7 +395,6 @@ public class MerchProductServiceImpl implements MerchProductService {
             LOGGER.info("Found merch order IDs: " + orderIds);
 
             for (Long orderId : orderIds) {
-                // Lade alle zugehörigen Produkte
                 List<MerchProduct> merchProducts = this.merchProductReposity.findMerchProductsByOrderId(orderId);
 
                 LOGGER.info("Products for order " + orderId + ": " + merchProducts);

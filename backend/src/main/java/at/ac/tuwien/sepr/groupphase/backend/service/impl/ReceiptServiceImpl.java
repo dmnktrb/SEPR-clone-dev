@@ -72,10 +72,8 @@ public class ReceiptServiceImpl implements ReceiptService {
         );
     }
 
-
     @Transactional
     public InvoiceMerchDto fetchCreateInvoiceMerchByOrderId(Long orderId) {
-
         Receipt receipt = new Receipt();
         ApplicationUser user = this.receiptRepository.findUserByOrderId(orderId);
         receipt.setUser(user);
@@ -84,12 +82,15 @@ public class ReceiptServiceImpl implements ReceiptService {
         receipt.setOrderType(OrderType.MERCH);
         receipt.setReceiptDate(LocalDateTime.now());
         this.receiptRepository.save(receipt);
+        this.receiptRepository.flush();
+
 
         List<MerchProduct> ordersE = this.receiptRepository.findMerchProductsByOrderId(orderId);
         List<MerchInfoDto> orders = ordersE.stream()
             .map(merchMapper::entityToInfoDto)
-            .collect(Collectors.toList());
-        InvoiceProjection invoice = this.receiptRepository.findInvoiceByOrderId(orderId);
+            .toList();
+        System.out.println(orderId);
+        InvoiceProjection invoice = this.receiptRepository.findInvoiceMerchByOrderId(orderId);
 
         return new InvoiceMerchDto(
             invoice.getInvoiceId(),

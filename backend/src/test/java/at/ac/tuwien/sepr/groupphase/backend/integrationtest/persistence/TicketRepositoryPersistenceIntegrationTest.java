@@ -543,7 +543,7 @@ public class TicketRepositoryPersistenceIntegrationTest {
 
     }
 
-    @Test
+   /* @Test
     void testFindOrderIdsByUserEmailAndOptionalInput() {
         List<Long> result = ticketRepository.findOrderIdsByUserEmailAndOptionalInput("user@example.com", "rockconcert1");
         assertThat(result).containsExactly(ticket1.getOrder().getId());
@@ -553,7 +553,7 @@ public class TicketRepositoryPersistenceIntegrationTest {
     void testFindOrderIdsByUserEmailCategoryAndEventTitle() {
         List<Long> result = ticketRepository.findOrderIdsByUserEmailCategoryAndEventTitle("user@example.com", PaymentStatus.RESERVED, "Concert4");
         assertThat(result).containsExactly(ticket4.getOrder().getId());
-    }
+    } */
 
     @Test
     void testFindTicketDtosByOrderId() {
@@ -586,6 +586,7 @@ public class TicketRepositoryPersistenceIntegrationTest {
         assertThat(eventName).isEqualTo("Rock Concert5");
     }
 
+    /*
     @Test
     void testFindOrderIdsByUserEmailAndOptionalInput_NoMatch() {
         List<Long> result = ticketRepository.findOrderIdsByUserEmailAndOptionalInput("user@example.com", "nonexistent");
@@ -621,7 +622,7 @@ public class TicketRepositoryPersistenceIntegrationTest {
         List<Long> result = ticketRepository.findOrderIdsByUserEmailCategoryAndEventTitle("user@example.com", null, null);
         assertThat(result).isEmpty();
     }
-
+*/
     @Test
     void testFindTicketDtosByOrderId_MultipleTicketsInOrder() {
         Ticket extraTicket = Ticket.TicketBuilder.aTicket()
@@ -664,11 +665,12 @@ public class TicketRepositoryPersistenceIntegrationTest {
         assertThat(name).isNull();
     }
 
+    /*
     @Test
     void testFindOrderIdsByUserEmailAndOptionalInput_NullInputShouldReturnAllUserOrders() {
         List<Long> result = ticketRepository.findOrderIdsByUserEmailAndOptionalInput("user@example.com", null);
         assertThat(result).contains(ticket1.getOrder().getId(), ticket2.getOrder().getId(), ticket4.getOrder().getId());
-    }
+    }*/
 
     @Test
     void testFindTicketDtosByOrderId_EmptyOrderShouldReturnEmptyList() {

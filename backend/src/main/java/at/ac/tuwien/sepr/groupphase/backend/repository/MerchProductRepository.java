@@ -38,7 +38,7 @@ public interface MerchProductRepository extends JpaRepository<MerchProduct, Long
             WHERE u.email = :email
               AND o.orderType = 'MERCH'
               AND (:input IS NULL OR LOWER(REPLACE(mp.name, ' ', '')) LIKE LOWER(CONCAT('%', REPLACE(:input, ' ', ''), '%')))
-            ORDER BY o.orderDate
+            ORDER BY o.orderDate DESC
         """)
     List<Order> findMerchOrderIdsAndDatesByUserEmailAndOptionalInput(
         @Param("email") String email,
