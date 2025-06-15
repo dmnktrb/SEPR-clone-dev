@@ -69,6 +69,37 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
     InvoiceProjection findInvoiceByOrderId(@Param("orderId") Long orderId);
 
 
+        @Query("""
+        SELECT
+            r.id AS invoiceId,
+            o.id AS orderId,
+            u.id AS customerId,
+            CONCAT(u.firstName, ' ', u.lastName) AS customerName,
+            u.email AS customerEmail,
+            o.country AS customerCountry,
+            o.street AS customerStreet,
+            o.houseNr AS customerHouseNumber,
+            o.city AS customerCity,
+            NULL AS eventName,
+            NULL AS venueEvent,
+            NULL AS performanceDate,
+            r.invoiceDate AS invoiceDate,
+            o.orderDate AS orderDate,
+            o.price AS totalPrice,
+            null
+        FROM Order o
+        JOIN o.user u
+        LEFT JOIN Receipt r ON r.order.id = o.id
+        WHERE o.id = :orderId
+        GROUP BY
+            r.id, r.invoiceDate, o.id, u.id, u.firstName, u.lastName, u.email,
+            o.country, o.street, o.houseNr, o.city, o.orderDate, o.price
+        ORDER BY r.invoiceDate DESC
+            limit 1
+    """)
+    InvoiceProjection findInvoiceMerchByOrderId(@Param("orderId") Long orderId);
+
+
     @Query("SELECT o FROM Order o WHERE o.id = :orderId")
     Order getOrderByOrderId(@Param("orderId") Long orderId);
 

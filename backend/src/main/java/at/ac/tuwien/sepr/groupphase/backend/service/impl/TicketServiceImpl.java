@@ -33,6 +33,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.TicketMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
 
 import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
+import at.ac.tuwien.sepr.groupphase.backend.service.OrderEnddate;
 import at.ac.tuwien.sepr.groupphase.backend.service.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TicketService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
@@ -502,7 +503,8 @@ public class TicketServiceImpl implements TicketService {
     public List<MyTicketDto> getTicketsOfUserByNameAndCategory(SearchMyTicketsDto searchForEventsDto) throws ValidationException {
         this.ticketValidator.validateForSearch(searchForEventsDto);
 
-        List<Long> orderIdsOfUser = null;
+        List<Long> orderIdsOfUser = new ArrayList<>();
+        List<OrderEnddate> orderEnddates = null;
         PaymentStatus status = null;
         if (!("ALL".equalsIgnoreCase(searchForEventsDto.category().trim()))) {
             status = mapStringToPaymentStatus(searchForEventsDto.category());
@@ -510,11 +512,16 @@ public class TicketServiceImpl implements TicketService {
 
 
         if ("ALL".equalsIgnoreCase(searchForEventsDto.category().trim())) {
-            orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailAndOptionalInput(searchForEventsDto.email(), searchForEventsDto.input().trim());
+            orderEnddates = this.ticketRepository.findOrderIdsByUserEmailAndOptionalInput(searchForEventsDto.email(), searchForEventsDto.input().trim());
         } else {
-            orderIdsOfUser = this.ticketRepository.findOrderIdsByUserEmailCategoryAndEventTitle(
+            orderEnddates = this.ticketRepository.findOrderIdsByUserEmailCategoryAndEventTitle(
                 searchForEventsDto.email(), status, searchForEventsDto.input());
         }
+
+        for (OrderEnddate orderEnddate : orderEnddates) {
+            orderIdsOfUser.add(orderEnddate.getOrderId());
+        }
+
 
         List<MyTicketDto> listOfMyTicketDtos = new ArrayList<>();
         if (orderIdsOfUser != null && !orderIdsOfUser.isEmpty()) {

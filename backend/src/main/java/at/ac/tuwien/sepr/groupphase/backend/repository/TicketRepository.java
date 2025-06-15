@@ -3,8 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
+import at.ac.tuwien.sepr.groupphase.backend.service.OrderEnddate;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -41,21 +41,22 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     );
 
     @Query("""
-        SELECT DISTINCT t.order.id FROM Ticket t
+        SELECT t.order.id AS orderId, e.endDate AS endDate
+        FROM Ticket t
         JOIN t.user u
         JOIN t.performance e
         JOIN e.event k
         WHERE u.email = :email
-            AND (:input IS NULL OR LOWER(REPLACE(k.name, ' ', '')) LIKE LOWER(CONCAT('%', REPLACE(:input, ' ', ''), '%')))
-        """)
-    List<Long> findOrderIdsByUserEmailAndOptionalInput(
+          AND (:input IS NULL OR LOWER(REPLACE(k.name, ' ', '')) LIKE LOWER(CONCAT('%', REPLACE(:input, ' ', ''), '%')))
+        ORDER BY e.endDate
+    """)
+    List<OrderEnddate> findOrderIdsByUserEmailAndOptionalInput(
         @Param("email") String email,
         @Param("input") String input
     );
 
-
     @Query("""
-        SELECT DISTINCT t.order.id
+        SELECT t.order.id AS orderId, p.endDate AS endDate
         FROM Ticket t
         JOIN t.user u
         JOIN t.performance p
@@ -66,8 +67,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             :input IS NULL OR :input = '' OR
             LOWER(e.name) LIKE LOWER(CONCAT('%', :input, '%'))
           )
-         """)
-    List<Long> findOrderIdsByUserEmailCategoryAndEventTitle(
+       ORDER BY e.endDate
+    """)
+    List<OrderEnddate> findOrderIdsByUserEmailCategoryAndEventTitle(
         @Param("email") String email,
         @Param("category") PaymentStatus category,
         @Param("input") String input
@@ -83,7 +85,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
         )
         FROM Ticket t
         JOIN t.seat s
+        JOIN t.performance u
         WHERE t.order.id = :orderId
+        ORDER BY u.endDate ASC
         """)
     List<TicketDto> findTicketDtosByOrderId(@Param("orderId") Long orderId);
 
