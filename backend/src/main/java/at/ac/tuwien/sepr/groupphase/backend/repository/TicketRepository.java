@@ -41,59 +41,50 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     );
 
     @Query("""
-        SELECT t.order.id AS orderId, e.endDate AS endDate
-        FROM Ticket t
-        JOIN t.user u
-        JOIN t.performance e
-        JOIN e.event k
-        WHERE u.email = :email
-          AND (:input IS NULL OR LOWER(REPLACE(k.name, ' ', '')) LIKE LOWER(CONCAT('%', REPLACE(:input, ' ', ''), '%')))
-        ORDER BY e.endDate
-    """)
+            SELECT t.order.id AS orderId, e.endDate AS endDate
+            FROM Ticket t
+            JOIN t.user u
+            JOIN t.performance e
+            JOIN e.event k
+            WHERE u.email = :email
+              AND (:input IS NULL OR LOWER(REPLACE(k.name, ' ', '')) LIKE LOWER(CONCAT('%', REPLACE(:input, ' ', ''), '%')))
+            ORDER BY e.endDate
+            """)
     List<OrderEnddate> findOrderIdsByUserEmailAndOptionalInput(
         @Param("email") String email,
         @Param("input") String input
     );
 
-    @Query("""
-        SELECT t.order.id AS orderId, p.endDate AS endDate
-        FROM Ticket t
-        JOIN t.user u
-        JOIN t.performance p
-        JOIN p.event e
-        WHERE u.email = :email
-          AND t.paymentStatus = :category
-          AND (
-            :input IS NULL OR :input = '' OR
-            LOWER(e.name) LIKE LOWER(CONCAT('%', :input, '%'))
-          )
-       ORDER BY e.endDate
-    """)
-    List<OrderEnddate> findOrderIdsByUserEmailCategoryAndEventTitle(
-        @Param("email") String email,
-        @Param("category") PaymentStatus category,
-        @Param("input") String input
-    );
-
-    @Query("""
-        SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto(
-            t.id,
-            s.seatCategory,
-            s.colNr,
-            s.rowNr,
-            t.price
-        )
-        FROM Ticket t
-        JOIN t.seat s
-        JOIN t.performance u
-        WHERE t.order.id = :orderId
-        ORDER BY u.endDate ASC
-        """)
-    List<TicketDto> findTicketDtosByOrderId(@Param("orderId") Long orderId);
-
-
     @Query("SELECT t.paymentStatus FROM Ticket t WHERE t.id = :ticketId")
     PaymentStatus getPaymentStatusOfTicketWithId(@Param("ticketId") Long ticketId);
+
+    @Query("SELECT o.price FROM Order o WHERE o.id = :orderId")
+    BigDecimal findTotalPriceByOrderId(@Param("orderId") Long orderId);
+
+    @Query("""
+            SELECT e.name
+            FROM Ticket t
+            JOIN t.performance p
+            JOIN p.event e
+            WHERE t.id = :ticketId
+            """)
+    String findEventNameByTicketId(@Param("ticketId") Long ticketId);
+
+    List<Ticket> findByPerformanceIdAndPaymentStatusIn(Long performanceId, List<PaymentStatus> statuses);
+
+    List<Ticket> findByPerformanceIdAndPaymentStatusAndUserNotNull(Long performanceId, PaymentStatus status);
+
+    @Query("""
+        SELECT t
+        FROM Ticket t
+        JOIN t.seat s
+        WHERE s.rowNr = :rowNr
+          AND s.colNr = :colNr
+          AND t.performance.id = :performanceId
+        """)
+    List<Ticket> findBySeatPositionAndPerformance(@Param("rowNr") int rowNr,
+                                                  @Param("colNr") int colNr,
+                                                  @Param("performanceId") Long performanceI);
 
     @Query("""
         SELECT p.startDate
@@ -103,48 +94,18 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
         """)
     LocalDateTime findPerformanceDateByTicketId(@Param("ticketId") Long ticketId);
 
-    @Query("SELECT o.price FROM Order o WHERE o.id = :orderId")
-    BigDecimal findTotalPriceByOrderId(@Param("orderId") Long orderId);
-
     @Query("""
-        SELECT e.name
+        SELECT COUNT(t)
         FROM Ticket t
-        JOIN t.performance p
-        JOIN p.event e
-        WHERE t.id = :ticketId
-        """)
-    String findEventNameByTicketId(@Param("ticketId") Long ticketId);
-
-    List<Ticket> findByPerformanceIdAndPaymentStatusIn(Long performanceId, List<PaymentStatus> statuses);
-
-    List<Ticket> findByPerformanceIdAndPaymentStatusAndUserNotNull(Long performanceId, PaymentStatus status);
-
-
-    @Query("""
-            SELECT t
-            FROM Ticket t
-            JOIN t.seat s
-            WHERE s.rowNr = :rowNr
-              AND s.colNr = :colNr
-              AND t.performance.id = :performanceId
-        """)
-    List<Ticket> findBySeatPositionAndPerformance(@Param("rowNr") int rowNr,
-                                                  @Param("colNr") int colNr,
-                                                  @Param("performanceId") Long performanceI);
-
-    @Query("""
-            SELECT COUNT(t)
-            FROM Ticket t
-            WHERE t.performance.id = :performanceId
-              AND t.user.id = :userId
-              AND t.paymentStatus = :status
+        WHERE t.performance.id = :performanceId
+          AND t.user.id = :userId
+          AND t.paymentStatus = :status
         """)
     long countTicketsByUserAndPerformanceAndStatus(
         @Param("performanceId") Long performanceId,
         @Param("userId") Long userId,
         @Param("status") PaymentStatus status
     );
-
 
     @Modifying
     @Query("UPDATE Ticket t SET t.paymentStatus = at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus.CANCELLED WHERE t.order.id = :orderId")
@@ -168,9 +129,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     long countTicketsByOrderId(@Param("orderId") Long orderId);
 
     @Query("""
-    SELECT t.paymentStatus
-    FROM Ticket t
-    WHERE t.order.id = :orderId
+        SELECT t.paymentStatus
+        FROM Ticket t
+        WHERE t.order.id = :orderId
         """)
     List<PaymentStatus> getPaymentStatusesByOrderId(@Param("orderId") Long orderId);
 
@@ -189,4 +150,39 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Query("SELECT t.order FROM Ticket t WHERE t.id = :ticketId")
     Order getOrderByTicketId(@Param("ticketId") Long ticketId);
 
+    @Query("""
+        SELECT t.order.id AS orderId, p.endDate AS endDate
+        FROM Ticket t
+        JOIN t.user u
+        JOIN t.performance p
+        JOIN p.event e
+        WHERE u.email = :email
+          AND t.paymentStatus = :category
+          AND (
+            :input IS NULL OR :input = '' OR
+            LOWER(e.name) LIKE LOWER(CONCAT('%', :input, '%'))
+          )
+        ORDER BY e.endDate
+        """)
+    List<OrderEnddate> findOrderIdsByUserEmailCategoryAndEventTitle(
+        @Param("email") String email,
+        @Param("category") PaymentStatus category,
+        @Param("input") String input
+    );
+
+    @Query("""
+        SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto(
+            t.id,
+            s.seatCategory,
+            s.colNr,
+            s.rowNr,
+            t.price
+        )
+        FROM Ticket t
+        JOIN t.seat s
+        JOIN t.performance u
+        WHERE t.order.id = :orderId
+        ORDER BY u.endDate ASC
+        """)
+    List<TicketDto> findTicketDtosByOrderId(@Param("orderId") Long orderId);
 }

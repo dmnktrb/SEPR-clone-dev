@@ -69,7 +69,7 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
     InvoiceProjection findInvoiceByOrderId(@Param("orderId") Long orderId);
 
 
-        @Query("""
+    @Query("""
         SELECT
             r.id AS invoiceId,
             o.id AS orderId,
@@ -96,7 +96,7 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
             o.country, o.street, o.houseNr, o.city, o.orderDate, o.price
         ORDER BY r.invoiceDate DESC
             limit 1
-    """)
+        """)
     InvoiceProjection findInvoiceMerchByOrderId(@Param("orderId") Long orderId);
 
 
