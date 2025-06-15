@@ -55,8 +55,6 @@ export class MerchContainerComponent {
   generateInvoicePDF(orderId: number) {
     this.receiptService.fetchCreateInvoiceMerchByOrderId(orderId).subscribe({
       next: (invoice: InvoiceMerchDto) => {
-        console.log(invoice);
-        console.log(orderId);
         this.pdfService.generateInvoiceMerchPDF(invoice);
         this.toastr.success("Invoice generated");
       },
