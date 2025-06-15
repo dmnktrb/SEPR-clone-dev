@@ -1,9 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReadNewsByUserDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -42,5 +39,12 @@ public interface ApplicationUserMapper {
     @Mapping(target = "zipCode", source = "zipCode")
     @Mapping(target = "country", source = "country")
     UserDataDto applicationUserToUserDataDto(ApplicationUser applicationUser);
+
+    @Mapping(target = "id",       source     = "id")
+    @Mapping(target = "unsername", expression = "java(user.getFirstName() + \" \" + user.getLastName())")
+    @Mapping(target = "email",    source     = "email")
+    @Mapping(target = "role",     expression = "java(user.isAdmin() ? \"admin\" : \"customer\")")
+    @Mapping(target = "status",   expression = "java(user.isBanned() ? \"banned\" : \"active\")")
+    UserManagmentDataDto applicationUserToUserManagmentDataDto(ApplicationUser user);
 
 }

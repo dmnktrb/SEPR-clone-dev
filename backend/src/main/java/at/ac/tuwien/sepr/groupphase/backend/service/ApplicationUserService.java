@@ -1,9 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -13,6 +10,8 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
+import java.util.List;
 
 public interface ApplicationUserService extends UserDetailsService {
     int MAX_FAILED_ATTEMPTS = 5;
@@ -109,4 +108,12 @@ public interface ApplicationUserService extends UserDetailsService {
      * @return true if uuid is valid, false otherwise.
      */
     boolean resetPassword(String password, String uuid);
+
+    /**
+     * Returns a list of all users in the system without the current user.
+     *
+     * @param email the mail of the current user.
+     * @return a list of all other users.
+     */
+    List<UserManagmentDataDto> getAllWithoutCurrent(String email);
 }

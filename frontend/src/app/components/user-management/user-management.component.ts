@@ -20,13 +20,14 @@ import { HttpClient } from '@angular/common/http';
 
 import { errorFormatterService } from 'src/app/services/errorFormatterService';
 import { Globals } from 'src/app/global/globals';
+import {ConfirmationModalComponent} from "../confirmation-modal/confirmation-modal.component";
 
 
 @Component({
   selector: "app-management",
   templateUrl: "./user-management.component.html",
   styleUrls: ["./user-management.component.scss"],
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, FormsModule],
   standalone: true,
 })
 export class UserManagementComponent implements OnInit {
@@ -95,49 +96,18 @@ export class UserManagementComponent implements OnInit {
   /**
    * List of all users to display.
    */
-  users: User[] = [
-    { id: 1, username: "admin1", email: "admin1@ticketline.com", role: "admin", status: "active" },
-    { id: 2, username: "admin2", email: "admin2@ticketline.com", role: "admin", status: "active" },
-    { id: 3, username: "customer1", email: "customer1@example.com", role: "customer", status: "active" },
-    { id: 4, username: "customer2", email: "customer2@example.com", role: "customer", status: "locked" },
-    { id: 5, username: "customer3", email: "customer3@example.com", role: "customer", status: "active" },
-    { id: 6, username: "customer4", email: "customer4@example.com", role: "customer", status: "active" },
-    { id: 7, username: "customer5", email: "customer5@example.com", role: "customer", status: "locked" },
-    { id: 8, username: "customer6", email: "customer6@example.com", role: "customer", status: "active" },
-    { id: 9, username: "customer7", email: "customer7@example.com", role: "customer", status: "active" },
-    { id: 10, username: "customer8", email: "customer8@example.com", role: "customer", status: "active" },
-    { id: 11, username: "customer9", email: "customer9@example.com", role: "customer", status: "locked" },
-    { id: 12, username: "customer10", email: "customer10@example.com", role: "customer", status: "active" },
-    { id: 13, username: "customer11", email: "customer11@example.com", role: "customer", status: "active" },
-    { id: 14, username: "customer12", email: "customer12@example.com", role: "customer", status: "locked" },
-    { id: 15, username: "customer13", email: "customer13@example.com", role: "customer", status: "active" },
-    { id: 16, username: "customer14", email: "customer14@example.com", role: "customer", status: "active" },
-    { id: 17, username: "customer15", email: "customer15@example.com", role: "customer", status: "locked" },
-    { id: 18, username: "customer16", email: "customer16@example.com", role: "customer", status: "active" },
-    { id: 19, username: "customer17", email: "customer17@example.com", role: "customer", status: "active" },
-    { id: 20, username: "customer18", email: "customer18@example.com", role: "customer", status: "active" },
-    { id: 21, username: "customer19", email: "customer19@example.com", role: "customer", status: "locked" },
-    { id: 22, username: "customer20", email: "customer20@example.com", role: "customer", status: "active" },
-    { id: 23, username: "customer21", email: "customer21@example.com", role: "customer", status: "active" },
-    { id: 24, username: "customer22", email: "customer22@example.com", role: "customer", status: "active" },
-    { id: 25, username: "customer23", email: "customer23@example.com", role: "customer", status: "locked" },
-    { id: 26, username: "customer24", email: "customer24@example.com", role: "customer", status: "active" },
-    { id: 27, username: "customer25", email: "customer25@example.com", role: "customer", status: "active" },
-    { id: 28, username: "customer26", email: "customer26@example.com", role: "customer", status: "active" },
-    { id: 29, username: "customer27", email: "customer27@example.com", role: "customer", status: "locked" },
-    { id: 30, username: "customer28", email: "customer28@example.com", role: "customer", status: "active" },
-  ];
+  users: User[] = [];
 
   constructor(
     private authService: AuthService,
     private applicationUserService: ApplicationuserService,
     private router: Router,
     private toastr: ToastrService,
-    private modalService: ModalService,
     private http: HttpClient,
     private notification: ToastrService,
     private errorFormatter: errorFormatterService,
     private globals: Globals,
+    private modalService: ModalService
   ) {
   }
 
@@ -152,6 +122,14 @@ export class UserManagementComponent implements OnInit {
       this.pageSize = +savedPageSize;
     }
     this.currentPage = 1;
+    this.applicationUserService.getAllUsersWithoutCurrentUser(this.authService.getUserEmail()).subscribe({
+      next: (users) => {
+        this.users = users;
+      },
+      error: (error) => {
+        this.notification.error(error);
+      }
+    });
   }
 
   /**
@@ -228,6 +206,41 @@ export class UserManagementComponent implements OnInit {
     localStorage.setItem('pageSize', size);
   }
 
+  async sendResetMailToUser(email: String, role: String){
+    const confirmed = await this.modalService.confirm({
+      message: 'Do you really want to reset the password of this user?',
+      title: 'Please Confirm',
+      confirmText: 'Reset',
+      cancelText: 'Cancel',
+      confirmColor: 'bg-blue-600 hover:bg-blue-700'
+    });
+    if (confirmed) {
+      await new Promise(r => setTimeout(r, 0));
+      let confirmedAdmin: boolean;
+      if (role.toLowerCase().includes("admin")) {
+        confirmedAdmin = await this.modalService.confirm({
+          message: 'You are about to reset the password of a fellow admin, are you sure this is what you want to do?',
+          title: 'Please Confirm',
+          confirmText: 'Reset',
+          cancelText: 'Cancel',
+          confirmColor: 'bg-blue-600 hover:bg-blue-700'
+        });
+      } else {
+        confirmedAdmin = true;
+      }
+      if (confirmedAdmin) {
+        this.applicationUserService.sendForgotEmail(email, window.location.href).subscribe({
+          next: () => {
+            this.notification.success("Reset Email Sent")
+          },
+          error: () => {
+            this.notification.error("Failed to send email")
+          }
+        })
+      }
+    }
+  }
+
 
   private generateRandomPassword(length = 8): string {
   const uppercaseChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -245,7 +258,7 @@ export class UserManagementComponent implements OnInit {
 
   return password;
 }
-  
+
   /**
    * Submits the registration form. Registers the user if the form is valid and passwords match.
    * @param form the registration form object
@@ -293,6 +306,6 @@ private resetUser(): void {
   };
 }
 
-  
+
 
 }
