@@ -249,11 +249,17 @@
                 *ngIf="openActionIndex === i"
                 class="absolute mt-2 w-48 bg-gray-800 border border-gray-700 rounded-xl shadow-lg z-10"
               >
-                <button
-                  class="w-full text-left px-4 py-2 hover:bg-gray-700 rounded-t-xl flex items-center"
+                <button *ngIf="u.status === 'active'"
+                  class="w-full text-left px-4 py-2 hover:bg-gray-700 rounded-t-xl flex items-center" (click)="lockUser(u.id)"
                 >
                   <span class="material-symbols-outlined pr-2">lock</span>
                   lock user
+                </button>
+                <button *ngIf="u.status === 'banned'"
+                  class="w-full text-left px-4 py-2 hover:bg-gray-700 rounded-t-xl flex items-center" (click)="unLockUser(u.id)"
+                >
+                  <span class="material-symbols-outlined pr-2">lock_open</span>
+                  Unlock user
                 </button>
                 <button
                   class="w-full text-left px-4 py-2 hover:bg-gray-700 rounded-b-xl flex items-center"

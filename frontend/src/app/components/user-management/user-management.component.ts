@@ -132,6 +132,30 @@ export class UserManagementComponent implements OnInit {
     });
   }
 
+  lockUser(id:number): void {
+    this.applicationUserService.banUser(id).subscribe({
+      next: () => {
+        this.notification.success("User locked successfully");
+        this.users = this.users.map(user => user.id === id ? { ...user, status: 'banned' } : user);
+      },
+      error: (error) => {
+        this.notification.error("Failed to lock user: " + error);
+      }
+    });
+  }
+
+  unLockUser(id:number): void {
+    this.applicationUserService.unBanUser(id).subscribe({
+      next: () => {
+        this.notification.success("User unlocked successfully");
+        this.users = this.users.map(user => user.id === id ? { ...user, status: 'active' } : user);
+      },
+      error: (error) => {
+        this.notification.error("Failed to unlock user: " + error);
+      }
+    });
+  }
+
   /**
    * Toggles the visibility of the "Add User" form.
    */
