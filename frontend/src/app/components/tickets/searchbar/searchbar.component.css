@@ -240,11 +240,6 @@
 }
 
 @media screen and (max-width: 858px) {
-  .category-filter {
-    gap: 0.4rem;
-    flex-wrap: wrap;
-  }
-
   .merch1 {
     display: none;
   }
@@ -255,13 +250,9 @@
 }
 
 @media screen and (max-width: 649px) {
-  .category-filter {
-    gap: 0.4rem;
-    flex-wrap: wrap;
-  }
 
   .category-filter button {
-    flex: 0 0 48%;
+    width: 100%; /* Optional: nimmt die volle Breite ein */
   }
 }
 
