@@ -351,24 +351,32 @@
         <button
           class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
           [disabled]="selectedSeats.length < 1"
+          *ngIf="isLoggedIn()"
           (click)="onBuyTickets()"
         >
           <span *ngIf="!isSubmitting" class="material-symbols-outlined">
-            {{ selectedSeats.length < 1 ? "lock" : "payments" }} 
+            {{ selectedSeats.length < 1 ? "lock" : "payments" }}
           </span> 
-          <div *ngIf="!isSubmitting" >Buy Tickets ({{ selectedSeats.length }})</div>
+          <div *ngIf="!isSubmitting && isLoggedIn()" >Buy Tickets ({{ selectedSeats.length }})</div>
           <div *ngIf="isSubmitting" class="spinner"></div>
           <div *ngIf="isSubmitting">Sending Request...</div>
-          
+
         </button>
 
         <button
           class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2 disabled:cursor-not-allowed"
           [disabled]="selectedSeats.length < 1"
+          *ngIf="isLoggedIn()"
           (click)="onReserveTickets()"
         >
           Reserve Tickets
-        </button>
+        </button><button
+                  class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700"
+                  *ngIf="!isLoggedIn()"
+                  (click)="router.navigate(['/login'])"
+          >
+              Login to buy/reserve tickets
+          </button>
       </div>
     </div>
   </div>
@@ -388,6 +396,7 @@
       class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
       [disabled]="selectedSeats.length < 1"
       (click)="onBuyTickets()"
+      *ngIf="isLoggedIn()"
     >
       <span *ngIf="!isSubmitting" class="material-symbols-outlined">
             {{ selectedSeats.length < 1 ? "lock" : "payments" }} 
@@ -401,9 +410,18 @@
     <button
       class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2 disabled:cursor-not-allowed"
       [disabled]="selectedSeats.length < 1"
+      *ngIf="isLoggedIn()"
+      (click)="onReserveTickets()"
     >
       Reserve Tickets
     </button>
+      <button
+              class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+              (click)="router.navigate(['/login'])"
+              *ngIf="!isLoggedIn()"
+      >
+      Login to buy/reserve tickets
+      </button>
   </div>
 </div>
 <link

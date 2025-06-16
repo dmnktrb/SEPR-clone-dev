@@ -193,6 +193,27 @@ public class ApplicationUserEndpoint {
         }
     }
 
+    @Secured("ROLE_USER")
+    @GetMapping(value = "/loyaltyPoints")
+    @Operation(summary = "Get the loyalty points of a user", security = @SecurityRequirement(name = "apiKey"))
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "User loyalty successfully loaded",
+            content = @Content(schema = @Schema(implementation = UserDataDto.class))),
+        @ApiResponse(responseCode = "401", description = "Unauthorized access"),
+        @ApiResponse(responseCode = "404", description = "User not found")
+    })
+    public int getLoyaltyPoints() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        LOGGER.info("get Loyalty Points: {}", auth.getName());
+        try {
+            return applicationUserService.getLoyaltyPoints(auth.getName());
+        } catch (UsernameNotFoundException e) {
+            LOGGER.warn(e.getMessage());
+            HttpStatus status = HttpStatus.NOT_FOUND;
+            throw new ResponseStatusException(status, e.getMessage(), e);
+        }
+    }
+
     @PermitAll
     @Operation(
         summary = "Sends a password reset email",

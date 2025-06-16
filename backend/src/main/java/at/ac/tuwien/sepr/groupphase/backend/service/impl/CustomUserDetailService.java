@@ -30,7 +30,6 @@ import org.springframework.security.authentication.AuthenticationServiceExceptio
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.parameters.P;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -41,7 +40,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -219,6 +217,17 @@ public class CustomUserDetailService implements ApplicationUserService {
         ApplicationUser user = userRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find user with id: " + id));
 
         resetFailedAttempts(user);
+    }
+
+    @Override
+    public int getLoyaltyPoints(String email) {
+        ApplicationUser user = userRepository.findUserByEmail(email);
+
+        if (user != null) {
+            return user.getLoyaltyPoints();
+        } else {
+            throw new UsernameNotFoundException("Could not find user with email: " + email);
+        }
     }
 
     @Override

@@ -50,6 +50,7 @@ export class AuthInterceptor implements HttpInterceptor {
       `${this.globals.backendUri}/floorplans`,
       `${this.globals.backendUri}/merch/search`,
       `${this.globals.backendUri}/merch/all`,
+      `${this.globals.backendUri}/merch/searchForNonUsers`,
     ];
 
     this.regexPatterns = [

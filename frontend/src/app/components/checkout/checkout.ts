@@ -72,6 +72,12 @@ export class Checkout implements OnInit {
      */
     merchArticles: MinimalMerchInfoWithPictureDto[] = [];
 
+    /**
+     * All Merch Articles a user can afford with loyalty points in the cart
+     */
+    merchArticlesRewards: MinimalMerchInfoWithPictureDto[] = [];
+
+
     user = {
         firstName: '',
         lastName: '',
@@ -137,6 +143,12 @@ export class Checkout implements OnInit {
      */
     isMerch: boolean = false;
 
+    /**
+     * boolean that signals if checkbox has been checker
+     */
+    checked: boolean = false;
+
+
 
 
     /**
@@ -177,6 +189,16 @@ export class Checkout implements OnInit {
   cardNumber: string = '';
 
   /**
+   * The loyaltyPoints of a user
+   */
+  loyaltyPoints: number = 0;
+
+    /**
+     * The worth of loyalty points in the cart
+     */
+    lpPrice: number = 0;
+
+  /**
    * Constructor for checkout.
    * @param router Router used for navigation.
    * @param paymentCardService service used for operations related to paymentcards.
@@ -215,10 +237,12 @@ export class Checkout implements OnInit {
         const isMerch = isMerchString === 'true';
 
         if (isMerch) {
-            this.loadMerch();
             this.loadCards();
             this.loadUser();
             this.isMerch = true;
+            this.loadLoyaltyPoints().then(() => {
+                this.loadMerch();
+            });
             return;
         }
 
@@ -931,9 +955,33 @@ export class Checkout implements OnInit {
      * Calculates the price of the merch cart
      */
     calculateMerchPrice() {
-        this.merchArticles.forEach((article: MinimalMerchInfoWithPictureDto) => {
-            this.price += article.price
-        })
+        this.price = 0;
+        this.lpPrice = 0;
+        if (!this.checked) {
+            this.merchArticles.forEach((article: MinimalMerchInfoWithPictureDto) => {
+                this.price += article.price * article.quantity
+            })
+        } else  {
+            this.merchArticles.forEach((article: MinimalMerchInfoWithPictureDto) => {
+                if (!this.checkIfMerchIsBoughtAsReward(article)) {
+                    this.price += article.price * article.quantity
+                } else {
+                    this.lpPrice = article.price * article.quantity;
+                }
+            })
+        }
+    }
+
+    /**
+     * Changes the quantity of a article
+     *
+     * @param merch the product the quantitiy should be changed on
+     */
+    onQuantityChange(merch: MinimalMerchInfoWithPictureDto) {
+        console.log(merch)
+        this.price = 0;
+        this.calculateMerchPrice();
+        this.checkLoyaltyPointAvailable()
     }
 
     /**
@@ -979,67 +1027,76 @@ export class Checkout implements OnInit {
      * Method used to buy merch products
      */
     onBuyMerchArticles() {
-        console.log(this.user)
-        if (!this.selectedCardId) {
-            this.toastr.error('Please choose a card first');
-            return;
-        }
-
-        if (!this.isUserDataComplete()) {
-            this.toastr.error('Please fill out the billing adress');
-            return;
-        }
-
-        this.isBuying = true;
-
-        this.paymentCardService.getCard(this.selectedCardId).subscribe({
-            next: (card) => {
-                console.log(card);
-                const merchIdForPayment = this.merchArticles.map(merch => merch.merchId);
-                console.log(merchIdForPayment);
-                const purchaseMerchandiseDto: PurchaseMerchandiseDto = {
-                    idList: merchIdForPayment,
-                    paymentCardForPaymentDto: card,
-                    saveCard: false,
-                    street: this.user.street,
-                    city: this.user.city,
-                    firstname: this.user.firstName,
-                    lastname: this.user.lastName,
-                    houseNr: this.user.houseNr,
-                    zipCode: this.user.zipCode,
-                    country: this.user.country
-                };
-                this.merchProductService.buyWithPaymentCard(purchaseMerchandiseDto).subscribe({
-                    next: (response) => {
-                        setTimeout(() => {
-                            sessionStorage.removeItem('merch');
-                            this.activeTab = "paymentSuccessMerch";
-                            this.isBuying = false;
-                        }, 1000);
-                    },
-                    error: (err) => {
-                        if (err.error?.message) {
-                            this.notification.error(err.error.message, "Payment failed");
-                        } else {
-                            this.notification.error("Payment failed. Please try again.", "Error");
-                        }
-                        this.isBuying = false;
-                    }
-                });
-            },
-            error: (err) => {
-                console.error("Failed to retrieve payment card:", err);
-                this.toastr.error('Failed to retrieve payment card');
-                this.isBuying = false;
+        if (!this.checked || this.merchProductMode == "noReward" || this.merchArticlesRewards.length == 0) {
+            console.log(this.user)
+            if (!this.selectedCardId) {
+                this.toastr.error('Please choose a card first');
+                return;
             }
-        });
+
+            if (!this.isUserDataComplete()) {
+                this.toastr.error('Please fill out the billing adress');
+                return;
+            }
+
+            this.isBuying = true;
+
+            this.paymentCardService.getCard(this.selectedCardId).subscribe({
+                next: (card) => {
+                    console.log(card);
+                    const merchIdForPayment = this.merchArticles
+                        .flatMap(merch => Array(merch.quantity).fill(merch.merchId));
+                    console.log(merchIdForPayment);
+                    const purchaseMerchandiseDto: PurchaseMerchandiseDto = {
+                        idList: merchIdForPayment,
+                        paymentCardForPaymentDto: card,
+                        saveCard: false,
+                        street: this.user.street,
+                        city: this.user.city,
+                        firstname: this.user.firstName,
+                        lastname: this.user.lastName,
+                        houseNr: this.user.houseNr,
+                        zipCode: this.user.zipCode,
+                        country: this.user.country
+                    };
+                    this.merchProductService.buyWithPaymentCard(purchaseMerchandiseDto).subscribe({
+                        next: (response) => {
+                            setTimeout(() => {
+                                sessionStorage.removeItem('merch');
+                                this.activeTab = "paymentSuccessMerch";
+                                this.isBuying = false;
+                            }, 1000);
+                        },
+                        error: (err) => {
+                            if (err.error?.message) {
+                                this.notification.error(err.error.message, "Payment failed");
+                            } else {
+                                this.notification.error("Payment failed. Please try again.", "Error");
+                            }
+                            this.isBuying = false;
+                        }
+                    });
+                },
+                error: (err) => {
+                    console.error("Failed to retrieve payment card:", err);
+                    this.toastr.error('Failed to retrieve payment card');
+                    this.isBuying = false;
+                }
+            });
+        } else {
+            if (this.merchProductMode == "onlyRewards") {
+                this.onBuyMerchArticlesWithLoyaltyPoints();
+            } else {
+                this.onBuyMerchArticlesMixed();
+            }
+        }
     }
 
     /**
      * Method used to buy merch products with loyalty points
      */
     onBuyMerchArticlesWithLoyaltyPoints() {
-        const merchIdForPayment = this.merchArticles.map(merch => merch.merchId);
+        const merchIdForPayment = this.merchArticlesRewards.map(merch => merch.merchId);
         console.log(merchIdForPayment);
         const PurchaseMerchandiseWithLoyaltyPointsDto: PurchaseMerchandiseWithLoyaltyPointsDto = {
             idList: merchIdForPayment,
@@ -1089,11 +1146,11 @@ export class Checkout implements OnInit {
 
         this.paymentCardService.getCard(this.selectedCardId).subscribe({
             next: (card) => {
-                const merchForLoyaltyPoints = this.merchArticles.filter(merch => merch.isReward);
-                const merchForPayment = this.merchArticles.filter(merch => !merch.isReward);
+                const merchForPayment = this.merchArticles.filter(merch => !this.merchArticlesRewards.includes(merch));
                 const merchIdForPayment = merchForPayment.map(merch => merch.merchId);
-                const merchIdForLoyaltyPoints = merchForLoyaltyPoints.map(merch => merch.merchId);
-                console.log(merchIdForPayment);
+                const merchIdForLoyaltyPoints = this.merchArticlesRewards.map(merch => merch.merchId);
+                console.log("PaymentIds:" + merchIdForPayment);
+                console.log("LoyaltyPointIds:" + merchIdForLoyaltyPoints);
                 const purchaseMerchandiseMixedDto: PurchaseMerchandiseMixedDto = {
                     idListCard: merchIdForPayment,
                     paymentCardForPaymentDto: card,
@@ -1140,16 +1197,52 @@ export class Checkout implements OnInit {
      * Method that checks which kind of merch articles are in the cart
      */
     checkLoyaltyPointAvailable() {
-        const boolList = this.merchArticles.map(merch => merch.isReward);
-        console.log(boolList)
-        if (boolList.includes(false)){
+        let points: number = this.loyaltyPoints
+        console.log(points)
+        console.log(this.merchArticles)
+        this.merchArticlesRewards = []
+        this.merchArticles.forEach(merch => {
+            if (merch.isReward && merch.price < points * 10 ) {
+                points -= merch.price/10;
+                this.merchArticlesRewards.push(merch)
+            }
+        })
+        console.log(this.merchArticlesRewards);
+        if (this.merchArticlesRewards.length > 0){
             this.merchProductMode = "hasRewards"
-            if (!boolList.includes(true)){
-                this.merchProductMode = "noRewards"
+            if (this.merchArticlesRewards.length == this.merchArticles.length) {
+                this.merchProductMode = "onlyRewards"
             }
         } else {
-            this.merchProductMode = "onlyRewards"
+            this.merchProductMode = "noRewards"
         }
         console.log(this.merchProductMode);
     }
+
+    /**
+     * Getting the loyalty points of a user from the backend
+     */
+    loadLoyaltyPoints(): Promise<void> {
+        return new Promise((resolve, reject) => {
+            this.applicationUserService.getLoyaltyPoints().subscribe({
+                next: (points) => {
+                    this.loyaltyPoints = points;
+                    resolve();
+                },
+                error: (err) => {
+                    if (err.error?.message) {
+                        this.notification.error(err.error.message, "Loading loyalty points failed");
+                    } else {
+                        this.notification.error("Loading loyalty points failed", "Error");
+                    }
+                    reject(err);
+                }
+            });
+        });
+    }
+
+    checkIfMerchIsBoughtAsReward(merch: MinimalMerchInfoWithPictureDto):boolean {
+        return this.merchArticlesRewards.includes(merch)
+    }
+
 }

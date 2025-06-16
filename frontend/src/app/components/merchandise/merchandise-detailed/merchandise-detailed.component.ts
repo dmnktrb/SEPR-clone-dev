@@ -68,7 +68,7 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
     private service: MerchProductService,
     private authService: AuthService,
     private applicationUserService: ApplicationuserService,
-    private router: Router,
+    public router: Router,
     private route: ActivatedRoute,
     private notification: ToastrService
   ) { }
@@ -269,10 +269,22 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
       artistName: this.merchProduct.artistName,
       imageUrl: this.imageUrls.pop(),
       isReward: this.merchProduct.isReward,
+      quantity: this.selectedQuantity,
     };
 
     const currentMerch = JSON.parse(sessionStorage.getItem('merch')) ?? [];
-    currentMerch.push(toAdd);
+    const existing = currentMerch.find(item => item.merchId === toAdd.merchId);
+
+    if (existing) {
+      const quantity: number = parseInt(existing.quantity);
+      const newQuantity = Number(quantity) + Number(toAdd.quantity);
+      console.log(quantity);
+      console.log(newQuantity);
+      existing.quantity = newQuantity;
+      console.log(existing);
+    } else {
+      currentMerch.push(toAdd);
+    }
     sessionStorage.setItem('merch', JSON.stringify(currentMerch));
 
     console.log(toAdd)
@@ -300,4 +312,16 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
     this.router.navigate(['/checkout']);
   }
 
+  calculatePrice(): number {
+    let price = this.merchProduct.price;
+    price = price * this.selectedQuantity;
+    return price;
+  }
+
+  /**
+   * Returns true if the user is loggen in, otherwise false
+   */
+  isLoggedIn(): boolean {
+    return this.authService.isLoggedIn()
+  }
 }
