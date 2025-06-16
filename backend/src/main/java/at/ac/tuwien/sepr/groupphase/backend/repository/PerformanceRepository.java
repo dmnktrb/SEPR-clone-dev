@@ -23,7 +23,6 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * Query list of performances that fulfill given requirements and additionally still have seats left.
      *
      * @param startDate lower bound for the date
-     * @param endDate   upper bound for the date
      * @param maxPrice  maximum price the user wants to pay
      * @param title     title of the corresponding event
      * @param hallId    id of the floorplan the performance is taking place at
@@ -31,20 +30,21 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      */
     @Query
         ("SELECT p from Performance p "
-        + "JOIN p.event e "
-        + "JOIN p.venue v "
-        + "WHERE (:startDate IS NULL OR p.startDate >= :startDate) "
-        + "AND (:endDate IS NULL OR p.endDate <= :endDate) "
-        + "AND (:title IS NULL OR e.name = :title) "
-        + "AND (:hallId IS NULL OR p.floorplan.id = :hallId) "
-        + "ORDER BY p.startDate ASC"
-    )
+            + "JOIN p.event e "
+            + "JOIN p.venue v "
+            + "WHERE ((:startDate IS NULL OR (p.startDate >= :startDate AND p.startDate <= :endOfDay)) AND p.startDate >= CURRENT_TIMESTAMP ) "
+            + "AND (:title IS NULL OR LOWER(e.name) LIKE LOWER(CONCAT('%', :title, '%'))) "
+            + "AND (:hallId IS NULL OR p.floorplan.id = :hallId) "
+            + "AND (:maxPrice IS NULL OR p.standingPrice <= :maxPrice)"
+            + "ORDER BY p.startDate ASC"
+        )
     List<Performance> findPerformancesByFilters(
         @Param("startDate") LocalDateTime startDate,
-        @Param("endDate") LocalDateTime endDate,
+        @Param("endOfDay") LocalDateTime endOfDay,
         @Param("maxPrice") Long maxPrice,
         @Param("title") String title,
         @Param("hallId") Long hallId
+
     );
 
     /**
