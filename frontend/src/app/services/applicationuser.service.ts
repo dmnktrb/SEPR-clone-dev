@@ -19,6 +19,24 @@ export class ApplicationuserService {
   constructor(private httpClient: HttpClient, private globals: Globals) {
   }
 
+    /**
+   * bans a user with the given id.
+   * @param id the id of the user to ban
+   * @returns nothing
+   */
+  banUser(id: number): Observable<void> {
+    return this.httpClient.put<void>(`${this.userBaseUri}/banUser/${id}`, {});
+  }
+
+  /**
+   * Unbans a user with the given id.
+   * @param id the id of the user to unban
+   * @returns nothing
+   */
+  unBanUser(id: number): Observable<void> {
+    return this.httpClient.put<void>(`${this.userBaseUri}/unbanUser/${id}`, {});
+  }
+
   /**
    * Gets the name of a user
    * @param id of the user
