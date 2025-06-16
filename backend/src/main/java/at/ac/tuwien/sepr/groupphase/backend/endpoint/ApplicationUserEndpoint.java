@@ -213,6 +213,7 @@ public class ApplicationUserEndpoint {
             throw new ResponseStatusException(status, e.getMessage(), e);
         }
     }
+
     @PermitAll
     @Operation(
         summary = "Sends a password reset email",
