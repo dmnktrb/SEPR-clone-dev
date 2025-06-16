@@ -28,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDateTime;
@@ -96,17 +97,18 @@ public class PerformanceServiceImpl implements PerformanceService {
         //to avoid null exceptions on fields where operations are applied previously
         LocalDateTime startDate = filters.startDate() != null ? filters.startDate().atStartOfDay() : null;
         LocalDateTime endDate = filters.endDate() != null ? filters.endDate().atStartOfDay() : null;
-        Long maxPrice = filters.price() != null ? filters.price() + (filters.price() / 100) * 5 : null;
+        Long maxPrice = filters.price() != null ? filters.price() * 100 : null;
 
         Long hallId = Optional.ofNullable(filters.hall())
             .map(floorplanRepository::getFloorplanByName)
             .map(Floorplan::getId)
             .orElse(null);
 
+        LOGGER.info("MaxPrice{}", maxPrice);
 
         var performances = performanceRepository.findPerformancesByFilters(
             startDate,
-            endDate,
+            filters.startDate() != null ? startDate.toLocalDate().atTime(LocalTime.MAX) : null, //end of the day needed for query
             maxPrice,
             filters.title(),
             hallId
