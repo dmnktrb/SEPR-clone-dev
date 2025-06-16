@@ -519,7 +519,10 @@ public class TicketServiceImpl implements TicketService {
         }
 
         for (OrderEnddate orderEnddate : orderEnddates) {
-            orderIdsOfUser.add(orderEnddate.getOrderId());
+            if(!orderIdsOfUser.contains(orderEnddate.getOrderId())) {
+                orderIdsOfUser.add(orderEnddate.getOrderId());
+            }
+
         }
 
 
