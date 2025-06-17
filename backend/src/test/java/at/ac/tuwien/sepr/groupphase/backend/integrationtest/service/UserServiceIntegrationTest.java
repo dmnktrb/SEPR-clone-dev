@@ -16,6 +16,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.annotation.Rollback;
@@ -25,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -275,6 +278,27 @@ public class UserServiceIntegrationTest {
         assertAll(
             () -> assertThat(userAfter.getFailedLoginAttempts()).isZero(),
             () -> assertThat(userAfter.isBanned()).isFalse()
+        );
+    }
+
+    @Test
+    void getLoyaltyPoints_ofValidUser_returnsLoyaltyPoints() {
+        ApplicationUser user = userRepository.findUserByEmail("test@example.com");
+        user.setLoyaltyPoints(500);
+        userRepository.save(user);
+
+        int result = userService.getLoyaltyPoints(user.getEmail());
+
+        assertAll(
+            () -> assertEquals(user.getLoyaltyPoints(),result),
+            () -> assertEquals(500,result)
+        );
+    }
+
+    @Test
+    void getLoyaltyPoints_ofNonExistentUser_throwsUsernameNotFoundException() {
+        assertThrows(UsernameNotFoundException.class,
+            () -> userService.getLoyaltyPoints("invalid@example.com")
         );
     }
 }

@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
@@ -63,6 +64,8 @@ public class ApplicationUserEndpointIntegrationTest {
     private NewsPageRepository newsPageRepository;
 
     private static final String EXAMPLE_MAIL = "example@example.com";
+    @Autowired
+    private ApplicationUserRepository applicationUserRepository;
 
     @BeforeEach
     public void setup() {
@@ -317,6 +320,26 @@ public class ApplicationUserEndpointIntegrationTest {
         mockMvc.perform(put(APPLICATIONUSER_BASE_URI + "/banUser/{id}", userToBan.getId())
                 .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(regularUser.getEmail(), USER_ROLES)))
             .andExpect(status().isForbidden());
+    }
+
+    @Test
+    public void givenValidUser_whenGettingLoyaltyPoints_getsLoyaltyPoints() throws Exception {
+        ApplicationUser user = applicationUserRepository.findUserByEmail(EXAMPLE_MAIL);
+        user.setLoyaltyPoints(500);
+        applicationUserRepository.save(user);
+
+        MvcResult mvcResult = mockMvc.perform(get(APPLICATIONUSER_BASE_URI + "/loyaltyPoints")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(EXAMPLE_MAIL, USER_ROLES)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String jsonResponse = mvcResult.getResponse().getContentAsString();
+
+        int response = objectMapper.readValue(jsonResponse, int.class);
+        assertAll(
+            () -> assertEquals(user.getLoyaltyPoints(),response),
+            () -> assertEquals(500, response)
+        );
     }
 
 }
