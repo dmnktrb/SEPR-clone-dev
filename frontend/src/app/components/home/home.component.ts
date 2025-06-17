@@ -18,6 +18,11 @@ import { MerchProductService } from 'src/app/services/merchproduct.service';
 import { mapToMerchInfoDtoWithPicture, MerchInfoDto, MerchInfoDtoWithPicture } from "../../dtos/merchProduct";
 import { ToastrService } from "ngx-toastr";
 
+interface EventWithImage {
+  event: EventInfoDto;
+  imageUrl: string;
+}
+
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
@@ -26,14 +31,6 @@ import { ToastrService } from "ngx-toastr";
 })
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
-  /**
-   * Constructor for the component.
-   *
-   * @param authService AuthService for authentication.
-   * @param service EventService for event related queries.
-   * @param router Router for navigation.
-   * @param newsservice NewsPageService for NewsPage related queries.
-   */
   constructor(
     public authService: AuthService,
     public service: EventService,
@@ -43,14 +40,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     private merchService: MerchProductService,
   ) { }
 
-  /**
-   * A list of NewsPages, randomly selected.
-   */
   randomNewsPages: NewsPage[] = [];
 
-  /**
-   * Search input for searching an event.
-   */
   searchEventDto: searchEventDto = {
     title: '',
     duration: null,
@@ -79,44 +70,24 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   imagesForFeaturedEvents: string[] = [];
 
   /**
-   * Different categories for search.
+   * Array containing events with their corresponding images for the carousel
    */
+  eventsWithImages: EventWithImage[] = [];
+
   categories = ['Theater', 'Opera', 'Concert', 'Festival'];
-
-  /**
-   * The category currently selected for search.
-   */
   selectedCategory: string = this.categories[0];
-
-  /**
-   * The search input as a string.
-   */
   searchText: string = '';
 
-  /**
-   * Dto for getting merch with no pictures
-   */
   merchListNoPicture: MerchInfoDto[] = [];
-
-  /**
-   * Dto for getting merch info with pictures
-   */
   merchList: MerchInfoDtoWithPicture[] = [];
+  randomMerchList = [];
 
-  /**
-   * Lifecycle hook, runs upon initialisation.
-   * Fetches data for display puropses.
-   */
   ngOnInit() {
     this.fetchData();
     this.fetchRandomNewsPages();
     this.loadData()
   }
 
-  /**
-   * Lifecycle hook that is called after Angular has fully initialized the component's view.
-   * This is used here to trigger a delayed reinitialization of the scroll animation manager.
-   */
   ngAfterViewInit() {
     setTimeout(() => {
       if ((window as any).scrollAnimationManager) {
@@ -125,10 +96,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }, 100);
   }
 
-  /**
-   * Lifecycle hook that is called just before the component is destroyed.
-   * This ensures that any scroll-related animations or listeners are properly cleaned up by destroying the scroll animation manager.
-   */
   ngOnDestroy() {
     if ((window as any).scrollAnimationManager) {
       (window as any).scrollAnimationManager.destroy();
@@ -136,23 +103,44 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Method to extract images form the data.
-   * Saves them as URLS.
+   * Method to extract images from the data and create events with images array.
+   * Saves them as URLS and maps them to their corresponding events.
    *
    * @param data the data fetched from the backend.
    */
   extractImagesFromCurrentData(data: any) {
     this.images = [];
+    this.eventsWithImages = [];
+    
     const imageUrls: string[] = data.imageUrls || [];
     const mediaTypes: (string | null)[] = data.mediaType || [];
+    const eventIds: number[] = data.eventIds || [];
+    
     if (imageUrls.length === 0) return;
 
-    for (let i = 0; i < 12; i++) {
-      const index = i % imageUrls.length;
-      const base64Str = imageUrls[index];
-      const type = mediaTypes[index] || 'jpeg';
+    // Create a mapping of images to events with eventId stored
+    const imageEventPairs: { imageUrl: string, eventId: number }[] = [];
+    
+    for (let i = 0; i < imageUrls.length && i < eventIds.length; i++) {
+      const base64Str = imageUrls[i];
+      const type = mediaTypes[i] || 'jpeg';
       const dataUrl = `data:image/${type};base64,${base64Str}`;
-      this.images.push(dataUrl);
+      const eventId = eventIds[i];
+      
+      imageEventPairs.push({ imageUrl: dataUrl, eventId });
+    }
+
+    // Create 12 images by repeating the pattern
+    for (let i = 0; i < 12; i++) {
+      const index = i % imageEventPairs.length;
+      const pair = imageEventPairs[index];
+      this.images.push(pair.imageUrl);
+      
+      // Store eventId so we can find the event later
+      this.eventsWithImages.push({
+        event: { id: pair.eventId } as EventInfoDto, // Store at least the ID
+        imageUrl: pair.imageUrl
+      });
     }
   }
 
@@ -180,77 +168,39 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       const dataUrl = `data:image/${type};base64,${base64Str}`;
       this.imagesForFeaturedEvents.push(dataUrl);
     }
+    
+    // Update eventsWithImages with proper event info
+    this.updateEventsWithImages();
   }
 
   /**
-   * Fetches a list of non-draft news pages and selects 3 at random.
+   * Updates the eventsWithImages array with proper event information
    */
-  fetchRandomNewsPages() {
-    this.newsservice.getNewspageSimpleNonDraft().subscribe({
-      next: (newsPages: NewsPage[]) => {
-        if (!newsPages || newsPages.length === 0) return;
-        const shuffled = [...newsPages].sort(() => 0.5 - Math.random());
-        this.randomNewsPages = shuffled.slice(0, 3);
-        console.log('Random News:', this.randomNewsPages);
-      },
-      error: (err) => {
-        console.error('Failed to fetch news pages:', err);
-      },
-    });
+  updateEventsWithImages() {
+    for (let i = 0; i < this.eventsWithImages.length; i++) {
+      const eventId = this.eventsWithImages[i].event?.id;
+      if (eventId) {
+        const fullEventInfo = this.featuredEvents.find(event => event.id === eventId);
+        if (fullEventInfo) {
+          this.eventsWithImages[i] = {
+            ...this.eventsWithImages[i],
+            event: fullEventInfo
+          };
+        }
+      }
+    }
   }
 
   /**
-   * Navigates to the detail view of a specific news page.
+   * Returns events with images for a specific column in a 3-column layout.
    */
-  goToNews(id: number) {
-    this.router.navigate(['/newspages', id]);
-  }
-
-  /**
-   * Selects or deselects a category for filtering.
-   */
-  selectCategory(category: string) {
-    this.selectedCategory = category === this.selectedCategory ? null : category;
-  }
-
-  /**
-   * Submits the event search form with filters.
-   */
-  onSubmit(): void {
-    this.searchEventDto.title = this.searchText;
-    this.searchEventDto.type = this.selectedCategory;
-    const queryParams = {
-      event: true,
-      title: this.searchText,
-      type: this.selectedCategory
-    };
-    this.router.navigate(['/events'], { fragment: 'events', queryParams });
-
-    this.searchEventDto.title = '';
-    this.searchEventDto.type = '';
-  }
-
-  /**
-   * Fetches top 10 events for the current month and processes data.
-   */
-  fetchData() {
-    this.service.getTop10EventsByMonth('June', 'All').subscribe({
-      next: (data) => {
-        this.currentData = data;
-        this.extractImagesFromCurrentData(this.currentData);
-        this.fetchFeaturedEvents(this.currentData);
-      },
-      error: (error) => {
-        console.error('Error fetching data:', error);
-      },
-    });
-  }
-
-  /**
-   * Navigates to the event detail page.
-   */
-  goToEvent(event: { id: string }) {
-    this.router.navigate(['/events', event.id]);
+  getEventsForColumn(colIndex: number): EventWithImage[] {
+    const colCount = 3;
+    const totalItems = this.eventsWithImages.length;
+    const itemsPerCol = Math.ceil(totalItems / colCount);
+    const startIndex = colIndex * itemsPerCol;
+    const endIndex = Math.min(startIndex + itemsPerCol, totalItems);
+    return this.eventsWithImages.slice(startIndex, endIndex);
   }
 
   /**
@@ -266,33 +216,95 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Loads detailed info for featured events and extracts their images.
+   * Handles click on carousel image and navigates to event detail
    */
+  onCarouselImageClick(eventWithImage: EventWithImage) {
+    if (eventWithImage.event && eventWithImage.event.id) {
+      this.router.navigate(['/events'], { queryParams: { id: eventWithImage.event.id } });
+    }
+  }
+
+  fetchRandomNewsPages() {
+    this.newsservice.getNewspageSimpleNonDraft().subscribe({
+      next: (newsPages: NewsPage[]) => {
+        if (!newsPages || newsPages.length === 0) return;
+        const shuffled = [...newsPages].sort(() => 0.5 - Math.random());
+        this.randomNewsPages = shuffled.slice(0, 3);
+        console.log('Random News:', this.randomNewsPages);
+      },
+      error: (err) => {
+        console.error('Failed to fetch news pages:', err);
+      },
+    });
+  }
+
+  goToNews(id: number) {
+    this.router.navigate(['/newspages', id]);
+  }
+
+  selectCategory(category: string) {
+    this.selectedCategory = category === this.selectedCategory ? null : category;
+  }
+
+  onSubmit(): void {
+    this.searchEventDto.title = this.searchText;
+    this.searchEventDto.type = this.selectedCategory;
+    const queryParams = {
+      event: true,
+      title: this.searchText,
+      type: this.selectedCategory
+    };
+    this.router.navigate(['/events'], { fragment: 'events', queryParams });
+
+    this.searchEventDto.title = '';
+    this.searchEventDto.type = '';
+  }
+
+  fetchData() {
+    this.service.getTop10EventsByMonth('June', 'All').subscribe({
+      next: (data) => {
+        this.currentData = data;
+        this.extractImagesFromCurrentData(this.currentData);
+        this.fetchFeaturedEvents(this.currentData);
+      },
+      error: (error) => {
+        console.error('Error fetching data:', error);
+      },
+    });
+  }
+
+  goToEvent(event: { id: string }) {
+    this.router.navigate(['/events', event.id]);
+  }
+
   fetchFeaturedEvents(data: any) {
-    const randomIds = this.getFeaturedEvents(data);
+    // Get all event IDs instead of just 3 random ones
+    const allEventIds = data.eventIds || [];
     this.featuredEvents = [];
     let loadedCount = 0;
 
-    randomIds.forEach((id) => {
+    allEventIds.forEach((id) => {
       this.service.getEventInfoDtoById(id).subscribe({
         next: (infoDto: EventInfoDto) => {
           this.featuredEvents.push(infoDto);
           loadedCount++;
-          if (loadedCount === randomIds.length) {
+          if (loadedCount === allEventIds.length) {
             this.extractImagesFromFeaturedEvents(this.featuredEvents);
+            this.updateEventsWithImages(); // Update the carousel events with full info
           }
         },
         error: (err) => {
           console.error('Error at loading EventInfoDto:', err);
           loadedCount++;
+          if (loadedCount === allEventIds.length) {
+            this.extractImagesFromFeaturedEvents(this.featuredEvents);
+            this.updateEventsWithImages();
+          }
         },
       });
     });
   }
 
-  /**
-   * Selects 3 random event IDs from the list of available IDs.
-   */
   getFeaturedEvents(data: any): number[] {
     if (!data || !Array.isArray(data.eventIds) || data.eventIds.length === 0) {
       return [];
@@ -307,16 +319,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     return eventIdsCopy.slice(0, 3);
   }
 
-  /**
-     * loads all merch products out of the backend to display them
-     */
   public loadData() {
     this.merchService.getAll().subscribe({
       next: (merchList) => {
         this.merchListNoPicture = merchList;
         this.loadImages();
         console.log(merchList);
-
       },
       error: (err) => {
         this.toastr.error(err.message);
@@ -324,13 +332,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  randomMerchList = [];
-
   getRandomMerchItems(count: number): void {
     const shuffled = [...this.merchList].sort(() => 0.5 - Math.random());
     this.randomMerchList = shuffled.slice(0, count);
   }
-
 
   loadImages() {
     this.merchList = [];
@@ -343,12 +348,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           next: (merchImage) => {
             const imageUrl = merchImage && merchImage.size > 0
               ? URL.createObjectURL(merchImage)
-              : 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg';
+              : 'assets/no-image.svg';
 
             this.merchList.push(mapToMerchInfoDtoWithPicture(merch, imageUrl));
             loaded++;
             if (loaded === total) {
-              this.getRandomMerchItems(4); // Nur 4 zufällige Items anzeigen
+              this.getRandomMerchItems(4);
             }
           },
           error: () => {
@@ -362,6 +367,4 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     }
   }
-
-
 }
