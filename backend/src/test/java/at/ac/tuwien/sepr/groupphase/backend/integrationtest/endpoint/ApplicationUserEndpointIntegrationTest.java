@@ -4,9 +4,12 @@ import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +24,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.http.MediaType;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -33,7 +37,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -61,6 +67,9 @@ public class ApplicationUserEndpointIntegrationTest {
 
     @Autowired
     private NewsPageRepository newsPageRepository;
+
+    @Autowired
+    private TicketRepository ticketRepository;
 
     private static final String EXAMPLE_MAIL = "example@example.com";
 
@@ -317,6 +326,134 @@ public class ApplicationUserEndpointIntegrationTest {
         mockMvc.perform(put(APPLICATIONUSER_BASE_URI + "/banUser/{id}", userToBan.getId())
                 .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(regularUser.getEmail(), USER_ROLES)))
             .andExpect(status().isForbidden());
+    }
+
+    @Test
+    public void givenAdminUser_whenDeleteUserById_thenUserIsDeleted() throws Exception {
+        // Arrange
+        // Create a regular user to delete
+        ApplicationUser userToDelete = ApplicationUser.Builder.anApplicationUser()
+            .withFirstName("ToDelete")
+            .withLastName("User")
+            .withEmail("delete@example.com")
+            .withPassword("123")
+            .withAdmin(false)
+            .build();
+        userRepository.save(userToDelete);
+
+        // Ensure another admin exists
+        ApplicationUser anotherAdmin = ApplicationUser.Builder.anApplicationUser()
+            .withFirstName("Another")
+            .withLastName("Admin")
+            .withEmail("admin2@example.com")
+            .withPassword("123")
+            .withAdmin(true)
+            .build();
+        userRepository.save(anotherAdmin);
+
+        // Act
+        mockMvc.perform(delete(APPLICATIONUSER_BASE_URI + "/{id}", userToDelete.getId())
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
+            .andExpect(status().isNoContent());
+
+        // Assert
+        assertFalse(userRepository.existsById(userToDelete.getId()), "User should be deleted");
+    }
+
+    @Test
+    public void givenAdminUser_whenDeleteNonExistentUserById_thenReturns404() throws Exception {
+        // Arrange
+        Long nonExistentId = 999L;
+
+        // Act & Assert
+        mockMvc.perform(delete(APPLICATIONUSER_BASE_URI + "/{id}", nonExistentId)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void givenAdminUser_whenDeleteLastAdminById_thenReturns409() throws Exception {
+        // Arrange
+        // Get the admin user created in setup
+        ApplicationUser adminUser = userRepository.findUserByEmail(ADMIN_USER);
+
+        // Act & Assert
+        mockMvc.perform(delete(APPLICATIONUSER_BASE_URI + "/{id}", adminUser.getId())
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
+            .andExpect(status().isConflict());
+    }
+
+    @Test
+    public void givenRegularUser_whenAttemptToDeleteUserById_thenReturns403() throws Exception {
+        // Arrange
+        ApplicationUser regularUser = ApplicationUser.Builder.anApplicationUser()
+            .withFirstName("Regular")
+            .withLastName("User")
+            .withEmail("regular@example.com")
+            .withPassword("123")
+            .withAdmin(false)
+            .build();
+        userRepository.save(regularUser);
+
+        // Act & Assert
+        mockMvc.perform(delete(APPLICATIONUSER_BASE_URI + "/{id}", 1L)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(regularUser.getEmail(), USER_ROLES)))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    public void givenAdminUser_whenDeleteUserByEmail_thenUserIsDeleted() throws Exception {
+        // Arrange
+        String userEmail = "deletebyemail@example.com";
+        ApplicationUser userToDelete = ApplicationUser.Builder.anApplicationUser()
+            .withFirstName("ToDelete")
+            .withLastName("ByEmail")
+            .withEmail(userEmail)
+            .withPassword("123")
+            .withAdmin(false)
+            .build();
+        userRepository.save(userToDelete);
+
+        // Ensure another admin exists
+        ApplicationUser anotherAdmin = ApplicationUser.Builder.anApplicationUser()
+            .withFirstName("Another")
+            .withLastName("Admin")
+            .withEmail("admin3@example.com")
+            .withPassword("123")
+            .withAdmin(true)
+            .build();
+        userRepository.save(anotherAdmin);
+
+        // Act
+        mockMvc.perform(delete(APPLICATIONUSER_BASE_URI + "/delete/{email}", userEmail)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
+            .andExpect(status().isNoContent());
+
+        // Assert
+        assertFalse(userRepository.existsByEmailIgnoreCase(userEmail), "User should be deleted");
+    }
+
+    @Test
+    public void givenAdminUser_whenDeleteNonExistentUserByEmail_thenReturns404() throws Exception {
+        // Arrange
+        String nonExistentEmail = "nonexistent@example.com";
+
+        // Act & Assert
+        mockMvc.perform(delete(APPLICATIONUSER_BASE_URI + "/delete/{email}", nonExistentEmail)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void givenAdminUser_whenDeleteLastAdminByEmail_thenReturns409() throws Exception {
+        // Arrange
+        // Get the admin user created in setup
+        String adminEmail = ADMIN_USER;
+
+        // Act & Assert
+        mockMvc.perform(delete(APPLICATIONUSER_BASE_URI + "/delete/{email}", adminEmail)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
+            .andExpect(status().isConflict());
     }
 
 }
