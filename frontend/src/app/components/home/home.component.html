@@ -170,12 +170,43 @@
           <div class="grid grid-cols-3 gap-2">
             <div class="grid gap-2" *ngFor="let colIndex of [0, 1, 2]">
               <ng-container *ngFor="let repeat of [0, 1]">
-                <ng-container *ngFor="let img of getImagesForColumn(colIndex)">
-                  <img
-                    class="h-auto max-w-full rounded-lg"
-                    [src]="img"
-                    alt="Event Image"
-                  />
+                <ng-container
+                  *ngFor="let eventWithImage of getEventsForColumn(colIndex)"
+                >
+                  <div
+                    class="relative group cursor-pointer"
+                    (click)="onCarouselImageClick(eventWithImage)"
+                  >
+                    <img
+                      class="h-auto max-w-full rounded-lg transition-all duration-300 group-hover:brightness-75 group-hover:scale-105"
+                      [src]="eventWithImage.imageUrl"
+                      [alt]="eventWithImage.event?.title || 'Event Image'"
+                    />
+                    <!-- Overlay mit Event-Namen - nur beim Hover sichtbar -->
+                    <div
+                      class="absolute inset-0 bg-black bg-opacity-60 transition-all duration-300 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-70"
+                      *ngIf="eventWithImage.event"
+                    >
+                      <div
+                        class="text-white text-center p-2 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0"
+                      >
+                        <h3
+                          class="font-bold text-sm md:text-base mb-1 line-clamp-2"
+                        >
+                          {{ eventWithImage.event.title }}
+                        </h3>
+                        <p
+                          class="text-xs"
+                          *ngIf="eventWithImage.event.eventType"
+                        >
+                          {{ eventWithImage.event.eventType }}
+                        </p>
+                        <div class="text-xs mt-1">
+                          Click to view details
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </ng-container>
               </ng-container>
             </div>

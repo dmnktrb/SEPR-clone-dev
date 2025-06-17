@@ -18,6 +18,11 @@ import { MerchProductService } from 'src/app/services/merchproduct.service';
 import { mapToMerchInfoDtoWithPicture, MerchInfoDto, MerchInfoDtoWithPicture } from "../../dtos/merchProduct";
 import { ToastrService } from "ngx-toastr";
 
+interface EventWithImage {
+  event: EventInfoDto;
+  imageUrl: string;
+}
+
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
@@ -79,6 +84,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   imagesForFeaturedEvents: string[] = [];
 
   /**
+   * Array containing events with their corresponding images for the carousel
+   */
+  eventsWithImages: EventWithImage[] = [];
+
+  /**
    * Different categories for search.
    */
   categories = ['Theater', 'Opera', 'Concert', 'Festival'];
@@ -102,6 +112,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
    * Dto for getting merch info with pictures
    */
   merchList: MerchInfoDtoWithPicture[] = [];
+
+  /**
+   * List for random merch items to display on the homepage
+   */
+  randomMerchList = [];
 
   /**
    * Lifecycle hook, runs upon initialisation.
@@ -136,23 +151,44 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Method to extract images form the data.
-   * Saves them as URLS.
+   * Method to extract images from the data and create events with images array.
+   * Saves them as URLS and maps them to their corresponding events.
    *
    * @param data the data fetched from the backend.
    */
   extractImagesFromCurrentData(data: any) {
     this.images = [];
+    this.eventsWithImages = [];
+
     const imageUrls: string[] = data.imageUrls || [];
     const mediaTypes: (string | null)[] = data.mediaType || [];
+    const eventIds: number[] = data.eventIds || [];
+
     if (imageUrls.length === 0) return;
 
-    for (let i = 0; i < 12; i++) {
-      const index = i % imageUrls.length;
-      const base64Str = imageUrls[index];
-      const type = mediaTypes[index] || 'jpeg';
+    // Create a mapping of images to events with eventId stored
+    const imageEventPairs: { imageUrl: string, eventId: number }[] = [];
+
+    for (let i = 0; i < imageUrls.length && i < eventIds.length; i++) {
+      const base64Str = imageUrls[i];
+      const type = mediaTypes[i] || 'jpeg';
       const dataUrl = `data:image/${type};base64,${base64Str}`;
-      this.images.push(dataUrl);
+      const eventId = eventIds[i];
+
+      imageEventPairs.push({ imageUrl: dataUrl, eventId });
+    }
+
+    // Create 12 images by repeating the pattern
+    for (let i = 0; i < 12; i++) {
+      const index = i % imageEventPairs.length;
+      const pair = imageEventPairs[index];
+      this.images.push(pair.imageUrl);
+
+      // Store eventId so we can find the event later
+      this.eventsWithImages.push({
+        event: { id: pair.eventId } as EventInfoDto, // Store at least the ID
+        imageUrl: pair.imageUrl
+      });
     }
   }
 
@@ -179,6 +215,60 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
       const dataUrl = `data:image/${type};base64,${base64Str}`;
       this.imagesForFeaturedEvents.push(dataUrl);
+    }
+
+    // Update eventsWithImages with proper event info
+    this.updateEventsWithImages();
+  }
+
+  /**
+   * Updates the eventsWithImages array with proper event information
+   */
+  updateEventsWithImages() {
+    for (let i = 0; i < this.eventsWithImages.length; i++) {
+      const eventId = this.eventsWithImages[i].event?.id;
+      if (eventId) {
+        const fullEventInfo = this.featuredEvents.find(event => event.id === eventId);
+        if (fullEventInfo) {
+          this.eventsWithImages[i] = {
+            ...this.eventsWithImages[i],
+            event: fullEventInfo
+          };
+        }
+      }
+    }
+  }
+
+  /**
+   * Returns events with images for a specific column in a 3-column layout.
+   */
+  getEventsForColumn(colIndex: number): EventWithImage[] {
+    const colCount = 3;
+    const totalItems = this.eventsWithImages.length;
+    const itemsPerCol = Math.ceil(totalItems / colCount);
+    const startIndex = colIndex * itemsPerCol;
+    const endIndex = Math.min(startIndex + itemsPerCol, totalItems);
+    return this.eventsWithImages.slice(startIndex, endIndex);
+  }
+
+  /**
+   * Returns images for a specific column in a 3-column layout.
+   */
+  getImagesForColumn(colIndex: number): string[] {
+    const colCount = 3;
+    const totalImages = this.images.length;
+    const itemsPerCol = Math.ceil(totalImages / colCount);
+    const startIndex = colIndex * itemsPerCol;
+    const endIndex = Math.min(startIndex + itemsPerCol, totalImages);
+    return this.images.slice(startIndex, endIndex);
+  }
+
+  /**
+   * Handles click on carousel image and navigates to event detail
+   */
+  onCarouselImageClick(eventWithImage: EventWithImage) {
+    if (eventWithImage.event && eventWithImage.event.id) {
+      this.router.navigate(['/events'], { queryParams: { id: eventWithImage.event.id } });
     }
   }
 
@@ -254,37 +344,31 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Returns images for a specific column in a 3-column layout.
-   */
-  getImagesForColumn(colIndex: number): string[] {
-    const colCount = 3;
-    const totalImages = this.images.length;
-    const itemsPerCol = Math.ceil(totalImages / colCount);
-    const startIndex = colIndex * itemsPerCol;
-    const endIndex = Math.min(startIndex + itemsPerCol, totalImages);
-    return this.images.slice(startIndex, endIndex);
-  }
-
-  /**
    * Loads detailed info for featured events and extracts their images.
    */
   fetchFeaturedEvents(data: any) {
-    const randomIds = this.getFeaturedEvents(data);
+    // Get all event IDs instead of just 3 random ones
+    const allEventIds = data.eventIds || [];
     this.featuredEvents = [];
     let loadedCount = 0;
 
-    randomIds.forEach((id) => {
+    allEventIds.forEach((id) => {
       this.service.getEventInfoDtoById(id).subscribe({
         next: (infoDto: EventInfoDto) => {
           this.featuredEvents.push(infoDto);
           loadedCount++;
-          if (loadedCount === randomIds.length) {
+          if (loadedCount === allEventIds.length) {
             this.extractImagesFromFeaturedEvents(this.featuredEvents);
+            this.updateEventsWithImages(); // Update the carousel events with full info
           }
         },
         error: (err) => {
           console.error('Error at loading EventInfoDto:', err);
           loadedCount++;
+          if (loadedCount === allEventIds.length) {
+            this.extractImagesFromFeaturedEvents(this.featuredEvents);
+            this.updateEventsWithImages();
+          }
         },
       });
     });
@@ -308,15 +392,14 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-     * loads all merch products out of the backend to display them
-     */
+   * loads all merch products out of the backend to display them
+   */
   public loadData() {
     this.merchService.getAll().subscribe({
       next: (merchList) => {
         this.merchListNoPicture = merchList;
         this.loadImages();
         console.log(merchList);
-
       },
       error: (err) => {
         this.toastr.error(err.message);
@@ -324,14 +407,18 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  randomMerchList = [];
-
+  /**
+   * get a random selection of merch items to display on the homepage
+   * @param count the number of random merch items to select
+   */
   getRandomMerchItems(count: number): void {
     const shuffled = [...this.merchList].sort(() => 0.5 - Math.random());
     this.randomMerchList = shuffled.slice(0, count);
   }
 
-
+  /**
+   * Loads images for each merch item that does not have a picture
+   */
   loadImages() {
     this.merchList = [];
     if (this.merchListNoPicture) {
@@ -343,12 +430,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           next: (merchImage) => {
             const imageUrl = merchImage && merchImage.size > 0
               ? URL.createObjectURL(merchImage)
-              : 'https://ralfvanveen.com/wp-content/uploads/2021/06/Placeholder-_-Glossary.svg';
+              : 'assets/no-image.svg';
 
             this.merchList.push(mapToMerchInfoDtoWithPicture(merch, imageUrl));
             loaded++;
             if (loaded === total) {
-              this.getRandomMerchItems(4); // Nur 4 zufällige Items anzeigen
+              this.getRandomMerchItems(4);
             }
           },
           error: () => {
@@ -362,6 +449,4 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     }
   }
-
-
 }
