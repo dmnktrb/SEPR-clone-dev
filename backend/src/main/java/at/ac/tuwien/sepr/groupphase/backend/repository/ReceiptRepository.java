@@ -39,7 +39,7 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
                 r.id AS invoiceId,
                 o.id AS orderId,
                 u.id AS customerId,
-                CONCAT(u.firstName, ' ', u.lastName) AS customerName,
+                CONCAT(o.firstName, ' ', o.lastName) AS customerName,
                 u.email AS customerEmail,
                 o.country AS customerCountry,
                 o.street AS customerStreet,

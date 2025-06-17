@@ -234,7 +234,7 @@ export class PdfGeneratorService {
 
     doc.setFont("helvetica", "normal");
     doc.text(`${InvoiceDto?.customerName}`, 14, 76);
-    doc.text(`${InvoiceDto?.customerEmail}`, 14, 82);
+    doc.text(`Account-Email:${InvoiceDto?.customerEmail}`, 14, 82);
     doc.text(
       `${InvoiceDto?.customerStreet} ${InvoiceDto?.customerHouseNumber}`,
       14,
@@ -320,7 +320,7 @@ export class PdfGeneratorService {
       0
     );
 
-    const subtotal = InvoiceDto.totalPrice - totalTax;
+    const subtotal = InvoiceDto.totalPrice / 100 - totalTax;
 
     doc.setFont("helvetica", "bold");
     doc.text("Subtotal:", 163, finalY + 18, { align: "right" });
@@ -339,7 +339,7 @@ export class PdfGeneratorService {
 
     doc.setFont("helvetica", "bold");
     doc.text("Total:", 163, taxY, { align: "right" });
-    doc.text(`€ ${InvoiceDto?.totalPrice}`, 185, taxY, {
+    doc.text(`€ ${InvoiceDto?.totalPrice / 100}`, 185, taxY, {
       align: "right",
     });
 

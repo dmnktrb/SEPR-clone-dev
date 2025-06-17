@@ -252,7 +252,7 @@
 @media screen and (max-width: 649px) {
 
   .category-filter button {
-    width: 100%; /* Optional: nimmt die volle Breite ein */
+    width: 100%; 
   }
 }
 
@@ -265,6 +265,29 @@
 }
 
 @media (min-width: 320px) and (max-width: 635px) {
+
+  .buttons-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+
+  .category-filter{
+    display: wrap;
+    margin-left: 0rem;
+  }
+
+  .searchButtonContainer {
+    margin-left: 0rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
   .attentionIconContainer {
     display: none;
   }
