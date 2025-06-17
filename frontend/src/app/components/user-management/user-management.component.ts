@@ -133,6 +133,7 @@ export class UserManagementComponent implements OnInit {
   }
 
   lockUser(id:number): void {
+    this.openActionIndex=null;
     this.applicationUserService.banUser(id).subscribe({
       next: () => {
         this.notification.success("User locked successfully");
@@ -145,6 +146,7 @@ export class UserManagementComponent implements OnInit {
   }
 
   unLockUser(id:number): void {
+    this.openActionIndex=null;
     this.applicationUserService.unBanUser(id).subscribe({
       next: () => {
         this.notification.success("User unlocked successfully");
