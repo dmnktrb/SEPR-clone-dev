@@ -197,6 +197,8 @@ public class ApplicationUserEndpoint {
         }
     }
 
+    @DeleteMapping("/{id}")
+    @Secured("ROLE_ADMIN")
     @Operation(
         summary = "Delete user by ID",
         description = "Deletes a user from the system using their ID. Throws 404 if user is not found.",
@@ -208,7 +210,6 @@ public class ApplicationUserEndpoint {
 
         }
     )
-    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUserById(@PathVariable("id") Long id) {
         try {
             applicationUserService.deleteUser(id);
@@ -222,6 +223,8 @@ public class ApplicationUserEndpoint {
         }
     }
 
+    @DeleteMapping("delete/{email}")
+    @Secured("ROLE_ADMIN")
     @Operation(
         summary = "Delete user by Email",
         description = "Deletes a user from the system using their email. Throws 404 if user is not found.",
@@ -233,7 +236,6 @@ public class ApplicationUserEndpoint {
 
         }
     )
-    @DeleteMapping("delete/{email}")
     public ResponseEntity<Void> deleteUserByEmail(@PathVariable("email") String email) {
         try {
             ApplicationUser user = applicationUserService.findApplicationUserByEmail(email);

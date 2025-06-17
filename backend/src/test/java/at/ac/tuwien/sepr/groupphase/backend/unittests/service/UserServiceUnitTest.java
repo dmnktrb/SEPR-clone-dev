@@ -6,16 +6,22 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NoAdminRemainingException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.CustomUserDetails;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.CustomUserDetailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.RegistrationValidator;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -56,6 +62,10 @@ public class UserServiceUnitTest {
     private EmailService emailService;
     @Mock
     private ApplicationUserMapper userMapper; // Add this to your mocks
+    @Mock
+    private TicketRepository ticketRepository;
+    @Mock
+    private OrderRepository orderRepository;
 
     @InjectMocks
     private CustomUserDetailService userService;
@@ -432,5 +442,130 @@ public class UserServiceUnitTest {
         });
 
         assertTrue(exception.getMessage().contains("Could not find user with id: " + userId));
+    }
+
+    @Test
+    public void deleteUser_withValidIdAndOtherAdmins_deletesUserAndUpdatesTicketsAndOrders() throws Exception {
+        // Arrange
+        Long userId = 1L;
+        ApplicationUser userToDelete = new ApplicationUser.Builder()
+            .withId(userId)
+            .withAdmin(false)
+            .build();
+
+        // Mock other admin exists
+        when(userRepository.existsById(userId)).thenReturn(true);
+        when(userRepository.existsByAdminTrueAndBannedFalseAndIdNot(userId)).thenReturn(true);
+
+        // Mock associated tickets
+        Ticket reservedTicket = new Ticket();
+        reservedTicket.setPaymentStatus(PaymentStatus.RESERVED);
+        Ticket paidTicket = new Ticket();
+        paidTicket.setPaymentStatus(PaymentStatus.PAYED);
+        when(ticketRepository.findTicketsByUserId(userId)).thenReturn(List.of(reservedTicket, paidTicket));
+
+        // Mock associated orders
+        Order order = new Order();
+        when(orderRepository.findOrderByUserId(userId)).thenReturn(List.of(order));
+
+        // Act
+        userService.deleteUser(userId);
+
+        // Assert
+        verify(userRepository).deleteById(userId);
+
+        // Verify ticket updates
+        assertNull(reservedTicket.getUser());
+        assertEquals(PaymentStatus.CANCELLED, reservedTicket.getPaymentStatus());
+        assertNull(paidTicket.getUser());
+        assertEquals(PaymentStatus.PAYED, paidTicket.getPaymentStatus()); // Should remain unchanged
+        verify(ticketRepository, times(2)).save(any(Ticket.class));
+
+        // Verify order updates
+        assertNull(order.getUser());
+        verify(orderRepository).save(order);
+    }
+
+    @Test
+    public void deleteUser_whenNoOtherAdminsExist_throwsNoAdminRemainingException() {
+        // Arrange
+        Long userId = 1L;
+        ApplicationUser lastAdmin = new ApplicationUser.Builder()
+            .withId(userId)
+            .withAdmin(true)
+            .build();
+
+        when(userRepository.existsById(userId)).thenReturn(true);
+        when(userRepository.existsByAdminTrueAndBannedFalseAndIdNot(userId)).thenReturn(false);
+
+        // Act & Assert
+        NoAdminRemainingException exception = assertThrows(NoAdminRemainingException.class, () -> {
+            userService.deleteUser(userId);
+        });
+
+        assertEquals("Cannot delete user because no admin would be remaining", exception.getMessage());
+        verify(userRepository, never()).deleteById(any());
+    }
+
+    @Test
+    public void deleteUser_whenUserDoesNotExist_throwsNotFoundException() {
+        // Arrange
+        Long userId = 999L;
+        when(userRepository.existsById(userId)).thenReturn(false);
+
+        // Act & Assert
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> {
+            userService.deleteUser(userId);
+        });
+
+        assertEquals("User with id " + userId + " not found.", exception.getMessage());
+        verify(userRepository, never()).deleteById(any());
+    }
+
+    @Test
+    public void deleteUser_whenDeletingAdminWithOtherAdmins_deletesSuccessfully() throws Exception {
+        // Arrange
+        Long userId = 1L;
+        ApplicationUser adminToDelete = new ApplicationUser.Builder()
+            .withId(userId)
+            .withAdmin(true)
+            .build();
+
+        // Mock other admin exists
+        when(userRepository.existsById(userId)).thenReturn(true);
+        when(userRepository.existsByAdminTrueAndBannedFalseAndIdNot(userId)).thenReturn(true);
+
+        // No tickets or orders to simplify test
+        when(ticketRepository.findTicketsByUserId(userId)).thenReturn(Collections.emptyList());
+        when(orderRepository.findOrderByUserId(userId)).thenReturn(Collections.emptyList());
+
+        // Act
+        userService.deleteUser(userId);
+
+        // Assert
+        verify(userRepository).deleteById(userId);
+    }
+
+    @Test
+    public void deleteUser_whenUserHasNoTicketsOrOrders_deletesSuccessfully() throws Exception {
+        // Arrange
+        Long userId = 1L;
+        ApplicationUser userToDelete = new ApplicationUser.Builder()
+            .withId(userId)
+            .withAdmin(false)
+            .build();
+
+        when(userRepository.existsById(userId)).thenReturn(true);
+        when(userRepository.existsByAdminTrueAndBannedFalseAndIdNot(userId)).thenReturn(true);
+        when(ticketRepository.findTicketsByUserId(userId)).thenReturn(Collections.emptyList());
+        when(orderRepository.findOrderByUserId(userId)).thenReturn(Collections.emptyList());
+
+        // Act
+        userService.deleteUser(userId);
+
+        // Assert
+        verify(userRepository).deleteById(userId);
+        verify(ticketRepository, never()).save(any());
+        verify(orderRepository, never()).save(any());
     }
 }
