@@ -205,6 +205,12 @@ public class CustomUserDetailService implements ApplicationUserService {
 
         if (userRepository.existsByAdminTrueAndBannedFalseAndIdNot(id)) {
             user.setBanned(true);
+            try {
+                emailService.sendEmailWhenUsergetsBlockedByAdmin(user.getEmail(), "Account blocked by Admin", user.getFirstName() + " " + user.getLastName());
+                LOGGER.debug("Sent email to user {} to notify him that his account got blocked by admin", user.getEmail());
+            } catch (MessagingException e) {
+                LOGGER.error("Could not send email to notify user that his account got blocked");
+            }
             userRepository.save(user);
         } else {
             throw new BannFailedException("Ban failed, there would be no more admins left");
@@ -217,6 +223,12 @@ public class CustomUserDetailService implements ApplicationUserService {
         ApplicationUser user = userRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find user with id: " + id));
 
         resetFailedAttempts(user);
+        try {
+            emailService.sendEmailWhenUsergetsUnBlockedByAdmin(user.getEmail(), "Account blocked by Admin", user.getFirstName() + " " + user.getLastName());
+            LOGGER.debug("Sent email to user {} to notify him that his account got blocked by admin", user.getEmail());
+        } catch (MessagingException e) {
+            LOGGER.error("Could not send email to notify user that his account got blocked");
+        }
     }
 
     @Override
