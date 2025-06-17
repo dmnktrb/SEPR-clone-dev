@@ -268,6 +268,13 @@
                   <span class="material-symbols-outlined pr-2">key</span>
                   reset password
                 </button>
+                <button
+                  class="w-full text-left px-4 py-2 hover:bg-gray-700 rounded-b-xl flex items-center"
+                  (click)="confirmDelete(u.email, u.id)"
+                >
+                  <span class="material-symbols-outlined pr-2">delete</span>
+                  Delete user
+                </button>
               </div>
             </td>
           </tr>

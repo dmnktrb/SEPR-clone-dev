@@ -9,6 +9,10 @@ import { userDataDto, UserUpdateDto } from '../../dtos/applicationUser';
 import { RouterLink } from '@angular/router';
 import { Globals } from 'src/app/global/globals';
 import {ApplicationuserService} from "../../services/applicationuser.service";
+import { ModalService } from 'src/app/services/modal.service';
+import { ToastrService } from 'ngx-toastr';
+import { errorFormatterService } from 'src/app/services/errorFormatterService';
+
 
 
 @Component({
@@ -113,7 +117,10 @@ export class ProfileComponent implements OnInit {
     private router: Router,
     private http: HttpClient,
     private globals: Globals,
-    private userService: ApplicationuserService
+    private userService: ApplicationuserService,
+    private modalService: ModalService,
+    private notification: ToastrService,
+    private errorFormatter: errorFormatterService
   ) {}
 
 
@@ -124,6 +131,31 @@ export class ProfileComponent implements OnInit {
   ngOnInit() {
     this.onScroll();
     this.loadData();
+  }
+
+  deleteUser(email: string): void {
+    this.userService.deleteUserByEmail(email).subscribe({
+      next: () => {
+        this.notification.success("Successfully deleted user");
+      },
+      error: (error) => {
+        this.notification.error("Failed to delete user: " + this.errorFormatter.format(error));
+      }
+    });
+  }
+
+  async confirmDelete(email: string) {
+    const confirmed = await this.modalService.confirm({
+      message: `Do you really want to delete your account?`,
+      title: 'Please Confirm',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      confirmColor: 'bg-blue-600 hover:bg-blue-700'
+    });
+
+    if (confirmed) {
+      this.deleteUser(email)
+    }
   }
 
   /**

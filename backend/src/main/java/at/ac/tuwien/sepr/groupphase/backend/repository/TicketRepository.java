@@ -19,6 +19,8 @@ import java.util.UUID;
 @Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
+    List<Ticket> findTicketsByUserId(Long id);
+
     @Modifying
     @Query("UPDATE Ticket t SET t.paymentStatus = :newStatus "
         + "WHERE t.performance.startDate BETWEEN :start AND :end "
