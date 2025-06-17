@@ -8,19 +8,25 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserManagmentDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ResetPassword;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NoAdminRemainingException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ResetPasswordRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.CustomUserDetails;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.ApplicationUserService;
 import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.RegistrationValidator;
+import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import jakarta.mail.MessagingException;
 import org.apache.juli.logging.Log;
 import org.slf4j.Logger;
@@ -30,7 +36,6 @@ import org.springframework.security.authentication.AuthenticationServiceExceptio
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.parameters.P;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -42,7 +47,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
-import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -50,6 +54,8 @@ public class CustomUserDetailService implements ApplicationUserService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final ApplicationUserRepository userRepository;
+    private final TicketRepository ticketRepository;
+    private final OrderRepository orderRepository;
     private final ApplicationUserMapper userMapper;
     private final RegistrationValidator registrationValidator;
     private final PasswordEncoder passwordEncoder;
@@ -61,6 +67,8 @@ public class CustomUserDetailService implements ApplicationUserService {
     @Autowired
     public CustomUserDetailService(
         ApplicationUserRepository userRepository,
+        TicketRepository ticketRepository,
+        OrderRepository orderRepository,
         ApplicationUserMapper applicationUserMapper,
         RegistrationValidator registrationValidator,
         PasswordEncoder passwordEncoder,
@@ -68,6 +76,8 @@ public class CustomUserDetailService implements ApplicationUserService {
         NewsPageRepository newsPageRepository,
         EmailService emailService, ResetPasswordRepository resetPasswordRepository) {
         this.userRepository = userRepository;
+        this.ticketRepository = ticketRepository;
+        this.orderRepository = orderRepository;
         this.userMapper = applicationUserMapper;
         this.registrationValidator = registrationValidator;
         this.passwordEncoder = passwordEncoder;
@@ -207,6 +217,12 @@ public class CustomUserDetailService implements ApplicationUserService {
 
         if (userRepository.existsByAdminTrueAndBannedFalseAndIdNot(id)) {
             user.setBanned(true);
+            try {
+                emailService.sendEmailWhenUsergetsBlockedByAdmin(user.getEmail(), "Account blocked by Admin", user.getFirstName() + " " + user.getLastName());
+                LOGGER.debug("Sent email to user {} to notify him that his account got blocked by admin", user.getEmail());
+            } catch (MessagingException e) {
+                LOGGER.error("Could not send email to notify user that his account got blocked");
+            }
             userRepository.save(user);
         } else {
             throw new BannFailedException("Ban failed, there would be no more admins left");
@@ -219,6 +235,49 @@ public class CustomUserDetailService implements ApplicationUserService {
         ApplicationUser user = userRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find user with id: " + id));
 
         resetFailedAttempts(user);
+        try {
+            emailService.sendEmailWhenUsergetsUnBlockedByAdmin(user.getEmail(), "Account blocked by Admin", user.getFirstName() + " " + user.getLastName());
+            LOGGER.debug("Sent email to user {} to notify him that his account got blocked by admin", user.getEmail());
+        } catch (MessagingException e) {
+            LOGGER.error("Could not send email to notify user that his account got blocked");
+        }
+    }
+
+    @Override
+    public int getLoyaltyPoints(String email) {
+        ApplicationUser user = userRepository.findUserByEmail(email);
+
+        if (user != null) {
+            return user.getLoyaltyPoints();
+        } else {
+            throw new UsernameNotFoundException("Could not find user with email: " + email);
+        }
+    }
+
+    @Override
+    public void deleteUser(Long id) throws NotFoundException, NoAdminRemainingException {
+        if (userRepository.existsById(id)) {
+            if (userRepository.existsByAdminTrueAndBannedFalseAndIdNot(id)) {
+                for (Ticket ticket : ticketRepository.findTicketsByUserId(id)) {
+                    ticket.setUser(null);
+                    if (ticket.getPaymentStatus() == PaymentStatus.RESERVED) {
+                        ticket.setPaymentStatus(PaymentStatus.CANCELLED);
+                    }
+                    ticketRepository.save(ticket);
+                }
+
+                for (Order order : orderRepository.findOrderByUserId(id)) {
+                    order.setUser(null);
+                    orderRepository.save(order);
+                }
+
+                userRepository.deleteById(id);
+            } else {
+                throw new NoAdminRemainingException("Cannot delete user because no admin would be remaining");
+            }
+        } else {
+            throw new NotFoundException("User with id " + id + " not found.");
+        }
     }
 
     @Override

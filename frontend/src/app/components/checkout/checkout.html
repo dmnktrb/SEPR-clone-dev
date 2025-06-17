@@ -172,7 +172,7 @@
       *ngIf="activeTab === 'hasCards'"
       style="max-width: 850px; margin: 1rem auto; color: white"
     >
-        <h2 class="text-xl font-semibold mb-4">Select card for payment:</h2>
+        <h2 class="text-xl font-semibold mb-4 px-2">Select card for payment:</h2>
 
       <div
         class="relative overflow-x-auto sm:overflow-x-visible sm:rounded-lg"
@@ -430,7 +430,7 @@
         </tbody>
       </table>
         <div class="mt-8">
-            <h2 class="text-lg font-semibold mb-4 text-white">Billing Address</h2>
+            <h2 class="text-lg font-semibold mb-4 text-white px-2">Billing Address</h2>
             <form
                 #form="ngForm"
                 class="md:w-full mx-auto p-8 bg-layer-2 rounded-2xl shadow-lg"
@@ -536,7 +536,8 @@
                                 type="text"
                                 id="houseNr"
                                 name="houseNr"
-                                pattern="^[0-9]+(/?[a-zA-Z]*)?$"                                [(ngModel)]="user.houseNr"
+                                pattern="^[0-9]+[a-zA-Z]?(\/[0-9a-zA-Z]+)*$"
+                                [(ngModel)]="user.houseNr"
                                 #houseNrRef="ngModel"
                                 [ngClass]="{
             'border-red-700 text-red-500': houseNrRef.invalid && houseNrRef.touched,
@@ -848,13 +849,32 @@
     </div>
       <!-- Right Sidebar -->
       <div *ngIf="isMerch"
-           class="md:w-2/5 bg-[#1b2042] p-6 rounded-xl shadow h-full flex flex-col"
+           class="md:w-5/8 lg:w-1/2 bg-[#1b2042] p-6 rounded-xl shadow h-full flex flex-col relative"
       >
           <!-- Header -->
-          <div>
 
-              <h2 class="text-lg font-semibold text-white mb-2" *ngIf="isMerch">Cart Summary</h2>
-              <div class="text-gray-400 text-sm mb-4" *ngIf="isMerch">Your Cart:</div>
+          <div class="flex items-center justify-between mb-2">
+              <!-- Überschrift -->
+              <h2
+                      class="text-lg font-semibold text-white"
+                      *ngIf="isMerch"
+              >
+                  Cart Summary
+              </h2>
+              <span
+                      *ngIf="isMerch"
+                      class="bg-indigo-700 text-white text-xs font-semibold px-2 py-1 rounded-full mr-4"
+              >
+                Your Loyalty Points: {{ this.loyaltyPoints }}
+              </span>
+          </div>
+
+          <!-- Untertitel -->
+          <div
+                  class="text-gray-400 text-sm mb-4"
+                  *ngIf="isMerch"
+          >
+              Your Cart:
           </div>
 
           <!-- Scrollbarer Sitzbereich -->
@@ -868,32 +888,50 @@
                           *ngFor="let merch of merchArticles"
                           class="bg-indigo-700 px-4 py-2 rounded-lg text-white flex flex-row justify-between items-center"
                   >
-
+                      <!-- Bild -->
                       <img
                               [src]="merch.imageUrl || '/assets/no-image.svg'"
                               alt="{{ merch.name }}"
                               class="w-16 h-16 object-cover rounded"
                       />
 
-                      <!-- Linke Seite: Kategorie + Preis & Sitzinfo -->
-                      <div class="flex flex-col items-start justify-center">
-                          <!-- Kategorie + Preis -->
-                          <span class="text-sm text-yellow-300 font-semibold">
-                {{ merch.name }} {{ (merch.price/100) | number:'1.2-2' }}€
-              </span>
-
-                          <!-- Sitzinfo -->
-                          <span *ngIf="merch.artistName"
-                          >Artist: {{ merch.artistName }},</span
-                          >
+                      <!-- Mitte: Name, Preis, Künstler -->
+                      <div class="flex flex-col items-start justify-center flex-grow px-4">
+        <span class="text-sm text-yellow-300 font-semibold">
+          {{ merch.name }}
+        </span>
+                          <span class="text-sm text-yellow-300 font-semibold"
+                                *ngIf="!checkIfMerchIsBoughtAsReward(merch) || !checked">
+                              {{ (merch.price / 100 ) * merch.quantity | number: '1.2-2' }}€
+                          </span>
+                          <span class="text-sm text-yellow-300 font-semibold"
+                                *ngIf="checkIfMerchIsBoughtAsReward(merch) && checked">
+                              {{ (merch.price/10) * merch.quantity }} LP
+                          </span>
+                          <span *ngIf="merch.artistName">Artist: {{ merch.artistName }}</span>
                       </div>
 
-                      <!-- Rechte Seite: Delete-Button -->
-                      <button
-                              (click)="deleteMerchProduct(merch)"                              class="bg-red-500 hover:bg-red-700 text-white font-semibold py-0 px-1 rounded"
-                      >
-                          <span class="material-icons-outlined">delete</span>
-                      </button>
+                      <!-- Rechte Seite: Quantity-Auswahl + Delete-Button -->
+                      <div class="flex lg:flex-row lg:flex-nowrap md:flex-wrap justify-center items-center gap-2">
+                          <!-- Quantity Select -->
+                          <select
+                                  [(ngModel)]="merch.quantity"
+                                  (change)="onQuantityChange(merch)"
+                                  class="bg-white text-black text-sm rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-400 min-w-12"
+                          >
+                              <option *ngFor="let qty of [1,2,3,4,5,6,7,8,9,10]" [value]="qty">
+                                  {{ qty }}
+                              </option>
+                          </select>
+
+                          <!-- Delete Button -->
+                          <button
+                                  (click)="deleteMerchProduct(merch)"
+                                  class="bg-red-500 hover:bg-red-700 text-white font-semibold py-1 px-2 rounded"
+                          >
+                              <span class="material-icons-outlined">delete</span>
+                          </button>
+                      </div>
                   </li>
               </ul>
           </div>
@@ -906,6 +944,22 @@
                   <span>Total</span>
                   <span>€ {{price/100 | number:'1.2-2'}}</span>
               </div>
+              <div
+                      *ngIf="checked"
+                      class="flex justify-between items-center text-white font-semibold text-base mb-4"
+              >
+                  <span></span>
+                  <span>LP {{ lpPrice/10 }}</span>
+              </div>
+              <label class="inline-flex items-center space-x-2 mb-2">
+                  <input
+                          type="checkbox"
+                          [(ngModel)]="checked"
+                          (change)="calculateMerchPrice()"
+                          class="form-checkbox border-none h-6 w-6 text-indigo-700"
+                  />
+                  <span>Use Loyalty Points</span>
+              </label>
               <button
                       class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 cursor-pointer disabled:bg-gray-500 disabled:cursor-not-allowed"
                       [disabled]="isInAddCreditCard"
@@ -919,22 +973,6 @@
                   <div *ngIf="isBuying">Sending Request...</div>
               </button>
 
-              <button
-                      class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2 cursor-pointer disabled:cursor-not-allowed"
-                      [disabled]="isInAddCreditCard"
-                      *ngIf="this.merchProductMode === 'onlyRewards'"
-                      (click)="onBuyMerchArticlesWithLoyaltyPoints()"
-              >
-                  Buy Articles with Loyalty Points
-              </button>
-              <button
-                      class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2 cursor-pointer disabled:cursor-not-allowed"
-                      [disabled]="isInAddCreditCard"
-                      *ngIf="this.merchProductMode === 'hasRewards'"
-                      (click)="onBuyMerchArticlesMixed()"
-              >
-                  Buy Rewards with Loyalty Points and other articles with card
-              </button>
           </div>
       </div>
     <!-- Right Sidebar -->
@@ -1184,32 +1222,65 @@
 <!-- Bottom Section mobile -->
 <div
   class="md:hidden sticky bottom-0 z-50 bg-black p-4 rounded-t-xl shadow flex flex-col"
-  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess' && activeTab !== 'paymentSuccessMerch'"
+  *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess' && activeTab !== 'paymentSuccessMerch' && isMerch"
 >
   <div
     class="flex justify-start items-center text-white font-semibold text-base gap-2"
   >
     <span>Total</span>
-    <span>€ 300</span>
+    <span>{{price/100 | number:'1.2-2'}} €, </span>
+      <span *ngIf="checked">{{lpPrice/10}} LP</span>
   </div>
-
+    <label class="inline-flex items-center space-x-2 mb-2 mt-2">
+        <input
+                type="checkbox"
+                [(ngModel)]="checked"
+                (change)="calculateMerchPrice()"
+                class="form-checkbox border-none h-6 w-6 text-indigo-700"
+        />
+        <span>Use Loyalty Points</span>
+    </label>
   <!-- Main Buttons -->
   <button
     class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 cursor-pointer disabled:bg-gray-500 disabled:cursor-not-allowed"
     [disabled]="isInAddCreditCard"
-    (click)="buyTickets()"
+    (click)="onBuyMerchArticles()"
   >
     <span class="material-symbols-outlined">
       {{ isInAddCreditCard ? 'lock' : 'payments' }}
     </span>
-    Buy Tickets
+    Buy Articles
   </button>
+</div>
 
-  <button
-    class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2 cursor-pointer disabled:cursor-not-allowed"
-    [disabled]="isInAddCreditCard"
-    (click)="onReserve()"
-  >
-    Reserve Tickets
-  </button>
+<div
+        class="md:hidden sticky bottom-0 z-50 bg-black p-4 rounded-t-xl shadow flex flex-col"
+        *ngIf="activeTab !== 'paymentSuccess' && activeTab !== 'reservationSuccess' && activeTab !== 'paymentSuccessMerch' && !isMerch"
+>
+    <div
+            class="flex justify-start items-center text-white font-semibold text-base gap-2"
+    >
+        <span>Total</span>
+        <span>{{price/100 | number:'1.2-2'}}</span>
+    </div>
+
+    <!-- Main Buttons -->
+    <button
+            class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 cursor-pointer disabled:bg-gray-500 disabled:cursor-not-allowed"
+            [disabled]="isInAddCreditCard"
+            (click)="buyTickets()"
+    >
+    <span class="material-symbols-outlined">
+      {{ isInAddCreditCard ? 'lock' : 'payments' }}
+    </span>
+        Buy Tickets
+    </button>
+
+    <button
+            class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2 cursor-pointer disabled:cursor-not-allowed"
+            [disabled]="isInAddCreditCard"
+            (click)="onReserve()"
+    >
+        Reserve Tickets
+    </button>
 </div>

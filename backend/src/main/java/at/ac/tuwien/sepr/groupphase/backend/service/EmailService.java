@@ -33,6 +33,26 @@ public interface EmailService {
     public void sendEmailWhenUsergetsBlocked(String to, String subject, String name) throws MessagingException;
 
     /**
+     * Sends an html formatted email to the user when he was blocked by an admin.
+     *
+     * @param to the email address of the recipient
+     * @param name the name of the recipient
+     * @param subject the subject of the mail
+     * @throws MessagingException when something goes wrong with sending
+     */
+    public void sendEmailWhenUsergetsBlockedByAdmin(String to, String subject, String name) throws MessagingException;
+
+    /**
+     * Sends an html formatted email to the user when he was unblocked by an admin.
+     *
+     * @param to the email address of the recipient
+     * @param name the name of the recipient
+     * @param subject the subject of the mail
+     * @throws MessagingException when something goes wrong with sending
+     */
+    public void sendEmailWhenUsergetsUnBlockedByAdmin(String to, String subject, String name) throws MessagingException;
+
+    /**
      * Sends an html formatted email to the user after successful registration´.
      *
      * @param to the email address of the recipient

@@ -74,7 +74,7 @@ export class User {
   username: string;
   email: string;
   role: "admin" | "customer";
-  status: "active" | "locked";
+  status: "active" | "locked" | "banned";
 };
 
 

@@ -119,7 +119,6 @@ export class NewsPageFormComponent implements OnInit {
     if (form.valid) {
       this.currentNewsPage.publishedAt = new Date().toISOString();
       this.createNewsPage(this.currentNewsPage);
-      this.clearForm();
     }
   }
 
@@ -140,6 +139,7 @@ export class NewsPageFormComponent implements OnInit {
     this.newsPageService.createNewsPage(NewsPage).subscribe({
       next: () => {
         this.toastr.success("Created Newspage successfully")
+        this.clearForm();
         this.router.navigate(['/newspage']).then(r => console.log(r));
       },
       error: error => {

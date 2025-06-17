@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserManagmentDataDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NoAdminRemainingException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -120,4 +121,21 @@ public interface ApplicationUserService extends UserDetailsService {
      * @return a list of all other users.
      */
     List<UserManagmentDataDto> getAllWithoutCurrent(String email);
+
+    /**
+     * Gets the loyalty points of a user.
+     *
+     * @param email the email of the user
+     * @return the loyalty points a user has
+     */
+    int getLoyaltyPoints(String email);
+
+    /**
+     * Deletes a user.
+     *
+     * @param id the user that should be deleted
+     * @throws NotFoundException if the user with id id does not exist
+     * @throws NoAdminRemainingException if this is the last admin
+     */
+    void deleteUser(Long id) throws NotFoundException, NoAdminRemainingException;
 }

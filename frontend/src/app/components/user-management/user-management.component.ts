@@ -31,6 +31,9 @@ import {ConfirmationModalComponent} from "../confirmation-modal/confirmation-mod
   standalone: true,
 })
 export class UserManagementComponent implements OnInit {
+
+
+
   /**
    * Flag indicating whether an error occurred.
    */
@@ -131,6 +134,61 @@ export class UserManagementComponent implements OnInit {
       }
     });
   }
+
+  lockUser(id:number): void {
+    this.openActionIndex=null;
+    this.applicationUserService.banUser(id).subscribe({
+      next: () => {
+        this.notification.success("User locked successfully");
+        this.users = this.users.map(user => user.id === id ? { ...user, status: 'banned' } : user);
+      },
+      error: (error) => {
+        this.notification.error("Failed to lock user: " + error);
+      }
+    });
+  }
+
+  unLockUser(id:number): void {
+    this.openActionIndex=null;
+    this.applicationUserService.unBanUser(id).subscribe({
+      next: () => {
+        this.notification.success("User unlocked successfully");
+        this.users = this.users.map(user => user.id === id ? { ...user, status: 'active' } : user);
+      },
+      error: (error) => {
+        this.notification.error("Failed to unlock user: " + error);
+      }
+    });
+  }
+
+  deleteUser(id: number): void {
+    this.openActionIndex=null;
+    this.applicationUserService.deleteUser(id).subscribe({
+      next: () => {
+        this.notification.success("Successfully deleted user");
+        this.users = this.users.filter(user => user.id !== id);
+      },
+      error: (error) => {
+        this.notification.error("Failed to delete user: " + error);
+      }
+    });
+  }
+
+  async confirmDelete(email: string, id: number) {
+    this.openActionIndex=null;
+    const confirmed = await this.modalService.confirm({
+      message: `Do you really want to delete "${email}"?`,
+      title: 'Please Confirm',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      confirmColor: 'bg-blue-600 hover:bg-blue-700'
+    });
+
+    if (confirmed) {
+      this.deleteUser(id)
+    }
+  }
+
 
   /**
    * Toggles the visibility of the "Add User" form.

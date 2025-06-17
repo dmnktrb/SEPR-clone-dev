@@ -709,4 +709,11 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
   goBack(): void {
     this.location.back();
   }
+
+  /**
+   * Returns true if the user is loggen in, otherwise false
+   */
+  isLoggedIn(): boolean {
+    return this.authService.isLoggedIn()
+  }
 }

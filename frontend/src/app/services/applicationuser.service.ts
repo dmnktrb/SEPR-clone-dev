@@ -19,6 +19,24 @@ export class ApplicationuserService {
   constructor(private httpClient: HttpClient, private globals: Globals) {
   }
 
+    /**
+   * bans a user with the given id.
+   * @param id the id of the user to ban
+   * @returns nothing
+   */
+  banUser(id: number): Observable<void> {
+    return this.httpClient.put<void>(`${this.userBaseUri}/banUser/${id}`, {});
+  }
+
+  /**
+   * Unbans a user with the given id.
+   * @param id the id of the user to unban
+   * @returns nothing
+   */
+  unBanUser(id: number): Observable<void> {
+    return this.httpClient.put<void>(`${this.userBaseUri}/unbanUser/${id}`, {});
+  }
+
   /**
    * Gets the name of a user
    * @param id of the user
@@ -48,8 +66,8 @@ export class ApplicationuserService {
    * Gets the loyalty points of a user
    * @param id of the user
    */
-  getLoyaltyPoints(id: number): Observable<number> {
-    return this.httpClient.get<number>(`${this.userBaseUri}/${id}/loyaltyPoints`);
+  getLoyaltyPoints(): Observable<number> {
+    return this.httpClient.get<number>(`${this.userBaseUri}/loyaltyPoints`);
   }
 
   /**
@@ -83,6 +101,14 @@ export class ApplicationuserService {
    */
   deleteUser(id: number): Observable<void> {
     return this.httpClient.delete<void>(`${this.userBaseUri}/${id}`);
+  }
+
+  /**
+   * Deletes a user
+   * @param id of the user
+   */
+  deleteUserByEmail(email: string): Observable<void> {
+    return this.httpClient.delete<void>(`${this.userBaseUri}/delete/${email}`);
   }
 
   /**

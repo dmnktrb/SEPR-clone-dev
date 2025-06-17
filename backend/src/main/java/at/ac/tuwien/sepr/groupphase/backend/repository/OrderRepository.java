@@ -16,6 +16,8 @@ import java.util.List;
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
+    List<Order> findOrderByUserId(Long id);
+
     @Query("""
     SELECT o FROM Order o WHERE o.id = :orderId
         """)

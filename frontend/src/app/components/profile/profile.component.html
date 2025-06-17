@@ -295,7 +295,7 @@
       class="flex flex-col justify-center gap-10 p-8 bg-layer-2 rounded-2xl min-h-[50vh] shadow-lg items-center"
     >
       <div>Your current Score</div>
-      <div class="text-button font-bold text-3xl">2.250</div>
+      <div class="text-button font-bold text-3xl">{{ loyaltyPoints }}</div>
     </div>
     <button
       class="bg-button hover:bg-button-hover transition cursor-pointer rounded p-1"
@@ -366,7 +366,7 @@
       </div>
     </div>
     <button
-      class="bg-red-600 hover:bg-red-700 transition cursor-pointer rounded p-1"
+      class="bg-red-600 hover:bg-red-700 transition cursor-pointer rounded p-1" (click)="confirmDelete(user.email)"
     >
       Delete Account
     </button>
