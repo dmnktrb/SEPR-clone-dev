@@ -50,11 +50,15 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             JOIN e.event k
             WHERE u.email = :email
               AND (:input IS NULL OR LOWER(REPLACE(k.name, ' ', '')) LIKE LOWER(CONCAT('%', REPLACE(:input, ' ', ''), '%')))
-            ORDER BY e.endDate
+              AND NOT (
+                t.paymentStatus = 'RESERVED' AND e.startDate <= :nowPlus30
+              )
+            ORDER BY e.startDate ASC
             """)
     List<OrderEnddate> findOrderIdsByUserEmailAndOptionalInput(
         @Param("email") String email,
-        @Param("input") String input
+        @Param("input") String input,
+        @Param("nowPlus30") LocalDateTime nowPlus30
     );
 
     @Query("SELECT t.paymentStatus FROM Ticket t WHERE t.id = :ticketId")
@@ -164,12 +168,16 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             :input IS NULL OR :input = '' OR
             LOWER(e.name) LIKE LOWER(CONCAT('%', :input, '%'))
           )
-        ORDER BY e.endDate
+          AND NOT (
+            t.paymentStatus = 'RESERVED' AND p.startDate <= :nowPlus30
+          )
+        ORDER BY e.startDate ASC
         """)
     List<OrderEnddate> findOrderIdsByUserEmailCategoryAndEventTitle(
         @Param("email") String email,
         @Param("category") PaymentStatus category,
-        @Param("input") String input
+        @Param("input") String input,
+        @Param("nowPlus30") LocalDateTime nowPlus30
     );
 
     @Query("""
