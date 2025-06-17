@@ -31,6 +31,14 @@ interface EventWithImage {
 })
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
+  /**
+   * Constructor for the component.
+   *
+   * @param authService AuthService for authentication.
+   * @param service EventService for event related queries.
+   * @param router Router for navigation.
+   * @param newsservice NewsPageService for NewsPage related queries.
+   */
   constructor(
     public authService: AuthService,
     public service: EventService,
@@ -40,8 +48,14 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     private merchService: MerchProductService,
   ) { }
 
+  /**
+   * A list of NewsPages, randomly selected.
+   */
   randomNewsPages: NewsPage[] = [];
 
+  /**
+   * Search input for searching an event.
+   */
   searchEventDto: searchEventDto = {
     title: '',
     duration: null,
@@ -74,20 +88,50 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   eventsWithImages: EventWithImage[] = [];
 
+  /**
+   * Different categories for search.
+   */
   categories = ['Theater', 'Opera', 'Concert', 'Festival'];
+
+  /**
+   * The category currently selected for search.
+   */
   selectedCategory: string = this.categories[0];
+
+  /**
+   * The search input as a string.
+   */
   searchText: string = '';
 
+  /**
+   * Dto for getting merch with no pictures
+   */
   merchListNoPicture: MerchInfoDto[] = [];
+
+  /**
+   * Dto for getting merch info with pictures
+   */
   merchList: MerchInfoDtoWithPicture[] = [];
+
+  /**
+   * List for random merch items to display on the homepage
+   */
   randomMerchList = [];
 
+  /**
+   * Lifecycle hook, runs upon initialisation.
+   * Fetches data for display puropses.
+   */
   ngOnInit() {
     this.fetchData();
     this.fetchRandomNewsPages();
     this.loadData()
   }
 
+  /**
+   * Lifecycle hook that is called after Angular has fully initialized the component's view.
+   * This is used here to trigger a delayed reinitialization of the scroll animation manager.
+   */
   ngAfterViewInit() {
     setTimeout(() => {
       if ((window as any).scrollAnimationManager) {
@@ -96,6 +140,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }, 100);
   }
 
+  /**
+   * Lifecycle hook that is called just before the component is destroyed.
+   * This ensures that any scroll-related animations or listeners are properly cleaned up by destroying the scroll animation manager.
+   */
   ngOnDestroy() {
     if ((window as any).scrollAnimationManager) {
       (window as any).scrollAnimationManager.destroy();
@@ -111,22 +159,22 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   extractImagesFromCurrentData(data: any) {
     this.images = [];
     this.eventsWithImages = [];
-    
+
     const imageUrls: string[] = data.imageUrls || [];
     const mediaTypes: (string | null)[] = data.mediaType || [];
     const eventIds: number[] = data.eventIds || [];
-    
+
     if (imageUrls.length === 0) return;
 
     // Create a mapping of images to events with eventId stored
     const imageEventPairs: { imageUrl: string, eventId: number }[] = [];
-    
+
     for (let i = 0; i < imageUrls.length && i < eventIds.length; i++) {
       const base64Str = imageUrls[i];
       const type = mediaTypes[i] || 'jpeg';
       const dataUrl = `data:image/${type};base64,${base64Str}`;
       const eventId = eventIds[i];
-      
+
       imageEventPairs.push({ imageUrl: dataUrl, eventId });
     }
 
@@ -135,7 +183,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       const index = i % imageEventPairs.length;
       const pair = imageEventPairs[index];
       this.images.push(pair.imageUrl);
-      
+
       // Store eventId so we can find the event later
       this.eventsWithImages.push({
         event: { id: pair.eventId } as EventInfoDto, // Store at least the ID
@@ -168,7 +216,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       const dataUrl = `data:image/${type};base64,${base64Str}`;
       this.imagesForFeaturedEvents.push(dataUrl);
     }
-    
+
     // Update eventsWithImages with proper event info
     this.updateEventsWithImages();
   }
@@ -224,6 +272,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * Fetches a list of non-draft news pages and selects 3 at random.
+   */
   fetchRandomNewsPages() {
     this.newsservice.getNewspageSimpleNonDraft().subscribe({
       next: (newsPages: NewsPage[]) => {
@@ -238,14 +289,23 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  /**
+   * Navigates to the detail view of a specific news page.
+   */
   goToNews(id: number) {
     this.router.navigate(['/newspages', id]);
   }
 
+  /**
+   * Selects or deselects a category for filtering.
+   */
   selectCategory(category: string) {
     this.selectedCategory = category === this.selectedCategory ? null : category;
   }
 
+  /**
+   * Submits the event search form with filters.
+   */
   onSubmit(): void {
     this.searchEventDto.title = this.searchText;
     this.searchEventDto.type = this.selectedCategory;
@@ -260,6 +320,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.searchEventDto.type = '';
   }
 
+  /**
+   * Fetches top 10 events for the current month and processes data.
+   */
   fetchData() {
     this.service.getTop10EventsByMonth('June', 'All').subscribe({
       next: (data) => {
@@ -273,10 +336,16 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  /**
+   * Navigates to the event detail page.
+   */
   goToEvent(event: { id: string }) {
     this.router.navigate(['/events', event.id]);
   }
 
+  /**
+   * Loads detailed info for featured events and extracts their images.
+   */
   fetchFeaturedEvents(data: any) {
     // Get all event IDs instead of just 3 random ones
     const allEventIds = data.eventIds || [];
@@ -305,6 +374,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  /**
+   * Selects 3 random event IDs from the list of available IDs.
+   */
   getFeaturedEvents(data: any): number[] {
     if (!data || !Array.isArray(data.eventIds) || data.eventIds.length === 0) {
       return [];
@@ -319,6 +391,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     return eventIdsCopy.slice(0, 3);
   }
 
+  /**
+   * loads all merch products out of the backend to display them
+   */
   public loadData() {
     this.merchService.getAll().subscribe({
       next: (merchList) => {
@@ -332,11 +407,18 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  /**
+   * get a random selection of merch items to display on the homepage
+   * @param count the number of random merch items to select
+   */
   getRandomMerchItems(count: number): void {
     const shuffled = [...this.merchList].sort(() => 0.5 - Math.random());
     this.randomMerchList = shuffled.slice(0, count);
   }
 
+  /**
+   * Loads images for each merch item that does not have a picture
+   */
   loadImages() {
     this.merchList = [];
     if (this.merchListNoPicture) {
