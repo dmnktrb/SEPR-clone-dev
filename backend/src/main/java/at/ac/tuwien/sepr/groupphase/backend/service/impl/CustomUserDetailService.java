@@ -338,7 +338,7 @@ public class CustomUserDetailService implements ApplicationUserService {
         if (user.isAdmin() && !userRepository.existsByAdminTrueAndBannedFalseAndIdNot(user.getId())) {
             return false;
         }
-        
+
         int newFailAttempts = user.getFailedLoginAttempts() + 1;
         user.setFailedLoginAttempts(newFailAttempts);
         if (newFailAttempts >= MAX_FAILED_ATTEMPTS) {
@@ -350,10 +350,8 @@ public class CustomUserDetailService implements ApplicationUserService {
                     LOGGER.error("Could not send email to notify user that his account got blocked");
                 }
             }
-            if (user.isAdmin() && userRepository.existsByAdminTrueAndBannedFalseAndIdNot(user.getId())) {
-                user.setBanned(true);
-                gotBanned = true;
-            }
+            user.setBanned(true);
+            gotBanned = true;
 
         }
         userRepository.save(user);
