@@ -94,6 +94,8 @@ public class MerchProductDataGenerator {
         MerchCategory.ACCESSOIRE
     );
 
+    static List<String> sizingList = new ArrayList<>(List.of("Small", "Medium", "Large"));
+
     private static final int NUMBER_OF_PRODUCTS_TO_GENERATE = PRODUCT_NAMES.size();
 
     private final MerchProductRepository merchProductRepository;
@@ -124,6 +126,10 @@ public class MerchProductDataGenerator {
                     .build();
 
                 product.setCategory(CATEGORIES.get(i));
+
+                if (product.getCategory() == MerchCategory.CLOTHING) {
+                    product.setSizing(sizingList);
+                }
 
                 LOGGER.debug("Saving merchandise product: {}", product.getName());
                 productsToSave.add(product);

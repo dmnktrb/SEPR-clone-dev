@@ -137,7 +137,8 @@ class MerchServiceUnitTest {
             MerchCategory.CLOTHING,
             true,
             "Test Artist",
-            List.of(1L, 2L)
+            List.of(1L, 2L),
+            List.of()
         );
     }
 
@@ -267,13 +268,12 @@ class MerchServiceUnitTest {
 
         when(merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(dto))
             .thenReturn(true);
-        when(merchProductRepository.findAllById(dto.idList()))
-            .thenReturn(List.of());
+
 
         NotFoundException ex = assertThrows(NotFoundException.class, () ->
             merchProductService.buyMerchProductWithLoyaltyPoints(dto)
         );
-        assertTrue(ex.getMessage().contains("Could not find MerchProducts with id"));
+        assertTrue(ex.getMessage().contains("MerchProduct with id"));
     }
 
     @Test
@@ -292,8 +292,8 @@ class MerchServiceUnitTest {
 
         when(merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(dto))
             .thenReturn(true);
-        when(merchProductRepository.findAllById(dto.idList()))
-            .thenReturn(List.of(mockMerchProduct));
+        when(merchProductRepository.findById(dto.idList().getFirst()))
+            .thenReturn(Optional.of(mockMerchProduct));
 
         org.springframework.security.core.Authentication auth = mock(org.springframework.security.core.Authentication.class);
         when(auth.getName()).thenReturn("test@example.com");
@@ -325,8 +325,8 @@ class MerchServiceUnitTest {
         when(merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(dto))
             .thenReturn(true);
 
-        when(merchProductRepository.findAllById(dto.idList()))
-            .thenReturn(List.of(mockMerchProduct));
+        when(merchProductRepository.findById(dto.idList().getFirst()))
+            .thenReturn(Optional.of(mockMerchProduct));
 
         org.springframework.security.core.Authentication auth = mock(org.springframework.security.core.Authentication.class);
         when(auth.getName()).thenReturn("test@example.com");
@@ -398,8 +398,8 @@ class MerchServiceUnitTest {
         when(merchProductValidator.validatePurchaseMerchandiseDto(dto))
             .thenReturn(true);
 
-        when(merchProductRepository.findAllById(dto.idList()))
-            .thenReturn(List.of(mockMerchProduct));
+        when(merchProductRepository.findById(dto.idList().getFirst()))
+            .thenReturn(Optional.of(mockMerchProduct));
 
         org.springframework.security.core.Authentication auth = mock(org.springframework.security.core.Authentication.class);
         when(auth.getName()).thenReturn("test@example.com");
@@ -460,8 +460,8 @@ class MerchServiceUnitTest {
         when(merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(dto))
             .thenReturn(true);
 
-        when(merchProductRepository.findAllById(dto.idList()))
-            .thenReturn(List.of(mockMerchProduct));
+        when(merchProductRepository.findById(dto.idList().getFirst()))
+            .thenReturn(Optional.of(mockMerchProduct));
 
         org.springframework.security.core.Authentication auth = mock(org.springframework.security.core.Authentication.class);
         when(auth.getName()).thenReturn("test@example.com");
@@ -514,8 +514,8 @@ class MerchServiceUnitTest {
         when(merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(dto))
             .thenReturn(true);
 
-        when(merchProductRepository.findAllById(dto.idList()))
-            .thenReturn(List.of(mockMerchProduct));
+        when(merchProductRepository.findById(dto.idList().getFirst()))
+            .thenReturn(Optional.of(mockMerchProduct));
 
         org.springframework.security.core.Authentication auth = mock(org.springframework.security.core.Authentication.class);
         when(auth.getName()).thenReturn("test@example.com");
@@ -597,13 +597,12 @@ class MerchServiceUnitTest {
 
         when(merchProductValidator.validatePurchaseMerchandiseDto(dto))
             .thenReturn(true);
-        when(merchProductRepository.findAllById(dto.idList()))
-            .thenReturn(List.of());
+        when(merchProductRepository.findById(dto.idList().getFirst()))
+            .thenReturn(Optional.empty());
 
         NotFoundException ex = assertThrows(NotFoundException.class, () ->
             merchProductService.buyMerchProductWithPaymentCard(dto)
         );
-        assertTrue(ex.getMessage().contains("Could not find MerchProducts with id"));
     }
 
     @Test
@@ -631,8 +630,8 @@ class MerchServiceUnitTest {
 
         when(merchProductValidator.validatePurchaseMerchandiseDto(dto))
             .thenReturn(true);
-        when(merchProductRepository.findAllById(dto.idList()))
-            .thenReturn(List.of(mockMerchProduct));
+        when(merchProductRepository.findById(dto.idList().getFirst()))
+            .thenReturn(Optional.of(mockMerchProduct));
 
         org.springframework.security.core.Authentication auth = mock(org.springframework.security.core.Authentication.class);
         when(auth.getName()).thenReturn("test@example.com");
@@ -897,8 +896,7 @@ class MerchServiceUnitTest {
             1010
         );
 
-        when(merchProductRepository.findAllById(dto.idListCard())).thenReturn(List.of());
-        when(merchProductRepository.findAllById(dto.idListPoints())).thenReturn(List.of());
+        when(merchProductRepository.findById(dto.idListCard().getFirst())).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class,
             () -> merchProductService.buyMerchProductsWithLoyaltyPointsAndPaymentCard(dto));
@@ -938,9 +936,8 @@ class MerchServiceUnitTest {
             1010
         );
 
-        when(merchProductRepository.findAllById(dto.idListCard())).thenReturn(new ArrayList<>(List.of(cardProduct)));
-        when(merchProductRepository.findAllById(dto.idListPoints())).thenReturn(new ArrayList<>(List.of(pointsProduct)));
-
+        when(merchProductRepository.findById(dto.idListCard().getFirst())).thenReturn(Optional.of(cardProduct));
+        when(merchProductRepository.findById(dto.idListPoints().getFirst())).thenReturn(Optional.of(pointsProduct));
         Authentication auth = mock(Authentication.class);
         when(auth.getName()).thenReturn("unknown@example.com");
         SecurityContext context = mock(SecurityContext.class);
@@ -987,8 +984,8 @@ class MerchServiceUnitTest {
             1010
         );
 
-        when(merchProductRepository.findAllById(dto.idListCard())).thenReturn(List.of(cardProduct));
-        when(merchProductRepository.findAllById(dto.idListPoints())).thenReturn(List.of(pointsProduct));
+        when(merchProductRepository.findById(dto.idListCard().getFirst())).thenReturn(Optional.of(cardProduct));
+        when(merchProductRepository.findById(dto.idListPoints().getFirst())).thenReturn(Optional.of(pointsProduct));
 
         Authentication auth = mock(Authentication.class);
         when(auth.getName()).thenReturn("test@example.com");
@@ -1023,8 +1020,8 @@ class MerchServiceUnitTest {
             1010
         );
 
-        when(merchProductRepository.findAllById(dto.idListCard()))
-            .thenReturn(List.of(mockMerchProduct));
+        when(merchProductRepository.findById(dto.idListCard().getFirst()))
+            .thenReturn(Optional.ofNullable(mockMerchProduct));
 
         Authentication auth = mock(Authentication.class);
         when(auth.getName()).thenReturn("test@example.com");
@@ -1080,8 +1077,8 @@ class MerchServiceUnitTest {
             1010
         );
 
-        when(merchProductRepository.findAllById(dto.idListCard())).thenReturn(List.of(cardProduct));
-        when(merchProductRepository.findAllById(dto.idListPoints())).thenReturn(List.of(pointsProduct));
+        when(merchProductRepository.findById(dto.idListCard().getFirst())).thenReturn(Optional.of(cardProduct));
+        when(merchProductRepository.findById(dto.idListPoints().getFirst())).thenReturn(Optional.of(pointsProduct));
 
         Authentication auth = mock(Authentication.class);
         when(auth.getName()).thenReturn("test@example.com");

@@ -32,7 +32,9 @@ public record MerchProductDetailDto(
 
     String artistName,
 
-    List<Long> imageIds
+    List<Long> imageIds,
+
+    List<String> sizing
 
 
 

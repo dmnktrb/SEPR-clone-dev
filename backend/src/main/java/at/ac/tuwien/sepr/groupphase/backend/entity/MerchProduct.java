@@ -3,8 +3,11 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -87,6 +90,11 @@ public class MerchProduct {
      * The category of this product.
      */
     private MerchCategory category;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "item_sizing", joinColumns = @JoinColumn(name = "item_id"))
+    @Column(name = "size")
+    private List<String> sizing = new ArrayList<>();
 
     @ManyToOne(optional = true, cascade = CascadeType.MERGE)
     private Artist artist;
@@ -283,6 +291,24 @@ public class MerchProduct {
         return category;
     }
 
+    /**
+     * Sets all available sizes for this item.
+     *
+     * @param sizing all available sizes of this item
+     */
+    public void setSizing(List<String> sizing) {
+        this.sizing = sizing;
+    }
+
+    /**
+     * Retunrs all available sizes for this item.
+     *
+     * @return all sizes of this item
+     */
+    public List<String> getSizing() {
+        return sizing;
+    }
+
     public Artist getArtist() {
         return artist;
     }
@@ -332,6 +358,7 @@ public class MerchProduct {
         private List<Image> images;
         private boolean signed;
         private MerchCategory category;
+        private List<String> sizing;
 
         private MerchProductBuilder() {}
 
@@ -384,6 +411,11 @@ public class MerchProduct {
             return this;
         }
 
+        public MerchProductBuilder withSizing(List<String> sizing) {
+            this.sizing = sizing;
+            return this;
+        }
+
         public MerchProductBuilder withImages(List<Image> images) {
             this.images = images;
             return this;
@@ -406,6 +438,7 @@ public class MerchProduct {
             merchProduct.artist = artist;
             merchProduct.images = images;
             merchProduct.signed = signed;
+            merchProduct.sizing = sizing;
 
             return merchProduct;
         }

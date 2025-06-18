@@ -138,11 +138,19 @@ public class MerchProductServiceImpl implements MerchProductService {
     @Transactional
     public void buyMerchProductWithPaymentCard(PurchaseMerchandiseDto purchaseMerchandiseDto) throws ValidationException, MessagingException {
         if (merchProductValidator.validatePurchaseMerchandiseDto(purchaseMerchandiseDto)) {
-            List<MerchProduct> merchList = merchProductReposity.findAllById(purchaseMerchandiseDto.idList());
+            List<MerchProduct> merchList = new ArrayList<>();
+            purchaseMerchandiseDto.idList().forEach(id -> {
+                merchList.add(
+                    merchProductReposity.findById(id)
+                        .orElseThrow(() -> new NotFoundException("MerchProduct with id " + id + " not found"))
+                );
+            });
 
-            Set<Long> merchIds = merchList.stream()
+            List<Long> merchIds = merchList.stream()
                 .map(MerchProduct::getId)
-                .collect(Collectors.toSet());
+                .toList();
+
+            LOGGER.info("Got Ids {}", merchList);
 
             List<Long> notFoundIds = purchaseMerchandiseDto.idList()
                 .stream()
@@ -184,6 +192,7 @@ public class MerchProductServiceImpl implements MerchProductService {
             o = orderRepository.save(o);
 
             for (MerchProduct merch : merchList) {
+                LOGGER.info(merch.getId().toString());
                 if (merch.getItemsLeft() <= 0) {
                     orderRepository.deleteOrder(o.getId());
                     throw new ValidationException(
@@ -204,11 +213,19 @@ public class MerchProductServiceImpl implements MerchProductService {
     @Transactional
     public void buyMerchProductWithLoyaltyPoints(PurchaseMerchandiseWithLoyaltyPointsDto purchaseMerchandiseWithLoyaltyPointsDto) throws ValidationException, MessagingException {
         if (merchProductValidator.validatePurchaseMerchandiseWithLoyaltyPointsDto(purchaseMerchandiseWithLoyaltyPointsDto)) {
-            List<MerchProduct> merchList = merchProductReposity.findAllById(purchaseMerchandiseWithLoyaltyPointsDto.idList());
+            List<MerchProduct> merchList = new ArrayList<>();
+            purchaseMerchandiseWithLoyaltyPointsDto.idList().forEach(id -> {
+                merchList.add(
+                    merchProductReposity.findById(id)
+                        .orElseThrow(() -> new NotFoundException("MerchProduct with id " + id + " not found"))
+                );
+            });
 
-            Set<Long> merchIds = merchList.stream()
+            List<Long> merchIds = merchList.stream()
                 .map(MerchProduct::getId)
-                .collect(Collectors.toSet());
+                .toList();
+
+            LOGGER.info("Got Ids {}", merchList);
 
             List<Long> notFoundIds = purchaseMerchandiseWithLoyaltyPointsDto.idList()
                 .stream()
@@ -283,14 +300,30 @@ public class MerchProductServiceImpl implements MerchProductService {
     @Transactional
     public void buyMerchProductsWithLoyaltyPointsAndPaymentCard(PurchaseMerchandiseMixedDto purchaseMerchandiseMixedDto) throws ValidationException, MessagingException {
         this.merchProductValidator.validatePurchaseMerchandiseMixedDto(purchaseMerchandiseMixedDto);
-        List<MerchProduct> cardList = merchProductReposity.findAllById(purchaseMerchandiseMixedDto.idListCard());
-        List<MerchProduct> pointList = merchProductReposity.findAllById(purchaseMerchandiseMixedDto.idListPoints());
-        List<MerchProduct> totalList = new ArrayList<>(List.copyOf(cardList));
+        List<MerchProduct> cardList = new ArrayList<>();
+        purchaseMerchandiseMixedDto.idListCard().forEach(id -> {
+            cardList.add(
+                merchProductReposity.findById(id)
+                    .orElseThrow(() -> new NotFoundException("MerchProduct with id " + id + " not found"))
+            );
+        });
+
+        List<MerchProduct> pointList = new ArrayList<>();
+        purchaseMerchandiseMixedDto.idListPoints().forEach(id -> {
+            pointList.add(
+                merchProductReposity.findById(id)
+                    .orElseThrow(() -> new NotFoundException("MerchProduct with id " + id + " not found"))
+            );
+        });
+
+        List<MerchProduct> totalList = new ArrayList<>(cardList);
         totalList.addAll(pointList);
 
-        Set<Long> merchIds = totalList.stream()
+        List<Long> merchIds = totalList.stream()
             .map(MerchProduct::getId)
-            .collect(Collectors.toSet());
+            .toList();
+
+        LOGGER.info("Got Ids {}", totalList);
 
         List<Long> notFound = new ArrayList<>(purchaseMerchandiseMixedDto.idListCard());
 

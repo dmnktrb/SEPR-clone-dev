@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -39,7 +40,8 @@ public interface MerchProductMapper {
             merch.getCategory(),
             merch.isSigned(),
             Optional.ofNullable(merch.getArtist()).map(Artist::getArtistName).orElse(""),
-            merch.getImages().stream().map(Image::getId).collect(Collectors.toList())
+            merch.getImages().stream().map(Image::getId).collect(Collectors.toList()),
+            Optional.ofNullable(merch.getSizing()).orElse(Collections.emptyList())
         );
     }
 

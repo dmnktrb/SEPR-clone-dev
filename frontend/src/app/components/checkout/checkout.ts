@@ -198,7 +198,12 @@ export class Checkout implements OnInit {
      */
     lpPrice: number = 0;
 
-  /**
+    /**
+     * Determines if user comes from myTickets
+     */
+    fromMyTickets: boolean = false
+
+    /**
    * Constructor for checkout.
    * @param router Router used for navigation.
    * @param paymentCardService service used for operations related to paymentcards.
@@ -271,6 +276,7 @@ export class Checkout implements OnInit {
       next: params => {
         this.orderId = params['orderId'];
         if (this.orderId) {
+            this.fromMyTickets = true;
           this.ticketService
             .getAlLReservedTicketsOfOrderByOrderId(this.orderId)
             .subscribe({
@@ -1043,9 +1049,9 @@ export class Checkout implements OnInit {
 
             this.paymentCardService.getCard(this.selectedCardId).subscribe({
                 next: (card) => {
-                    console.log(card);
+                    console.log(this.merchArticles);
                     const merchIdForPayment = this.merchArticles
-                        .flatMap(merch => Array(merch.quantity).fill(merch.merchId));
+                        .flatMap(merch => Array(+merch.quantity).fill(merch.merchId));
                     console.log(merchIdForPayment);
                     const purchaseMerchandiseDto: PurchaseMerchandiseDto = {
                         idList: merchIdForPayment,
@@ -1096,7 +1102,8 @@ export class Checkout implements OnInit {
      * Method used to buy merch products with loyalty points
      */
     onBuyMerchArticlesWithLoyaltyPoints() {
-        const merchIdForPayment = this.merchArticlesRewards.map(merch => merch.merchId);
+        const merchIdForPayment = this.merchArticlesRewards
+            .flatMap(merch => Array(+merch.quantity).fill(merch.merchId));
         console.log(merchIdForPayment);
         const PurchaseMerchandiseWithLoyaltyPointsDto: PurchaseMerchandiseWithLoyaltyPointsDto = {
             idList: merchIdForPayment,
@@ -1146,9 +1153,18 @@ export class Checkout implements OnInit {
 
         this.paymentCardService.getCard(this.selectedCardId).subscribe({
             next: (card) => {
-                const merchForPayment = this.merchArticles.filter(merch => !this.merchArticlesRewards.includes(merch));
-                const merchIdForPayment = merchForPayment.map(merch => merch.merchId);
-                const merchIdForLoyaltyPoints = this.merchArticlesRewards.map(merch => merch.merchId);
+                console.log(this.merchArticles);
+                const merchForPayment = []
+                this.merchArticles.forEach((merch) => {
+                    if (!this.merchArticlesRewards.includes(merch)) {
+                        merchForPayment.push(merch);
+                    }
+                })
+               // const merchForPayment = this.merchArticles.filter(merch => !this.merchArticlesRewards.includes(merch));
+                const merchIdForPayment = merchForPayment
+                    .flatMap(merch => Array(+merch.quantity).fill(merch.merchId));
+                const merchIdForLoyaltyPoints =  this.merchArticlesRewards
+                    .flatMap(merch => Array(+merch.quantity).fill(merch.merchId));
                 console.log("PaymentIds:" + merchIdForPayment);
                 console.log("LoyaltyPointIds:" + merchIdForLoyaltyPoints);
                 const purchaseMerchandiseMixedDto: PurchaseMerchandiseMixedDto = {

@@ -66,7 +66,7 @@
           <span
             class="bg-gray-800 text-gray-300 border border-gray-700 rounded-full px-3 py-1 text-xs font-semibold select-none"
           >
-            CONCERT
+            {{ merchProduct?.category }}
           </span>
           <span
             *ngIf="merchProduct?.itemsLeft === 0"
@@ -98,11 +98,11 @@
         </p>
       </div>
 
-      <div>
+      <div *ngIf="merchProduct && merchProduct.sizing?.length > 0">
         <h2 class="text-sm font-semibold mb-2">Size</h2>
         <div class="flex gap-2">
           <button
-            *ngFor="let size of sizes"
+            *ngFor="let size of merchProduct.sizing"
             (click)="selectSize(size)"
             [class]="
               'border  rounded px-3 py-1 text-xs font-semibold transition ' +
@@ -138,10 +138,10 @@
       </button>
         <button
                 class="hidden md:block w-full bg-button text-black rounded text-white py-3 font-semibold hover:bg-button-hover transition"
-                (click)="router.navigate(['/login'])"
+                (click)="onLoginAndBuy()"
                 *ngIf="!isLoggedIn()"
         >
-            Login to buy merch
+            Login and buy merch
         </button>
     </section>
   </div>
@@ -179,9 +179,9 @@
   </button>
     <button
             class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400"
-            (click)="router.navigate(['/login'])"
+            (click)="onLoginAndBuy()"
             *ngIf="!isLoggedIn()"
-    > Login to buy merch
+    > Login and buy merch
     </button>
 </div>
 

@@ -44,12 +44,12 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
     description: '',
     imageIds: [],
     category: '',
-    isSigned: false
+    isSigned: false,
   };
 
   addedMerchItem: MinimalMerchInfoWithPictureDto | undefined = undefined;
 
-  sizes: string[] = ['XS', 'S', 'M', 'L'];
+  //sizes: string[] = ['XS', 'S', 'M', 'L'];
   selectedSize: string = 'M';
   isSubmitting = false;
   imageUrls = [];
@@ -313,9 +313,12 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
   }
 
   calculatePrice(): number {
-    let price = this.merchProduct.price;
-    price = price * this.selectedQuantity;
-    return price;
+    if (this.merchProduct && this.merchProduct.price) {
+      let price = this.merchProduct.price;
+      price = price * this.selectedQuantity;
+      return price;
+    }
+    return 0
   }
 
   /**
@@ -324,4 +327,47 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
   isLoggedIn(): boolean {
     return this.authService.isLoggedIn()
   }
+
+  /**
+   * Redirects users to login but keeps their cart
+   */
+  onLoginAndBuy() {
+    console.log("called")
+
+    const toAdd = {
+      merchId: this.merchandiseId,
+      price: this.merchProduct.price,
+      name: this.merchProduct.name,
+      artistName: this.merchProduct.artistName,
+      imageUrl: this.imageUrls.pop(),
+      isReward: this.merchProduct.isReward,
+      quantity: this.selectedQuantity,
+    };
+
+    const currentMerch = JSON.parse(sessionStorage.getItem('merch')) ?? [];
+    const existing = currentMerch.find(item => item.merchId === toAdd.merchId);
+
+    if (existing) {
+      const quantity: number = parseInt(existing.quantity);
+      const newQuantity = Number(quantity) + Number(toAdd.quantity);
+      console.log(quantity);
+      console.log(newQuantity);
+      existing.quantity = newQuantity;
+      console.log(existing);
+    } else {
+      currentMerch.push(toAdd);
+    }
+    sessionStorage.setItem('merch', JSON.stringify(currentMerch));
+
+    console.log(toAdd)
+
+    this.addedMerchItem = toAdd;
+
+    this.isSubmitting = false;
+
+    sessionStorage.setItem("isMerch","true")
+    sessionStorage.setItem("fromCheckout","true")
+    this.router.navigate(['/login']);
+  }
 }
+

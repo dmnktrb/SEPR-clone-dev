@@ -124,6 +124,11 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
   isSubmitting: boolean = false;
 
   /**
+   * Wether or not the performande is already over
+   */
+  isOver: boolean = false;
+
+  /**
    * Constructor for the component.
    * @param authService AuthService for authentication.
    * @param performanceService PerformanceService for performance related queries.
@@ -260,6 +265,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
 
           this.setupSeatPrices(this.performanceInfo);
           this.loadSeatInformation();
+          this.isOver = this.checkIsOver();
         } else {
           console.error('No performance seating selection information found');
           this.router.navigate(['/']);
@@ -548,7 +554,7 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
         seatDiv.dataset.col = seat.col.toString();
         seatDiv.className = 'flex-none h-6 w-6 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400';
 
-        if (seat.occupied) {
+        if (seat.occupied || this.isOver) {
           seatDiv.classList.add('bg-gray-700', 'cursor-not-allowed');
         } else if (seat.selected) {
           seatDiv.classList.add('bg-purple-700', 'cursor-pointer');
@@ -715,5 +721,59 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
    */
   isLoggedIn(): boolean {
     return this.authService.isLoggedIn()
+  }
+
+  /**
+   * Checks wether the perofrmance is already over
+   */
+  checkIsOver(): boolean {
+    const today: Date = new Date();
+    const endDate: Date = new Date(this.performanceInfo.endDate)
+    if (endDate < today) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  /**
+   * Redirects users to login but keeps their cart
+   */
+  onLoginAndBuy() {
+    if (this.selectedSeats.length > 0) {
+      this.isSubmitting = true;
+      let toCreate: ticketDto[] = [];
+
+      this.selectedSeats.forEach(seat => {
+        const seatAsTicket: ticketDto = {
+          performanceId: Number(this.route.snapshot.paramMap.get('performanceId')),
+          seatRowNumber: seat.row,
+          seatColNumber: seat.col,
+          seatCategory: seat.type,
+          price: this.seatPrices[seat.type]
+        };
+        toCreate.push(seatAsTicket);
+      });
+
+      if (toCreate.length === 0) {
+        console.log("Error, creating tickets failed");
+        this.isSubmitting = false;
+      } else {
+        sessionStorage.setItem('tickets', JSON.stringify(toCreate));
+        sessionStorage.setItem('type', 'pay');
+        sessionStorage.setItem('fromCheckout','true')
+        sessionStorage.setItem('isMerch','false')
+        console.log(sessionStorage.getItem('fromCheckout'));
+
+        setTimeout(() => {
+          this.isSubmitting = false;
+          this.router.navigate(['/login']);
+        }, 1000);
+      }
+
+    } else {
+      this.notification.error("You need to add Seats to buy tickets");
+      return;
+    }
   }
 }
