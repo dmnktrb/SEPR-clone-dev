@@ -18,6 +18,11 @@ import { errorFormatterService } from "src/app/services/errorFormatterService";
 })
 export class LoginComponent implements OnInit {
   /**
+   * Flag to indicate if the user is currently logging in
+   */
+  isLoggingIn = false;
+
+  /**
    * Form group for login inputs
    */
   loginForm: UntypedFormGroup;
@@ -84,12 +89,17 @@ export class LoginComponent implements OnInit {
    * @param authRequest authentication data from the user login form
    */
   authenticateUser(authRequest: AuthRequest) {
+    if (this.isLoggingIn) return; // Prevent multiple submissions
+    
+    this.isLoggingIn = true;
     console.log("Try to authenticate user: " + authRequest.email);
+    
     this.authService.loginUser(authRequest).subscribe({
       next: () => {
         this.notification.success("Logged in successfully", "Login");
         console.log("Successfully logged in user: " + authRequest.email);
         this.router.navigate(["/newspage"]);
+        this.isLoggingIn = false;
       },
       error: (error) => {
         console.log("Could not log in due to:");
@@ -100,6 +110,11 @@ export class LoginComponent implements OnInit {
         } else {
           this.errorMessage = error.error;
         }
+        
+        // Re-enable after delay (e.g., 1 second)
+        setTimeout(() => {
+          this.isLoggingIn = false;
+        }, 200);
       },
     });
   }

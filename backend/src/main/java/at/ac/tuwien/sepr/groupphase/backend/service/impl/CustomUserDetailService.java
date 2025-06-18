@@ -236,7 +236,7 @@ public class CustomUserDetailService implements ApplicationUserService {
 
         resetFailedAttempts(user);
         try {
-            emailService.sendEmailWhenUsergetsUnBlockedByAdmin(user.getEmail(), "Account blocked by Admin", user.getFirstName() + " " + user.getLastName());
+            emailService.sendEmailWhenUsergetsUnBlockedByAdmin(user.getEmail(), "Account unblocked by Admin", user.getFirstName() + " " + user.getLastName());
             LOGGER.debug("Sent email to user {} to notify him that his account got blocked by admin", user.getEmail());
         } catch (MessagingException e) {
             LOGGER.error("Could not send email to notify user that his account got blocked");
@@ -335,6 +335,10 @@ public class CustomUserDetailService implements ApplicationUserService {
 
     private boolean handleFailedLoginAttempt(ApplicationUser user) {
         boolean gotBanned = false;
+        if (user.isAdmin() && !userRepository.existsByAdminTrueAndBannedFalseAndIdNot(user.getId())) {
+            return false;
+        }
+
         int newFailAttempts = user.getFailedLoginAttempts() + 1;
         user.setFailedLoginAttempts(newFailAttempts);
         if (newFailAttempts >= MAX_FAILED_ATTEMPTS) {
