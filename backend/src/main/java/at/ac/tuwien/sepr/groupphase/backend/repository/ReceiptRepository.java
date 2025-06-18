@@ -130,7 +130,12 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
     @Query("SELECT r FROM Receipt r WHERE r.order.id = :orderId ORDER BY r.invoiceDate ASC")
     List<Receipt> findByOrderId(@Param("orderId") Long orderId);
 
-    @Query("SELECT mp FROM MerchProduct mp JOIN mp.orders o WHERE o.id = :orderId")
+    @Query(value = """
+            SELECT mp.*
+            FROM merch_product_orders mpo
+            JOIN merch_product mp ON mpo.merch_product_id = mp.id
+            WHERE mpo.order_id = :orderId
+        """, nativeQuery = true)
     List<MerchProduct> findMerchProductsByOrderId(@Param("orderId") Long orderId);
 
 

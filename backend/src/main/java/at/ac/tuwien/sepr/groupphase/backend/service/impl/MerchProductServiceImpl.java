@@ -388,6 +388,7 @@ public class MerchProductServiceImpl implements MerchProductService {
         );
 
 
+
         List<Long> orderIds = orders.stream()
             .map(Order::getId)
             .collect(Collectors.toList());
@@ -396,7 +397,6 @@ public class MerchProductServiceImpl implements MerchProductService {
 
             for (Long orderId : orderIds) {
                 List<MerchProduct> merchProducts = this.merchProductReposity.findMerchProductsByOrderId(orderId);
-
                 LOGGER.info("Products for order " + orderId + ": " + merchProducts);
 
                 if (merchProducts != null && !merchProducts.isEmpty()) {
