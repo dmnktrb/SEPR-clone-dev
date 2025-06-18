@@ -150,7 +150,7 @@ public class MerchProductEndpoint {
             )
     })
     public void buyMerchProductWithPaymentCard(@RequestBody PurchaseMerchandiseDto purchaseMerchandiseDto) {
-        LOGGER.info("POST /api/v1/merch/buy/PaymentCard", purchaseMerchandiseDto);
+        LOGGER.info("POST /api/v1/merch/buy/PaymentCard", purchaseMerchandiseDto.toString());
         try {
             merchProductService.buyMerchProductWithPaymentCard(purchaseMerchandiseDto);
         } catch (NotFoundException | UsernameNotFoundException e) {

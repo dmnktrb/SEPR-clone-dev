@@ -904,10 +904,15 @@
                                 *ngIf="!checkIfMerchIsBoughtAsReward(merch) || !checked">
                               {{ (merch.price / 100 ) * merch.quantity | number: '1.2-2' }}€
                           </span>
-                          <span class="text-sm text-yellow-300 font-semibold"
-                                *ngIf="checkIfMerchIsBoughtAsReward(merch) && checked">
-                              {{ (merch.price/10) * merch.quantity }} LP
-                          </span>
+                          <div class="flex gap-2 items-center"
+                               *ngIf="checkIfMerchIsBoughtAsReward(merch) && checked">
+                                <span class="text-sm font-semibold text-red-400 line-through">
+                                    {{ (merch.price / 100 ) * merch.quantity | number: '1.2-2' }}€
+                                 </span>
+                              <span class="text-sm text-yellow-300 font-semibold">
+                                {{ (merch.price / 10) * merch.quantity }} LP
+                              </span>
+                          </div>
                           <span *ngIf="merch.artistName">Artist: {{ merch.artistName }}</span>
                       </div>
 
@@ -1052,6 +1057,7 @@
 
         <button
           class="w-full border border-gray-400 text-gray-400 font-semibold py-2 px-4 rounded mt-2 cursor-pointer disabled:cursor-not-allowed"
+          *ngIf="!fromMyTickets"
           [disabled]="isInAddCreditCard"
           (click)="onReserve()"
         >

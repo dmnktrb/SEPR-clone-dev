@@ -61,6 +61,7 @@ export class MerchProductDetailDto {
   imageIds: number[];
   category: string;
   isSigned: boolean;
+  sizing?: string[];
 }
 
 export class MinimalMerchInfoWithPictureDto {

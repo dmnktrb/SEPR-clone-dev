@@ -48,6 +48,11 @@ export class LoginComponent implements OnInit {
   showPassword: boolean = false;
 
   /**
+   * Checks if the user was redirected from seatselection or merch
+   */
+  fromCheckout: boolean = false;
+
+  /**
    * Constructor for the component.
    *
    * @param formBuilder UntypedFormBuilder for building forms for validation.
@@ -98,6 +103,12 @@ export class LoginComponent implements OnInit {
       next: () => {
         this.notification.success("Logged in successfully", "Login");
         console.log("Successfully logged in user: " + authRequest.email);
+        console.log(this.fromCheckout)
+        if (this.fromCheckout) {
+          sessionStorage.removeItem('fromCheckout');
+          this.router.navigate(["/checkout"]);
+          return;
+        }
         this.router.navigate(["/newspage"]);
         this.isLoggingIn = false;
       },
@@ -134,5 +145,10 @@ export class LoginComponent implements OnInit {
     if (this.authService.isLoggedIn()) {
       this.router.navigate(["/"]);
     }
+    const isFromCheckout = sessionStorage.getItem("fromCheckout");
+    console.log(isFromCheckout);
+    this.fromCheckout = isFromCheckout === 'true';
   }
+
+
 }
