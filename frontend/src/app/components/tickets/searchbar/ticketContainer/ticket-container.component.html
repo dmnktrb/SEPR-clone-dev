@@ -2,8 +2,10 @@
 
   <div class="ticket-grid">
 
+
     <div *ngFor="let ticketcontainer of myTicketsContainer; index as idx" class="ticket-card">
-      <div class="event-header">
+      
+ <div class="event-header">
         <div class="flex items-center justify-between w-full">
           <h2 class="event-title">{{ticketcontainer.eventName}}</h2>
           <div class="flex gap-2">
@@ -30,7 +32,8 @@
           </div>
         </div>
         <h1 class="performance-date">
-          Performance: {{ ticketcontainer.performanceDate | date:'dd MMM HH:mm' }}
+          Performance: {{ ticketcontainer.performanceDate | date:'dd MMM yyyy HH:mm' }}
+
         </h1>
       </div>
 
@@ -117,8 +120,8 @@
             Actions ▾
           </button>
           <div class="dropdown-content">
-            <button (click)="cancelOrderForAlLReservedTickets(ticketcontainer.orderId)">Cancel Tickets</button>
-            <button (click)="showSeatEditButtons(ticketcontainer.orderId)">Edit Seats</button>
+            <button *ngIf = "isFuturePerformance(ticketcontainer)" (click)="cancelOrderForAlLReservedTickets(ticketcontainer.orderId)">Cancel Tickets</button>
+            <button *ngIf = "isFuturePerformance(ticketcontainer)" (click)="showSeatEditButtons(ticketcontainer.orderId)">Edit Seats</button>
             <button (click)="generateInvoicePDF(ticketcontainer.orderId)">Generate Invoice</button>
             <button (click)="switchToSelectingTicketsForQrCode(ticketcontainer.orderId)">Generate Ticket with
               Qr-Code</button>
@@ -151,6 +154,7 @@
 
 
       </div>
+      
     </div>
 
   </div>

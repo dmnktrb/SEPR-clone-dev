@@ -234,7 +234,7 @@ export class PdfGeneratorService {
 
     doc.setFont("helvetica", "normal");
     doc.text(`${InvoiceDto?.customerName}`, 14, 76);
-    doc.text(`${InvoiceDto?.customerEmail}`, 14, 82);
+    doc.text(`Account-Email:${InvoiceDto?.customerEmail}`, 14, 82);
     doc.text(
       `${InvoiceDto?.customerStreet} ${InvoiceDto?.customerHouseNumber}`,
       14,
@@ -342,14 +342,6 @@ export class PdfGeneratorService {
     doc.text(`€ ${InvoiceDto?.totalPrice / 100}`, 185, taxY, {
       align: "right",
     });
-
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "italic");
-    doc.text(
-      "Please note that tickets can only be cancelled up to 24 hours before the event. Thank you for your purchase.",
-      26,
-      finalY + 50
-    );
 
     doc.save("ticketline_invoice.pdf");
   }
@@ -499,11 +491,11 @@ export class PdfGeneratorService {
     });
 
     const totalTax = InvoiceCancellationDto.order.reduce(
-      (sum, ticket) => sum + (ticket.price * 0.2) / 100,
+      (sum, ticket) => sum + (ticket?.price * 0.2) / 100,
       0
     );
 
-    const subtotal = InvoiceCancellationDto.totalPrice / 100 - totalTax;
+    const subtotal = InvoiceCancellationDto.totalPrice - totalTax;
 
     doc.setFont("helvetica", "bold");
     doc.text("Subtotal:", 163, finalY + 18, { align: "right" });
@@ -511,7 +503,7 @@ export class PdfGeneratorService {
 
     doc.setFont("helvetica", "bold");
     doc.text("Total:", 163, taxY, { align: "right" });
-    doc.text(`- € ${InvoiceCancellationDto?.totalPrice / 100}`, 185, taxY, {
+    doc.text(`- € ${InvoiceCancellationDto?.totalPrice }`, 185, taxY, {
       align: "right",
     });
 

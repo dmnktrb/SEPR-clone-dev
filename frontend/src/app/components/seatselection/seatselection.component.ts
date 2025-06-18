@@ -492,10 +492,10 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
    */
   private setupSeatPrices(info: PerformanceSeatingSelectionInfoDto): void {
     this.seatPrices = {
-      'VIP': info.vipPrice / 100,
-      'STANDARD': info.standardPrice / 100,
-      'Eco': info.economicalPrice / 100,
-      'STANDING': info.standingPrice / 100,
+      'VIP': info.vipPrice,
+      'STANDARD': info.standardPrice,
+      'Eco': info.economicalPrice,
+      'STANDING': info.standingPrice,
     };
   }
 

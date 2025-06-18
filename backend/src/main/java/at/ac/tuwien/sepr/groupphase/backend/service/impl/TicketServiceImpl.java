@@ -87,6 +87,8 @@ public class TicketServiceImpl implements TicketService {
     private final QrCodeRepository qrCodeRepository;
     private final EmailService emailService;
 
+    LocalDateTime nowPlus30 = LocalDateTime.now().plusMinutes(30);
+
 
     @Autowired
     public TicketServiceImpl(TicketRepository ticketRepository,
@@ -512,14 +514,17 @@ public class TicketServiceImpl implements TicketService {
 
 
         if ("ALL".equalsIgnoreCase(searchForEventsDto.category().trim())) {
-            orderEnddates = this.ticketRepository.findOrderIdsByUserEmailAndOptionalInput(searchForEventsDto.email(), searchForEventsDto.input().trim());
+            orderEnddates = this.ticketRepository.findOrderIdsByUserEmailAndOptionalInput(searchForEventsDto.email(), searchForEventsDto.input().trim(), nowPlus30);
         } else {
             orderEnddates = this.ticketRepository.findOrderIdsByUserEmailCategoryAndEventTitle(
-                searchForEventsDto.email(), status, searchForEventsDto.input());
+                searchForEventsDto.email(), status, searchForEventsDto.input(), nowPlus30);
         }
 
         for (OrderEnddate orderEnddate : orderEnddates) {
-            orderIdsOfUser.add(orderEnddate.getOrderId());
+            if (!orderIdsOfUser.contains(orderEnddate.getOrderId())) {
+                orderIdsOfUser.add(orderEnddate.getOrderId());
+            }
+
         }
 
 

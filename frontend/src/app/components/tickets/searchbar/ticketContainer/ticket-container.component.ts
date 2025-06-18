@@ -102,6 +102,27 @@ export class TicketContainerComponent {
     }
   }
 
+  isFuturePerformance(ticket: myTicketDto): boolean {
+    if (!ticket?.performanceDate) return false;
+  
+    const performanceDate = new Date(ticket.performanceDate);
+    const now = new Date();
+  
+    return performanceDate > now;
+  }
+
+  notPossibleToBuy(ticket: myTicketDto): boolean {
+    if (!ticket?.performanceDate) return false;
+
+    const performanceDate = new Date(ticket.performanceDate);
+    
+    const now = new Date();
+    now.setMinutes(now.getMinutes() + 30);
+
+    return performanceDate <= now;
+  }
+
+
   /**
    * Generates a PDF invoice for a given order ID.
    * @param orderId ID of the order to generate the invoice for
