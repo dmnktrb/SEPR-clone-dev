@@ -568,4 +568,27 @@ public class UserServiceUnitTest {
         verify(ticketRepository, never()).save(any());
         verify(orderRepository, never()).save(any());
     }
+
+    @Test
+    public void getLoyaltyPoints_withValidEmail_returnsLoyaltyPoints() {
+        testUser.setLoyaltyPoints(42);
+        when(userRepository.findUserByEmail(email)).thenReturn(testUser);
+
+        int points = userService.getLoyaltyPoints(email);
+
+        assertEquals(42, points);
+        verify(userRepository).findUserByEmail(email);
+    }
+
+    @Test
+    public void getLoyaltyPoints_withInvalidEmail_throwsUsernameNotFoundException() {
+        when(userRepository.findUserByEmail(email)).thenReturn(null);
+
+        UsernameNotFoundException exception = assertThrows(UsernameNotFoundException.class, () ->
+            userService.getLoyaltyPoints(email)
+        );
+
+        assertTrue(exception.getMessage().contains("Could not find user with email"));
+        verify(userRepository).findUserByEmail(email);
+    }
 }
