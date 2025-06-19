@@ -366,8 +366,7 @@ export class UserManagementComponent implements OnInit {
           console.log('Could not save user.');
         }
       });
-    }
-    else {
+    } else {
     console.log('Passwords do not match');
   }
 }
