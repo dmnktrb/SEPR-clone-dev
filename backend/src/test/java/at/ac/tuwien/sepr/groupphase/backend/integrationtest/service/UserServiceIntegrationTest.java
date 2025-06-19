@@ -301,4 +301,55 @@ public class UserServiceIntegrationTest {
             () -> userService.getLoyaltyPoints("invalid@example.com")
         );
     }
+
+    @Test
+    void registrationOfAdmin_withValidData_createsUserAndReturnsToken() {
+        UserRegistrationDto registrationDto = UserRegistrationDto.builder()
+            .withFirstName("New")
+            .withLastName("User")
+            .withEmail("new@example.com")
+            .withPassword("password")
+            .withConfirmPassword("password")
+            .build();
+
+        String token = null;
+        try {
+            token = userService.registrationOfAdmin(registrationDto);
+        } catch (ValidationException ignored){
+
+        }
+
+        assertAll(
+            () -> assertThat(userRepository.findUserByEmail("new@example.com")).isNotNull(),
+            () -> assertTrue(userRepository.findUserByEmail("new@example.com").isAdmin())
+        );
+    }
+
+    @Test
+    void registrationOfAdmin_withExistingEmail_throwsAuthenticationServiceException() {
+        UserRegistrationDto registrationDto = UserRegistrationDto.builder()
+            .withFirstName("New")
+            .withLastName("User")
+            .withEmail("test@example.com")
+            .withPassword("password")
+            .withConfirmPassword("password")
+            .build();
+
+        assertThrows(org.springframework.security.authentication.AuthenticationServiceException.class,
+            () -> userService.registrationOfAdmin(registrationDto));
+    }
+
+    @Test
+    void registrationOfAdmin_withInvalidData_throwsvalidationException() {
+        UserRegistrationDto registrationDto = UserRegistrationDto.builder()
+            .withFirstName("New")
+            .withLastName("")
+            .withEmail("new@example.com")
+            .withPassword("password")
+            .withConfirmPassword("passord")
+            .build();
+
+        assertThrows(ValidationException.class,
+            () -> userService.registrationOfAdmin(registrationDto));
+    }
 }

@@ -591,4 +591,105 @@ public class UserServiceUnitTest {
         assertTrue(exception.getMessage().contains("Could not find user with email"));
         verify(userRepository).findUserByEmail(email);
     }
+
+    @Test
+    public void registrationOfAdmin_withValidData_createsAdminAndReturnsToken() throws ValidationException {
+        // Arrange
+        UserRegistrationDto registrationDto = new UserRegistrationDto(
+            "Max", "Mustermann", "new@example.com", "password", "password",
+            "Street", "10", "City", 1010, "Country"
+        );
+
+        ApplicationUser newUser = new ApplicationUser.Builder()
+            .withFirstName("Max")
+            .withLastName("Mustermann")
+            .withEmail("new@example.com")
+            .withPassword("password")
+            .withAdmin(true)
+            .withBanned(false)
+            .withLoyaltyPoints(0)
+            .withFailedLoginAttempts(0)
+            .withReadNews(Collections.emptyList())
+            .build();
+
+        ApplicationUser savedUser = new ApplicationUser.Builder()
+            .withFirstName("Max")
+            .withLastName("Mustermann")
+            .withEmail("new@example.com")
+            .withPassword("encodedPassword")
+            .withAdmin(true)
+            .withBanned(false)
+            .withLoyaltyPoints(0)
+            .withFailedLoginAttempts(0)
+            .withReadNews(Collections.emptyList())
+            .build();
+
+        UserLoginDto loginDto = UserLoginDto.UserLoginDtoBuilder.anUserLoginDto()
+            .withEmail("new@example.com")
+            .withPassword("password")
+            .build();
+
+        CustomUserDetails userDetails = new CustomUserDetails(savedUser);
+
+        // Mock repository and mapper behavior
+        when(userRepository.existsByEmailIgnoreCase("new@example.com")).thenReturn(false);
+        when(userMapper.userRegistrationDtoToApplicationUser(any(UserRegistrationDto.class))).thenReturn(newUser);
+        when(passwordEncoder.encode("password")).thenReturn("encodedPassword");
+        when(userRepository.save(any(ApplicationUser.class))).thenReturn(savedUser);
+        when(userMapper.userRegistrationDtoToUserLoginDto(registrationDto)).thenReturn(loginDto);
+        when(userRepository.findUserByEmail("new@example.com")).thenReturn(savedUser);
+        when(passwordEncoder.matches("password", "encodedPassword")).thenReturn(true);
+        when(jwtTokenizer.getAuthToken("new@example.com", List.of("ROLE_ADMIN","ROLE_USER"))).thenReturn("mockToken");
+
+        // Act
+        String token = userService.registrationOfAdmin(registrationDto);
+
+        // Assert
+        assertNotNull(token);
+        assertEquals("mockToken", token);
+
+        verify(userRepository).existsByEmailIgnoreCase("new@example.com");
+        verify(passwordEncoder).encode("password");
+        verify(userRepository, times(2)).save(any(ApplicationUser.class));  // <-- Allow 2 saves here
+        verify(jwtTokenizer).getAuthToken("new@example.com", List.of("ROLE_ADMIN","ROLE_USER"));
+    }
+
+    @Test
+    public void registrationOfAdmin_withInvalidData_throwsValidationException() throws ValidationException {
+        // Arrange
+        UserRegistrationDto invalidDto = new UserRegistrationDto(
+            "", "", "invalid-email", "", "",
+            "", "", "", 0, ""
+        );
+
+        doThrow(new ValidationException("Validation failed", List.of("Failed")))
+            .when(registrationValidator).validateForRegistration(invalidDto);
+
+        // Act & Assert
+        assertThrows(ValidationException.class, () -> userService.registrationOfAdmin(invalidDto));
+
+        verify(registrationValidator).validateForRegistration(invalidDto);
+        verifyNoMoreInteractions(userRepository, passwordEncoder, jwtTokenizer, userMapper);
+    }
+
+    @Test
+    public void registrationOfAdmin_withExistingEmail_throwsAuthenticationServiceException() throws ValidationException {
+        // Arrange
+        UserRegistrationDto registrationDto = new UserRegistrationDto(
+            "Max", "Mustermann", "existing@example.com", "password", "password",
+            "Street", "10", "City", 1010, "Country"
+        );
+
+        when(userRepository.existsByEmailIgnoreCase("existing@example.com")).thenReturn(true);
+
+        // Act & Assert
+        AuthenticationServiceException exception = assertThrows(AuthenticationServiceException.class,
+            () -> userService.registrationOfAdmin(registrationDto));
+
+        assertEquals("Email is already used, choose another one", exception.getMessage());
+
+        verify(registrationValidator).validateForRegistration(registrationDto);
+        verify(userRepository).existsByEmailIgnoreCase("existing@example.com");
+        verifyNoMoreInteractions(userRepository, passwordEncoder, jwtTokenizer, userMapper);
+    }
 }
