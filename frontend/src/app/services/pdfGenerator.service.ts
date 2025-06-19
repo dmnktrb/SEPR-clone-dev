@@ -204,6 +204,16 @@ export class PdfGeneratorService {
       lastAutoTable?: { finalY?: number };
     };
 
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const bottomMargin = 20;
+    function ensurePage(y: number): number {
+      if (y + bottomMargin > pageHeight) {
+        doc.addPage();
+        return 20;
+      }
+      return y;
+    }
+
     doc.setFontSize(18);
     doc.setTextColor(44, 62, 80);
     doc.setFont("helvetica", "bold");
@@ -259,7 +269,7 @@ export class PdfGeneratorService {
       hour: "2-digit",
       minute: "2-digit",
     })}`;
-    doc.text(`${formattedDate}`, 42, 122);
+    doc.text(formattedDate, 42, 122);
 
     doc.line(14, 127, 200, 127);
 
@@ -267,7 +277,7 @@ export class PdfGeneratorService {
       startY: 134,
       head: [["Description", "Quantity", "Unit Price", "USt.", "Amount"]],
       body: InvoiceDto.order.map(ticket => [
-        `${ticket.seatCategory} Ticket - Row ${ticket.seatRowNumber}, Seat ${ticket.seatColNumber}`,
+        `${ticket.seatCategory} Ticket – Row ${ticket.seatRowNumber}, Seat ${ticket.seatColNumber}`,
         "1",
         `€ ${(ticket.price / 100).toFixed(2)}`,
         "20%",
@@ -278,19 +288,23 @@ export class PdfGeneratorService {
         fillColor: [200, 200, 200],
         textColor: 20,
       },
+      pageBreak: 'auto',
+      margin: { bottom: bottomMargin },
     });
 
-    const finalY = doc.lastAutoTable?.finalY || 140;
-    doc.line(14, finalY + 9, 200, finalY + 9);
+    let y = doc.lastAutoTable?.finalY || 140;
+    doc.line(14, y + 9, 200, y + 9);
 
+    y = ensurePage(y + 18);
     doc.setFont("helvetica", "normal");
-    doc.text(`Order Details TL-Order: ${InvoiceDto.orderId}`, 14, finalY + 18);
+    doc.text(`Order Details TL-Order: ${InvoiceDto.orderId}`, 14, y);
     receiptDate = new Date(InvoiceDto.orderDate);
     formattedDate = `${receiptDate.toLocaleDateString("de-DE")}, ${receiptDate.toLocaleTimeString("de-DE", {
       hour: "2-digit",
       minute: "2-digit",
     })}`;
-    doc.text(`Order Date: ${formattedDate}`, 14, finalY + 24);
+    y = ensurePage(y + 6);
+    doc.text(`Order Date: ${formattedDate}`, 14, y);
 
     const sumCents = InvoiceDto.order.reduce((sum, t) => sum + t.price, 0);
     const totalGrossEuros = sumCents / 100;
@@ -302,13 +316,13 @@ export class PdfGeneratorService {
       ticketCountByPrice[ticket.price] = (ticketCountByPrice[ticket.price] || 0) + 1;
     });
 
+    y = ensurePage(y + 24);
     doc.setFont("helvetica", "bold");
-    const subtotalY = finalY +  30;
-    doc.text("Subtotal:", 163, subtotalY, { align: "right" });
-    doc.text(`€ ${subtotalEuros.toFixed(2)}`, 185, subtotalY, { align: "right" });
+    doc.text("Subtotal:", 163, y, { align: "right" });
+    doc.text(`€ ${subtotalEuros.toFixed(2)}`, 185, y, { align: "right" });
 
     doc.setFont("helvetica", "normal");
-    let taxY = subtotalY + 8;
+    let taxY = ensurePage(y + 8);
     Object.entries(ticketCountByPrice).forEach(([priceStr, count]) => {
       const price = Number(priceStr);
       const unitEuro = price / 100;
@@ -316,15 +330,17 @@ export class PdfGeneratorService {
       const label = `USt. 20% (${unitEuro.toFixed(2)} € × ${count}):`;
       doc.text(label, 163, taxY, { align: "right" });
       doc.text(`€ ${taxEuro}`, 185, taxY, { align: "right" });
-      taxY += 6;
+      taxY = ensurePage(taxY + 6);
     });
 
+    taxY = ensurePage(taxY + 4);
     doc.setFont("helvetica", "bold");
-    doc.text("Total:", 163, taxY + 4, { align: "right" });
-    doc.text(`€ ${totalGrossEuros.toFixed(2)}`, 185, taxY + 4, { align: "right" });
+    doc.text("Total:", 163, taxY, { align: "right" });
+    doc.text(`€ ${totalGrossEuros.toFixed(2)}`, 185, taxY, { align: "right" });
 
     doc.save("ticketline_invoice.pdf");
   }
+
 
 
   /**
@@ -336,34 +352,35 @@ export class PdfGeneratorService {
       lastAutoTable?: { finalY?: number };
     };
 
-    doc.setFontSize(18);
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const bottomMargin = 20;
+    function ensurePage(y: number): number {
+      if (y + bottomMargin > pageHeight) {
+        doc.addPage();
+        return 20;
+      }
+      return y;
+    }
+(18);
     doc.setTextColor(44, 62, 80);
     doc.setFont("helvetica", "bold");
     doc.text("Ticketline Cancellation Invoice", 14, 20);
 
     doc.setFontSize(11);
     doc.setFont("helvetica", "normal");
-    const year = new Date(
-      InvoiceCancellationDto.invoiceCancellationDate
-    ).getFullYear();
+    const year = new Date(InvoiceCancellationDto.invoiceCancellationDate).getFullYear();
     doc.text(
       `Invoice Number: #INV-${year}–${InvoiceCancellationDto.invoiceCancellationId}`,
       14,
       30
     );
-    let receiptDate = new Date(
-      InvoiceCancellationDto.invoiceCancellationDate
-    );
+    let receiptDate = new Date(InvoiceCancellationDto.invoiceCancellationDate);
     let formattedDate = `${receiptDate.toLocaleDateString("de-DE")}, ${receiptDate.toLocaleTimeString("de-DE", {
       hour: "2-digit",
       minute: "2-digit",
     })}`;
     doc.text(`Invoice Date: ${formattedDate}`, 14, 36);
-    doc.text(
-      `Customer Number: TL-Customer-${InvoiceCancellationDto.customerId}`,
-      14,
-      42
-    );
+    doc.text(`Customer Number: TL-Customer-${InvoiceCancellationDto.customerId}`, 14, 42);
     doc.text(`Contact Person: Friedrich Gauss`, 14, 48);
     doc.text(`Contact E-Mail: friedrichgauss8888@gmail.com`, 14, 54);
     doc.line(14, 62, 200, 62);
@@ -411,7 +428,7 @@ export class PdfGeneratorService {
       hour: "2-digit",
       minute: "2-digit",
     })}`;
-    doc.text(`${formattedDate}`, 42, 122);
+    doc.text(formattedDate, 42, 122);
 
     doc.line(14, 127, 200, 127);
 
@@ -430,23 +447,23 @@ export class PdfGeneratorService {
         fillColor: [200, 200, 200],
         textColor: 20,
       },
+      pageBreak: 'auto',
+      margin: { bottom: bottomMargin }
     });
 
-    const finalY = doc.lastAutoTable?.finalY || 140;
-    doc.line(14, finalY + 9, 200, finalY + 9);
+    let y = doc.lastAutoTable?.finalY || 140;
+    doc.line(14, y + 9, 200, y + 9);
 
+    y = ensurePage(y + 18);
     doc.setFont("helvetica", "normal");
-    doc.text(
-      `Order Details TL-Order: ${InvoiceCancellationDto.orderId}`,
-      14,
-      finalY + 18
-    );
+    doc.text(`Order Details TL-Order: ${InvoiceCancellationDto.orderId}`, 14, y);
     receiptDate = new Date(InvoiceCancellationDto.orderDate);
     formattedDate = `${receiptDate.toLocaleDateString("de-DE")}, ${receiptDate.toLocaleTimeString("de-DE", {
       hour: "2-digit",
       minute: "2-digit",
     })}`;
-    doc.text(`Order Date: ${formattedDate}`, 14, finalY + 24);
+    y = ensurePage(y + 6);
+    doc.text(`Order Date: ${formattedDate}`, 14, y);
 
     const sumCents = InvoiceCancellationDto.order.reduce((sum, t) => sum + t.price, 0);
     const totalGrossEuros = sumCents / 100;
@@ -458,13 +475,13 @@ export class PdfGeneratorService {
       ticketCountByPrice[ticket.price] = (ticketCountByPrice[ticket.price] || 0) + 1;
     });
 
+    y = ensurePage(y + 24);
     doc.setFont("helvetica", "bold");
-    doc.text("Subtotal:", 163, finalY +  30, { align: "right" });
-    doc.text(`- € ${subtotalEuros.toFixed(2)}`, 185, finalY +  30, { align: "right" });
+    doc.text("Subtotal:", 163, y, { align: "right" });
+    doc.text(`- € ${subtotalEuros.toFixed(2)}`, 185, y, { align: "right" });
 
     doc.setFont("helvetica", "normal");
-    let taxY = finalY +  30 + 8;
-
+    let taxY = ensurePage(y + 8);
     Object.entries(ticketCountByPrice).forEach(([priceStr, count]) => {
       const price = Number(priceStr);
       const unitEuro = price / 100;
@@ -472,15 +489,17 @@ export class PdfGeneratorService {
       const label = `USt. 20% (${unitEuro.toFixed(2)} € × ${count}):`;
       doc.text(label, 163, taxY, { align: "right" });
       doc.text(`- € ${taxEuro}`, 185, taxY, { align: "right" });
-      taxY += 6;
+      taxY = ensurePage(taxY + 6);
     });
 
+    taxY = ensurePage(taxY + 4);
     doc.setFont("helvetica", "bold");
-    doc.text("Total:", 163, taxY + 4, { align: "right" });
-    doc.text(`- € ${totalGrossEuros.toFixed(2)}`, 185, taxY + 4, { align: "right" });
+    doc.text("Total:", 163, taxY, { align: "right" });
+    doc.text(`- € ${totalGrossEuros.toFixed(2)}`, 185, taxY, { align: "right" });
 
     doc.save("ticketline_cancellation_invoice.pdf");
   }
+
 
 
 
