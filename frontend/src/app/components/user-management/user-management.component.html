@@ -103,17 +103,18 @@
           Please enter a valid email address.
         </div>
       </div>
-      <!--<div>
+      <div>
         <label for="role" class="block text-sm font-medium">Role</label>
         <select
           id="role"
           name="role"
+          [(ngModel)]="role"
           class="w-full mt-1 px-3 py-2 border rounded text-black"
         >
           <option value="customer">Customer</option>
           <option value="admin">Administrator</option>
         </select>
-      </div>-->
+      </div>
       <div class="flex justify-end gap-2 pt-2">
         <button
           type="button"

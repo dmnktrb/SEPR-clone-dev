@@ -101,6 +101,11 @@ export class UserManagementComponent implements OnInit {
    */
   users: User[] = [];
 
+  /**
+   * Wheter a admin or a normal user should be created
+   */
+  role: string = "customer";
+
   constructor(
     private authService: AuthService,
     private applicationUserService: ApplicationuserService,
@@ -326,10 +331,11 @@ export class UserManagementComponent implements OnInit {
   this.user.password = generatedPassword;
   this.user.confirmPassword = generatedPassword;
 
+  console.log(this.role)
   console.log('Form valid?', form.valid, this.user);
 
-  if (form.valid && this.user.password === this.user.confirmPassword) {
-    this.authService.addUserwhileAdmin(this.user).subscribe({
+  if (form.valid && this.user.password === this.user.confirmPassword && this.role === 'customer') {
+    this.authService.addUserWhileAdmin(this.user).subscribe({
       next: () => {
         this.notification.success('User registered successfully', 'Registration');
         console.log(`User "${this.user.firstName}" saved successfully`);
@@ -344,7 +350,23 @@ export class UserManagementComponent implements OnInit {
         console.log('Could not save user.');
       }
     });
-  } else {
+  } if (form.valid && this.user.password === this.user.confirmPassword && this.role === 'admin') {
+      this.authService.addAdminWhileAdmin(this.user).subscribe({
+        next: () => {
+          this.notification.success('User registered successfully', 'Registration');
+          console.log(`User "${this.user.firstName}" saved successfully`);
+
+          form.resetForm();
+          this.resetUser();
+          this.isAddUserOpen = false;
+        },
+        error: err => {
+          this.notification.error(this.errorFormatter.format(err), "Error");
+          console.error('Error saving user', err);
+          console.log('Could not save user.');
+        }
+      });
+    } else {
     console.log('Passwords do not match');
   }
 }

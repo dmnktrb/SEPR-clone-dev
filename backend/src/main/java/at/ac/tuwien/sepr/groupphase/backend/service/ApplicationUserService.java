@@ -63,6 +63,16 @@ public interface ApplicationUserService extends UserDetailsService {
     String registration(UserRegistrationDto userRegistrationDto) throws ValidationException, AuthenticationServiceException;
 
     /**
+     * Register a admin.
+     *
+     * @param userRegistrationDto data of user to register
+     * @return the JWT, if successful
+     * @throws ValidationException if there exists a ValidationException (e.g. password does not match confirm pw)
+     * @throws AuthenticationServiceException if there already exists a user with that email
+     */
+    String registrationOfAdmin(UserRegistrationDto userRegistrationDto) throws ValidationException, AuthenticationServiceException;
+
+    /**
      * Update a user profile.
      *
      * @param email the email of the user
