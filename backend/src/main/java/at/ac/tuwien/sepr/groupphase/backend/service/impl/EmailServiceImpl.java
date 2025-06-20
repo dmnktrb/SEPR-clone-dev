@@ -1117,8 +1117,8 @@ public class EmailServiceImpl implements EmailService {
             }
         }
 
-        String resetLink   = String.format("%s/#/reset-password/%s", location, resetPassword.getUuid());
-        String supportLink = String.format("%s/#/support", location);
+        String resetLink   = String.format("%s#/reset-password/%s", location, resetPassword.getUuid());
+        String supportLink = String.format("%s#/support", location);
 
         String htmlTemplate = """
         <!DOCTYPE html>

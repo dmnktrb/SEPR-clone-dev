@@ -190,7 +190,7 @@ public class TicketServiceImpl implements TicketService {
                     throw new NotFoundException("Can't find seat category: " + seat.getSeatCategory());
             }
 
-            orderPrice += ((float) price / 100);
+            orderPrice += ((float) price);
 
             String email = SecurityContextHolder.getContext().getAuthentication().getName();
             ApplicationUser user = applicationUserRepository.findUserByEmail(email);
@@ -302,7 +302,7 @@ public class TicketServiceImpl implements TicketService {
                 .withSeatCategory(seat.getSeatCategory())
                 .build();
 
-            orderPrice += ((float) price / 100);
+            orderPrice += ((float) price);
 
             ticketList.add(ticket);
         }
@@ -366,6 +366,7 @@ public class TicketServiceImpl implements TicketService {
             this.ticketRepository.changeCancelledBasedOnOrderAndTicketId(orderId, ticketId);
             changeInPrice.addAndGet(this.ticketRepository.getTicketById(ticketId).getPrice());
         });
+        System.out.println(changeInPrice);
         if (paymentStatus == PaymentStatus.RESERVED) {
             ticketIds.forEach(ticketId -> {
                 Ticket ticket = ticketRepository.getTicketById(ticketId);
