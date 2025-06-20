@@ -10,6 +10,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.CustomUserDetailService;
+import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -315,7 +316,7 @@ public class UserServiceIntegrationTest {
         String token = null;
         try {
             token = userService.registrationOfAdmin(registrationDto);
-        } catch (ValidationException ignored){
+        } catch (ValidationException | MessagingException ignored){
 
         }
 

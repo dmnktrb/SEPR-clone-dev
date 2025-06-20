@@ -177,7 +177,7 @@ public class CustomUserDetailService implements ApplicationUserService {
     }
 
     @Override
-    public String registrationOfAdmin(UserRegistrationDto userRegistrationDto) throws ValidationException {
+    public String registrationOfAdmin(UserRegistrationDto userRegistrationDto) throws ValidationException, MessagingException {
         LOGGER.trace("registration({})", userRegistrationDto);
 
         registrationValidator.validateForRegistration(userRegistrationDto);
@@ -191,6 +191,11 @@ public class CustomUserDetailService implements ApplicationUserService {
             userRepository.save(newUser);
             return login(userMapper.userRegistrationDtoToUserLoginDto(userRegistrationDto));
         }
+        ResetPassword resetPassword = new ResetPassword();
+        resetPassword.setUser(this.userRepository.getApplicationUserByEmail(userRegistrationDto.email()));
+        resetPassword.setUuid(UUID.randomUUID());
+        resetPassword.setValidUntil(Date.from(Instant.now().plus(1, ChronoUnit.HOURS)));
+        this.emailService.sendForgotEmailAsHtml(resetPassword, "New User");
         throw new AuthenticationServiceException("Email is already used, choose another one");
     }
 
@@ -320,6 +325,12 @@ public class CustomUserDetailService implements ApplicationUserService {
         } else {
             throw new NotFoundException("User with id " + id + " not found.");
         }
+    }
+
+    @Override
+    public void saveResetpassword(ResetPassword resetPassword) {
+        LOGGER.info("Saving resetpassword {}", resetPassword);
+        this.resetPasswordRepository.save(resetPassword);
     }
 
     @Override

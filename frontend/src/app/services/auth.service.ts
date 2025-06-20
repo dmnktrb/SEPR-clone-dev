@@ -1,3 +1,4 @@
+import { HttpParams } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { AuthRequest } from "../dtos/auth-request";
 import { Observable } from "rxjs";
@@ -110,18 +111,27 @@ export class AuthService {
    * @param user the user to register
    */
   registerUser(user: RegisterUserDto): Observable<string> {
+    const params = new HttpParams().set("sendMail", "false");
     return this.httpClient
-      .post(this.regBaseUri, user, { responseType: "text" })
-      .pipe(tap((authResponse: string) => this.setToken(authResponse)));
+      .post(this.regBaseUri, user, {
+        params,
+        responseType: "text"
+      })
+      .pipe(
+        tap((authResponse: string) => this.setToken(authResponse))
+      );
   }
-
   /**
    * Register user to the system
    * @param user the user to register
    */
   addUserWhileAdmin(user: RegisterUserDto): Observable<string> {
     return this.httpClient
-      .post(this.regBaseUri, user, { responseType: "text" });
+      .post(
+        `${this.regBaseUri}?sendMail=true`,
+        user,
+        { responseType: "text" }
+      );
   }
 
   addAdminWhileAdmin(user: RegisterUserDto): Observable<string> {

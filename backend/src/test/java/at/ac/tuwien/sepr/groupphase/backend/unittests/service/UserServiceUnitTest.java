@@ -25,6 +25,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.CustomUserDetailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.RegistrationValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
+import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -602,7 +603,7 @@ public class UserServiceUnitTest {
     }
 
     @Test
-    public void registrationOfAdmin_withValidData_createsAdminAndReturnsToken() throws ValidationException {
+    public void registrationOfAdmin_withValidData_createsAdminAndReturnsToken() throws ValidationException, MessagingException {
         // Arrange
         UserRegistrationDto registrationDto = new UserRegistrationDto(
             "Max", "Mustermann", "new@example.com", "password", "password",
