@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.config.UrlUtil;
 import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ResetPassword;
@@ -23,6 +24,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.File;
 import java.io.IOException;
@@ -37,9 +39,11 @@ import java.util.List;
 public class EmailServiceImpl implements EmailService {
 
     private final JavaMailSender mailSender;
+    private final HttpServletRequest request;
 
-    public EmailServiceImpl(JavaMailSender mailSender) {
+    public EmailServiceImpl(JavaMailSender mailSender, HttpServletRequest request) {
         this.mailSender = mailSender;
+        this.request = request;
     }
 
     @Async
@@ -1117,8 +1121,11 @@ public class EmailServiceImpl implements EmailService {
             }
         }
 
-        String resetLink   = String.format("%s#/reset-password/%s", location, resetPassword.getUuid());
-        String supportLink = String.format("%s#/support", location);
+        String baseUrl = UrlUtil.getOrigin(request);
+
+        String resetLink   = String.format("%s#/reset-password/%s", baseUrl, resetPassword.getUuid());
+        String supportLink = String.format("%s#/support", baseUrl);
+
 
         String htmlTemplate = """
         <!DOCTYPE html>
