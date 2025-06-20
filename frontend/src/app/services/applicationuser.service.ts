@@ -2,12 +2,12 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Globals } from '../global/globals';
-import {ApplicationUser, ReadNewsByUser, User} from "../dtos/applicationUser";
+import { ApplicationUser, ReadNewsByUser, SearchForUserDto, User } from "../dtos/applicationUser";
 import { NewsPage } from "../dtos/newsPage";
 import { RegisterUserDto } from '../dtos/applicationUser';
 import { AuthRequest } from '../dtos/auth-request';
 import { jwtDecode } from 'jwt-decode';
-import {elements} from "chart.js";
+import { elements } from "chart.js";
 
 @Injectable({
   providedIn: 'root'
@@ -19,11 +19,11 @@ export class ApplicationuserService {
   constructor(private httpClient: HttpClient, private globals: Globals) {
   }
 
-    /**
-   * bans a user with the given id.
-   * @param id the id of the user to ban
-   * @returns nothing
-   */
+  /**
+ * bans a user with the given id.
+ * @param id the id of the user to ban
+ * @returns nothing
+ */
   banUser(id: number): Observable<void> {
     return this.httpClient.put<void>(`${this.userBaseUri}/banUser/${id}`, {});
   }
@@ -152,7 +152,7 @@ export class ApplicationuserService {
    * @param password the new password.
    * @param uuid the token of the reset.
    */
-  resetPassword(password: String, uuid: String): Observable<boolean>{
+  resetPassword(password: String, uuid: String): Observable<boolean> {
     return this.httpClient.put<boolean>(`${this.userBaseUri}/reset/${password}/${uuid}`, {});
   }
 
@@ -161,7 +161,28 @@ export class ApplicationuserService {
    *
    * @param email the mail of the user currently active.
    */
-  getAllUsersWithoutCurrentUser(email: String): Observable<User[]>{
+  getAllUsersWithoutCurrentUser(email: String): Observable<User[]> {
     return this.httpClient.get<User[]>(`${this.userBaseUri}/allUsers/WithoutCurrent/${email}`);
   }
+
+  /**
+   * Returns a List of users within searchfilter without the user currently active.
+   *
+   * @param email the mail of the user currently active.
+   */
+  getUserBySearch(dto: SearchForUserDto) {
+    const urlForSearch = `${this.userBaseUri}/searchedUsers/WithoutCurrent`;
+
+    const requestBody: any = {
+      email: dto.email || null,
+      admin: dto.admin || null,
+      banned: dto.banned || null,
+    };
+
+    return this.httpClient.post<User[]>(
+      urlForSearch,
+      requestBody
+    );
+  }
 }
+

@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.validators;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
@@ -111,4 +112,30 @@ public class RegistrationValidator {
             throw new ValidationException("Validation of user for registration failed", validationErrors);
         }
     }
+
+    /**
+     * Validates the SearchForUserDto for logical correctness.
+     *
+     * @param dto the DTO to validate
+     * @throws ValidationException if validation fails
+     */
+    public void validateForFilter(SearchForUserDto dto) throws ValidationException {
+        LOGGER.trace("validateForFilter({})", dto);
+        List<String> validationErrors = new ArrayList<>();
+
+        if (dto == null) {
+            validationErrors.add("Search DTO must not be null");
+            throw new ValidationException("Invalid user search", validationErrors);
+        }
+
+        if (dto.email() != null && dto.email().trim().isEmpty()) {
+            validationErrors.add("Email must not be empty if provided");
+        }
+
+        if (!validationErrors.isEmpty()) {
+            throw new ValidationException("Invalid user search", validationErrors);
+        }
+    }
+
+
 }

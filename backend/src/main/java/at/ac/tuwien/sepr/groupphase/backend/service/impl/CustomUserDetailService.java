@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
@@ -63,6 +64,7 @@ public class CustomUserDetailService implements ApplicationUserService {
     private final NewsPageRepository newsPageRepository;
     private final EmailService emailService;
     private final ResetPasswordRepository resetPasswordRepository;
+    private final ApplicationUserRepository applicationUserRepository;
 
     @Autowired
     public CustomUserDetailService(
@@ -74,7 +76,7 @@ public class CustomUserDetailService implements ApplicationUserService {
         PasswordEncoder passwordEncoder,
         JwtTokenizer jwtTokenizer,
         NewsPageRepository newsPageRepository,
-        EmailService emailService, ResetPasswordRepository resetPasswordRepository) {
+        EmailService emailService, ResetPasswordRepository resetPasswordRepository, ApplicationUserRepository applicationUserRepository) {
         this.userRepository = userRepository;
         this.ticketRepository = ticketRepository;
         this.orderRepository = orderRepository;
@@ -85,6 +87,7 @@ public class CustomUserDetailService implements ApplicationUserService {
         this.newsPageRepository = newsPageRepository;
         this.emailService = emailService;
         this.resetPasswordRepository = resetPasswordRepository;
+        this.applicationUserRepository = applicationUserRepository;
     }
 
     @Override
@@ -341,6 +344,20 @@ public class CustomUserDetailService implements ApplicationUserService {
         LOGGER.info("Getting all Users without current user based on email {}", email);
         return userRepository
             .getAllUsersWithoutCurrentBasedOnCurrentEmail(email).stream()
+            .map(userMapper::applicationUserToUserManagmentDataDto)
+            .toList();
+    }
+
+    @Override
+    public List<UserManagmentDataDto> getSearchedWithoutCurrent(String email, SearchForUserDto dto) throws ValidationException {
+        LOGGER.info("getUsersByFilters: {}", dto);
+        registrationValidator.validateForFilter(dto);
+        return userRepository
+            .findUsersByFilter(
+                dto.email(),
+                dto.admin(),
+                dto.banned()
+            ).stream()
             .map(userMapper::applicationUserToUserManagmentDataDto)
             .toList();
     }

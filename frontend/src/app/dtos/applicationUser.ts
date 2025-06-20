@@ -77,4 +77,13 @@ export class User {
   status: "active" | "locked" | "banned";
 };
 
+/**
+ * Class used for searching users.
+ */
+export interface SearchForUserDto {
+    email: string | null;
+    admin: boolean | null;
+    banned: boolean | null;
+}
+
 

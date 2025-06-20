@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReadNewsByUserDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserManagmentDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
@@ -34,6 +35,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -313,5 +315,14 @@ public class ApplicationUserEndpoint {
         LOGGER.info("Attempting to get all users without current email. {}", email);
         return this.applicationUserService.getAllWithoutCurrent(email);
     }
+
+    @Secured("ROLE_ADMIN")
+    @PostMapping(path = "/searchedUsers/WithoutCurrent")
+    public List<UserManagmentDataDto> searchUsers(@RequestBody SearchForUserDto dto) throws ValidationException {
+        LOGGER.info("Searching users with filters: {}", dto);
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        return this.applicationUserService.getSearchedWithoutCurrent(userEmail, dto);
+    }
+
 
 }

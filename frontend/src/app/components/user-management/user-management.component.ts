@@ -5,9 +5,9 @@ import { AuthService } from "../../services/auth.service";
 import { Events } from "../../dtos/events";
 import { EventService } from "../../services/event.service";
 import { Router, RouterLink } from "@angular/router";
-import { ReadNewsByUser, User } from "../../dtos/applicationUser";
+import { ReadNewsByUser, SearchForUserDto, User } from "../../dtos/applicationUser";
 import { ApplicationuserService } from "../../services/applicationuser.service";
-import { Observable } from "rxjs";
+import { debounceTime, Observable, Subject } from "rxjs";
 import { ModalService } from '../../services/modal.service';
 import { CommonModule } from "@angular/common";
 import { FormsModule, NgForm } from "@angular/forms";
@@ -20,7 +20,7 @@ import { HttpClient } from '@angular/common/http';
 
 import { errorFormatterService } from 'src/app/services/errorFormatterService';
 import { Globals } from 'src/app/global/globals';
-import {ConfirmationModalComponent} from "../confirmation-modal/confirmation-modal.component";
+import { ConfirmationModalComponent } from "../confirmation-modal/confirmation-modal.component";
 
 
 @Component({
@@ -106,6 +106,14 @@ export class UserManagementComponent implements OnInit {
    */
   role: string = "customer";
 
+  searchDto = {
+    email: null,
+    role: "all",
+    status: "all"
+  };
+
+  private searchSubject = new Subject<void>();
+
   constructor(
     private authService: AuthService,
     private applicationUserService: ApplicationuserService,
@@ -125,11 +133,20 @@ export class UserManagementComponent implements OnInit {
    * and sets current page to 1.
    */
   ngOnInit(): void {
+    this.searchSubject.pipe(debounceTime(300)).subscribe(() => {
+      this.performUserSearch();
+    });
+
     const savedPageSize = localStorage.getItem('pageSize');
     if (savedPageSize) {
       this.pageSize = +savedPageSize;
     }
     this.currentPage = 1;
+
+    this.loadUsersWithoutCurrentUser();
+  }
+
+  private loadUsersWithoutCurrentUser(): void {
     this.applicationUserService.getAllUsersWithoutCurrentUser(this.authService.getUserEmail()).subscribe({
       next: (users) => {
         this.users = users;
@@ -140,8 +157,51 @@ export class UserManagementComponent implements OnInit {
     });
   }
 
-  lockUser(id:number): void {
-    this.openActionIndex=null;
+  onInputChange() {
+    this.searchSubject.next();
+  }
+
+  public performUserSearch() {
+    const emailEmpty = !this.searchDto.email || this.searchDto.email.trim() === '';
+    const roleEmpty = !this.searchDto.role || this.searchDto.role.trim() === '';
+    const statusEmpty = !this.searchDto.status || this.searchDto.status.trim() === '';
+
+    if (emailEmpty && roleEmpty && statusEmpty) {
+      this.loadUsersWithoutCurrentUser();
+      return;
+    }
+
+    const adminBoolean: boolean | null = this.searchDto.role === "admin" ? true
+      : this.searchDto.role === "customer" ? false
+        : null;
+
+    const bannedBoolean: boolean | null = this.searchDto.status === "banned" ? true
+      : (this.searchDto.status === "active") ? false
+        : null;
+
+    const dtoToSend: SearchForUserDto = {
+      email: this.searchDto.email?.trim() || null,
+      admin: adminBoolean,
+      banned: bannedBoolean
+    };
+
+    console.log("Search DTO to send:", dtoToSend);
+
+    this.applicationUserService.getUserBySearch(dtoToSend).subscribe({
+      next: (users) => {
+        this.users = users;
+      },
+      error: (err) => {
+        this.toastr.error(this.errorFormatter.format(err), "Error", {
+          enableHtml: true
+        });
+      }
+    });
+  }
+
+
+  lockUser(id: number): void {
+    this.openActionIndex = null;
     this.applicationUserService.banUser(id).subscribe({
       next: () => {
         this.notification.success("User locked successfully");
@@ -153,8 +213,8 @@ export class UserManagementComponent implements OnInit {
     });
   }
 
-  unLockUser(id:number): void {
-    this.openActionIndex=null;
+  unLockUser(id: number): void {
+    this.openActionIndex = null;
     this.applicationUserService.unBanUser(id).subscribe({
       next: () => {
         this.notification.success("User unlocked successfully");
@@ -167,7 +227,7 @@ export class UserManagementComponent implements OnInit {
   }
 
   deleteUser(id: number): void {
-    this.openActionIndex=null;
+    this.openActionIndex = null;
     this.applicationUserService.deleteUser(id).subscribe({
       next: () => {
         this.notification.success("Successfully deleted user");
@@ -180,7 +240,7 @@ export class UserManagementComponent implements OnInit {
   }
 
   async confirmDelete(email: string, id: number) {
-    this.openActionIndex=null;
+    this.openActionIndex = null;
     const confirmed = await this.modalService.confirm({
       message: `Do you really want to delete "${email}"?`,
       title: 'Please Confirm',
@@ -269,7 +329,7 @@ export class UserManagementComponent implements OnInit {
     localStorage.setItem('pageSize', size);
   }
 
-  async sendResetMailToUser(email: String, role: String){
+  async sendResetMailToUser(email: String, role: String) {
     const confirmed = await this.modalService.confirm({
       message: 'Do you really want to reset the password of this user?',
       title: 'Please Confirm',
@@ -306,51 +366,51 @@ export class UserManagementComponent implements OnInit {
 
 
   private generateRandomPassword(length = 8): string {
-  const uppercaseChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const lowercaseChars = 'abcdefghijklmnopqrstuvwxyz';
-  const digits = '0123456789';
+    const uppercaseChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const lowercaseChars = 'abcdefghijklmnopqrstuvwxyz';
+    const digits = '0123456789';
 
-  const getRandomUppercase = () => uppercaseChars[Math.floor(Math.random() * uppercaseChars.length)];
-  const getRandomDigit = () => digits[Math.floor(Math.random() * digits.length)];
-  const getRandomLowercase = () => lowercaseChars[Math.floor(Math.random() * lowercaseChars.length)];
-  let password = getRandomUppercase() + getRandomDigit();
-  while (password.length < length) {
-    password += getRandomLowercase();
+    const getRandomUppercase = () => uppercaseChars[Math.floor(Math.random() * uppercaseChars.length)];
+    const getRandomDigit = () => digits[Math.floor(Math.random() * digits.length)];
+    const getRandomLowercase = () => lowercaseChars[Math.floor(Math.random() * lowercaseChars.length)];
+    let password = getRandomUppercase() + getRandomDigit();
+    while (password.length < length) {
+      password += getRandomLowercase();
+    }
+    password = password.split('').sort(() => 0.5 - Math.random()).join('');
+
+    return password;
   }
-  password = password.split('').sort(() => 0.5 - Math.random()).join('');
-
-  return password;
-}
 
   /**
    * Submits the registration form. Registers the user if the form is valid and passwords match.
    * @param form the registration form object
    */
   public onSubmit(form: NgForm): void {
-  const generatedPassword = this.generateRandomPassword(15);
-  this.user.password = generatedPassword;
-  this.user.confirmPassword = generatedPassword;
+    const generatedPassword = this.generateRandomPassword(15);
+    this.user.password = generatedPassword;
+    this.user.confirmPassword = generatedPassword;
 
-  console.log(this.role)
-  console.log('Form valid?', form.valid, this.user);
+    console.log(this.role)
+    console.log('Form valid?', form.valid, this.user);
 
-  if (form.valid && this.user.password === this.user.confirmPassword && this.role === 'customer') {
-    this.authService.addUserWhileAdmin(this.user).subscribe({
-      next: () => {
-        this.notification.success('User registered successfully', 'Registration');
-        console.log(`User "${this.user.firstName}" saved successfully`);
+    if (form.valid && this.user.password === this.user.confirmPassword && this.role === 'customer') {
+      this.authService.addUserWhileAdmin(this.user).subscribe({
+        next: () => {
+          this.notification.success('User registered successfully', 'Registration');
+          console.log(`User "${this.user.firstName}" saved successfully`);
 
-        form.resetForm();
-        this.resetUser();
-        this.isAddUserOpen = false;
-      },
-      error: err => {
-        this.notification.error(this.errorFormatter.format(err), "Error");
-        console.error('Error saving user', err);
-        console.log('Could not save user.');
-      }
-    });
-  } if (form.valid && this.user.password === this.user.confirmPassword && this.role === 'admin') {
+          form.resetForm();
+          this.resetUser();
+          this.isAddUserOpen = false;
+        },
+        error: err => {
+          this.notification.error(this.errorFormatter.format(err), "Error");
+          console.error('Error saving user', err);
+          console.log('Could not save user.');
+        }
+      });
+    } if (form.valid && this.user.password === this.user.confirmPassword && this.role === 'admin') {
       this.authService.addAdminWhileAdmin(this.user).subscribe({
         next: () => {
           this.notification.success('User registered successfully', 'Registration');
@@ -367,24 +427,24 @@ export class UserManagementComponent implements OnInit {
         }
       });
     } else {
-    console.log('Passwords do not match');
+      console.log('Passwords do not match');
+    }
   }
-}
 
-private resetUser(): void {
-  this.user = {
-    firstName: '',
-    lastName: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    street: '',
-    city: '',
-    houseNr: '',
-    zipCode: null,
-    country: ''
-  };
-}
+  private resetUser(): void {
+    this.user = {
+      firstName: '',
+      lastName: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      street: '',
+      city: '',
+      houseNr: '',
+      zipCode: null,
+      country: ''
+    };
+  }
 
 
 
