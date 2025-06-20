@@ -223,11 +223,11 @@ public class ApplicationUserEndpoint {
         }
     }
 
-    @DeleteMapping("delete/{email}")
-    @Secured("ROLE_ADMIN")
+    @DeleteMapping("delete")
+    @Secured("ROLE_USER")
     @Operation(
-        summary = "Delete user by Email",
-        description = "Deletes a user from the system using their email. Throws 404 if user is not found.",
+        summary = "Delete logged in user",
+        description = "Deletes a user from the system using their jwt token. Throws 404 if user is not found.",
         responses = {
             @ApiResponse(responseCode = "204", description = "User successfully deleted"),
             @ApiResponse(responseCode = "404", description = "User not found", content = @Content),
@@ -236,16 +236,17 @@ public class ApplicationUserEndpoint {
 
         }
     )
-    public ResponseEntity<Void> deleteUserByEmail(@PathVariable("email") String email) {
+    public ResponseEntity<Void> deleteUserByEmail() {
         try {
-            ApplicationUser user = applicationUserService.findApplicationUserByEmail(email);
+            ApplicationUser user = applicationUserService.findApplicationUserByEmail(SecurityContextHolder.getContext().getAuthentication().getName());
+
             applicationUserService.deleteUser(user.getId());
             return ResponseEntity.noContent().build();
         } catch (NotFoundException e) {
-            LOGGER.error("Attempted to delete non-existent user with Email {}. Error: {}", email, e.getMessage());
+            LOGGER.error("Attempted to delete non-existent user. Error {}", e.getMessage());
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
         } catch (NoAdminRemainingException e) {
-            LOGGER.error("Attempted to delete user, but he is the last remainging admin. Admin user has Emailj {}. Error: {}", email, e.getMessage());
+            LOGGER.error("Attempted to delete user, but he is the last remainging admin. Error: {}", e.getMessage());
             throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
         }
     }

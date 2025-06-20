@@ -32,7 +32,7 @@ public class Receipt {
      * The user who placed the order.
      */
     @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = true)
     private ApplicationUser user;
 
     /**

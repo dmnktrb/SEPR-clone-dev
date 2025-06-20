@@ -15,6 +15,9 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentCardRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ResetPasswordRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.CustomUserDetails;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
@@ -66,6 +69,12 @@ public class UserServiceUnitTest {
     private TicketRepository ticketRepository;
     @Mock
     private OrderRepository orderRepository;
+    @Mock
+    private ReceiptRepository receiptRepository;
+    @Mock
+    private ResetPasswordRepository resetPasswordRepository;
+    @Mock
+    private PaymentCardRepository paymentCardRepository;
 
     @InjectMocks
     private CustomUserDetailService userService;

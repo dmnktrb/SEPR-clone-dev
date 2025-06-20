@@ -19,6 +19,8 @@ import java.util.List;
 @Repository
 public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
 
+    List<Receipt> findReceiptByUserId(Long id);
+
     @Query("""
             SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto(
                 t.id,

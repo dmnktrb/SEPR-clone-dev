@@ -133,10 +133,12 @@ export class ProfileComponent implements OnInit {
     this.loadData();
   }
 
-  deleteUser(email: string): void {
-    this.userService.deleteUserByEmail(email).subscribe({
+  deleteUser(): void {
+    this.userService.deleteUserByJwtToken().subscribe({
       next: () => {
         this.notification.success("Successfully deleted user");
+        this.service.logoutUser();
+        this.router.navigate(['login/']);
       },
       error: (error) => {
         this.notification.error("Failed to delete user: " + this.errorFormatter.format(error));
@@ -144,7 +146,7 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  async confirmDelete(email: string) {
+  async confirmDelete() {
     const confirmed = await this.modalService.confirm({
       message: `Do you really want to delete your account?`,
       title: 'Please Confirm',
@@ -154,7 +156,7 @@ export class ProfileComponent implements OnInit {
     });
 
     if (confirmed) {
-      this.deleteUser(email)
+      this.deleteUser()
     }
   }
 
