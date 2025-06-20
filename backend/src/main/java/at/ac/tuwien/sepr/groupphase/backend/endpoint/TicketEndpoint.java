@@ -66,7 +66,7 @@ public class TicketEndpoint {
     @Operation(summary = "Search tickets of user by name, category, and user input")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Successfully retrieved tickets"),
-        @ApiResponse(responseCode = "400", description = "Validation error")
+        @ApiResponse(responseCode = "422", description = "Validation error")
     })
     public ResponseEntity<List<MyTicketDto>> getTicketsOfUserByNameAndCategoryAndInput(@RequestBody SearchMyTicketsDto searchForEventsDto) throws ValidationException {
         LOGGER.info("POST /api/v1/tickets/search/{}", searchForEventsDto);
@@ -81,7 +81,7 @@ public class TicketEndpoint {
     @Operation(summary = "Create a new paid ticket from purchase data")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Successfully purchased ticket"),
-        @ApiResponse(responseCode = "400", description = "Validation failed"),
+        @ApiResponse(responseCode = "422", description = "Validation failed"),
         @ApiResponse(responseCode = "404", description = "User or data not found")
     })
     public PurchaseTicketResponseDto createPaidTicket(@RequestBody PurchaseTicketDto purchaseTicketDto) {
@@ -106,7 +106,7 @@ public class TicketEndpoint {
     @Operation(summary = "Reserve a ticket without payment")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Ticket reserved successfully"),
-        @ApiResponse(responseCode = "400", description = "Validation failed"),
+        @ApiResponse(responseCode = "422", description = "Validation failed"),
         @ApiResponse(responseCode = "404", description = "Data not found")
     })
     public PurchaseTicketResponseDto createReservedTicket(@RequestBody ReserveTicketDto reserveTicketDto) {
@@ -135,7 +135,7 @@ public class TicketEndpoint {
     @Operation(summary = "Purchase tickets from a reserved order")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Tickets purchased successfully"),
-        @ApiResponse(responseCode = "400", description = "Validation failed"),
+        @ApiResponse(responseCode = "422", description = "Validation failed"),
         @ApiResponse(responseCode = "404", description = "Order not found")
     })
     public PurchaseTicketResponseDto purchaseReservedTicket(@PathVariable(name = "orderId") Long orderId, @RequestBody PaymentCardForPaymentDto paymentCardForPaymentDto) throws ValidationException, MessagingException {
@@ -168,7 +168,7 @@ public class TicketEndpoint {
     @Operation(summary = "Cancel selected tickets from an order based on id")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Tickets successfully cancelled"),
-        @ApiResponse(responseCode = "400", description = "Validation error"),
+        @ApiResponse(responseCode = "422", description = "Validation error"),
         @ApiResponse(responseCode = "404", description = "Order or tickets not found")
     })
     public void removeTicketsFromOrderBasedOnIds(
@@ -181,12 +181,24 @@ public class TicketEndpoint {
 
     @PermitAll
     @PostMapping(path = "/qrCode/{orderId}")
+    @Operation(summary = "Generate QR codes for selected tickets of an order")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "QR codes successfully generated"),
+        @ApiResponse(responseCode = "422", description = "Validation error - request understood but contains invalid data"),
+        @ApiResponse(responseCode = "404", description = "Order or tickets not found")
+    })
     public List<String> generateQrCodes(@PathVariable("orderId") Long orderId, @RequestBody List<Long> ticketIds) {
         return ticketService.generateQrCodesForTickets(orderId, ticketIds);
     }
 
     @Secured("ROLE_ADMIN")
     @PutMapping(path = "/validate/ticket/{hash}/{qrCodeUuid}/{ticketUuid}")
+    @Operation(summary = "Validate a ticket using hash, QR code UUID, and ticket UUID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Ticket successfully validated"),
+        @ApiResponse(responseCode = "400", description = "Invalid input"),
+        @ApiResponse(responseCode = "404", description = "Ticket not found"),
+    })
     public String validateTicket(
         @PathVariable(name = "hash") String hash,
         @PathVariable(name = "qrCodeUuid") String qrCodeUuid,
@@ -196,12 +208,22 @@ public class TicketEndpoint {
 
     @PermitAll
     @GetMapping(path = "/ticket/basedOn/uuid/{uuid}")
+    @Operation(summary = "Retrieve detailed ticket information by UUID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Ticket successfully retrieved"),
+        @ApiResponse(responseCode = "404", description = "Ticket not found")
+    })
     public DetailedTicketDto getTicketBasedOnUuid(@PathVariable("uuid") String uuid) {
         return this.ticketService.getTicketByUuid(uuid);
     }
 
     @PermitAll
     @GetMapping(path = "/orderId/FromTicketId/{ticketId}")
+    @Operation(summary = "Get order ID by ticket ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Order ID successfully retrieved"),
+        @ApiResponse(responseCode = "404", description = "Ticket not found")
+    })
     public Long getOrderIdByTicketId(@PathVariable("ticketId") Long ticketId) {
         LOGGER.info("Getting OrderId based on ticketId {}", ticketId);
         return this.ticketService.getOrderIdByTicketId(ticketId);
@@ -209,6 +231,13 @@ public class TicketEndpoint {
 
     @PermitAll
     @PostMapping(path = "/purchase/email")
+    @Operation(summary = "Send purchase confirmation email with attachments")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Email sent successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
+        @ApiResponse(responseCode = "422", description = "Validation error"),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
     public void sendPurchaseEmail(
         @RequestParam("ticketIds") String ticketIdsJson,
         @RequestParam("files") MultipartFile[] files) throws JsonProcessingException, MessagingException {
