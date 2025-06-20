@@ -105,10 +105,9 @@ export class ApplicationuserService {
 
   /**
    * Deletes a user
-   * @param id of the user
    */
-  deleteUserByEmail(email: string): Observable<void> {
-    return this.httpClient.delete<void>(`${this.userBaseUri}/delete/${email}`);
+  deleteUserByJwtToken(): Observable<void> {
+    return this.httpClient.delete<void>(`${this.userBaseUri}/delete`);
   }
 
   /**
