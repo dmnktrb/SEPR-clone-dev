@@ -23,6 +23,12 @@ interface EventWithImage {
   imageUrl: string;
 }
 
+interface AnimationConfig {
+  threshold: number;
+  duration: number;
+  delay: number;
+}
+
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
@@ -31,13 +37,11 @@ interface EventWithImage {
 })
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
+  private observedElements: Set<Element> = new Set();
+  private intersectionObserver!: IntersectionObserver;
+
   /**
    * Constructor for the component.
-   *
-   * @param authService AuthService for authentication.
-   * @param service EventService for event related queries.
-   * @param router Router for navigation.
-   * @param newsservice NewsPageService for NewsPage related queries.
    */
   constructor(
     public authService: AuthService,
@@ -120,41 +124,154 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /**
    * Lifecycle hook, runs upon initialisation.
-   * Fetches data for display puropses.
+   * Fetches data for display purposes.
    */
   ngOnInit() {
+    this.initializeIntersectionObserver();
     this.fetchData();
     this.fetchRandomNewsPages();
-    this.loadData()
+    this.loadData();
   }
 
   /**
    * Lifecycle hook that is called after Angular has fully initialized the component's view.
-   * This is used here to trigger a delayed reinitialization of the scroll animation manager.
    */
   ngAfterViewInit() {
     setTimeout(() => {
+      this.setupScrollAnimations();
       if ((window as any).scrollAnimationManager) {
         (window as any).scrollAnimationManager.reinitialize();
       }
-    }, 100);
+    }, 500);
   }
 
   /**
    * Lifecycle hook that is called just before the component is destroyed.
-   * This ensures that any scroll-related animations or listeners are properly cleaned up by destroying the scroll animation manager.
    */
   ngOnDestroy() {
+    if (this.intersectionObserver) {
+      this.intersectionObserver.disconnect();
+    }
+    this.observedElements.clear();
+    
     if ((window as any).scrollAnimationManager) {
       (window as any).scrollAnimationManager.destroy();
     }
   }
 
   /**
+   * Initializes the Intersection Observer for scroll animations
+   */
+  private initializeIntersectionObserver(): void {
+    const options = {
+      root: null,
+      rootMargin: '0px 0px -100px 0px',
+      threshold: 0.1
+    };
+
+    this.intersectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          this.animateElement(entry.target);
+          this.intersectionObserver.unobserve(entry.target);
+          this.observedElements.delete(entry.target);
+        }
+      });
+    }, options);
+  }
+
+  /**
+   * Sets up scroll animations for all animatable elements
+   */
+  private setupScrollAnimations(): void {
+    const animatableElements = document.querySelectorAll('[data-animate]');
+    
+    animatableElements.forEach((element, index) => {
+      // Add initial hidden state
+      element.classList.add('opacity-0', 'transform', 'transition-all', 'duration-700', 'ease-out');
+      
+      const animationType = element.getAttribute('data-animate') || 'fadeInUp';
+      this.setInitialAnimationState(element, animationType);
+      
+      // Add to observer
+      this.observedElements.add(element);
+      this.intersectionObserver.observe(element);
+    });
+  }
+
+  /**
+   * Sets initial animation state based on animation type
+   */
+  private setInitialAnimationState(element: Element, animationType: string): void {
+    switch (animationType) {
+      case 'fadeInUp':
+        element.classList.add('translate-y-8');
+        break;
+      case 'fadeInDown':
+        element.classList.add('-translate-y-8');
+        break;
+      case 'fadeInLeft':
+        element.classList.add('-translate-x-20');
+        break;
+      case 'fadeInRight':
+        element.classList.add('translate-x-8');
+        break;
+      case 'fadeIn':
+        // Only opacity change needed
+        break;
+      case 'zoomIn':
+        element.classList.add('scale-95');
+        break;
+      case 'slideInUp':
+        element.classList.add('translate-y-30');
+        break;
+    }
+  }
+
+  /**
+   * Animates element when it comes into view
+   */
+  private animateElement(element: Element): void {
+    const animationType = element.getAttribute('data-animate') || 'fadeInUp';
+    const delay = parseInt(element.getAttribute('data-delay') || '0');
+    
+    setTimeout(() => {
+      // Remove initial state and add final state
+      switch (animationType) {
+        case 'fadeInUp':
+          element.classList.remove('opacity-0', 'translate-y-8');
+          element.classList.add('opacity-100', 'translate-y-0');
+          break;
+        case 'fadeInDown':
+          element.classList.remove('opacity-0', '-translate-y-8');
+          element.classList.add('opacity-100', 'translate-y-0');
+          break;
+        case 'fadeInLeft':
+          element.classList.remove('opacity-0', '-translate-x-20');
+          element.classList.add('opacity-100', 'translate-x-0');
+          break;
+        case 'fadeInRight':
+          element.classList.remove('opacity-0', 'translate-x-8');
+          element.classList.add('opacity-100', 'translate-x-0');
+          break;
+        case 'fadeIn':
+          element.classList.remove('opacity-0');
+          element.classList.add('opacity-100');
+          break;
+        case 'zoomIn':
+          element.classList.remove('opacity-0', 'scale-95');
+          element.classList.add('opacity-100', 'scale-100');
+          break;
+        case 'slideInUp':
+          element.classList.remove('opacity-0', 'translate-y-30');
+          element.classList.add('opacity-100', 'translate-y-0');
+          break;
+      }
+    }, delay);
+  }
+
+  /**
    * Method to extract images from the data and create events with images array.
-   * Saves them as URLS and maps them to their corresponding events.
-   *
-   * @param data the data fetched from the backend.
    */
   extractImagesFromCurrentData(data: any) {
     this.images = [];
@@ -166,7 +283,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (imageUrls.length === 0) return;
 
-    // Create a mapping of images to events with eventId stored
     const imageEventPairs: { imageUrl: string, eventId: number }[] = [];
 
     for (let i = 0; i < imageUrls.length && i < eventIds.length; i++) {
@@ -178,25 +294,25 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       imageEventPairs.push({ imageUrl: dataUrl, eventId });
     }
 
-    // Create 12 images by repeating the pattern
     for (let i = 0; i < 12; i++) {
       const index = i % imageEventPairs.length;
       const pair = imageEventPairs[index];
       this.images.push(pair.imageUrl);
 
-      // Store eventId so we can find the event later
       this.eventsWithImages.push({
-        event: { id: pair.eventId } as EventInfoDto, // Store at least the ID
+        event: { id: pair.eventId } as EventInfoDto,
         imageUrl: pair.imageUrl
       });
     }
+
+    // Setup animations for carousel after data is loaded
+    setTimeout(() => {
+      this.setupScrollAnimations();
+    }, 300);
   }
 
   /**
    * Method to extract images from the featured Events.
-   * Saves them as base64 String.
-   *
-   * @param events a list containing information about the events.
    */
   extractImagesFromFeaturedEvents(events: EventInfoDto[]) {
     this.imagesForFeaturedEvents = [];
@@ -217,8 +333,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.imagesForFeaturedEvents.push(dataUrl);
     }
 
-    // Update eventsWithImages with proper event info
     this.updateEventsWithImages();
+    
+    // Setup animations for featured events
+    setTimeout(() => {
+      this.setupScrollAnimations();
+    }, 300);
   }
 
   /**
@@ -282,6 +402,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
         const shuffled = [...newsPages].sort(() => 0.5 - Math.random());
         this.randomNewsPages = shuffled.slice(0, 3);
         console.log('Random News:', this.randomNewsPages);
+        
+        // Setup animations for news items
+        setTimeout(() => {
+          this.setupScrollAnimations();
+        }, 300);
       },
       error: (err) => {
         console.error('Failed to fetch news pages:', err);
@@ -347,7 +472,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
    * Loads detailed info for featured events and extracts their images.
    */
   fetchFeaturedEvents(data: any) {
-    // Get all event IDs instead of just 3 random ones
     const allEventIds = data.eventIds || [];
     this.featuredEvents = [];
     let loadedCount = 0;
@@ -359,7 +483,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           loadedCount++;
           if (loadedCount === allEventIds.length) {
             this.extractImagesFromFeaturedEvents(this.featuredEvents);
-            this.updateEventsWithImages(); // Update the carousel events with full info
+            this.updateEventsWithImages();
           }
         },
         error: (err) => {
@@ -409,11 +533,15 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /**
    * get a random selection of merch items to display on the homepage
-   * @param count the number of random merch items to select
    */
   getRandomMerchItems(count: number): void {
     const shuffled = [...this.merchList].sort(() => 0.5 - Math.random());
     this.randomMerchList = shuffled.slice(0, count);
+    
+    // Setup animations for merch items
+    setTimeout(() => {
+      this.setupScrollAnimations();
+    }, 300);
   }
 
   /**
