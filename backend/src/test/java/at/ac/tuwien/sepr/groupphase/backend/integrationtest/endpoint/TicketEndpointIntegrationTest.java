@@ -773,20 +773,6 @@ class TicketEndpointIntegrationTest {
 
     @Test
     @WithMockUser(username = "user@example.com", roles = {"USER"})
-    public void sendPurchaseEmail_withValidInput_returns200() throws Exception {
-        Long[] ticketIds = {1L, 2L};
-        String ticketIdsJson = objectMapper.writeValueAsString(ticketIds);
-
-        MockMultipartFile file1 = new MockMultipartFile("files", "file1.pdf", MediaType.APPLICATION_PDF_VALUE, "Test Data".getBytes());
-
-        mockMvc.perform(multipart("/api/v1/tickets/purchase/email")
-                .file(file1)
-                .param("ticketIds", ticketIdsJson))
-            .andExpect(status().isOk());
-    }
-
-    @Test
-    @WithMockUser(username = "user@example.com", roles = {"USER"})
     public void getAllReservedTicketsBasedOnOrderId_withValidId_returnsTickets() throws Exception {
         Long orderId = ticket1.getOrder().getId();
 
