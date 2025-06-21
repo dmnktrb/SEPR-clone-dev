@@ -329,25 +329,41 @@
         Enter your Email address below and we will send you a link to reset your
         password
       </div>
-      <label
-        for="changeemail"
-        class="block mb-2 text-sm font-medium text-white"
-      ></label>
+      <label for="changeemail" class="block mb-2 text-sm font-medium text-white">
+      </label>
       <input
         type="email"
         id="changeemail"
         name="changeemail"
+        [(ngModel)]="resetEmail"
+        #resetEmailRef="ngModel"
         pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+        required
         class="bg-white border-2 border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-200 focus:border-blue-200 block w-full p-2.5"
         placeholder="john.doe@company.com"
       />
+      <div
+        *ngIf="resetEmailRef.invalid && resetEmailRef.touched"
+        class="text-red-500 text-sm mt-1"
+      >
+        Please enter a valid email.
+      </div>
     </div>
     <button
-      class="bg-button hover:bg-button-hover transition cursor-pointer rounded p-1"
+      class="bg-button hover:bg-button-hover transition cursor-pointer rounded p-1 mt-4"
+      [disabled]="!resetEmailRef.valid || isSubmittingReset"
+      (click)="onSendResetEmail()"
     >
-      Change Password
+    <span *ngIf="isSubmittingReset" class="material-symbols-outlined animate-spin">
+      sync
+    </span>
+      <span *ngIf="!isSubmittingReset" class="material-symbols-outlined">
+      mail
+    </span>
+      {{ isSubmittingReset ? "Sending..." : "Send Reset Link" }}
     </button>
   </section>
+
   <section id="deleteAccount" class="md:w-1/2 flex flex-col gap-2">
     Delete Account
     <div

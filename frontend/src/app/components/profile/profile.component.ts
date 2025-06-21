@@ -41,6 +41,16 @@ export class ProfileComponent implements OnInit {
   };
 
   /**
+   * Model for the reset‐password email field
+   */
+  resetEmail: string = '';
+
+  /**
+   * Spinner flag for reset emailing
+   */
+  isSubmittingReset = false;
+
+  /**
    * Flag to indicate if the password is currently being displayed.
    */
   showPassword: boolean = false;
@@ -337,6 +347,34 @@ export class ProfileComponent implements OnInit {
     if (this.activeSection !== currentSection) {
       this.activeSection = currentSection;
     }
+  }
+
+  /**
+   * Sends the forgot-password email via the ApplicationuserService.
+   */
+  onSendResetEmail(): void {
+    if (!this.resetEmail) return;
+
+    this.isSubmittingReset = true;
+
+    const resetLinkBase = window.location.origin + '/reset-password';
+
+    this.userService
+      .sendForgotEmail(this.resetEmail, resetLinkBase)
+      .subscribe({
+        next: () => {
+          this.notification.success(
+            `Password reset link sent to ${this.resetEmail}`
+          );
+          this.isSubmittingReset = false;
+        },
+        error: (err) => {
+          this.notification.error(
+            'Failed to send reset email: ' + this.errorFormatter.format(err)
+          );
+          this.isSubmittingReset = false;
+        }
+      });
   }
 
 }

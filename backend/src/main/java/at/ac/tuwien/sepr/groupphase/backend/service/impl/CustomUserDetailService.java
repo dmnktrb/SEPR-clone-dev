@@ -183,19 +183,21 @@ public class CustomUserDetailService implements ApplicationUserService {
         registrationValidator.validateForRegistration(userRegistrationDto);
 
         boolean existsUserWithMail = userRepository.existsByEmailIgnoreCase(userRegistrationDto.email());
+
         if (!existsUserWithMail) {
             ApplicationUser newUser = userMapper.userRegistrationDtoToApplicationUser(userRegistrationDto);
             newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
             newUser.setAdmin(true);
             LOGGER.info(newUser.isAdmin() ? "Admin" : "Customer");
             userRepository.save(newUser);
+
+            ResetPassword resetPassword = new ResetPassword();
+            resetPassword.setUser(this.userRepository.getApplicationUserByEmail(userRegistrationDto.email()));
+            resetPassword.setUuid(UUID.randomUUID());
+            resetPassword.setValidUntil(Date.from(Instant.now().plus(1, ChronoUnit.HOURS)));
+            this.emailService.sendForgotEmailAsHtml(resetPassword, "New User");
             return login(userMapper.userRegistrationDtoToUserLoginDto(userRegistrationDto));
         }
-        ResetPassword resetPassword = new ResetPassword();
-        resetPassword.setUser(this.userRepository.getApplicationUserByEmail(userRegistrationDto.email()));
-        resetPassword.setUuid(UUID.randomUUID());
-        resetPassword.setValidUntil(Date.from(Instant.now().plus(1, ChronoUnit.HOURS)));
-        this.emailService.sendForgotEmailAsHtml(resetPassword, "New User");
         throw new AuthenticationServiceException("Email is already used, choose another one");
     }
 
