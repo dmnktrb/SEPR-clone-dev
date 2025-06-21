@@ -71,7 +71,6 @@ public class CustomUserDetailService implements ApplicationUserService {
     private final NewsPageRepository newsPageRepository;
     private final EmailService emailService;
     private final ResetPasswordRepository resetPasswordRepository;
-    private final ApplicationUserRepository applicationUserRepository;
 
     @Autowired
     public CustomUserDetailService(
@@ -101,7 +100,6 @@ public class CustomUserDetailService implements ApplicationUserService {
         this.newsPageRepository = newsPageRepository;
         this.emailService = emailService;
         this.resetPasswordRepository = resetPasswordRepository;
-        this.applicationUserRepository = applicationUserRepository;
     }
 
     @Override
