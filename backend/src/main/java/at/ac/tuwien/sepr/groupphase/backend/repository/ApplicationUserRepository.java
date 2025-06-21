@@ -35,14 +35,17 @@ public interface ApplicationUserRepository extends JpaRepository<ApplicationUser
     List<ApplicationUser> getAllUsersWithoutCurrentBasedOnCurrentEmail(@Param("email") String email);
 
     @Query("SELECT u FROM ApplicationUser u WHERE "
+        + "u.email != :ownEmail AND "
         + "(:email IS NULL OR LOWER(u.email) LIKE LOWER(CONCAT('%', :email, '%'))) "
         + "AND (:admin IS NULL OR u.admin = :admin) "
         + "AND (:banned IS NULL OR u.banned = :banned)")
     List<ApplicationUser> findUsersByFilter(
         @Param("email") String email,
         @Param("admin") Boolean admin,
-        @Param("banned") Boolean banned
+        @Param("banned") Boolean banned,
+        @Param("ownEmail") String ownEmail
     );
+
 
 
 

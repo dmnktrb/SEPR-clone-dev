@@ -2,6 +2,8 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForUserDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserManagmentDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
@@ -25,9 +27,12 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.http.MediaType;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
 
 import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.ADMIN_ROLES;
 import static at.ac.tuwien.sepr.groupphase.backend.basetest.TestData.ADMIN_USER;
@@ -96,9 +101,39 @@ public class ApplicationUserEndpointIntegrationTest {
             .withEmail(EXAMPLE_MAIL)
             .withPassword("123")
             .build();
+        ApplicationUser applicationUser2 = ApplicationUser.Builder.anApplicationUser()
+            .withEmail("active-customer@email.com")
+            .withFirstName("applicationUser")
+            .withLastName("2")
+            .withAdmin(false)
+            .withBanned(false)
+            .withPassword("123")
+            .build();
+
+        ApplicationUser applicationUser3 = ApplicationUser.Builder.anApplicationUser()
+            .withEmail("banned-customer@email.com")
+            .withFirstName("applicationUser")
+            .withLastName("3")
+            .withAdmin(false)
+            .withBanned(true)
+            .withPassword("123")
+            .build();
+
+        ApplicationUser admin2 = ApplicationUser.Builder.anApplicationUser()
+            .withEmail("admin2@email.com")
+            .withFirstName("admin")
+            .withLastName("2")
+            .withAdmin(true)
+            .withBanned(false)
+            .withPassword("123")
+            .build();
 
         userRepository.save(admin);
         userRepository.save(applicationUser);
+        userRepository.save(applicationUser2);
+        userRepository.save(applicationUser3);
+        userRepository.save(admin2);
+
     }
 
     @Test
@@ -479,5 +514,189 @@ public class ApplicationUserEndpointIntegrationTest {
             () -> assertEquals(500, response)
         );
     }
+
+    @Test
+    void searchUsers_noFilters_returnsAllExceptCurrentUser() throws Exception {
+        SearchForUserDto dto = new SearchForUserDto(null, null, null);
+
+        MvcResult mvcResult = mockMvc.perform(post(APPLICATIONUSER_BASE_URI + "/searchedUsers/WithoutCurrent")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        List<UserManagmentDataDto> result = getUserListFromResponse(mvcResult);
+
+        assertAll(
+            () -> assertEquals(4, result.size()),
+            () -> assertFalse(result.stream().anyMatch(u -> u.email().equals(ADMIN_USER)))
+        );
+    }
+
+    @Test
+    void searchUsers_withEmailFilter_returnsActiveUser() throws Exception {
+        SearchForUserDto dto = new SearchForUserDto("active-", null, null);
+
+        MvcResult mvcResult = mockMvc.perform(post(APPLICATIONUSER_BASE_URI + "/searchedUsers/WithoutCurrent")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        List<UserManagmentDataDto> result = getUserListFromResponse(mvcResult);
+
+        assertAll(
+            () -> assertEquals(1, result.size()),
+            () -> assertFalse(result.stream().anyMatch(u -> u.email().equals(ADMIN_USER))),
+            () -> assertEquals("active-customer@email.com", result.getFirst().email()),
+            () -> assertEquals("active", result.getFirst().status())
+        );
+    }
+
+    @Test
+    void searchUsers_withEmailFilter_returnsBannedUser() throws Exception {
+        SearchForUserDto dto = new SearchForUserDto("banned-", null, null);
+
+        MvcResult mvcResult = mockMvc.perform(post(APPLICATIONUSER_BASE_URI + "/searchedUsers/WithoutCurrent")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        List<UserManagmentDataDto> result = getUserListFromResponse(mvcResult);
+
+        assertAll(
+            () -> assertEquals(1, result.size()),
+            () -> assertFalse(result.stream().anyMatch(u -> u.email().equals(ADMIN_USER))),
+            () -> assertEquals("banned-customer@email.com", result.getFirst().email()),
+            () -> assertEquals("banned", result.getFirst().status())
+        );
+    }
+
+    @Test
+    void searchUsers_withAdminFilter_returnsOneAdmin() throws Exception {
+        SearchForUserDto dto = new SearchForUserDto(null, true, null);
+
+        MvcResult mvcResult = mockMvc.perform(post(APPLICATIONUSER_BASE_URI + "/searchedUsers/WithoutCurrent")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        List<UserManagmentDataDto> result = getUserListFromResponse(mvcResult);
+
+        assertAll(
+            () -> assertEquals(1, result.size()),
+            () -> assertFalse(result.stream().anyMatch(u -> u.email().equals(ADMIN_USER))),
+            () -> assertEquals("admin2@email.com", result.getFirst().email()),
+            () -> assertEquals("admin", result.getFirst().role())
+        );
+    }
+
+    @Test
+    void searchUsers_withTrueBannedFilter_returnsOneUser() throws Exception {
+        SearchForUserDto dto = new SearchForUserDto(null, null, true);
+
+        MvcResult mvcResult = mockMvc.perform(post(APPLICATIONUSER_BASE_URI + "/searchedUsers/WithoutCurrent")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        List<UserManagmentDataDto> result = getUserListFromResponse(mvcResult);
+
+        assertAll(
+            () -> assertEquals(1, result.size()),
+            () -> assertFalse(result.stream().anyMatch(u -> u.email().equals(ADMIN_USER))),
+            () -> assertEquals("banned-customer@email.com", result.getFirst().email()),
+            () -> assertEquals("banned", result.getFirst().status())
+        );
+    }
+
+    @Test
+    void searchUsers_withFalseBannedFilter_returnsThreeUsers() throws Exception {
+        SearchForUserDto dto = new SearchForUserDto(null, null, false);
+
+        MvcResult mvcResult = mockMvc.perform(post(APPLICATIONUSER_BASE_URI + "/searchedUsers/WithoutCurrent")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        List<UserManagmentDataDto> result = getUserListFromResponse(mvcResult);
+
+        assertAll(
+            () -> assertEquals(3, result.size()),
+            () -> assertFalse(result.stream().anyMatch(u -> u.email().equals(ADMIN_USER))),
+            () -> assertTrue(result.stream().allMatch(u -> "active".equals(u.status())))
+        );
+    }
+
+    @Test
+    void searchUsers_withFalseBannedAndFalseAdminFilter_returnsTwoUsers() throws Exception {
+        SearchForUserDto dto = new SearchForUserDto(null, false, false);
+
+        MvcResult mvcResult = mockMvc.perform(post(APPLICATIONUSER_BASE_URI + "/searchedUsers/WithoutCurrent")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        List<UserManagmentDataDto> result = getUserListFromResponse(mvcResult);
+
+        assertAll(
+            () -> assertEquals(2, result.size()),
+            () -> assertFalse(result.stream().anyMatch(u -> u.email().equals(ADMIN_USER))),
+            () -> assertTrue(result.stream().allMatch(u -> "active".equals(u.status()))),
+            () -> assertTrue(result.stream().allMatch(u -> "customer".equals(u.role())))
+        );
+    }
+
+    @Test
+    void searchUsers_withEmailAndFalseBannedAndFalseAdminFilter_returnsOneUsers() throws Exception {
+        SearchForUserDto dto = new SearchForUserDto("active-", false, false);
+
+        MvcResult mvcResult = mockMvc.perform(post(APPLICATIONUSER_BASE_URI + "/searchedUsers/WithoutCurrent")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        List<UserManagmentDataDto> result = getUserListFromResponse(mvcResult);
+
+        assertAll(
+            () -> assertEquals(1, result.size()),
+            () -> assertFalse(result.stream().anyMatch(u -> u.email().equals(ADMIN_USER))),
+            () -> assertEquals("active-customer@email.com", result.getFirst().email()),
+            () -> assertEquals("active", result.getFirst().status())
+        );
+    }
+
+    @Test
+    void searchUsers_withoutBeingAdmin_returnsForbidden() throws Exception {
+        SearchForUserDto dto = new SearchForUserDto(null, true, false);
+
+        mockMvc.perform(post(APPLICATIONUSER_BASE_URI + "/searchedUsers/WithoutCurrent")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(EXAMPLE_MAIL, USER_ROLES))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isForbidden());
+    }
+
+
+    private List<UserManagmentDataDto> getUserListFromResponse(MvcResult mvcResult) throws Exception {
+        String json = mvcResult.getResponse().getContentAsString();
+        return Arrays.asList(objectMapper.readValue(json, UserManagmentDataDto[].class));
+    }
+
+
 
 }

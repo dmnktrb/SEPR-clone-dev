@@ -356,7 +356,8 @@ public class CustomUserDetailService implements ApplicationUserService {
             .findUsersByFilter(
                 dto.email(),
                 dto.admin(),
-                dto.banned()
+                dto.banned(),
+                email
             ).stream()
             .map(userMapper::applicationUserToUserManagmentDataDto)
             .toList();

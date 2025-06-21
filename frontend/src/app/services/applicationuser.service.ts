@@ -174,9 +174,9 @@ export class ApplicationuserService {
     const urlForSearch = `${this.userBaseUri}/searchedUsers/WithoutCurrent`;
 
     const requestBody: any = {
-      email: dto.email || null,
-      admin: dto.admin || null,
-      banned: dto.banned || null,
+      email: dto.email ?? null,
+      admin: dto.admin ?? null,
+      banned: dto.banned ?? null,
     };
 
     return this.httpClient.post<User[]>(

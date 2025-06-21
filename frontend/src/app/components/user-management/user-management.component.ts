@@ -185,8 +185,6 @@ export class UserManagementComponent implements OnInit {
       banned: bannedBoolean
     };
 
-    console.log("Search DTO to send:", dtoToSend);
-
     this.applicationUserService.getUserBySearch(dtoToSend).subscribe({
       next: (users) => {
         this.users = users;
