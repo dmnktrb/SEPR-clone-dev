@@ -10,6 +10,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.ApplicationUserMappe
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.NewsPage;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.entity.PaymentCard;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Receipt;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ResetPassword;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.exception.BannFailedException;
@@ -20,6 +22,8 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsPageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentCardRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ReceiptRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ResetPasswordRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TicketRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.CustomUserDetails;
@@ -41,6 +45,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.time.Instant;
@@ -57,6 +62,8 @@ public class CustomUserDetailService implements ApplicationUserService {
     private final ApplicationUserRepository userRepository;
     private final TicketRepository ticketRepository;
     private final OrderRepository orderRepository;
+    private final ReceiptRepository receiptRepository;
+    private final PaymentCardRepository paymentCardRepository;
     private final ApplicationUserMapper userMapper;
     private final RegistrationValidator registrationValidator;
     private final PasswordEncoder passwordEncoder;
@@ -71,15 +78,22 @@ public class CustomUserDetailService implements ApplicationUserService {
         ApplicationUserRepository userRepository,
         TicketRepository ticketRepository,
         OrderRepository orderRepository,
+        ReceiptRepository receiptRepository,
+        PaymentCardRepository paymentCardRepository,
         ApplicationUserMapper applicationUserMapper,
         RegistrationValidator registrationValidator,
         PasswordEncoder passwordEncoder,
         JwtTokenizer jwtTokenizer,
         NewsPageRepository newsPageRepository,
-        EmailService emailService, ResetPasswordRepository resetPasswordRepository, ApplicationUserRepository applicationUserRepository) {
+        EmailService emailService,
+        ResetPasswordRepository resetPasswordRepository
+
+    ) {
         this.userRepository = userRepository;
         this.ticketRepository = ticketRepository;
         this.orderRepository = orderRepository;
+        this.receiptRepository = receiptRepository;
+        this.paymentCardRepository = paymentCardRepository;
         this.userMapper = applicationUserMapper;
         this.registrationValidator = registrationValidator;
         this.passwordEncoder = passwordEncoder;
@@ -276,6 +290,7 @@ public class CustomUserDetailService implements ApplicationUserService {
         }
     }
 
+    @Transactional
     @Override
     public void deleteUser(Long id) throws NotFoundException, NoAdminRemainingException {
         if (userRepository.existsById(id)) {
@@ -292,6 +307,14 @@ public class CustomUserDetailService implements ApplicationUserService {
                     order.setUser(null);
                     orderRepository.save(order);
                 }
+
+                for (Receipt receipt : receiptRepository.findReceiptByUserId(id)) {
+                    receipt.setUser(null);
+                    receiptRepository.save(receipt);
+                }
+
+                resetPasswordRepository.deleteByUserId(id);
+                paymentCardRepository.deleteByApplicationUserId(id);
 
                 userRepository.deleteById(id);
             } else {

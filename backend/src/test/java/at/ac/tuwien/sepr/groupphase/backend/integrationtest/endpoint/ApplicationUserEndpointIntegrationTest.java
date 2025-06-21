@@ -432,31 +432,32 @@ public class ApplicationUserEndpointIntegrationTest {
     }
 
     @Test
-    public void givenAdminUser_whenDeleteUserByEmail_thenUserIsDeleted() throws Exception {
+    public void givenAuthenticatedUser_whenDeleteSelf_thenUserIsDeleted() throws Exception {
         // Arrange
-        String userEmail = "deletebyemail@example.com";
+        // Create a regular user to delete
+        String userEmail = "delete@example.com";
         ApplicationUser userToDelete = ApplicationUser.Builder.anApplicationUser()
             .withFirstName("ToDelete")
-            .withLastName("ByEmail")
+            .withLastName("User")
             .withEmail(userEmail)
             .withPassword("123")
             .withAdmin(false)
             .build();
         userRepository.save(userToDelete);
 
-        // Ensure another admin exists
+        // Ensure an admin exists (for the case where the user being deleted is an admin)
         ApplicationUser anotherAdmin = ApplicationUser.Builder.anApplicationUser()
             .withFirstName("Another")
             .withLastName("Admin")
-            .withEmail("admin3@example.com")
+            .withEmail("admin2@example.com")
             .withPassword("123")
             .withAdmin(true)
             .build();
         userRepository.save(anotherAdmin);
 
         // Act
-        mockMvc.perform(delete(APPLICATIONUSER_BASE_URI + "/delete/{email}", userEmail)
-                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
+        mockMvc.perform(delete(APPLICATIONUSER_BASE_URI + "/delete")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(userEmail, USER_ROLES)))
             .andExpect(status().isNoContent());
 
         // Assert
@@ -464,24 +465,13 @@ public class ApplicationUserEndpointIntegrationTest {
     }
 
     @Test
-    public void givenAdminUser_whenDeleteNonExistentUserByEmail_thenReturns404() throws Exception {
-        // Arrange
-        String nonExistentEmail = "nonexistent@example.com";
-
-        // Act & Assert
-        mockMvc.perform(delete(APPLICATIONUSER_BASE_URI + "/delete/{email}", nonExistentEmail)
-                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
-            .andExpect(status().isNotFound());
-    }
-
-    @Test
-    public void givenAdminUser_whenDeleteLastAdminByEmail_thenReturns409() throws Exception {
+    public void givenAuthenticatedUser_whenDeleteSelfButLastAdmin_thenReturns409() throws Exception {
         // Arrange
         // Get the admin user created in setup
-        String adminEmail = ADMIN_USER;
+        ApplicationUser adminUser = userRepository.findUserByEmail(ADMIN_USER);
 
         // Act & Assert
-        mockMvc.perform(delete(APPLICATIONUSER_BASE_URI + "/delete/{email}", adminEmail)
+        mockMvc.perform(delete(APPLICATIONUSER_BASE_URI + "/delete")
                 .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
             .andExpect(status().isConflict());
     }

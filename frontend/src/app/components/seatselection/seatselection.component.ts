@@ -346,11 +346,11 @@ export class SeatSelectionComponent implements OnInit, AfterViewInit {
    * @returns The type of the seat.
    */
   private determineSeatType(row: number): SeatDto['type'] {
-    if (row <= this.performanceInfo!.endVipRow) {
+    if (row < this.performanceInfo!.endVipRow) {
       return 'VIP';
-    } else if (row <= this.performanceInfo!.endStandardRow) {
+    } else if (row < this.performanceInfo!.endStandardRow) {
       return 'STANDARD';
-    } else if (row <= this.performanceInfo!.endEconomicalRow) {
+    } else if (row < this.performanceInfo!.endEconomicalRow) {
       return 'Eco';
     } else {
       return 'STANDING';
