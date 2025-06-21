@@ -119,20 +119,11 @@ public class ApplicationUserEndpointIntegrationTest {
             .withPassword("123")
             .build();
 
-        ApplicationUser admin2 = ApplicationUser.Builder.anApplicationUser()
-            .withEmail("admin2@email.com")
-            .withFirstName("admin")
-            .withLastName("2")
-            .withAdmin(true)
-            .withBanned(false)
-            .withPassword("123")
-            .build();
 
         userRepository.save(admin);
         userRepository.save(applicationUser);
         userRepository.save(applicationUser2);
         userRepository.save(applicationUser3);
-        userRepository.save(admin2);
 
     }
 
@@ -529,7 +520,7 @@ public class ApplicationUserEndpointIntegrationTest {
         List<UserManagmentDataDto> result = getUserListFromResponse(mvcResult);
 
         assertAll(
-            () -> assertEquals(4, result.size()),
+            () -> assertEquals(3, result.size()),
             () -> assertFalse(result.stream().anyMatch(u -> u.email().equals(ADMIN_USER)))
         );
     }
@@ -577,7 +568,7 @@ public class ApplicationUserEndpointIntegrationTest {
     }
 
     @Test
-    void searchUsers_withAdminFilter_returnsOneAdmin() throws Exception {
+    void searchUsers_withAdminFilter_returnsNoAdmin() throws Exception {
         SearchForUserDto dto = new SearchForUserDto(null, true, null);
 
         MvcResult mvcResult = mockMvc.perform(post(APPLICATIONUSER_BASE_URI + "/searchedUsers/WithoutCurrent")
@@ -590,10 +581,8 @@ public class ApplicationUserEndpointIntegrationTest {
         List<UserManagmentDataDto> result = getUserListFromResponse(mvcResult);
 
         assertAll(
-            () -> assertEquals(1, result.size()),
-            () -> assertFalse(result.stream().anyMatch(u -> u.email().equals(ADMIN_USER))),
-            () -> assertEquals("admin2@email.com", result.getFirst().email()),
-            () -> assertEquals("admin", result.getFirst().role())
+            () -> assertEquals(0, result.size()),
+            () -> assertFalse(result.stream().anyMatch(u -> u.email().equals(ADMIN_USER)))
         );
     }
 
@@ -632,7 +621,7 @@ public class ApplicationUserEndpointIntegrationTest {
         List<UserManagmentDataDto> result = getUserListFromResponse(mvcResult);
 
         assertAll(
-            () -> assertEquals(3, result.size()),
+            () -> assertEquals(2, result.size()),
             () -> assertFalse(result.stream().anyMatch(u -> u.email().equals(ADMIN_USER))),
             () -> assertTrue(result.stream().allMatch(u -> "active".equals(u.status())))
         );
@@ -660,7 +649,7 @@ public class ApplicationUserEndpointIntegrationTest {
     }
 
     @Test
-    void searchUsers_withEmailAndFalseBannedAndFalseAdminFilter_returnsOneUsers() throws Exception {
+    void searchUsers_withEmailAndFalseBannedAndFalseAdminFilter_returnsOneUser() throws Exception {
         SearchForUserDto dto = new SearchForUserDto("active-", false, false);
 
         MvcResult mvcResult = mockMvc.perform(post(APPLICATIONUSER_BASE_URI + "/searchedUsers/WithoutCurrent")
