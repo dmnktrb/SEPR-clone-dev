@@ -315,7 +315,7 @@ public class EmailServiceImpl implements EmailService {
     @Async
     @Override
     public void sendReservationMailAsHtml(String to, String subject, String name, List<Ticket> tickets) throws MessagingException {
-        String baseUrl = UrlUtil.getOrigin(request);
+        final String baseUrl = UrlUtil.getOrigin(request);
 
         MimeMessage message = mailSender.createMimeMessage();
         message.setFrom(new InternetAddress("ticketline.officialcontact@gmail.com"));
@@ -578,7 +578,7 @@ public class EmailServiceImpl implements EmailService {
     @Async
     @Override
     public void sendPurchaseEmailWithAttachedQrCodes(String to, String subject, String name, List<Ticket> tickets, MultipartFile[] qr) throws MessagingException {
-        String baseUrl = UrlUtil.getOrigin(request);
+        final String baseUrl = UrlUtil.getOrigin(request);
 
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
