@@ -292,6 +292,10 @@ public class MerchProductServiceImpl implements MerchProductService {
 
                 merch.setItemsLeft(merch.getItemsLeft() - 1);
             }
+
+            user.setLoyaltyPoints((int) (user.getLoyaltyPoints() - (price / 10)));
+            applicationUserRepository.save(user);
+
             this.emailService.sendPurchaseEmailForMerchandiseAsHtml(email, "Merch Purchase Confirmed", user.getFirstName() + " " + user.getLastName(), merchList);
         }
     }
@@ -397,8 +401,10 @@ public class MerchProductServiceImpl implements MerchProductService {
             merch.addToOrders(o);
 
             merch.setItemsLeft(merch.getItemsLeft() - 1);
+            user.setLoyaltyPoints((int) (user.getLoyaltyPoints() - (totalLoyaltyPointPrice / 10)));
+            applicationUserRepository.save(user);
+            this.emailService.sendPurchaseEmailForMerchandiseAsHtml(email, "Merch Purchase Confirmed", user.getFirstName() + " " + user.getLastName(), totalList);
         }
-        this.emailService.sendPurchaseEmailForMerchandiseAsHtml(email, "Merch Purchase Confirmed", user.getFirstName() + " " + user.getLastName(), totalList);
     }
 
     @Override

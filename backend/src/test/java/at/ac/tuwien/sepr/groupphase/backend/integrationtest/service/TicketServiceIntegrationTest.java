@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.*;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -335,7 +337,7 @@ public class TicketServiceIntegrationTest {
         PurchaseTicketDto toPurchase = new PurchaseTicketDto(
             List.of(createTicketDto),
             paymentCardForPaymentDto,
-            false,
+            true,
             "test street",
             "test city",
             "Austria",
@@ -744,6 +746,86 @@ public class TicketServiceIntegrationTest {
             () -> assertThat(result)
                 .noneMatch(dto -> dto.rowNr() == 50 && dto.colNr() == 60)
         );
+    }
+
+    @Test
+    @Transactional
+    public void getAllTicketsBasedOnOrderId_withValidOrder_returnsTickets() {
+        Order order = ticketRepo.getOrderByTicketId(ticket1.getId());
+        List<TicketDto> tickets = ticketService.getAllTicketsBasedOnOrderId(order.getId());
+        List<Long> idList = tickets.stream()
+                .map(TicketDto::id)
+                .toList();
+
+
+        assertAll(
+            () -> assertFalse(tickets.isEmpty()),
+            () -> assertTrue(idList.contains(ticket1.getId()))
+        );
+    }
+
+    @Test
+    @Transactional
+    public void generateQrCodesForTickets_withValidTickets_generatesOrReturnsQrCodes() {
+        List<String> urls = ticketService.generateQrCodesForTickets(ticket1.getOrder().getId(), List.of(ticket1.getId()));
+
+        assertAll(
+            () -> assertEquals(1, urls.size()),
+            () -> assertTrue(urls.getFirst().contains(ticket1.getUuid().toString()))
+        );
+    }
+
+    @Test
+    @Transactional
+    public void validateTicket_withValidQrCode_returnsValid() {
+        Ticket ticket = ticket1;
+        ticket.setPaymentStatus(PaymentStatus.PAYED);
+        ticketRepo.save(ticket);
+        String url = ticketService.generateQrCodesForTickets(ticket.getOrder().getId(), List.of(ticket.getId())).getFirst();
+
+        String[] parts = url.split("/");
+        String hash = parts[0];
+        String qrUuid = parts[1];
+        String ticketUuid = parts[2];
+
+        String result = ticketService.validateTicket(hash, ticketUuid, qrUuid);
+        assertEquals("Valid Ticket", result);
+    }
+
+    @Test
+    @Transactional
+    public void validateTicket_withInvalidStatus_returnsInvalid() {
+        Ticket ticket = ticket1;
+        ticket.setPaymentStatus(PaymentStatus.RESERVED);
+        ticketRepo.save(ticket);
+
+        String url = ticketService.generateQrCodesForTickets(ticket.getOrder().getId(), List.of(ticket.getId())).get(0);
+        String[] parts = url.split("/");
+        String hash = parts[0];
+        String qrUuid = parts[1];
+        String ticketUuid = parts[2];
+
+        String result = ticketService.validateTicket(hash, ticketUuid, qrUuid);
+        assertEquals("Invalid Ticket", result);
+    }
+
+    @Test
+    @Transactional
+    public void getTicketByUuid_withValidUuid_returnsDetails() {
+        Ticket ticket = ticket1;
+
+        DetailedTicketDto dto = ticketService.getTicketByUuid(ticket.getUuid().toString());
+        assertEquals(ticket.getId(), dto.id());
+        assertEquals(ticket.getSeat().getColNr(), dto.seatColNumber());
+    }
+
+    @Test
+    @Transactional
+    public void getOrderIdByTicketId_withValidTicket_returnsOrderId() {
+        Ticket ticket = ticket1;
+        Long orderId = ticketService.getOrderIdByTicketId(ticket.getId());
+
+        assertEquals(ticket.getOrder().getId(), orderId);
     }
 
 
