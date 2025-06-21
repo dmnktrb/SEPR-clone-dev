@@ -563,6 +563,7 @@ public class EmailServiceImpl implements EmailService {
 </body>
 </html>
             """,
+            baseUrl,
             tickets.size(),
             totalPrice / 100.0,
             name,
@@ -862,12 +863,13 @@ public class EmailServiceImpl implements EmailService {
 </body>
 </html>
             """,
+            baseUrl + "#/tickets",
             tickets.size(),
             totalPrice / 100.0,
             name,
             ticketDetailsHtml.toString(),
-            baseUrl,
-            baseUrl
+            baseUrl + "#/",
+            baseUrl + "#/tickets"
         );
 
         helper.setText(htmlContent, true);
@@ -877,7 +879,7 @@ public class EmailServiceImpl implements EmailService {
                 MultipartFile qrFile = qr[i];
                 if (qrFile != null && !qrFile.isEmpty()) {
                     String ticketId = tickets.get(i).getUuid().toString().substring(0, 8).toUpperCase();
-                    String attachmentName = String.format("QR-Code-%s.pdf", ticketId); // Changed to .pdf
+                    String attachmentName = String.format("QR-Code-%s.pdf", ticketId);
 
                     try {
                         helper.addAttachment(attachmentName, new ByteArrayResource(qrFile.getBytes()) {
