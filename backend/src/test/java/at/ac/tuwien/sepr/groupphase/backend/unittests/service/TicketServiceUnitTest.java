@@ -1,11 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateTicketDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCardForPaymentDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.SeatMapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.TicketMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.*;
@@ -67,6 +69,7 @@ public class TicketServiceUnitTest {
     @Mock private PaymentCardRepository paymentCardRepository;
     @Mock private  OrderRepository orderRepository;
     @Mock private EmailService emailService;
+    @Mock private QrCodeRepository qrCodeRepository;
 
     @InjectMocks private TicketServiceImpl service;
 
@@ -490,4 +493,155 @@ public class TicketServiceUnitTest {
         verify(ticketRepository).getUuidsByTicketId(orderId);
         verifyNoMoreInteractions(ticketRepository);
     }
+
+    @Test
+    void getAllTicketsBasedOnOrderId_withValidOrder_returnsTickets() {
+        // Given
+        Long orderId = 1L;
+        Ticket ticket = new Ticket();
+        ticket.setId(100L);
+        ticket.setSeat(testSeat);
+        List<Ticket> tickets = List.of(ticket);
+
+        when(ticketRepository.getAllTicketsMatchingOrderId(orderId)).thenReturn(tickets);
+
+        TicketDto ticketDto = new TicketDto(100L, SeatCategory.STANDARD,1,1,100L); // ggf. mit Dummywerten ergänzen
+
+        // When
+        List<TicketDto> result = service.getAllTicketsBasedOnOrderId(orderId);
+
+        // Then
+        assertAll(
+            () -> assertFalse(result.isEmpty()),
+            () -> assertTrue(result.stream().map(TicketDto::id).toList().contains(100L))
+        );
+
+        verify(ticketRepository).getAllTicketsMatchingOrderId(orderId);
+    }
+
+    @Test
+    void getTicketByUuid_withValidUuid_returnsDetails() {
+        // Given
+        UUID uuid = UUID.randomUUID();
+        Ticket ticket = new Ticket();
+        ticket.setId(123L);
+        Seat seat = new Seat();
+        seat.setColNr(5);
+        ticket.setSeat(seat);
+        ticket.setUuid(uuid);
+        ticket.setPerformance(testPerf);
+
+        DetailedTicketDto dto = new DetailedTicketDto(123L, 1L, SeatCategory.STANDARD,5, 5, 5L, "Test", LocalDateTime.now().plusHours(5)); // ggf. anpassen
+
+        when(ticketRepository.findTicketByUuid(uuid)).thenReturn(ticket);
+        // When
+
+        DetailedTicketDto result = service.getTicketByUuid(uuid.toString());
+
+        // Then
+        assertEquals(123L, result.id());
+        assertEquals(5, result.seatColNumber());
+    }
+
+    @Test
+    @Transactional
+    void getOrderIdByTicketId_withValidTicket_returnsOrderId() {
+        // Given
+        Long ticketId = 123L;
+        Long orderId = 456L;
+        Order order = new Order();
+        order.setId(orderId);
+        Ticket ticket = new Ticket();
+        ticket.setId(ticketId);
+        ticket.setOrder(order);
+
+        when(ticketRepository.getOrderByTicketId(ticketId)).thenReturn(order);
+
+        // When
+        Long result = service.getOrderIdByTicketId(ticketId);
+
+        // Then
+        assertEquals(orderId, result);
+    }
+
+    @Test
+    void generateQrCodesForTickets_withValidTickets_generatesOrReturnsQrCodes() {
+        // Given
+        Long orderId = 1L;
+        Long ticketId = 100L;
+        UUID ticketUuid = UUID.randomUUID();
+        Ticket ticket = new Ticket();
+        ticket.setId(ticketId);
+        ticket.setUuid(ticketUuid);
+        ticket.setOrder(new Order());
+
+        when(ticketRepository.getTicketById(ticketId)).thenReturn(ticket);
+
+        QrCodeLink qrCodeLink = new QrCodeLink();
+        qrCodeLink.setUuid(UUID.randomUUID());
+        qrCodeLink.setTicket(ticket);
+        qrCodeLink.setUrl("someHash/" + qrCodeLink.getUuid() + "/" + ticket.getUuid());
+
+        when(qrCodeRepository.getQrCodeLinkByTicketId(ticketId)).thenReturn(qrCodeLink);
+
+        // When
+        List<String> result = service.generateQrCodesForTickets(orderId, List.of(ticketId));
+
+        // Then
+        assertEquals(1, result.size());
+        assertTrue(result.getFirst().contains(ticket.getUuid().toString()));
+    }
+
+    @Test
+    void validateTicket_withValidQrCode_returnsValid() {
+        // Given
+        UUID ticketUuid = UUID.randomUUID();
+        UUID qrCodeUuid = UUID.randomUUID();
+        String hash = "secureHash";
+
+        Ticket ticket = new Ticket();
+        ticket.setUuid(ticketUuid);
+        ticket.setPaymentStatus(PaymentStatus.PAYED);
+
+        QrCodeLink qrCode = new QrCodeLink();
+        qrCode.setUuid(qrCodeUuid);
+        qrCode.setTicket(ticket);
+        qrCode.setUrl(hash + "/" + qrCodeUuid + "/" + ticketUuid);
+
+        when(qrCodeRepository.findByQrCodeUuid(qrCodeUuid)).thenReturn(qrCode);
+        when(ticketRepository.findTicketByUuid(ticketUuid)).thenReturn(ticket);
+
+        // When
+        String result = service.validateTicket(hash, ticketUuid.toString(), qrCodeUuid.toString());
+
+        // Then
+        assertEquals("Valid Ticket", result);
+    }
+
+    @Test
+    void validateTicket_withInvalidStatus_returnsInvalid() {
+        // Given
+        UUID ticketUuid = UUID.randomUUID();
+        UUID qrCodeUuid = UUID.randomUUID();
+        String hash = "secureHash";
+
+        Ticket ticket = new Ticket();
+        ticket.setUuid(ticketUuid);
+        ticket.setPaymentStatus(PaymentStatus.RESERVED);
+
+        QrCodeLink qrCode = new QrCodeLink();
+        qrCode.setUuid(qrCodeUuid);
+        qrCode.setTicket(ticket);
+        qrCode.setUrl(hash + "/" + qrCodeUuid + "/" + ticketUuid);
+
+        when(qrCodeRepository.findByQrCodeUuid(qrCodeUuid)).thenReturn(qrCode);
+        when(ticketRepository.findTicketByUuid(ticketUuid)).thenReturn(ticket);
+
+        // When
+        String result = service.validateTicket(hash, ticketUuid.toString(), qrCodeUuid.toString());
+
+        // Then
+        assertEquals("Invalid Ticket", result);
+    }
+
 }
