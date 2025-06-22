@@ -397,8 +397,8 @@ public class MerchProductServiceImpl implements MerchProductService {
             merch.addToOrders(o);
 
             merch.setItemsLeft(merch.getItemsLeft() - 1);
-            this.emailService.sendPurchaseEmailForMerchandiseAsHtml(email, "Merch Purchase Confirmed", user.getFirstName() + " " + user.getLastName(), totalList);
         }
+        this.emailService.sendPurchaseEmailForMerchandiseAsHtml(email, "Merch Purchase Confirmed", user.getFirstName() + " " + user.getLastName(), totalList);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.config.UrlUtil;
 import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ResetPassword;
@@ -23,6 +24,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.File;
 import java.io.IOException;
@@ -37,9 +39,11 @@ import java.util.List;
 public class EmailServiceImpl implements EmailService {
 
     private final JavaMailSender mailSender;
+    private final HttpServletRequest request;
 
-    public EmailServiceImpl(JavaMailSender mailSender) {
+    public EmailServiceImpl(JavaMailSender mailSender, HttpServletRequest request) {
         this.mailSender = mailSender;
+        this.request = request;
     }
 
     @Async
@@ -197,6 +201,8 @@ public class EmailServiceImpl implements EmailService {
     @Async
     @Override
     public void sendRegistrationEmailAsHtml(String to, String subject, String name) throws MessagingException {
+        String baseUrl = UrlUtil.getOrigin(request);
+
         MimeMessage message = mailSender.createMimeMessage();
         message.setFrom(new InternetAddress("ticketline.officialcontact@gmail.com"));
         message.setRecipients(Message.RecipientType.TO, to);
@@ -264,7 +270,7 @@ public class EmailServiceImpl implements EmailService {
                     <p style="color: #4a5568; font-size: 16px; margin-bottom: 25px;">
                         Ready to explore what's happening? Check out our latest events:
                     </p>
-                    <a href="http://localhost:4200/#/events"
+                    <a href="%s#/events"
                        style="display: inline-block; background: linear-gradient(135deg, #667eea 0%%, #764ba2 100%%);
                               color: black; text-decoration: none; padding: 15px 30px; border-radius: 50px;
                               font-weight: 600; font-size: 16px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
@@ -301,7 +307,7 @@ public class EmailServiceImpl implements EmailService {
         </div>
     </body>
     </html>
-            """, name);
+            """, name, baseUrl);
         message.setContent(htmlContent, "text/html; charset=utf-8");
         mailSender.send(message);
     }
@@ -309,12 +315,14 @@ public class EmailServiceImpl implements EmailService {
     @Async
     @Override
     public void sendReservationMailAsHtml(String to, String subject, String name, List<Ticket> tickets) throws MessagingException {
+        final String baseUrl = UrlUtil.getOrigin(request);
+
         MimeMessage message = mailSender.createMimeMessage();
         message.setFrom(new InternetAddress("ticketline.officialcontact@gmail.com"));
         message.setRecipients(Message.RecipientType.TO, to);
         message.setSubject(subject);
 
-        long totalPrice = tickets.stream().mapToLong(Ticket::getPrice).sum() / 100;
+        long totalPrice = tickets.stream().mapToLong(Ticket::getPrice).sum();
 
         StringBuilder ticketDetailsHtml = new StringBuilder();
         for (Ticket ticket : tickets) {
@@ -438,7 +446,7 @@ public class EmailServiceImpl implements EmailService {
                 Your tickets are currently reserved but not yet purchased. To secure your tickets and receive your actual tickets, please complete payment on our website.
             </p>
             <div style="text-align: center; margin-top: 20px;">
-                <a href="http://localhost:4200/#/tickets"
+                <a href="%s#/tickets"
                    style="display: inline-block; background-color: #e53e3e; color: white; text-decoration: none;
                           padding: 14px 28px; border-radius: 25px; font-weight: 700; font-size: 14px;
                           box-shadow: 0 4px 15px rgba(229, 62, 62, 0.4);">
@@ -518,7 +526,7 @@ public class EmailServiceImpl implements EmailService {
                     Need help or have questions about your reservation?
                 </p>
                 <div style="margin-bottom: 15px;">
-                    <a href="http://localhost:4200/"
+                    <a href="%s#/"
                        style="display: inline-block; background: linear-gradient(135deg, #667eea 0%%, #764ba2 100%%);
                               color: white; text-decoration: none; padding: 14px 28px; border-radius: 25px;
                               font-weight: 600; font-size: 14px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
@@ -527,7 +535,7 @@ public class EmailServiceImpl implements EmailService {
                     </a>
                 </div>
                 <div>
-                    <a href="http://localhost:4200/#/tickets"
+                    <a href="%s#/tickets"
                        style="display: inline-block; background-color: transparent; border: 2px solid #667eea;
                               color: #667eea; text-decoration: none; padding: 12px 28px; border-radius: 25px;
                               font-weight: 600; font-size: 14px; margin: 0 8px;">
@@ -555,10 +563,13 @@ public class EmailServiceImpl implements EmailService {
 </body>
 </html>
             """,
+            baseUrl,
             tickets.size(),
             totalPrice / 100.0,
             name,
-            ticketDetailsHtml.toString()
+            ticketDetailsHtml.toString(),
+            baseUrl,
+            baseUrl
         );
 
         message.setContent(htmlContent, "text/html; charset=utf-8");
@@ -568,6 +579,8 @@ public class EmailServiceImpl implements EmailService {
     @Async
     @Override
     public void sendPurchaseEmailWithAttachedQrCodes(String to, String subject, String name, List<Ticket> tickets, MultipartFile[] qr) throws MessagingException {
+        final String baseUrl = UrlUtil.getOrigin(request);
+
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
@@ -575,7 +588,7 @@ public class EmailServiceImpl implements EmailService {
         helper.setTo(to);
         helper.setSubject(subject);
 
-        long totalPrice = tickets.stream().mapToLong(Ticket::getPrice).sum() / 100;
+        long totalPrice = tickets.stream().mapToLong(Ticket::getPrice).sum();
 
         StringBuilder ticketDetailsHtml = new StringBuilder();
         for (int i = 0; i < tickets.size(); i++) {
@@ -707,7 +720,7 @@ public class EmailServiceImpl implements EmailService {
                 Congratulations! Your payment has been processed successfully. Your tickets are now confirmed and ready to use.
             </p>
             <div style="text-align: center; margin-top: 20px;">
-                <a href="http://localhost:4200/#/tickets"
+                <a href="%s#/tickets"
                    style="display: inline-block; background-color: #38a169; color: white; text-decoration: none;
                           padding: 14px 28px; border-radius: 25px; font-weight: 700; font-size: 14px;
                           box-shadow: 0 4px 15px rgba(56, 161, 105, 0.4);">
@@ -813,7 +826,7 @@ public class EmailServiceImpl implements EmailService {
                     Need help or have questions about your tickets?
                 </p>
                 <div style="margin-bottom: 15px;">
-                    <a href="http://localhost:4200/"
+                    <a href="%s#/"
                        style="display: inline-block; background: linear-gradient(135deg, #38a169 0%%, #2f855a 100%%);
                               color: white; text-decoration: none; padding: 14px 28px; border-radius: 25px;
                               font-weight: 600; font-size: 14px; box-shadow: 0 4px 15px rgba(56, 161, 105, 0.4);
@@ -822,7 +835,7 @@ public class EmailServiceImpl implements EmailService {
                     </a>
                 </div>
                 <div>
-                    <a href="http://localhost:4200/#/tickets"
+                    <a href="%s#/tickets"
                        style="display: inline-block; background-color: transparent; border: 2px solid #38a169;
                               color: #38a169; text-decoration: none; padding: 12px 28px; border-radius: 25px;
                               font-weight: 600; font-size: 14px; margin: 0 8px;">
@@ -850,10 +863,13 @@ public class EmailServiceImpl implements EmailService {
 </body>
 </html>
             """,
+            baseUrl + "#/tickets",
             tickets.size(),
             totalPrice / 100.0,
             name,
-            ticketDetailsHtml.toString()
+            ticketDetailsHtml.toString(),
+            baseUrl + "#/",
+            baseUrl + "#/tickets"
         );
 
         helper.setText(htmlContent, true);
@@ -863,7 +879,7 @@ public class EmailServiceImpl implements EmailService {
                 MultipartFile qrFile = qr[i];
                 if (qrFile != null && !qrFile.isEmpty()) {
                     String ticketId = tickets.get(i).getUuid().toString().substring(0, 8).toUpperCase();
-                    String attachmentName = String.format("QR-Code-%s.pdf", ticketId); // Changed to .pdf
+                    String attachmentName = String.format("QR-Code-%s.pdf", ticketId);
 
                     try {
                         helper.addAttachment(attachmentName, new ByteArrayResource(qrFile.getBytes()) {
@@ -1117,8 +1133,11 @@ public class EmailServiceImpl implements EmailService {
             }
         }
 
-        String resetLink   = String.format("%s#/reset-password/%s", location, resetPassword.getUuid());
-        String supportLink = String.format("%s#/support", location);
+        String baseUrl = UrlUtil.getOrigin(request);
+
+        String resetLink   = String.format("%s#/reset-password/%s", baseUrl, resetPassword.getUuid());
+        String supportLink = String.format("%s#/support", baseUrl);
+
 
         String htmlTemplate = """
         <!DOCTYPE html>

@@ -178,18 +178,25 @@ public class CustomUserDetailService implements ApplicationUserService {
     }
 
     @Override
-    public String registrationOfAdmin(UserRegistrationDto userRegistrationDto) throws ValidationException {
+    public String registrationOfAdmin(UserRegistrationDto userRegistrationDto) throws ValidationException, MessagingException {
         LOGGER.trace("registration({})", userRegistrationDto);
 
         registrationValidator.validateForRegistration(userRegistrationDto);
 
         boolean existsUserWithMail = userRepository.existsByEmailIgnoreCase(userRegistrationDto.email());
+
         if (!existsUserWithMail) {
             ApplicationUser newUser = userMapper.userRegistrationDtoToApplicationUser(userRegistrationDto);
             newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
             newUser.setAdmin(true);
             LOGGER.info(newUser.isAdmin() ? "Admin" : "Customer");
             userRepository.save(newUser);
+
+            ResetPassword resetPassword = new ResetPassword();
+            resetPassword.setUser(this.userRepository.getApplicationUserByEmail(userRegistrationDto.email()));
+            resetPassword.setUuid(UUID.randomUUID());
+            resetPassword.setValidUntil(Date.from(Instant.now().plus(1, ChronoUnit.HOURS)));
+            this.emailService.sendForgotEmailAsHtml(resetPassword, "New User");
             return login(userMapper.userRegistrationDtoToUserLoginDto(userRegistrationDto));
         }
         throw new AuthenticationServiceException("Email is already used, choose another one");
@@ -321,6 +328,12 @@ public class CustomUserDetailService implements ApplicationUserService {
         } else {
             throw new NotFoundException("User with id " + id + " not found.");
         }
+    }
+
+    @Override
+    public void saveResetpassword(ResetPassword resetPassword) {
+        LOGGER.info("Saving resetpassword {}", resetPassword);
+        this.resetPasswordRepository.save(resetPassword);
     }
 
     @Override
