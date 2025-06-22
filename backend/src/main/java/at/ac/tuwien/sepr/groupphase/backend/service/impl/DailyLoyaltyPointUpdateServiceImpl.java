@@ -10,8 +10,8 @@ import at.ac.tuwien.sepr.groupphase.backend.service.DailyLoyaltyPointUpdateServi
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;

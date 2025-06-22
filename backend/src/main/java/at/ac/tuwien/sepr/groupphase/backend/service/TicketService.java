@@ -1,25 +1,19 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseTicketResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReserveTicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatInfoDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TicketDto;
-import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
-
-import java.util.stream.Stream;
-
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DetailedTicketDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import jakarta.mail.MessagingException;
 import org.springframework.web.multipart.MultipartFile;
 
-
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Service interface defining ticket-related business operations.

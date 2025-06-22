@@ -1,7 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
-
 import java.time.LocalDateTime;
 import java.util.List;
 

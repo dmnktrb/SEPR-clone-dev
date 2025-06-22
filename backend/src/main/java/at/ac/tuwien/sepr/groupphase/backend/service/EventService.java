@@ -1,16 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateNewEventDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventResponseDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
-
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForEventsDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
-
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.BasicEventInfoDto;
-import org.springframework.stereotype.Service;
-
 
 import java.util.List;
 

@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSalesProjection;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSalesProjection;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10Dto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventTop10SingleDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
