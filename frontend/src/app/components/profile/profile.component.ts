@@ -348,13 +348,9 @@ export class ProfileComponent implements OnInit {
     const documentHeight = document.documentElement.scrollHeight;
 
     let currentSection = this.activeSection;
-
-    // Wenn ganz oben: erste Section aktiv
     if (scrollTop === 0) {
       currentSection = this.sectionIds[0];
-    }
-    // Wenn ganz unten: letzte Section aktiv
-    else if (scrollTop + viewportHeight >= documentHeight - 5) {
+    } else if (scrollTop + viewportHeight >= documentHeight - 5) {
       currentSection = this.sectionIds[this.sectionIds.length - 1];
     } else {
       for (const id of this.sectionIds) {
@@ -368,7 +364,6 @@ export class ProfileComponent implements OnInit {
         }
       }
     }
-
     if (this.activeSection !== currentSection) {
       this.activeSection = currentSection;
     }
