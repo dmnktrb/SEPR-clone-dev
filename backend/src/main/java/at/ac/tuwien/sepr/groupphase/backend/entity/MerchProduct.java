@@ -72,7 +72,7 @@ public class MerchProduct {
     private boolean signed;
 
     @OneToMany(mappedBy = "merchProduct", cascade = {CascadeType.ALL}, orphanRemoval = true)
-    @JsonManagedReference
+    @JsonManagedReference("merch-images")
     private List<Image> images = new ArrayList<>();
 
     /**

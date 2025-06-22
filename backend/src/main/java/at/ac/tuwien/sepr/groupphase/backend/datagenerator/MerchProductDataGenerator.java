@@ -1,6 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.datagenerator;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.MerchProductRepository;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
 import org.slf4j.Logger;
@@ -10,7 +13,12 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.sql.rowset.serial.SerialBlob;
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
+import java.sql.Blob;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -96,16 +104,23 @@ public class MerchProductDataGenerator {
     private static final int NUMBER_OF_PRODUCTS_TO_GENERATE = PRODUCT_NAMES.size();
 
     private final MerchProductRepository merchProductRepository;
+    private final ArtistRepository artistRepository;
 
     @Autowired
-    public MerchProductDataGenerator(MerchProductRepository merchProductRepository) {
+    public MerchProductDataGenerator(MerchProductRepository merchProductRepository, ArtistRepository artistRepository) {
         this.merchProductRepository = merchProductRepository;
+        this.artistRepository = artistRepository;
     }
 
     @Transactional
     public void generateMerchProducts() {
         LOGGER.info("=== Starting merchandise products data generation ===");
         List<MerchProduct> productsToSave = new ArrayList<>();
+        List<Artist> artists = new ArrayList<>();
+
+        for (int i = 1; i < 6; i++) {
+            artists.add(artistRepository.getReferenceById(i));
+        }
 
         if (merchProductRepository.count() > 0) {
             LOGGER.info("Merchandise products already generated");
@@ -113,6 +128,12 @@ public class MerchProductDataGenerator {
             LOGGER.info("Generating {} merchandise products", NUMBER_OF_PRODUCTS_TO_GENERATE);
 
             for (int i = 0; i < NUMBER_OF_PRODUCTS_TO_GENERATE; i++) {
+
+                String imageFileName = "merch" + i + ".png";
+                byte[] imageBytes = loadImageBytesFromClasspath(imageFileName);
+                List<Image> images = new ArrayList<>();
+
+
                 MerchProduct product = MerchProduct.MerchProductBuilder.aMerchProduct()
                     .withName(PRODUCT_NAMES.get(i))
                     .withDescription(PRODUCT_DESCRIPTIONS.get(i))
@@ -120,8 +141,18 @@ public class MerchProductDataGenerator {
                     .withPrice(PRICES.get(i))
                     .withReward(REWARD_STATUS.get(i))
                     .withSigned(ThreadLocalRandom.current().nextBoolean())
+                    .withArtist(artists.get(i % artists.size()))
                     .build();
 
+                Image img = Image.ImageBuilder.anImage()
+                    .withFiletype("image/png")
+                    .withData(imageBytes)
+                    .withMerchProduct(product)
+                    .build();
+
+                images.add(img);
+
+                product.setImages(images);
                 product.setCategory(CATEGORIES.get(i));
 
                 if (product.getCategory() == MerchCategory.CLOTHING) {
@@ -134,6 +165,17 @@ public class MerchProductDataGenerator {
 
             merchProductRepository.saveAll(productsToSave);
             LOGGER.info("Successfully generated {} merchandise products", NUMBER_OF_PRODUCTS_TO_GENERATE);
+        }
+    }
+
+    private byte[] loadImageBytesFromClasspath(String filename) {
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream("merchImages/" + filename)) {
+            if (is == null) {
+                throw new IllegalArgumentException("Image not found: " + filename);
+            }
+            return is.readAllBytes();
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to read image: " + filename, e);
         }
     }
 }

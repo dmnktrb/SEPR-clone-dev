@@ -29,11 +29,12 @@ public class Image {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "news_page_id", nullable = true)
-    @JsonBackReference
+    @JsonBackReference("newsPage-images")
     private NewsPage newsPage;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "merch_product_id", nullable = true)
+    @JsonBackReference("merch-images")
     private MerchProduct merchProduct;
 
     // Getters and Setters
@@ -70,12 +71,21 @@ public class Image {
         this.newsPage = newsPage;
     }
 
+    public MerchProduct getMerchProduct() {
+        return merchProduct;
+    }
+
+    public void setMerchProduct(MerchProduct merchProduct) {
+        this.merchProduct = merchProduct;
+    }
+
     // Builder
 
     public static final class ImageBuilder {
         private String filetype;
         private byte[] data;
         private NewsPage newsPage;
+        private MerchProduct merchProduct;
 
         private ImageBuilder() {}
 
@@ -98,11 +108,17 @@ public class Image {
             return this;
         }
 
+        public ImageBuilder withMerchProduct(MerchProduct merchProduct) {
+            this.merchProduct = merchProduct;
+            return this;
+        }
+
         public Image build() {
             Image image = new Image();
             image.setFiletype(filetype);
             image.setData(data);
             image.setNewsPage(newsPage);
+            image.setMerchProduct(merchProduct);
             return image;
         }
     }

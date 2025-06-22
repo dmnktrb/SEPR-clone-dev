@@ -41,7 +41,7 @@ public class NewsPage {
     private String text;
 
     @OneToMany(mappedBy = "newsPage", cascade = {CascadeType.ALL}, orphanRemoval = true)
-    @JsonManagedReference
+    @JsonManagedReference("newsPage-images")
     private List<Image> images = new ArrayList<>();
 
     @Column(nullable = false)

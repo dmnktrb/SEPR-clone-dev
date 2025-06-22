@@ -81,8 +81,8 @@ public class MainDataGenerator {
         LOGGER.info("=== Starting complete data generation ===");
 
         // Generate in correct order
-        merchProductDataGenerator.generateMerchProducts();
         artistDataGenerator.generateArtists();
+        merchProductDataGenerator.generateMerchProducts();
         venueDataGenerator.generateVenues();
         eventDataGenerator.generateEvents();
         floorplanDataGenerator.generateFloorplanWithSeats();
