@@ -1,6 +1,5 @@
-import { ticketDto } from "./ticketDto";
-import { SimpleMerchProductDto } from "./merchProduct";
 import { MerchInfoDto } from "./merchProduct";
+import { ticketDto } from "./ticketDto";
 
 /**
  * Class containing all information about a generated Invoice.

@@ -1,8 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
-
 import jakarta.validation.constraints.NotBlank;
+
 import java.util.Date;
 
 

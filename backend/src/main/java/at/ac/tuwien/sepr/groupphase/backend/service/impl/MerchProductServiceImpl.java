@@ -1,14 +1,14 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchInfoDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleMerchProductDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MerchProductDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.MyMerchandiseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseMixedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PurchaseMerchandiseWithLoyaltyPointsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForMerchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchMyTicketsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SimpleMerchProductDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.MerchProductMapper;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
@@ -26,7 +26,6 @@ import at.ac.tuwien.sepr.groupphase.backend.service.validators.MerchProductValid
 import at.ac.tuwien.sepr.groupphase.backend.service.validators.TicketValidator;
 import at.ac.tuwien.sepr.groupphase.backend.type.MerchCategory;
 import at.ac.tuwien.sepr.groupphase.backend.type.OrderType;
-import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import jakarta.mail.MessagingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,12 +36,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 

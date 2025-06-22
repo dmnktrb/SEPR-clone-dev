@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
-import org.springframework.cglib.core.Local;
 
 import java.time.LocalDateTime;
 

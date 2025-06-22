@@ -1,24 +1,24 @@
-import {
-  Component,
-  OnInit,
-  AfterViewInit, ElementRef, ViewChild,
-} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import { NewsPageService } from 'src/app/services/news-page.service';
-import { NewsPage } from 'src/app/dtos/newsPage';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from "@angular/forms";
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import type { CarouselInterface, CarouselItem, CarouselOptions, InstanceOptions } from 'flowbite';
 import { Carousel } from 'flowbite';
-import type { CarouselItem, CarouselOptions, CarouselInterface } from 'flowbite';
-import type { InstanceOptions } from 'flowbite';
-import {FormsModule, ReactiveFormsModule} from "@angular/forms";
-import {AuthService} from "../../services/auth.service";
-import {Events} from "../../dtos/events";
+import { NewsPage } from 'src/app/dtos/newsPage';
+import { NewsPageService } from 'src/app/services/news-page.service';
+import { Events } from "../../dtos/events";
+import { AuthService } from "../../services/auth.service";
 import { ModalService } from '../../services/modal.service';
 
 import { Pipe, PipeTransform } from '@angular/core';
-import {EventService} from "../../services/event.service";
-import {ToastrService} from "ngx-toastr";
+import { ToastrService } from "ngx-toastr";
+import { EventService } from "../../services/event.service";
 
 @Pipe({
   name: 'filter',

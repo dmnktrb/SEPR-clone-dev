@@ -1,14 +1,10 @@
-import {Component, OnInit} from '@angular/core';
-import {FormsModule, NgForm} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
 import { CommonModule } from '@angular/common';
-import {AuthService} from '../../services/auth.service';
-import {AuthRequest} from '../../dtos/auth-request';
-import { HttpClient } from '@angular/common/http';
+import { Component, OnInit } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { errorFormatterService } from 'src/app/services/errorFormatterService';
-import { Globals } from 'src/app/global/globals';
-import {ApplicationuserService} from "../../services/applicationuser.service";
+import { ApplicationuserService } from "../../services/applicationuser.service";
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: "app-reset-password",

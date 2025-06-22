@@ -1,10 +1,9 @@
-import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
-import { Observable, tap } from "rxjs";
-import { Globals } from "../global/globals";
+import { Injectable } from "@angular/core";
+import { Observable } from "rxjs";
 import { PerformanceDto } from "../dtos/performanceDto";
-import {SeatInfoDto} from "../dtos/SeatDto";
-import { PerformanceSeatingSelectionInfoDto } from "../dtos/SeatDto";
+import { PerformanceSeatingSelectionInfoDto, SeatInfoDto } from "../dtos/SeatDto";
+import { Globals } from "../global/globals";
 
 
 @Injectable({

@@ -1,10 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ResetPassword;
-import at.ac.tuwien.sepr.groupphase.backend.entity.MerchProduct;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Ticket;
 import jakarta.mail.MessagingException;
 import org.springframework.web.multipart.MultipartFile;

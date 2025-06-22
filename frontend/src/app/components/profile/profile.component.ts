@@ -1,17 +1,15 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { AuthService } from '../../services/auth.service';
-import { AuthRequest } from '../../dtos/auth-request';
-import { HttpClient } from '@angular/common/http';
-import { userDataDto, UserUpdateDto } from '../../dtos/applicationUser';
-import { RouterLink } from '@angular/router';
-import { Globals } from 'src/app/global/globals';
-import {ApplicationuserService} from "../../services/applicationuser.service";
-import { ModalService } from 'src/app/services/modal.service';
 import { ToastrService } from 'ngx-toastr';
+import { Globals } from 'src/app/global/globals';
 import { errorFormatterService } from 'src/app/services/errorFormatterService';
+import { ModalService } from 'src/app/services/modal.service';
+import { userDataDto, UserUpdateDto } from '../../dtos/applicationUser';
+import { ApplicationuserService } from "../../services/applicationuser.service";
+import { AuthService } from '../../services/auth.service';
 
 
 

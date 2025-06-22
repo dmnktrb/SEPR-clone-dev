@@ -1,10 +1,11 @@
+import { CommonModule, DatePipe, Location, NgClass, NgForOf, NgIf } from "@angular/common";
+import { HttpClient } from "@angular/common/http";
 import { Component, OnInit } from "@angular/core";
-import { CommonModule } from "@angular/common";
-import { FormsModule, ReactiveFormsModule} from "@angular/forms";
-import { DatePipe, NgClass, NgForOf, NgIf } from "@angular/common";
-import { Router } from "@angular/router";
-import { PaymentCardForPaymentDto, SavedPaymentCardForDisplay } from "../../dtos/paymentCard";
-import { PaymentCardService } from "../../services/paymentCard.service";
+import { FormsModule, ReactiveFormsModule } from "@angular/forms";
+import { ActivatedRoute, Router } from "@angular/router";
+import jsPDF from "jspdf";
+import { ToastrService } from "ngx-toastr";
+import { firstValueFrom, forkJoin } from "rxjs";
 import {
   detailedTicketDto,
   mapTicketsToCreateDtos,
@@ -12,25 +13,21 @@ import {
   ReserveTicketDto,
   ticketDto
 } from "src/app/dtos/ticketDto";
-import { TicketService } from "../../services/ticket.service";
-import { ModalService } from '../../services/modal.service';
-import { ToastrService } from "ngx-toastr";
-import { Location } from "@angular/common";
-import { ActivatedRoute } from "@angular/router";
-import {userDataDto} from "../../dtos/applicationUser";
-import {ApplicationuserService} from "../../services/applicationuser.service";
-import {HttpClient} from "@angular/common/http";
-import {
-    MinimalMerchInfoWithPictureDto,
-    PurchaseMerchandiseDto, PurchaseMerchandiseMixedDto,
-    PurchaseMerchandiseWithLoyaltyPointsDto
-} from "../../dtos/merchProduct";
-import {MerchProductService} from "../../services/merchproduct.service";
-import {AuthService} from "../../services/auth.service";
 import { Globals } from "src/app/global/globals";
-import {firstValueFrom, forkJoin} from "rxjs";
-import {PdfGeneratorService} from "../../services/pdfGenerator.service";
-import jsPDF from "jspdf";
+import { userDataDto } from "../../dtos/applicationUser";
+import {
+  MinimalMerchInfoWithPictureDto,
+  PurchaseMerchandiseDto, PurchaseMerchandiseMixedDto,
+  PurchaseMerchandiseWithLoyaltyPointsDto
+} from "../../dtos/merchProduct";
+import { PaymentCardForPaymentDto, SavedPaymentCardForDisplay } from "../../dtos/paymentCard";
+import { ApplicationuserService } from "../../services/applicationuser.service";
+import { AuthService } from "../../services/auth.service";
+import { MerchProductService } from "../../services/merchproduct.service";
+import { ModalService } from '../../services/modal.service';
+import { PaymentCardService } from "../../services/paymentCard.service";
+import { PdfGeneratorService } from "../../services/pdfGenerator.service";
+import { TicketService } from "../../services/ticket.service";
 
 @Component({
     selector: 'app-checkout',

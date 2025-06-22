@@ -1,9 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 
-import org.springframework.web.multipart.MultipartFile;
-
-import java.sql.Blob;
 import java.util.List;
 
 /**

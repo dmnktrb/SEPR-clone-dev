@@ -2,23 +2,17 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSalesProjection;
-
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.type.Category;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-
-import org.springframework.data.jpa.repository.Modifying;
-
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
-
 import java.time.LocalDate;
+import java.util.List;
 
 
 @Repository

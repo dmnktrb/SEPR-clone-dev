@@ -1,9 +1,8 @@
-import { Component, EventEmitter, Output } from "@angular/core";
+import { Component } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { SearchArtistDto } from "src/app/dtos/artist";
-import { NgIf } from "@angular/common";
-import { AutoCompleteModule } from "primeng/autocomplete";
 import { Router } from "@angular/router";
+import { AutoCompleteModule } from "primeng/autocomplete";
+import { SearchArtistDto } from "src/app/dtos/artist";
 import { EventService } from "src/app/services/event.service";
 @Component({
   selector: "app-searchbar-artist",

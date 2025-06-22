@@ -1,16 +1,10 @@
 import { Component, OnInit } from "@angular/core";
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from "@angular/forms";
 import { Router } from "@angular/router";
-import { AuthService } from "../../services/auth.service";
-import { AuthRequest } from "../../dtos/auth-request";
 import { ToastrService } from "ngx-toastr";
-import { errorFormatterService } from "src/app/services/errorFormatterService";
-import { FormGroup } from "@angular/forms";
-import { NgClass } from "@angular/common";
-import { RouterLink } from "@angular/router";
-import { AppModule } from "src/app/app.module";
-import {ApplicationuserService} from "../../services/applicationuser.service";
-import next from "ajv/dist/vocabularies/next";
+import { AuthRequest } from "../../dtos/auth-request";
+import { ApplicationuserService } from "../../services/applicationuser.service";
+import { AuthService } from "../../services/auth.service";
 
 @Component({
   selector: "app-forgot-password",

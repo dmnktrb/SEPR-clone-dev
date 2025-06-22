@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.security;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;  // Your user entity
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.UserDetails;

@@ -1,13 +1,12 @@
-import { Router } from "@angular/router";
-
+import { CommonModule } from "@angular/common";
 import {
   Component,
   Input,
+  OnDestroy,
   type OnChanges,
+  type OnInit,
   type SimpleChanges,
-  type OnInit, OnDestroy,
 } from "@angular/core";
-import { CommonModule } from "@angular/common";
 import { Chart } from "chart.js/auto";
 
 @Component({

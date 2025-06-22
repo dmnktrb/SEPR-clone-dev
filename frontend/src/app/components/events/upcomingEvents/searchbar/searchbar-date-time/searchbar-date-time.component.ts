@@ -1,5 +1,5 @@
-import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
+import { Component, OnInit } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { FloorplanService } from "src/app/services/floorplan.service";
 

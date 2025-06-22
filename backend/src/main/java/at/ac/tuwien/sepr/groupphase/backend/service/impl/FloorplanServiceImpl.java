@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FloorplanListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper.FloorplanMapper;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Floorplan;
 import at.ac.tuwien.sepr.groupphase.backend.repository.FloorplanRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.FloorplanService;
 import org.slf4j.Logger;

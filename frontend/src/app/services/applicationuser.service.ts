@@ -1,13 +1,8 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
-import { Globals } from '../global/globals';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { ApplicationUser, ReadNewsByUser, SearchForUserDto, User } from "../dtos/applicationUser";
-import { NewsPage } from "../dtos/newsPage";
-import { RegisterUserDto } from '../dtos/applicationUser';
-import { AuthRequest } from '../dtos/auth-request';
-import { jwtDecode } from 'jwt-decode';
-import { elements } from "chart.js";
+import { Globals } from '../global/globals';
 
 @Injectable({
   providedIn: 'root'
