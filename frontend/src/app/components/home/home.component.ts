@@ -1,22 +1,18 @@
 import {
   AfterViewInit,
   Component,
-  ElementRef,
   OnDestroy,
-  OnInit,
-  Directive
+  OnInit
 } from '@angular/core';
-import { AuthService } from '../../services/auth.service';
-import { SearchbarEventsComponent } from 'src/app/components/events/upcomingEvents/searchbar/searchbar-events/searchbar-events.component';
 import { Router } from '@angular/router';
-import { searchEventDto } from 'src/app/dtos/events';
-import { EventService } from 'src/app/services/event.service';
-import { EventDto, EventInfoDto } from 'src/app/dtos/events';
-import { NewsPageService } from 'src/app/services/news-page.service';
-import { NewsPage } from 'src/app/dtos/newsPage';
-import { MerchProductService } from 'src/app/services/merchproduct.service';
-import { mapToMerchInfoDtoWithPicture, MerchInfoDto, MerchInfoDtoWithPicture } from "../../dtos/merchProduct";
 import { ToastrService } from "ngx-toastr";
+import { EventInfoDto, searchEventDto } from 'src/app/dtos/events';
+import { NewsPage } from 'src/app/dtos/newsPage';
+import { EventService } from 'src/app/services/event.service';
+import { MerchProductService } from 'src/app/services/merchproduct.service';
+import { NewsPageService } from 'src/app/services/news-page.service';
+import { mapToMerchInfoDtoWithPicture, MerchInfoDto, MerchInfoDtoWithPicture } from "../../dtos/merchProduct";
+import { AuthService } from '../../services/auth.service';
 
 interface EventWithImage {
   event: EventInfoDto;

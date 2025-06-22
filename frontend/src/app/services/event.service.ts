@@ -1,10 +1,8 @@
-import { Events } from "../dtos/events";
-import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
+import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
+import { EventInfoDto, Events } from "../dtos/events";
 import { Globals } from "../global/globals";
-import { map } from "rxjs/operators";
-import { EventInfoDto } from "../dtos/events";
 
 @Injectable({
   providedIn: "root",

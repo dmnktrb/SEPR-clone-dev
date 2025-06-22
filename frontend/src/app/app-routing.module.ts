@@ -1,29 +1,28 @@
-import { NewsPageFormComponent } from "./components/newspage/news-page-create/news-page-form.component";
-import { NewsPageImageEditComponent } from "./components/newspage/news-page-image-edit/news-page-image-edit.component";
 import { NgModule } from "@angular/core";
 import { mapToCanActivate, RouterModule, Routes } from "@angular/router";
 import { HomeComponent } from "./components/home/home.component";
 import { LoginComponent } from "./components/login/login.component";
-import { AuthGuard } from "./guards/auth.guard";
+import { NewsPageFormComponent } from "./components/newspage/news-page-create/news-page-form.component";
+import { NewsPageImageEditComponent } from "./components/newspage/news-page-image-edit/news-page-image-edit.component";
 import { NewspageComponent } from "./components/newspage/newspage.component";
+import { AuthGuard } from "./guards/auth.guard";
 
-import { TotalOverviewComponent } from "./components/events/total-overview.component";
-import { CreateEventPageComponent } from "./components/events/create-event-page/create-event-page.component";
-import { AdminGuard } from "./guards/admin.guard";
-import { RegisterComponent } from "./components/register/register.component";
-import { DetailedNewsComponent } from "./components/newsdetailpage/newsdetailpage.component";
-import { MyTicketsComponent } from "./components/tickets/my-tickets.component";
-import { ProfileComponent } from "./components/profile/profile.component";
-import { EventUpcomingOverviewComponent } from "./components/events/upcomingEvents/event-upcoming-overview.component";
 import { Checkout } from "./components/checkout/checkout";
-import { QrCodeDisplayComponent } from "./components/qr-code-display/qr-code-display.component";
-import { SeatSelectionComponent } from "./components/seatselection/seatselection.component";
-import { MerchandiseComponent } from "./components/merchandise/merchandise.component";
-import { MerchandiseDetailedComponent } from "./components/merchandise/merchandise-detailed/merchandise-detailed.component";
+import { CreateEventPageComponent } from "./components/events/create-event-page/create-event-page.component";
+import { TotalOverviewComponent } from "./components/events/total-overview.component";
 import { ForgotPassword } from "./components/forgot-password/forgot-password.component";
+import { MerchandiseDetailedComponent } from "./components/merchandise/merchandise-detailed/merchandise-detailed.component";
+import { MerchandiseComponent } from "./components/merchandise/merchandise.component";
+import { DetailedNewsComponent } from "./components/newsdetailpage/newsdetailpage.component";
+import { ProfileComponent } from "./components/profile/profile.component";
+import { QrCodeDisplayComponent } from "./components/qr-code-display/qr-code-display.component";
+import { RegisterComponent } from "./components/register/register.component";
 import { ResetPassword } from "./components/reset-password/reset-password.component";
+import { SeatSelectionComponent } from "./components/seatselection/seatselection.component";
+import { SupportComponent } from "./components/support/support.component";
+import { MyTicketsComponent } from "./components/tickets/my-tickets.component";
 import { UserManagementComponent } from "./components/user-management/user-management.component";
-import {SupportComponent} from "./components/support/support.component";
+import { AdminGuard } from "./guards/admin.guard";
 
 /**
  * Application routes defining navigation paths and their corresponding components.

@@ -1,10 +1,9 @@
+import { DatePipe, Location, NgIf } from "@angular/common";
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import {AuthService} from "../../services/auth.service";
-import {DatePipe, NgClass, NgIf} from "@angular/common";
-import { Location } from '@angular/common';
-import {TicketService} from "../../services/ticket.service";
-import {detailedTicketDto, ticketDto} from "../../dtos/ticketDto";
+import { detailedTicketDto } from "../../dtos/ticketDto";
+import { AuthService } from "../../services/auth.service";
+import { TicketService } from "../../services/ticket.service";
 
 @Component({
   selector: 'app-qr-code-display',

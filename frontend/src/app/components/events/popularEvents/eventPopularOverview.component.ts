@@ -1,20 +1,15 @@
-import { Component, type OnInit } from "@angular/core";
-import { CommonModule } from "@angular/common";
-import { MatDatepickerModule } from "@angular/material/datepicker";
-import { MatInputModule } from "@angular/material/input";
+import { CommonModule, Location } from "@angular/common";
+import { ChangeDetectorRef, Component, type OnInit } from "@angular/core";
 import { MatNativeDateModule } from "@angular/material/core";
+import { MatDatepickerModule } from "@angular/material/datepicker";
 import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+import { Router, RouterModule } from "@angular/router";
+import { EventService } from "src/app/services/event.service";
+import { AuthService } from "../../../services/auth.service";
 import { ChartComponent } from "./chart/chart.component";
 import { ImageComponent } from "./image/image.component";
-import { last } from "lodash";
-import { Location } from "@angular/common";
-import { EventService } from "src/app/services/event.service";
-import { NgForm } from "@angular/forms";
-import { EventUpcomingOverviewComponent } from "../upcomingEvents/event-upcoming-overview.component";
-import { ChangeDetectorRef } from "@angular/core";
-import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
-import {Router, RouterModule} from "@angular/router";
-import {AuthService} from "../../../services/auth.service";
 
 @Component({
   selector: "app-event-popular-overview",

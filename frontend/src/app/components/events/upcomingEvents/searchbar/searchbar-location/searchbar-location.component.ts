@@ -1,11 +1,11 @@
-import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
+import { Component } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { SearchVenueDto } from "src/app/dtos/venueDto";
-import { EventService } from "src/app/services/event.service";
-import { VenueService } from "../../../../../services/venue.service";
-import { PerformanceService } from "../../../../../services/performance.service";
 import { Globals } from "src/app/global/globals";
+import { EventService } from "src/app/services/event.service";
+import { PerformanceService } from "../../../../../services/performance.service";
+import { VenueService } from "../../../../../services/venue.service";
 
 @Component({
   selector: "app-searchbar-location",

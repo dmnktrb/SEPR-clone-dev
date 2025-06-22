@@ -1,26 +1,17 @@
-import { Component, ElementRef, HostListener, OnInit, ViewChild } from "@angular/core";
-import { NewsPageService } from "../../services/news-page.service";
-import { NewsPage } from "../../dtos/newsPage";
-import { AuthService } from "../../services/auth.service";
-import { Events } from "../../dtos/events";
-import { EventService } from "../../services/event.service";
-import { Router, RouterLink } from "@angular/router";
-import { ReadNewsByUser, SearchForUserDto, User } from "../../dtos/applicationUser";
-import { ApplicationuserService } from "../../services/applicationuser.service";
-import { debounceTime, Observable, Subject } from "rxjs";
-import { ModalService } from '../../services/modal.service';
 import { CommonModule } from "@angular/common";
-import { FormsModule, NgForm } from "@angular/forms";
-import { MerchProductService } from "../../services/merchproduct.service";
-import { mapToMerchInfoDtoWithPicture, MerchInfoDto, MerchInfoDtoWithPicture } from "../../dtos/merchProduct";
-import next from "ajv/dist/vocabularies/next";
-import { ToastrService } from "ngx-toastr";
-import { AuthRequest } from '../../dtos/auth-request';
 import { HttpClient } from '@angular/common/http';
+import { Component, OnInit } from "@angular/core";
+import { FormsModule, NgForm } from "@angular/forms";
+import { Router } from "@angular/router";
+import { ToastrService } from "ngx-toastr";
+import { debounceTime, Subject } from "rxjs";
+import { SearchForUserDto, User } from "../../dtos/applicationUser";
+import { ApplicationuserService } from "../../services/applicationuser.service";
+import { AuthService } from "../../services/auth.service";
+import { ModalService } from '../../services/modal.service';
 
-import { errorFormatterService } from 'src/app/services/errorFormatterService';
 import { Globals } from 'src/app/global/globals';
-import { ConfirmationModalComponent } from "../confirmation-modal/confirmation-modal.component";
+import { errorFormatterService } from 'src/app/services/errorFormatterService';
 
 
 @Component({

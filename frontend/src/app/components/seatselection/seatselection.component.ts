@@ -1,17 +1,13 @@
-import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { CommonModule, Location } from '@angular/common';
+import { AfterViewInit, Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from "@angular/router";
+import { ToastrService } from "ngx-toastr";
+import { PerformanceSeatingSelectionInfoDto, SeatDto, SeatInfoDto } from 'src/app/dtos/SeatDto';
+import { ticketDto } from "../../dtos/ticketDto";
 import { AuthService } from '../../services/auth.service';
-import { CommonModule } from '@angular/common';
-import {SeatDto, SeatInfoDto} from 'src/app/dtos/SeatDto';
-import {PerformanceService} from "../../services/performance.service";
-import {userDataDto} from "../../dtos/applicationUser";
-import {ActivatedRoute, Router} from "@angular/router";
-import { PerformanceSeatingSelectionInfoDto } from 'src/app/dtos/SeatDto';
-import {CreateTicketDto, mapTicketsToCreateDtos, ReserveTicketDto, ticketDto} from "../../dtos/ticketDto";
-import {TicketService} from "../../services/ticket.service";
-import {toRelativeImport} from "@angular/compiler-cli";
-import {ToastrService} from "ngx-toastr";
 import { ModalService } from '../../services/modal.service';
-import { Location } from "@angular/common";
+import { PerformanceService } from "../../services/performance.service";
+import { TicketService } from "../../services/ticket.service";
 
 
 @Component({
