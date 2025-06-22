@@ -64,7 +64,7 @@
   @keyframes slideInUp {
     from {
       opacity: 0;
-      transform: translateY(100px);
+      transform: translateY(1000px);
     }
     to {
       opacity: 1;
@@ -129,24 +129,19 @@
   <div class="min-h-screen flex flex-col items-center justify-between mx-auto">
     <!-- Hero Content -->
     <div
-      class="flex flex-col md:flex-row justify-center items-center px-6 py-16 flex-grow w-full"
+      class="flex flex-col md:flex-row justify-center items-center px-6 py-6 flex-grow w-full"
     >
       <!-- Text Content -->
       <div class="md:w-1/2 space-y-6">
-        <h1
-          class="text-5xl md:text-6xl font-bold leading-tight animate-on-scroll fade-in-left"
-        >
+        <h1 class="text-5xl md:text-6xl font-bold leading-tight" data-animate="fadeInLeft" data-delay="100">
           Your Gateway to<br />Unforgettable Experiences
         </h1>
-        <p
-          class="text-lg md:text-xl text-gray-300 animate-on-scroll fade-in-left delay-200"
-        >
-          Discover and book tickets for the best concerts, shows, sports events,
-          and more.
+        <p class="text-lg md:text-xl text-gray-300" data-animate="fadeInLeft" data-delay="200">
+          Discover and book tickets for the best concerts, shows, sports events, and more.
         </p>
-        <div class="flex flex-row gap-2 md:gap-4">
+        <div class="flex flex-row gap-2 md:gap-4" data-animate="fadeInLeft" data-delay="400">
           <button
-            class="bg-button hover:bg-button-hover text-white px-4 py-2 rounded flex items-center gap-2 text-lg animate-on-scroll fade-in-left delay-400"
+            class="bg-button hover:bg-button-hover text-white px-4 py-2 rounded flex items-center gap-2 text-lg"
             routerLink="/events"
           >
             <span class="material-symbols-outlined"> confirmation_number </span>
@@ -154,8 +149,9 @@
           </button>
           <button
             *ngIf="!authService.isLoggedIn()"
-            class="bg-button hover:bg-button-hover text-white px-4 py-2 rounded flex items-center gap-2 text-lg animate-on-scroll fade-in-left delay-500"
+            class="bg-button hover:bg-button-hover text-white px-4 py-2 rounded flex items-center gap-2 text-lg"
             routerLink="/login"
+            data-animate="fadeInLeft" data-delay="500"
           >
             <span class="material-symbols-outlined"> login </span>
             Login
@@ -163,16 +159,17 @@
         </div>
       </div>
 
+      <!-- Image Column -->
       <div
-        class="relative aspect-square w-full hidden md:block md:max-w-[550px] rounded overflow-hidden md:w-1/2 mt-10 md:mt-0 transform [rotate:-10deg] animate-on-scroll fade-in-right"
+        class="relative aspect-square w-full hidden md:block md:max-w-[550px] rounded overflow-hidden md:w-1/2 mt-10 md:mt-0 transform [rotate:-10deg]"
+        data-animate="fadeInRight"
+        data-delay="100"
       >
         <div class="absolute flex flex-col gap-2 scroll-up">
           <div class="grid grid-cols-3 gap-2">
             <div class="grid gap-2" *ngFor="let colIndex of [0, 1, 2]">
               <ng-container *ngFor="let repeat of [0, 1]">
-                <ng-container
-                  *ngFor="let eventWithImage of getEventsForColumn(colIndex)"
-                >
+                <ng-container *ngFor="let eventWithImage of getEventsForColumn(colIndex)">
                   <div
                     class="relative group cursor-pointer"
                     (click)="onCarouselImageClick(eventWithImage)"
@@ -182,28 +179,18 @@
                       [src]="eventWithImage.imageUrl"
                       [alt]="eventWithImage.event?.title || 'Event Image'"
                     />
-                    <!-- Overlay mit Event-Namen - nur beim Hover sichtbar -->
                     <div
                       class="absolute inset-0 bg-black bg-opacity-60 transition-all duration-300 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-70"
                       *ngIf="eventWithImage.event"
                     >
-                      <div
-                        class="text-white text-center p-2 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0"
-                      >
-                        <h3
-                          class="font-bold text-sm md:text-base mb-1 line-clamp-2"
-                        >
+                      <div class="text-white text-center p-2 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+                        <h3 class="font-bold text-sm md:text-base mb-1 line-clamp-2">
                           {{ eventWithImage.event.title }}
                         </h3>
-                        <p
-                          class="text-xs"
-                          *ngIf="eventWithImage.event.eventType"
-                        >
+                        <p class="text-xs" *ngIf="eventWithImage.event.eventType">
                           {{ eventWithImage.event.eventType }}
                         </p>
-                        <div class="text-xs mt-1">
-                          Click to view details
-                        </div>
+                        <div class="text-xs mt-1">Click to view details</div>
                       </div>
                     </div>
                   </div>
@@ -220,6 +207,8 @@
       (ngSubmit)="onSubmit()"
       #form="ngForm"
       class="px-6 pb-8 text-center text-white w-full"
+      data-animate="slideInUp"
+      data-delay="100"
     >
       <div class="relative w-full max-w-xl mx-auto">
         <input
@@ -232,7 +221,6 @@
           placeholder="Search events"
           class="w-full px-4 py-3 pr-12 rounded bg-[#1A1A3C] text-white placeholder-gray-400 focus:outline-none"
         />
-
         <button
           type="submit"
           [disabled]="form.invalid"
@@ -247,14 +235,12 @@
           type="button"
           *ngFor="let category of categories; let i = index"
           (click)="selectCategory(category)"
-          [ngClass]="
-            (selectedCategory === category
-              ? 'bg-button text-white'
-              : 'bg-[#1A1A3C] text-white') +
-            ' animate-on-scroll slide-in-up delay-' +
-            i * 100
-          "
           class="category-chip px-4 py-1 rounded-full transition-colors cursor-pointer"
+          [ngClass]="
+            selectedCategory === category
+              ? 'bg-button text-white'
+              : 'bg-[#1A1A3C] text-white'
+          "
         >
           {{ category }}
         </button>
@@ -264,7 +250,7 @@
     <!-- Browse by Category -->
     <div class="min-h-screen flex flex-col items-center justify-center mx-auto">
       <div class="py-20 text-center text-white">
-        <div class="animate-on-scroll fade-in-up">
+        <div data-animate="slideInUp" data-delay="0">
           <h2 class="md:text-2xl text-xl font-semibold">Browse by Category</h2>
           <h5 class="text-base font-medium mb-8 opacity-50">
             Find the perfect event for your entertainment
@@ -274,7 +260,9 @@
           class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto"
         >
           <div
-            class="bg-[#1A1A3C] p-6 rounded-lg flex flex-col items-center animate-on-scroll slide-in-up"
+            class="bg-[#1A1A3C] p-6 rounded-lg flex flex-col items-center"
+            data-animate="slideInUp"
+            data-delay="100"
           >
             <div
               class="w-13 h-13 flex items-center justify-center rounded-full bg-white text-[#12123A] md:text-2xl font-bold mb-2"
@@ -287,7 +275,9 @@
             >
           </div>
           <div
-            class="bg-[#1A1A3C] p-6 rounded-lg flex flex-col items-center animate-on-scroll slide-in-up delay-100"
+            class="bg-[#1A1A3C] p-6 rounded-lg flex flex-col items-center"
+            data-animate="slideInUp"
+            data-delay="200"
           >
             <div
               class="w-13 h-13 flex items-center justify-center rounded-full bg-white text-[#12123A] md:text-2xl font-bold mb-2"
@@ -300,7 +290,9 @@
             >
           </div>
           <div
-            class="bg-[#1A1A3C] p-6 rounded-lg flex flex-col items-center animate-on-scroll slide-in-up delay-200"
+            class="bg-[#1A1A3C] p-6 rounded-lg flex flex-col items-center"
+            data-animate="slideInUp"
+            data-delay="300"
           >
             <div
               class="w-13 h-13 flex items-center justify-center rounded-full bg-white text-[#12123A] md:text-2xl font-bold mb-2"
@@ -313,7 +305,9 @@
             >
           </div>
           <div
-            class="bg-[#1A1A3C] p-6 rounded-lg flex flex-col items-center animate-on-scroll slide-in-up delay-300"
+            class="bg-[#1A1A3C] p-6 rounded-lg flex flex-col items-center"
+            data-animate="slideInUp"
+            data-delay="400"
           >
             <div
               class="w-13 h-13 flex items-center justify-center rounded-full bg-white text-[#12123A] md:text-2xl font-bold mb-2"
@@ -336,7 +330,7 @@
       <div
         class="px-6 py-16 text-center text-white flex flex-col items-center gap-2"
       >
-        <div class="animate-on-scroll fade-in-up">
+        <div data-animate="slideInUp" data-delay="0">
           <h2 class="text-2xl font-semibold">Stay Updated</h2>
           <h5 class="text-base font-medium mb-8 opacity-50">
             Reed the news for the latest event announcements and exclusive
@@ -349,8 +343,9 @@
         >
           <div
             *ngFor="let news of randomNewsPages; let i = index"
-            class="bg-[#1A1A3C] p-4 rounded-lg text-left flex flex-col h-full w-full md:max-w-[250px] animate-on-scroll slide-in-up"
-            [ngClass]="'delay-' + i * 100"
+            class="bg-[#1A1A3C] p-4 rounded-lg text-left flex flex-col h-full w-full md:max-w-[250px]"
+            data-animate="slideInUp"
+            [attr.data-delay]="i * 100"
           >
             <div>
               <p class="text-sm text-gray-400">
@@ -393,7 +388,7 @@
       <div
         class="px-6 py-10 bg-[#1A1A3C] rounded-2xl text-center w-full max-w-6xl flex flex-col gap-4"
       >
-        <div class="animate-on-scroll fade-in-up">
+        <div data-animate="slideInUp" data-delay="0">
           <h2 class="text-2xl font-semibold">How it works</h2>
           <h5 class="text-base font-medium mb-8 opacity-50">
             Booking Tickets with Ticketline is quick and easy
@@ -403,7 +398,9 @@
           class="flex flex-col md:flex-row justify-center items-stretch w-full gap-10"
         >
           <div
-            class="flex-1 flex flex-col items-center px-4 animate-on-scroll slide-in-up"
+            class="flex-1 flex flex-col items-center px-4"
+            data-animate="slideInUp"
+            data-delay="200"
           >
             <div
               class="w-16 h-16 flex items-center justify-center rounded-full bg-white text-[#12123A] text-2xl font-bold mb-2"
@@ -416,7 +413,9 @@
             </p>
           </div>
           <div
-            class="flex-1 flex flex-col items-center px-4 animate-on-scroll slide-in-up delay-100"
+            class="flex-1 flex flex-col items-center px-4"
+            data-animate="slideInUp"
+            data-delay="400"
           >
             <div
               class="w-16 h-16 flex items-center justify-center rounded-full bg-white text-[#12123A] text-2xl font-bold mb-2"
@@ -429,7 +428,9 @@
             </p>
           </div>
           <div
-            class="flex-1 flex flex-col items-center px-4 animate-on-scroll slide-in-up delay-200"
+            class="flex-1 flex flex-col items-center px-4"
+            data-animate="slideInUp"
+            data-delay="600"
           >
             <div
               class="w-16 h-16 flex items-center justify-center rounded-full bg-white text-[#12123A] text-2xl font-bold mb-2"
@@ -453,7 +454,7 @@
       <div
         class="px-6 py-16 text-center text-white flex flex-col items-center gap-2"
       >
-        <div class="animate-on-scroll fade-in-up">
+        <div data-animate="slideInUp" data-delay="0">
           <h2 class="text-2xl font-semibold">Official Merchandise</h2>
           <h5 class="text-base font-medium mb-8 opacity-50">
             Take home a piece of your favorite events with our exclusive
@@ -462,9 +463,10 @@
         </div>
         <div class="grid md:grid-cols-4 gap-6 max-w-6xl mx-auto">
           <div
-            class="bg-[#1A1A3C] rounded animate-on-scroll slide-in-up"
+            class="bg-[#1A1A3C] rounded"
+            data-animate="slideInUp" data-delay="0"
             *ngFor="let merch of randomMerchList; let i = index"
-            [ngClass]="'delay-' + i * 100"
+            [attr.data-delay]="i * 100"
           >
             <img
               [src]="merch.imageUrl"
@@ -508,7 +510,7 @@
     >
       <div class="px-6 py-10 text-white flex flex-col items-center gap-2">
         <!-- Überschrift & Subtitel mit Fade-In-Up -->
-        <div class="animate-on-scroll fade-in-up opacity-0 text-center">
+        <div class="text-center" data-animate="slideInUp" data-delay="0">
           <h2 class="text-2xl font-semibold">Featured Events</h2>
           <h5 class="text-base font-medium mb-8 opacity-50">
             Don't miss out on these popular events happening soon.
@@ -517,15 +519,10 @@
 
         <div class="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
           <div
-            *ngFor="let event of featuredEvents; let i = index"
-            class="bg-[#1A1A3C] rounded-lg overflow-hidden opacity-0 transition-all"
-            appScrollAnimation
-            [ngClass]="'slide-in-up delay-' + i * 100"
-            style="
-              transition-property: transform, opacity;
-              transition-duration: 700ms;
-              transition-timing-function: ease-out;
-            "
+            *ngFor="let event of featuredEvents.slice(0, 3); let i = index"
+            class="bg-[#1A1A3C] rounded-lg overflow-hidden"
+            data-animate="slideInUp" data-delay="0"
+            [attr.data-delay]="i * 100"
           >
             <img
               [src]="
