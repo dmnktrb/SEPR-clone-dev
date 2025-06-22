@@ -1,5 +1,5 @@
 import { Component, OnInit } from "@angular/core";
-import {Router, RouterLink} from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import { Observable } from "rxjs";
 
 import { ToastrService } from "ngx-toastr";
@@ -11,7 +11,7 @@ import { ModalService } from "../../services/modal.service";
 
 import { NewsPage } from "../../dtos/newsPage";
 import { ReadNewsByUser } from "../../dtos/applicationUser";
-import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
+import { DatePipe, NgClass, NgForOf, NgIf } from "@angular/common";
 
 @Component({
   selector: "app-newspage",
@@ -82,7 +82,7 @@ export class NewspageComponent implements OnInit {
     private router: Router,
     private modalService: ModalService,
     private toastr: ToastrService
-  ) {}
+  ) { }
 
   /**
    * Lifecycle hook, runs upon initialization.
@@ -166,63 +166,77 @@ export class NewspageComponent implements OnInit {
    * Loads news pages based on login state, read/unread & tab
    */
   private loadNewsPage() {
-    if (this.isLoggedIn() && !this.isAdmin()) {
-      this.readIds = [];
-      this.getReadNewsByUser().subscribe({
-        next: (user) => {
-          this.readIds = user.readNews.map((r) => r.id);
-          if (this.activeTab === "news" && this.readIds.length) {
-            this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
-              next: (pages) => (this.newsPage = pages),
-              error: (err) => this.handleError(err),
-            });
-          } else if (this.activeTab === "past") {
-            this.applicationUserService.getReadNewsByEmail(
-              this.authService.getUserEmail()
-            ).subscribe({
-              next: (u) => (this.newsPage = u.readNews),
-              error: (err) => this.handleError(err),
-            });
-          } else {
-              this.newsPageService.getNewspageSimpleNonDraft().subscribe({
-                next: (pages) => (this.newsPage = pages),
-                error: (err) => this.handleError(err),
-              });
-          }
-        },
-        error: (err) => this.handleError(err),
-      });
-    } else if (this.isAdmin() && this.isLoggedIn()){
-      this.newsPageService.getNewspageSimple().subscribe({
-        next: (pages) => {
-          this.newsPage = pages;
-          this.getReadNewsByUser().subscribe({
-            next: (user) => {
-              this.readIds = user.readNews.map((r) => r.id);
-
-              if (this.activeTab === 'news') {
-                this.newsPage = this.newsPage.filter(
-                  (p) => !this.readIds.includes(p.id) && !p.isDraft
-                );
-              } else if (this.activeTab === 'past') {
-                this.newsPage = this.newsPage.filter(
-                  (p) => this.readIds.includes(p.id) && !p.isDraft
-                );
-              }
+  if (this.isLoggedIn() && !this.isAdmin()) {
+    this.readIds = [];
+    this.getReadNewsByUser().subscribe({
+      next: (user) => {
+        this.readIds = user.readNews.map((r) => r.id);
+        if (this.activeTab === "news" && this.readIds.length) {
+          this.newsPageService.getUnreadNewsPages(this.readIds).subscribe({
+            next: (pages) => {
+              this.newsPage = pages;
+              this.newsPage.forEach(news => this.loadImageOfNews(news));
             },
             error: (err) => this.handleError(err),
           });
-        },
-        error: (err) => this.handleError(err),
-      });
+        } else if (this.activeTab === "past") {
+          this.applicationUserService.getReadNewsByEmail(
+            this.authService.getUserEmail()
+          ).subscribe({
+            next: (u) => {
+              this.newsPage = u.readNews;
+              this.newsPage.forEach(news => this.loadImageOfNews(news));
+            },
+            error: (err) => this.handleError(err),
+          });
+        } else {
+          this.newsPageService.getNewspageSimpleNonDraft().subscribe({
+            next: (pages) => {
+              this.newsPage = pages;
+              this.newsPage.forEach(news => this.loadImageOfNews(news));
+            },
+            error: (err) => this.handleError(err),
+          });
+        }
+      },
+      error: (err) => this.handleError(err),
+    });
+  } else if (this.isAdmin() && this.isLoggedIn()) {
+    this.newsPageService.getNewspageSimple().subscribe({
+      next: (pages) => {
+        this.newsPage = pages;
+        this.getReadNewsByUser().subscribe({
+          next: (user) => {
+            this.readIds = user.readNews.map((r) => r.id);
 
-    } else {
-      this.newsPageService.getNewspageSimpleNonDraft().subscribe({
-        next: (pages) => (this.newsPage = pages),
-        error: (err) => this.handleError(err),
-      });
-    }
+            if (this.activeTab === 'news') {
+              this.newsPage = this.newsPage.filter(
+                (p) => !this.readIds.includes(p.id) && !p.isDraft
+              );
+            } else if (this.activeTab === 'past') {
+              this.newsPage = this.newsPage.filter(
+                (p) => this.readIds.includes(p.id) && !p.isDraft
+              );
+            }
+            this.newsPage.forEach(news => this.loadImageOfNews(news));
+          },
+          error: (err) => this.handleError(err),
+        });
+      },
+      error: (err) => this.handleError(err),
+    });
+
+  } else {
+    this.newsPageService.getNewspageSimpleNonDraft().subscribe({
+      next: (pages) => {
+        this.newsPage = pages;
+        this.newsPage.forEach(news => this.loadImageOfNews(news));
+      },
+      error: (err) => this.handleError(err),
+    });
   }
+}
+
 
   /**
    * Deletes a draft after confirmation
@@ -292,4 +306,22 @@ export class NewspageComponent implements OnInit {
     this.showDrafts = !this.showDrafts;
     this.loadNewsPage();
   }
+
+  /**
+   * Loads the linked images from the backend and initializes the carousel.
+   */
+  loadImageOfNews(news: any): void {
+  const firstImageId = news.imageIds?.[0];
+
+  if (!firstImageId) {
+    news.imageUrl = null;
+    return;
+  }
+
+  this.newsPageService.getImageBlob(firstImageId).subscribe(blob => {
+    const objectUrl = URL.createObjectURL(blob);
+    news.imageUrl = objectUrl;
+  });
+}
+
 }

@@ -252,7 +252,6 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
    * Used to show edit buttons for draft mode to admins and authentication.
    */
   isAdmin(): boolean {
-    console.log(this.authService.getUserRole());
     return this.authService.getUserRole() === 'ADMIN';
   }
 
@@ -302,9 +301,6 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
           el: document.getElementById(`carousel-indicator-${i + 1}`),
         })),
       },
-      onNext: () => console.log('next slider item is shown'),
-      onPrev: () => console.log('previous slider item is shown'),
-      onChange: () => console.log('new slider item has been shown'),
     };
 
     const instanceOptions: InstanceOptions = {
