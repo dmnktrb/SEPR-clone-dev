@@ -1,8 +1,8 @@
 <div class="min-h-screen p-6 font-sans text-white">
   <div class="mb-8 flex items-center justify-between">
     <a
-      routerLink="/newspage"
       class="group flex w-fit cursor-pointer items-center no-underline"
+      (click)="warningToastr()"
     >
       <svg
         class="mr-2 h-5 w-5 transform transition-transform duration-300 group-hover:-translate-x-1"
