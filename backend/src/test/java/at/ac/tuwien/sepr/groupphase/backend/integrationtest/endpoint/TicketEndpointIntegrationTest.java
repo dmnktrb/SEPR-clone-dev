@@ -29,6 +29,7 @@ import at.ac.tuwien.sepr.groupphase.backend.type.PaymentStatus;
 import at.ac.tuwien.sepr.groupphase.backend.type.SeatCategory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,6 +39,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -58,8 +60,10 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ExtendWith(SpringExtension.class)
@@ -726,6 +730,74 @@ class TicketEndpointIntegrationTest {
                 .content(objectMapper.writeValueAsString(toPurchase)))
             .andExpect(status().isBadRequest())
             .andReturn();
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void generateQrCodes_withValidInput_returnsQrCodeList() throws Exception {
+        Order order = ticket1.getOrder();
+        List<Long> ticketIds = List.of(ticket1.getId());
+
+        mockMvc.perform(post("/api/v1/tickets/qrCode/{orderId}", order.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(ticketIds)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void validateTicket_asUser_forbidden403() throws Exception {
+        mockMvc.perform(put("/api/v1/tickets/validate/ticket/test/test/test"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void getTicketBasedOnUuid_withValidUuid_returnsTicket() throws Exception {
+        String ticketUuid = ticket1.getUuid().toString();
+
+        mockMvc.perform(get("/api/v1/tickets/ticket/basedOn/uuid/{uuid}", ticketUuid))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void getOrderIdByTicketId_withValidId_returnsOrderId() throws Exception {
+        Long ticketId = ticket1.getId();
+
+        mockMvc.perform(get("/api/v1/tickets/orderId/FromTicketId/{ticketId}", ticketId))
+            .andExpect(status().isOk())
+            .andExpect(content().string(Matchers.notNullValue()));
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void getAllReservedTicketsBasedOnOrderId_withValidId_returnsTickets() throws Exception {
+        Long orderId = ticket1.getOrder().getId();
+
+        mockMvc.perform(get("/api/v1/tickets/allTickest/fromOrderId/{orderId}", orderId))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    @WithMockUser(username = "user@example.com", roles = {"USER"})
+    public void purchaseReservedTicket_withValidData_returnsUuidList() throws Exception {
+        Long orderId = ticket2.getOrder().getId();
+
+        PaymentCardForPaymentDto cardDto = new PaymentCardForPaymentDto(
+            "Max Mustermann",
+            5555555555554444L,
+            123L,
+            LocalDate.now().plusYears(2)
+        );
+
+        mockMvc.perform(put("/api/v1/tickets/buy/reserved/{orderId}", orderId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(cardDto)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.uuids").isArray());
     }
 
     /*
