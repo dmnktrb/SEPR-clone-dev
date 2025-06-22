@@ -4,7 +4,7 @@
 
 
     <div *ngFor="let ticketcontainer of myTicketsContainer; index as idx" class="ticket-card">
-      
+
  <div class="event-header">
         <div class="flex items-center justify-between w-full">
           <h2 class="event-title">{{ticketcontainer.eventName}}</h2>
@@ -32,7 +32,7 @@
           </div>
         </div>
         <h1 class="performance-date">
-          Performance: {{ ticketcontainer.performanceDate | date:'dd MMM yyyy HH:mm' }}
+          Performance: {{ ticketcontainer.performanceDate | date:'dd.MM.YYYY HH:mm' }}
 
         </h1>
       </div>
@@ -154,7 +154,7 @@
 
 
       </div>
-      
+
     </div>
 
   </div>

@@ -10,7 +10,7 @@
         [class.bg-blue-400]="activeSection === 'myProfile'"
         [class.rounded]="activeSection === 'myProfile'"
         [class.p-1]="activeSection === 'myProfile'"
-        class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded-lg text-white"
+        class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded text-white"
         >Profile</a
       >
     </li>
@@ -20,18 +20,18 @@
         [class.bg-blue-400]="activeSection === 'myRewards'"
         [class.rounded]="activeSection === 'myRewards'"
         [class.p-1]="activeSection === 'myRewards'"
-        class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded-lg text-white"
-        >Rewards</a
+        class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded text-white"
+        >Loyalty Points</a
       >
     </li>
     <li>
       <a
-        href="/#/tickets"
+        href="/#myTickets"
         [class.bg-blue-400]="activeSection === 'myTickets'"
         [class.rounded]="activeSection === 'myTickets'"
         [class.p-1]="activeSection === 'myTickets'"
-        class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded-lg text-white"
-        >Tickets</a
+        class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded text-white"
+        >Orders</a
       >
     </li>
     <li>
@@ -40,7 +40,7 @@
         [class.bg-blue-400]="activeSection === 'changePassword'"
         [class.rounded]="activeSection === 'changePassword'"
         [class.p-1]="activeSection === 'changePassword'"
-        class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded-lg text-white"
+        class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded text-white"
         >Change Password</a
       >
     </li>
@@ -50,16 +50,26 @@
         [class.bg-blue-400]="activeSection === 'deleteAccount'"
         [class.rounded]="activeSection === 'deleteAccount'"
         [class.p-1]="activeSection === 'deleteAccount'"
-        class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded-lg text-white"
+        class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded text-white"
         >Delete Account</a
+      >
+    </li>
+    <li>
+      <a
+        href="#myIssues"
+        [class.bg-blue-400]="activeSection === 'myIssues'"
+        [class.rounded]="activeSection === 'myIssues'"
+        [class.p-1]="activeSection === 'myIssues'"
+        class="menu-item p-2 hover:bg-blue-400 hover:p-2 hover:rounded text-white"
+        >Issues</a
       >
     </li>
   </ul>
 </div>
 <div class="flex-1 flex items-center justify-center p-6 flex-col gap-20">
-  <section id="myProfile" class="md:w-1/2 flex flex-col gap-2">
+  <section id="myProfile" class="w-full md:w-1/2 flex flex-col gap-2">
     Personal Data
-    <div class="md:w-full mx-auto p-8 bg-layer-2 rounded-2xl shadow-lg">
+    <div class="md:w-full p-8 bg-layer-2 rounded-2xl shadow-lg">
       <form
         #form="ngForm"
         (ngSubmit)="onSubmit(form)"
@@ -286,38 +296,36 @@
       </form>
     </div>
   </section>
-  <section
-    id="myRewards"
-    class="w-full max-w-2xl mx-auto md:w-1/2 flex flex-col gap-2"
-  >
+  <section id="myRewards" class="w-full md:w-1/2 flex flex-col gap-2">
     Loyalty Points
     <div
-      class="flex flex-col justify-center gap-10 p-8 bg-layer-2 rounded-2xl min-h-[50vh] shadow-lg items-center"
+      class="flex flex-col p-8 bg-layer-2 min-h-[50vh] rounded-2xl justify-center shadow-lg items-center"
     >
       <div>Your current Score</div>
       <div class="text-button font-bold text-3xl">{{ loyaltyPoints }}</div>
     </div>
     <button
       class="bg-button hover:bg-button-hover transition cursor-pointer rounded p-1"
+      (click)="goToMerchandise()"
     >
       Redeem Rewards
     </button>
   </section>
   <section id="myTickets" class="md:w-1/2 flex flex-col gap-2">
-    My Tickets
+    My Orders
     <div
       class="flex flex-col p-8 bg-layer-2 min-h-[50vh] rounded-2xl justify-center shadow-lg items-center"
     >
       <div class="text-center px-10">
-        Enter your Email address below and we will send you a link to reset your
-        password
+        Here you can view all your tickets and merchandise purchases. If you have any issues, please
+        contact us via the support page.
       </div>
     </div>
     <button
       class="bg-button hover:bg-button-hover transition cursor-pointer rounded p-1"
        (click)="goToTickets()"
     >
-      See Tickets
+      See Orders
     </button>
   </section>
   <section id="changePassword" class="md:w-1/2 flex flex-col gap-2">
@@ -350,7 +358,7 @@
       </div>
     </div>
     <button
-      class="bg-button hover:bg-button-hover transition cursor-pointer rounded p-1 mt-4"
+      class="bg-button hover:bg-button-hover flex gap-2 cursor-pointer justify-center rounded p-1 mt-4"
       [disabled]="!resetEmailRef.valid || isSubmittingReset"
       (click)="onSendResetEmail()"
     >
@@ -385,6 +393,22 @@
       class="bg-red-600 hover:bg-red-700 transition cursor-pointer rounded p-1" (click)="confirmDelete()"
     >
       Delete Account
+    </button>
+  </section>
+  <section id="myIssues" class="md:w-1/2 flex flex-col gap-2">
+    Issues
+    <div
+      class="flex flex-col p-8 bg-layer-2 min-h-[50vh] rounded-2xl justify-center shadow-lg items-center"
+    >
+      <div class="text-center px-10">
+        If you have any issues with your account, please contact us via the support page.
+      </div>
+    </div>
+    <button
+      class="bg-button hover:bg-button-hover transition cursor-pointer rounded p-1"
+       (click)="goToSupport()"
+    >
+      Contact Support
     </button>
   </section>
 </div>

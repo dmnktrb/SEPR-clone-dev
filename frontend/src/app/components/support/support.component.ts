@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgIf, NgFor, NgClass } from '@angular/common';
+import { Location } from '@angular/common';
 
 interface Staff {
   name: string;
@@ -23,9 +24,12 @@ interface Staff {
   templateUrl: './support.component.html',
   styleUrls: ['./support.component.css']
 })
+
+
 export class SupportComponent {
   contactFrom = '08:00';
   contactTo   = '18:00';
+  constructor(private location: Location) {}
 
   private statuses = [
     'Available now',
@@ -61,6 +65,13 @@ export class SupportComponent {
       .map(word => word.charAt(0))
       .join('')
       .toUpperCase();
+  }
+
+  /**
+   * Navigates back to the previous page using browser history.
+   */
+  goBack(): void {
+    this.location.back();
   }
 
   getAvatarClass(index: number): string {

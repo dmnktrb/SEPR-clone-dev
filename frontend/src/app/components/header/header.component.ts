@@ -149,6 +149,13 @@ export class HeaderComponent implements OnInit, AfterViewInit {
   }
 
   /**
+   * Close Person modal.
+   */
+  closePerson(): void {
+    this.person = false;
+    }
+
+  /**
    * Cancels the scheduled close when hovering over modal.
    */
   cancelClose(): void {

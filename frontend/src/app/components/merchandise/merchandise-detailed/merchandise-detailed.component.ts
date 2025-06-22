@@ -4,7 +4,7 @@ import { NewsPage } from "../../../dtos/newsPage";
 import { AuthService } from "../../../services/auth.service";
 import { Events } from "../../../dtos/events";
 import { EventService } from "../../../services/event.service";
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { ReadNewsByUser } from "../../../dtos/applicationUser";
 import { ApplicationuserService } from "../../../services/applicationuser.service";
 import { Observable } from "rxjs";
@@ -17,10 +17,10 @@ import {
   ElementRef,
   ViewChild,
 } from "@angular/core";
-import {MerchProductDetailDto, MinimalMerchInfoWithPictureDto} from "../../../dtos/merchProduct";
-import {MerchProductService} from "../../../services/merchproduct.service";
-import {ToastrService} from "ngx-toastr";
-import {errorFormatterService} from "../../../services/errorFormatterService";
+import { MerchProductDetailDto, MinimalMerchInfoWithPictureDto } from "../../../dtos/merchProduct";
+import { MerchProductService } from "../../../services/merchproduct.service";
+import { ToastrService } from "ngx-toastr";
+import { errorFormatterService } from "../../../services/errorFormatterService";
 
 @Component({
   selector: "app-merchandisedetailed",
@@ -45,12 +45,12 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
     imageIds: [],
     category: '',
     isSigned: false,
+    sizing: [],
   };
 
   addedMerchItem: MinimalMerchInfoWithPictureDto | undefined = undefined;
 
-  //sizes: string[] = ['XS', 'S', 'M', 'L'];
-  selectedSize: string = 'M';
+  selectedSize: string | null = null;
   isSubmitting = false;
   imageUrls = [];
   selectedImage = null;
@@ -82,11 +82,11 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
 
     // Revoke all existing image URLs to prevent memory leaks
     this.imageUrls.forEach(url => URL.revokeObjectURL(url));
-    
+
     // Reset image-related state
     this.imageUrls = [];
     this.selectedImage = null;
-    
+
     // Reset product-related state
     this.merchProduct = null;
     this.selectedQuantity = 1;
@@ -96,7 +96,7 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
     if (this.autoSlideInterval) {
       clearInterval(this.autoSlideInterval);
     }
-    
+
     // Clean up object URLs to prevent memory leaks
     this.imageUrls.forEach(url => URL.revokeObjectURL(url));
     this.imageUrls = [];
@@ -119,7 +119,9 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
           this.merchProduct = merchProduct;
           this.updateQuantitiesBasedOnStock();
           this.loadImages();
-
+          if (this.merchProduct.sizing?.length > 0) {
+            this.selectedSize = this.merchProduct.sizing[0];
+          }
         },
         error: (err) => {
           this.notification.error('Error fetching merchandise details:', err);
@@ -136,7 +138,7 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
     }
 
     const maxAvailable = Math.min(this.merchProduct.itemsLeft, 10);
-    this.quantities = Array.from({length: maxAvailable}, (_, i) => i + 1);
+    this.quantities = Array.from({ length: maxAvailable }, (_, i) => i + 1);
 
     // Reset selected quantity if it's now invalid
     if (!this.quantities.includes(this.selectedQuantity)) {
@@ -159,44 +161,44 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
   }
 
   loadImages(): void {
-  let loadedCount = 0;
-  const noDuplicates = new Set(this.merchProduct?.imageIds ?? []);
-  const imageIds = Array.from(noDuplicates);
+    let loadedCount = 0;
+    const noDuplicates = new Set(this.merchProduct?.imageIds ?? []);
+    const imageIds = Array.from(noDuplicates);
 
-  if (imageIds.length === 0) {
-    this.selectedImage = null;
-    return;
-  }
+    if (imageIds.length === 0) {
+      this.selectedImage = null;
+      return;
+    }
 
-  imageIds.forEach((id, index) => {
-    // Use here newpage service because it already implments functionality to get image blob by its id
+    imageIds.forEach((id, index) => {
+      // Use here newpage service because it already implments functionality to get image blob by its id
 
-    this.newsPageService.getImageBlob(id).subscribe({
-      next: (blob) => {
-        const objectUrl = URL.createObjectURL(blob);
-        this.imageUrls.push(objectUrl);
-        loadedCount++;
-        
-        // Set first image as selected only if we haven't selected one yet
-        if (this.selectedImage === null && this.imageUrls.length > 0) {
-          this.selectedImage = this.imageUrls[0];
+      this.newsPageService.getImageBlob(id).subscribe({
+        next: (blob) => {
+          const objectUrl = URL.createObjectURL(blob);
+          this.imageUrls.push(objectUrl);
+          loadedCount++;
+
+          // Set first image as selected only if we haven't selected one yet
+          if (this.selectedImage === null && this.imageUrls.length > 0) {
+            this.selectedImage = this.imageUrls[0];
+          }
+
+          // Start auto-slide only after all images are loaded
+          if (loadedCount === imageIds.length && this.imageUrls.length > 0) {
+            this.startAutoSlide();
+          }
+        },
+        error: (err) => {
+          console.error('Error loading image:', err);
+          loadedCount++;
+          // Even if some images fail, we might still have others
+          if (loadedCount === imageIds.length && this.imageUrls.length > 0) {
+            this.startAutoSlide();
+          }
         }
-        
-        // Start auto-slide only after all images are loaded
-        if (loadedCount === imageIds.length && this.imageUrls.length > 0) {
-          this.startAutoSlide();
-        }
-      },
-      error: (err) => {
-        console.error('Error loading image:', err);
-        loadedCount++;
-        // Even if some images fail, we might still have others
-        if (loadedCount === imageIds.length && this.imageUrls.length > 0) {
-          this.startAutoSlide();
-        }
-      }
+      });
     });
-  });
   }
 
   startAutoSlide(): void {
@@ -270,6 +272,8 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
       imageUrl: this.imageUrls.pop(),
       isReward: this.merchProduct.isReward,
       quantity: this.selectedQuantity,
+      selectedSize: this.selectedSize,
+      itemsLeft: this.merchProduct.itemsLeft
     };
 
     const currentMerch = JSON.parse(sessionStorage.getItem('merch')) ?? [];
@@ -278,16 +282,20 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
     if (existing) {
       const quantity: number = parseInt(existing.quantity);
       const newQuantity = Number(quantity) + Number(toAdd.quantity);
-      console.log(quantity);
-      console.log(newQuantity);
+      if (newQuantity > 10) {
+        this.notification.error("the maximal quantity is 10", "Could not add to cart")
+        return;
+      }
+      if (newQuantity > toAdd.itemsLeft) {
+        this.notification.error("No more items left", "Could not add to cart")
+        return;
+      }
       existing.quantity = newQuantity;
-      console.log(existing);
     } else {
       currentMerch.push(toAdd);
     }
     sessionStorage.setItem('merch', JSON.stringify(currentMerch));
 
-    console.log(toAdd)
 
     this.addedMerchItem = toAdd;
 
@@ -302,13 +310,13 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
 
   continueShopping() {
     this.closeModal();
-    sessionStorage.setItem("isMerch","true")
+    sessionStorage.setItem("isMerch", "true")
     this.router.navigate(['/merchandise']);
   }
 
   goToCart() {
     this.closeModal();
-    sessionStorage.setItem("isMerch","true")
+    sessionStorage.setItem("isMerch", "true")
     this.router.navigate(['/checkout']);
   }
 
@@ -342,6 +350,8 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
       imageUrl: this.imageUrls.pop(),
       isReward: this.merchProduct.isReward,
       quantity: this.selectedQuantity,
+      selectedSize: this.selectedSize,
+      itemsLeft: this.merchProduct.itemsLeft
     };
 
     const currentMerch = JSON.parse(sessionStorage.getItem('merch')) ?? [];
@@ -365,8 +375,8 @@ export class MerchandiseDetailedComponent implements OnInit, AfterViewInit {
 
     this.isSubmitting = false;
 
-    sessionStorage.setItem("isMerch","true")
-    sessionStorage.setItem("fromCheckout","true")
+    sessionStorage.setItem("isMerch", "true")
+    sessionStorage.setItem("fromCheckout", "true")
     this.router.navigate(['/login']);
   }
 }
