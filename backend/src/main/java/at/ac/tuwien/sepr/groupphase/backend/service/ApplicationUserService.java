@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SearchForUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegistrationDto;
@@ -131,6 +132,15 @@ public interface ApplicationUserService extends UserDetailsService {
      * @return a list of all other users.
      */
     List<UserManagmentDataDto> getAllWithoutCurrent(String email);
+
+    /**
+     * Returns a list of searched users in the system without the current user.
+     *
+     * @param email the mail of the current user.
+     * @return a list of all other users.
+     * @throws ValidationException when input is wrong.
+     */
+    List<UserManagmentDataDto> getSearchedWithoutCurrent(String email, SearchForUserDto dto) throws ValidationException;
 
     /**
      * Gets the loyalty points of a user.
