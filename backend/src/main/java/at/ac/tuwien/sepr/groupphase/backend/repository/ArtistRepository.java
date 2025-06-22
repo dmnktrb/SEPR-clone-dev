@@ -32,4 +32,7 @@ public interface ArtistRepository extends JpaRepository<Artist, Long> {
     @Modifying
     @Query("DELETE FROM Artist a WHERE a.id < 0 ")
     void deleteTestData();
+
+
+    Artist getReferenceById(int i);
 }
