@@ -111,7 +111,7 @@ export class ProfileComponent implements OnInit {
   /**
    * List of possible sections the user can visit.
    */
-  sectionIds = ['myProfile', 'myRewards', 'myTickets', 'changePassword', 'deleteAccount'];
+  sectionIds = ['myProfile', 'myRewards', 'myTickets', 'changePassword', 'deleteAccount', 'myIssues'];
 
   /**
    * Constructor for the component.
@@ -129,7 +129,7 @@ export class ProfileComponent implements OnInit {
     private modalService: ModalService,
     private notification: ToastrService,
     private errorFormatter: errorFormatterService
-  ) {}
+  ) { }
 
 
   /**
@@ -173,20 +173,20 @@ export class ProfileComponent implements OnInit {
    * @param event input event containing search string
    */
   searchCountry(event: any): void {
-  const query = event.target.value.toLowerCase().trim();
+    const query = event.target.value.toLowerCase().trim();
 
-  if (!query) {
-    this.filteredCountries = [];
-    this.isDropdownVisible = false;
-    return;
+    if (!query) {
+      this.filteredCountries = [];
+      this.isDropdownVisible = false;
+      return;
+    }
+
+    this.filteredCountries = this.countries.filter(country =>
+      country.toLowerCase().includes(query)
+    );
+
+    this.isDropdownVisible = this.filteredCountries.length > 0;
   }
-
-  this.filteredCountries = this.countries.filter(country =>
-    country.toLowerCase().includes(query)
-  );
-
-  this.isDropdownVisible = this.filteredCountries.length > 0;
-}
   /**
    * Selects a country from the dropdown and updates the user profile
    * @param country selected country name
@@ -242,6 +242,21 @@ export class ProfileComponent implements OnInit {
   goToTickets() {
     this.router.navigate(['/tickets']);
   }
+
+  /**
+   * Navigates to the merchandise page
+   */
+  goToMerchandise() {
+    this.router.navigate(['/merchandise']);
+  }
+
+  /**
+   * Navigates to the support page
+   */
+  goToSupport() {
+    this.router.navigate(['/support']);
+  }
+
 
   /**
    * Submits the profile form and updates user data if valid
@@ -328,16 +343,28 @@ export class ProfileComponent implements OnInit {
    */
   @HostListener('window:scroll', [])
   onScroll(): void {
+    const scrollTop = window.scrollY;
+    const viewportHeight = window.innerHeight;
+    const documentHeight = document.documentElement.scrollHeight;
+
     let currentSection = this.activeSection;
 
-    for (const id of this.sectionIds) {
-      const section = document.getElementById(id);
-      if (section) {
-        const rect = section.getBoundingClientRect();
-
-        if (rect.top >= 0 && rect.top <= 150) {
-          currentSection = id;
-          break;
+    // Wenn ganz oben: erste Section aktiv
+    if (scrollTop === 0) {
+      currentSection = this.sectionIds[0];
+    }
+    // Wenn ganz unten: letzte Section aktiv
+    else if (scrollTop + viewportHeight >= documentHeight - 5) {
+      currentSection = this.sectionIds[this.sectionIds.length - 1];
+    } else {
+      for (const id of this.sectionIds) {
+        const section = document.getElementById(id);
+        if (section) {
+          const rect = section.getBoundingClientRect();
+          if (rect.top <= 150 && rect.bottom >= 150) {
+            currentSection = id;
+            break;
+          }
         }
       }
     }

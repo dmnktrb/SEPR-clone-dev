@@ -71,7 +71,9 @@ export class MinimalMerchInfoWithPictureDto {
     artistName?: string;
     imageUrl: string;
     isReward!: boolean;
-    quantity: number
+    quantity: number;
+    selectedSize?: string;
+    itemsLeft: number;
 }
 
 export interface PurchaseMerchandiseDto {

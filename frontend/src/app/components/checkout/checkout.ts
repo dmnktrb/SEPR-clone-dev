@@ -153,6 +153,11 @@ export class Checkout implements OnInit {
      */
     price: number = 0;
 
+    /**
+     * Subtotal of the cart, used to display the price of the merch products
+     */
+    subtotal: number = 0;
+
 
   /**
    * Flag to show if the modal is open, used to make sure that no elements are visible through the blur.
@@ -960,6 +965,7 @@ export class Checkout implements OnInit {
     calculateMerchPrice() {
         this.price = 0;
         this.lpPrice = 0;
+        this.subtotal = 0;
         if (!this.checked) {
             this.merchArticles.forEach((article: MinimalMerchInfoWithPictureDto) => {
                 this.price += article.price * article.quantity
@@ -969,9 +975,10 @@ export class Checkout implements OnInit {
                 if (!this.checkIfMerchIsBoughtAsReward(article)) {
                     this.price += article.price * article.quantity
                 } else {
-                    this.lpPrice = article.price * article.quantity;
+                    this.lpPrice += article.price * article.quantity;
                 }
             })
+            this.subtotal = this.price + this.lpPrice;
         }
     }
 
@@ -1257,5 +1264,14 @@ export class Checkout implements OnInit {
     checkIfMerchIsBoughtAsReward(merch: MinimalMerchInfoWithPictureDto):boolean {
         return this.merchArticlesRewards.includes(merch)
     }
+
+  updateQuantitiesBasedOnStock(merchProduct: MinimalMerchInfoWithPictureDto): number[] {
+    if (!merchProduct.itemsLeft) {
+      return [0];
+    }
+
+    const maxAvailable = Math.min(merchProduct.itemsLeft, 10);
+    return Array.from({ length: maxAvailable }, (_, i) => i + 1);
+  }
 
 }

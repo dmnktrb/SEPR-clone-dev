@@ -66,6 +66,7 @@
             <button
               type="button"
               routerLink="/profile"
+              (click)="closePerson()"
               class="w-full block text-center text-white py-2 hover:bg-button hover:rounded-lg"
             >
               Profile
@@ -75,15 +76,17 @@
             <button
               type="button"
               routerLink="/tickets"
+              (click)="closePerson()"
               class="w-full block text-center text-white py-2 hover:bg-button hover:rounded-lg"
             >
-              Tickets
+              Orders
             </button>
           </li>
           <li *ngIf="isAdmin()">
             <button
               type="button"
               routerLink="/usermanagement"
+              (click)="closePerson()"
               class="w-full block text-center text-white py-2 hover:bg-button hover:rounded-lg"
             >
               Users
@@ -110,9 +113,8 @@
 
       <!-- Button to open the drawer -->
       <button
-        *ngIf="!isAdmin()"
         type="button"
-        class="ml-3 rounded bg-blue-700 px-3 py-1 text-center text-sm font-medium text-white hover:bg-blue-800"
+        class="rounded bg-blue-700 px-3 py-1 text-center text-sm font-medium text-white hover:bg-blue-800"
         (click)="openDrawer()"
       >
         <span class="material-symbols-outlined">shopping_cart</span>

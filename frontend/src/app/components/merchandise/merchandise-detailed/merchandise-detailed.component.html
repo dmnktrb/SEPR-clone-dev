@@ -1,3 +1,27 @@
+<div class="ml-5 flex items-center justify-between">
+  <a
+    routerLink="/merchandise"
+    class="group flex w-fit cursor-pointer items-center no-underline"
+  >
+    <svg
+      class="mr-2 h-5 w-5 transform transition-transform duration-300 group-hover:-translate-x-1"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M10 19l-7-7m0 0l7-7m-7 7h18"
+      ></path>
+    </svg>
+    <span
+      class="font-medium text-gray-200 transition-colors duration-300 group-hover:text-white"
+      >Back to Merchandise</span
+    >
+  </a>
+</div>
 <!-- Product Detail -->
 <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
@@ -18,7 +42,6 @@
           />
         </ng-container>
 
-
         <ng-template #placeholder>
           <svg
             width="320"
@@ -28,7 +51,7 @@
             xmlns="http://www.w3.org/2000/svg"
             class="w-300 h-300"
           >
-            <rect width="120" height="120"/>
+            <rect width="120" height="120" />
             <path
               fill-rule="evenodd"
               clip-rule="evenodd"
@@ -78,7 +101,7 @@
             *ngIf="merchProduct?.itemsLeft <= 5"
             class="bg-red-900 text-red-100 border border-red-800 rounded-full px-3 py-1 text-xs font-semibold select-none"
           >
-            {{merchProduct?.itemsLeft}} left
+            {{ merchProduct?.itemsLeft }} left
           </span>
           <span
             *ngIf="merchProduct?.itemsLeft <= 10"
@@ -88,13 +111,19 @@
           </span>
         </div>
 
-        <h1 class="text-3xl font-light mb-2">{{merchProduct?.name}}</h1>
-        <p *ngIf="merchProduct?.artistName !== ''" class="text-lg text-gray-400 mb-4">by {{merchProduct?.artistName}}</p>
+        <h1 class="text-3xl font-light mb-2">{{ merchProduct?.name }}</h1>
+        <p
+          *ngIf="merchProduct?.artistName !== ''"
+          class="text-lg text-gray-400 mb-4"
+        >
+          by {{ merchProduct?.artistName }}
+        </p>
 
         <p class="text-xl font-semibold">
-          €{{ merchProduct?.price / 100 | number : "1.2-2" }}</p>
+          €{{ merchProduct?.price / 100 | number : "1.2-2" }}
+        </p>
         <p class="text-gray-400 leading-relaxed">
-          {{merchProduct?.description}}
+          {{ merchProduct?.description }}
         </p>
       </div>
 
@@ -136,13 +165,13 @@
       >
         Add to Cart
       </button>
-        <button
-                class="hidden md:block w-full bg-button text-black rounded text-white py-3 font-semibold hover:bg-button-hover transition"
-                (click)="onLoginAndBuy()"
-                *ngIf="!isLoggedIn()"
-        >
-            Login and buy merch
-        </button>
+      <button
+        class="hidden md:block w-full bg-button text-black rounded text-white py-3 font-semibold hover:bg-button-hover transition"
+        (click)="onLoginAndBuy()"
+        *ngIf="!isLoggedIn()"
+      >
+        Login and buy merch
+      </button>
     </section>
   </div>
 </main>
@@ -150,22 +179,27 @@
 <div
   class="md:hidden fixed bottom-0 z-50 bg-gray-800 w-full p-4 rounded-t-xl shadow flex flex-col"
 >
-  <div class="flex justify-between items-center text-white font-semibold text-base gap-2">
-  <div class="flex items-center gap-1">
-    Size: {{ selectedSize }} Quantity: {{ selectedQuantity }}
-    <button
-      (click)="scrollToEditPurchase()"
-      class="material-symbols-outlined cursor-pointer"
-      style="font-size: 20px"
-    >
-      edit
-    </button>
+  <div
+    class="flex justify-between items-center text-white font-semibold text-base gap-2"
+  >
+    <div class="flex items-center gap-1">
+      <ng-container *ngIf="selectedSize">
+        Size: {{ selectedSize }}
+      </ng-container>
+      Quantity: {{ selectedQuantity }}
+      <button
+        (click)="scrollToEditPurchase()"
+        class="material-symbols-outlined cursor-pointer"
+        style="font-size: 20px"
+      >
+        edit
+      </button>
+    </div>
+    <div>
+      <span>Total</span>
+      <span> € {{ (this.calculatePrice() / 100).toFixed(2) }}</span>
+    </div>
   </div>
-  <div>
-    <span>Total</span> <span> € {{ (this.calculatePrice()/100).toFixed(2) }}</span>
-  </div>
-</div>
-
 
   <!-- Main Buttons -->
   <button
@@ -177,55 +211,79 @@
     <div *ngIf="isSubmitting" class="spinner"></div>
     <div *ngIf="isSubmitting">Sending Request...</div>
   </button>
-    <button
-            class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400"
-            (click)="onLoginAndBuy()"
-            *ngIf="!isLoggedIn()"
-    > Login and buy merch
-    </button>
+  <button
+    class="w-full text-white font-semibold py-2 px-4 rounded mt-2 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400"
+    (click)="onLoginAndBuy()"
+    *ngIf="!isLoggedIn()"
+  >
+    Login and buy merch
+  </button>
 </div>
 
-
-<div *ngIf="showModal" class="fixed inset-0 z-50 flex items-center justify-center  backdrop-blur-sm">
-    <div class="bg-[var(--color-layer-2)] rounded-lg p-6  max-w-xl w-full mx-4"> <!-- Changed max-w-sm to max-w-md for wider modal -->
-        <!-- Success Message -->
-        <div class="mb-4 p-2 bg-green-100 rounded-lg">
-            <p class="text-green-500 font-semibold text-center">Successfully added to cart!</p>
-        </div>
-
-        <!-- Added Item -->
-        <div *ngIf="addedMerchItem" class="bg-[var(--color-layer-3)] px-4 py-3 rounded-lg text-white flex items-center mb-4">
-            <img
-                    [src]="addedMerchItem.imageUrl || '/assets/no-image.svg'"
-                    alt="{{ addedMerchItem.name }}"
-                    class="w-16 h-16 object-cover rounded mr-3"
-            >
-            <div>
-                <p class="text-sm text-yellow-300 font-semibold">
-                    {{ addedMerchItem.name }} {{ (addedMerchItem.price/100) | number:'1.2-2' }}€
-                </p>
-                <p *ngIf="addedMerchItem.artistName" class="text-sm">
-                    Artist: {{ addedMerchItem.artistName }}
-                </p>
-            </div>
-        </div>
-
-        <!-- Buttons -->
-        <div class="flex justify-between gap-4">
-            <button
-                    (click)="continueShopping()"
-                    class="flex-1 px-4 py-2 border border-gray-400 text-gray-400 hover:bg-gray-300 transition text-center"
-            >
-            Continue Shopping
-            </button>
-            <button
-                    (click)="goToCart()"
-                    class="flex-1 px-4 py-2 bg-button text-white rounded-md hover:bg-indigo-700 transition text-center"
-            >
-            Go to Cart
-            </button>
-        </div>
+<div
+  *ngIf="showModal"
+  class="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
+>
+  <div class="bg-[var(--color-layer-2)] rounded-lg p-6 max-w-xl w-full mx-4">
+    <!-- Changed max-w-sm to max-w-md for wider modal -->
+    <!-- Success Message -->
+    <div
+      class="flex items-center gap-2 mb-2 text-green-400 font-semibold text-sm"
+    >
+      <span class="material-symbols-outlined text-green-400">check_circle</span>
+      Successfully added to cart
     </div>
+
+    <!-- Added Item -->
+    <div
+      *ngIf="addedMerchItem"
+      class="bg-[var(--color-layer-3)] px-4 py-4 rounded-xl text-white flex items-center gap-4 shadow-md mb-5"
+    >
+      <img
+        [src]="addedMerchItem.imageUrl || '/assets/no-image.svg'"
+        alt="{{ addedMerchItem.name }}"
+        class="w-20 h-20 object-cover rounded-lg"
+      />
+      <div class="flex flex-col justify-between flex-1">
+        <!-- Name + Preis -->
+        <div class="flex justify-between items-start">
+          <p class="text-base font-bold text-yellow-300">
+            {{ addedMerchItem.name }}
+          </p>
+          <p class="text-sm text-white font-semibold">
+            {{ addedMerchItem.price / 100 | number : "1.2-2" }}€
+          </p>
+        </div>
+
+        <!-- Size, Quantity, Artist -->
+        <div class="text-sm text-gray-300 mt-2 space-x-4">
+          <ng-container *ngIf="addedMerchItem.selectedSize">
+            <span>Size: {{ selectedSize }}</span>
+          </ng-container>
+          <span>Quantity: {{ selectedQuantity }}</span>
+          <ng-container *ngIf="addedMerchItem.artistName">
+            <span>Artist: {{ addedMerchItem.artistName }}</span>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="flex justify-between gap-4 mt-2">
+      <button
+        (click)="continueShopping()"
+        class="flex-1 px-4 py-2 border border-gray-500 text-gray-200 hover:bg-gray-600 rounded-md transition text-center"
+      >
+        Continue Shopping
+      </button>
+      <button
+        (click)="goToCart()"
+        class="flex-1 px-4 py-2 bg-button text-white rounded-md hover:bg-indigo-700 transition text-center"
+      >
+        Go to Cart
+      </button>
+    </div>
+  </div>
 </div>
 <link
   href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
