@@ -132,7 +132,7 @@ export class ForgotPassword implements OnInit {
           this.router.navigate(["/"]);
           },
         error: () => {
-          this.notification.error("Something went wrong, please check your inbox if the email is already there!");
+          this.notification.error("Something went wrong. Please make sure you used the correct email linked to your account. If you are certain the mail is correct please check your inbox for the mail or older reset links.");
         },
       });
 
