@@ -175,7 +175,7 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Filters the events to match the search results for selciton of new linked events.
+   * Filters the events to match the search results for selection of new linked events.
    */
   mergedEvents(): Events[] {
     const searchResults = this.eventSearch
@@ -184,7 +184,9 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
       )
       : [];
 
-    const selected = this.linkedEvents.filter(e =>
+    const pool = [...this.linkedEvents, ...this.allEvents];
+
+    const selected = pool.filter(e =>
       this.selectedEventIds.has(e.id)
     );
 
@@ -387,5 +389,27 @@ export class DetailedNewsComponent implements OnInit, AfterViewInit {
       msg = error.error;
     }
     this.toastr.error(msg, "Error");
+  }
+
+  /**
+   * Displays a warning that unsaved changes will be lost
+   */
+  async warningToastr() {
+    if (this.newsPage.isDraft || !this.isValidDate(this.newsPage.publishedAt)) {
+      const confirmed = await this.modalService.confirm({
+        message: 'Do you really want to go back? Changes made will not be saved unless published',
+        title: 'Please Confirm',
+        confirmText: 'Go Back',
+        cancelText: 'Stay here',
+        confirmColor: 'bg-blue-600 hover:bg-blue-700'
+      });
+
+      if (confirmed) {
+        this.toastr.info("Removed changes to newspage");
+        this.router.navigate(['/newspage']);
+      }
+    } else {
+      this.router.navigate(['/newspage']);
+    }
   }
 }

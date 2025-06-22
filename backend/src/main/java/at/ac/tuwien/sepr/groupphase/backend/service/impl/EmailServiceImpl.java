@@ -18,6 +18,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -890,6 +891,7 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     @Override
+    @Transactional
     public void sendPurchaseEmailForMerchandiseAsHtml(String to, String subject, String name, List<MerchProduct> merch) throws MessagingException {
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -1105,7 +1107,6 @@ public class EmailServiceImpl implements EmailService {
             helper.setText(htmlContent.toString(), true);
 
             mailSender.send(message);
-
         } catch (Exception e) {
             throw new MessagingException("Failed to send purchase confirmation email", e);
         }
